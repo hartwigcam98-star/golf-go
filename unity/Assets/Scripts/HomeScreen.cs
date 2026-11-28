@@ -21,6 +21,8 @@ public partial class Hud
         public int[] holePars;                  // the hole picker (null: the main buttons)
         public string saveNote, warn; public bool hasSave;
         public string footer;
+        public string tab = "courses";          // "courses" or "daily" (the web's Courses / Daily tabs)
+        public Texture dailyHero; public string dailyName, dailyBtn, dailySub, dailyNote;
     }
     public Action<string> onHome;
     RectTransform home, homeContent;
@@ -62,6 +64,16 @@ public partial class Hud
 
         // the title
         var tt = Txt(ct, "Title", fDisp, 30, PInk); At(tt.rectTransform, px, y, iw, 36); tt.text = "Golf Go"; y += 36 + 10;
+        {   // the tabs (.mtabs): Courses · Daily round
+            string[] tl = { "Courses", "Daily round" }, te = { "courses", "daily" }; float tw = (iw - 8) / 2;
+            for (int i = 0; i < 2; i++)
+            {
+                bool on = d.tab == te[i]; var tb = Box(ct, "Tab", 14, on ? PInk : Color.clear, on ? 0 : 2, PInk); if (on) tb.color = PInk;
+                At(tb.rectTransform, px + i * (tw + 8), y, tw, 40); Tap(tb, "tab:" + te[i]);
+                var t = Txt(tb.transform, "T", fDisp, 18, on ? Sun : PInk, TextAnchor.MiddleCenter); At(t.rectTransform, 0, 0, tw, 40); t.text = tl[i];
+            }
+            y += 40 + 12;
+        }
 
         // the golfer row (#mGolfer)
         {
@@ -72,7 +84,44 @@ public partial class Hud
             var ch2 = Txt(row.transform, "Chev", fBody, 26, PMuted, TextAnchor.MiddleCenter); At(ch2.rectTransform, iw - 34, 0, 26, 62); ch2.text = "›";
             y += 62 + 12;
         }
+        void Link(string label, string ev)
+        {   // .reqlink / .textbtn: underlined, centred
+            var b = Box(ct, "Link", 0, Color.clear); At(b.rectTransform, px, y, iw, 34); Tap(b, ev);
+            var t = Txt(b.transform, "T", fBold, 15, PInk, TextAnchor.MiddleCenter); At(t.rectTransform, 0, 0, iw, 34); t.text = label;
+            float lw = t.preferredWidth; var ul = Box(b.transform, "U", 0, PInk); At(ul.rectTransform, (iw - lw) / 2, 25, lw, 1.5f); y += 36;
+        }
+        void Primary(string label, string ev)
+        {
+            var b = Box(ct, "Primary", 16, PInk); At(b.rectTransform, px, y, iw, 54); Drop(ct, b.rectTransform, 16, 4, Hex("#050e16")); Tap(b, ev);
+            var t = Txt(b.transform, "T", fDisp, 24, Sun, TextAnchor.MiddleCenter); At(t.rectTransform, 0, 0, iw, 54); t.text = label; FitText(t, iw - 16); y += 54 + 12;
+        }
+        void Ghost(string label, string ev)
+        {
+            var b = Box(ct, "Ghost", 14, Color.clear, 2, PInk); At(b.rectTransform, px, y, iw, 46); Tap(b, ev);
+            var t = Txt(b.transform, "T", fDisp, 19, PInk, TextAnchor.MiddleCenter); At(t.rectTransform, 0, 0, iw, 46); t.text = label; y += 46 + 10;
+        }
+        void Sub(string text, Color c)
+        {
+            var w = Txt(ct, "Sub", fBody, 13, c, TextAnchor.UpperCenter); w.horizontalOverflow = HorizontalWrapMode.Wrap; w.text = text;
+            float h3 = TextH(w, iw); At(w.rectTransform, px, y - 4, iw, h3 + 2); y += h3 + 10;
+        }
+        if (d.tab == "daily")
+        {   // the Daily tab (#tabP): today's course, Daily round, the line under it, the leaderboard
+            float hh = Mathf.Round(iw * .42f);
+            var hb = Box(ct, "Hero", 14, PInk); At(hb.rectTransform, px, y, iw, hh);
+            if (d.dailyHero) { var hp = Pic(hb.transform, "Img", (Texture2D)d.dailyHero); At(hp.rectTransform, 0, 0, iw, hh); float uh = Mathf.Clamp01(.42f * d.dailyHero.width / d.dailyHero.height); hp.uvRect = new Rect(0, (1 - uh) / 2, 1, uh); }   // (the 16:9 picture, cropped to the shorter box)
+            if (heroShade == null) heroShade = Tex(4, 64, (x, yy) => new Color(0, 0, 0, Mathf.SmoothStep(0, .62f, (yy / 64f - .35f) / .65f)));
+            var sh = Pic(hb.transform, "Shade", heroShade); At(sh.rectTransform, 0, 0, iw, hh);
+            var eb = Txt(hb.transform, "Line", fBold, 12, Sun); At(eb.rectTransform, 14, hh - 58, iw - 28, 16); eb.text = "TODAY’S COURSE";
+            var nm = Txt(hb.transform, "Name", fBody, 28, Cream); At(nm.rectTransform, 14, hh - 42, iw - 28, 36); nm.text = d.dailyName ?? ""; FitText(nm, iw - 28);
+            y += hh + 14;
+            Primary(d.dailyBtn ?? "Daily round", "daily");
+            if (!string.IsNullOrEmpty(d.dailySub)) Sub(d.dailySub, PMuted);
+            Ghost("Leaderboard", "board");
+            if (!string.IsNullOrEmpty(d.dailyNote)) Sub(d.dailyNote, PMuted);
+        }
         // the course's picture (#mHeroImg) with its line and name
+        if (d.tab != "daily")
         {
             float hh = Mathf.Round(iw * .5625f);
             var hb = Box(ct, "Hero", 14, PInk); At(hb.rectTransform, px, y, iw, hh);
@@ -83,7 +132,8 @@ public partial class Hud
             var nm = Txt(hb.transform, "Name", fBody, 30, Cream); At(nm.rectTransform, 14, hh - 42, iw - 28, 36); nm.text = d.heroName;
             y += hh + 14;
         }
-        if (d.holePars != null)
+        if (d.tab == "daily") { }
+        else if (d.holePars != null)
         {   // Play a hole (#mHoles): the 18 in a grid, each with its par
             var back = Box(ct, "Back", 16, PaperC, 2, PInk); At(back.rectTransform, px, y, 78, 32); Tap(back, "holes-back");
             var bt = Txt(back.transform, "T", fBold, 15, PInk, TextAnchor.MiddleCenter); At(bt.rectTransform, 0, 0, 78, 32); bt.text = "‹ Back";
@@ -113,7 +163,8 @@ public partial class Hud
                     var hit = Box(ct, "Badge" + kv.Key, 0, Color.clear); At(hit.rectTransform, bx - 10, by - 10, bw + 20, bh + 20); Tap(hit, "state:" + kv.Key);
                 }
                 y += mh + 4;
-                var cap = Txt(ct, "Cap", fBody, 13, PMuted, TextAnchor.MiddleCenter); At(cap.rectTransform, px, y, iw, 20); cap.text = "Tap a state to see its courses"; y += 20 + 14;
+                var cap = Txt(ct, "Cap", fBody, 13, PMuted, TextAnchor.MiddleCenter); At(cap.rectTransform, px, y, iw, 20); cap.text = "Tap a state to see its courses"; y += 20 + 4;
+                Link("Don’t see your course? Request it", "request"); y += 8;
             }
             else
             {   // a state's courses (#stateView): ‹ Map, the state, how many; a picture card per course
@@ -132,23 +183,14 @@ public partial class Hud
                     var tw = Txt(c.transform, "T", fBody, 12, c0.on ? A(Cream, .75f) : PMuted, TextAnchor.MiddleCenter); At(tw.rectTransform, 4, 6 + ph + 26, gw - 8, 16); tw.text = c0.town;
                     FitText(n, gw - 8);
                 }
-                y += Mathf.Ceil(d.courses.Count / 2f) * (gh + 10) + 6;
+                y += Mathf.Ceil(d.courses.Count / 2f) * (gh + 10) + 2;
+                Link("Request a course", "request"); y += 6;
             }
             // the buttons (#mMain)
             if (!string.IsNullOrEmpty(d.saveNote))
             {
                 var sn2 = Txt(ct, "Save", fBody, 13, PMuted, TextAnchor.UpperCenter); sn2.horizontalOverflow = HorizontalWrapMode.Wrap; sn2.text = d.saveNote;
                 float h2 = TextH(sn2, iw); At(sn2.rectTransform, px, y, iw, h2 + 2); y += h2 + 8;
-            }
-            void Primary(string label, string ev)
-            {
-                var b = Box(ct, "Primary", 16, PInk); At(b.rectTransform, px, y, iw, 54); Drop(ct, b.rectTransform, 16, 4, Hex("#050e16")); Tap(b, ev);
-                var t = Txt(b.transform, "T", fDisp, 24, Sun, TextAnchor.MiddleCenter); At(t.rectTransform, 0, 0, iw, 54); t.text = label; y += 54 + 12;
-            }
-            void Ghost(string label, string ev)
-            {
-                var b = Box(ct, "Ghost", 14, Color.clear, 2, PInk); At(b.rectTransform, px, y, iw, 46); Tap(b, ev);
-                var t = Txt(b.transform, "T", fDisp, 19, PInk, TextAnchor.MiddleCenter); At(t.rectTransform, 0, 0, iw, 46); t.text = label; y += 46 + 10;
             }
             if (d.hasSave) { Primary("Continue round", "continue"); Ghost("New round", "new"); }
             else Primary("New round", "new");
@@ -159,6 +201,7 @@ public partial class Hud
             }
             Ghost("Play a hole", "holes");
         }
+        y += 6; Link("Settings", "settings"); Link("Send feedback", "feedback");
         if (!string.IsNullOrEmpty(d.footer)) { var ft = Txt(ct, "Foot", fBody, 12, PMuted, TextAnchor.MiddleCenter); At(ft.rectTransform, px, y + 4, iw, 18); ft.text = d.footer; y += 26; }
         At(ct, 0, 0, cw, y + 18);
         if (keepY > 0) ct.anchoredPosition = new Vector2(0, Mathf.Min(keepY, Mathf.Max(0, y + 18 - ch)));

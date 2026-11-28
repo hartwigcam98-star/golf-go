@@ -164,6 +164,7 @@ public partial class HoleTest : MonoBehaviour
         // the home screen first (home-screen.js), the saved round (or the course's 1st tee) loaded quietly behind it
         var sv = LoadSave(); if (sv != null && CourseStore.Ready(sv.course)) { SetCourse(sv.course); ResumeRound(sv); }   // (a round on a course not downloaded yet: Continue asks for it) else { SetCourse(CourseId); resuming = true; NewRound(); resuming = false; }
         ShowHome();
+        StartCoroutine(SchedFetch()); DailyOwed();   // the daily round: the newest schedule; a finished round that couldn't post yet
         // the look check on GitHub's Mac (unity-test.yml): -ggshots <folder> saves pictures of a few holes, then quits
         var args = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(args, "-ggshots");
         if (ai >= 0 && ai + 1 < args.Length) StartCoroutine(Shots(args[ai + 1]));
@@ -236,6 +237,18 @@ public partial class HoleTest : MonoBehaviour
         { var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply(); System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, "home.png"), t.EncodeToPNG()); Destroy(t); }
         HomeEvent("state:AL"); for (int fr = 0; fr < 4; fr++) yield return null; yield return new WaitForEndOfFrame();
         { var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply(); System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, "home_al.png"), t.EncodeToPNG()); Destroy(t); }
+        // the online sheets (nothing is sent): the Daily tab, yesterday's leaderboard (fetched), a request, feedback
+        System.Collections.IEnumerator Snap(string file, float wait)
+        {
+            yield return new WaitForSecondsRealtime(wait); for (int fr = 0; fr < 3; fr++) yield return null; yield return new WaitForEndOfFrame();
+            var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply(); System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, file), t.EncodeToPNG()); Destroy(t);
+            Debug.Log("GGSHOT " + file);
+        }
+        HomeEvent("map"); HomeEvent("tab:daily"); yield return Snap("home_daily.png", .2f);
+        OpenBoard(DayShift(DailyDay(), -1)); yield return Snap("daily_board.png", 8);
+        hud.HidePaper(); RequestForm(); yield return Snap("request.png", .6f);
+        hud.HidePaper(); FeedbackForm(null, null); yield return Snap("feedback.png", .6f);
+        hud.HidePaper(); HomeEvent("tab:courses");
         Debug.Log("GGSHOT done"); Application.Quit();
     }
 
@@ -608,7 +621,7 @@ public partial class HoleTest : MonoBehaviour
         hud.onImpReset = () => { imp = Vector2.zero; traj = 0; RefreshHud(); };
         hud.onMap = () => { if (st == S.Aim) { mapView = !mapView; if (mapView) fc = null; } };
         hud.onLook = () => { if (fc != null && !(fc.fly != null && fc.fly.dir < 0)) LookEnd(); else LookStart(); };
-        hud.onMenu = Menu; hud.onHome = HomeEvent;
+        hud.onMenu = () => StartCoroutine(ShotThenMenu()); hud.onHome = HomeEvent;
     }
     // the lie the shot is played from (shotLie): the turf, or the cart path where it shows
     string Lie0 => RD.ShotLie(b.x, b.y);
@@ -686,7 +699,7 @@ public partial class HoleTest : MonoBehaviour
         string lie = Lie0;
         if (pick)
         {
-            if (strokes > 0) { var w = GolfGo.Sim.Round.Shift(windA, windMph, () => Random.value); windA = w.a; windMph = w.mph; }   // the wind shifts once per stroke
+            if (strokes > 0) { var w = GolfGo.Sim.Round.Shift(windA, windMph, daily ? DailyShiftRng() : () => Random.value); windA = w.a; windMph = w.mph; }   // the wind shifts once per stroke
             var o = RD.Prepare(b.x, b.y, buried, windA, windMph); aim = (float)o.aim; ci = o.club; stype = o.stype;   // prepareShot (round parity-tested)
             imp = Vector2.zero; traj = 0; pshot = false;   // each shot starts from the centre, normal height, no power shot
         }
@@ -1347,7 +1360,7 @@ public partial class HoleTest : MonoBehaviour
         var T = Tips; string tip = T != null && T.tips != null && hi < T.tips.Length ? T.tips[hi] : "";
         var c = new Hud.Paper
         {
-            eyebrow = (practice ? "Practice · " : "") + (T?.line ?? CourseName), title = "Hole " + (hi + 1),
+            eyebrow = (practice ? "Practice · " : daily ? "Daily round · " : "") + (T?.line ?? CourseName), title = "Hole " + (hi + 1),
             meta = new[] { "Par " + D.par, D.len + " yds", windMph >= .5 ? "Wind " + Mathf.RoundToInt((float)windMph) + " mph" : "Calm" },
             tip = tip, fine = hi == 0 ? T?.fine : null, howto = hi == 0 ? HOWTO : null, buttons = new[] { "!Tee off", "_Menu" }
         };
@@ -1371,6 +1384,7 @@ public partial class HoleTest : MonoBehaviour
     {
         var sv = new Save { seed = roundSeed, hi = holeDone ? hi + 1 : hi, strokes = holeDone ? 0 : strokes, wx = gLook != null ? gLook.wx : 0, scores = (int[])scores.Clone(), pars = (int[])pars.Clone(),
             bx = b.x, by = b.y, px = prev.x, py = prev.y, windA = (float)windA, windMph = (float)windMph, mid = !holeDone && strokes > 0, course = CourseId };
+        if (daily) { SaveDaily(holeDone); return; }   // (the daily round is saved on its own)
         if (practice) return;   // (a practice hole is never the saved round)
         try { PlayerPrefs.SetString("round", JsonUtility.ToJson(sv)); PlayerPrefs.Save(); } catch { }
     }
@@ -1394,7 +1408,7 @@ public partial class HoleTest : MonoBehaviour
     }
     void ResumeRound(Save sv)
     {
-        SetCourse(sv.course); practice = false; CancelInvoke(); hud.HideChoice(); hud.HidePaper(); roundSeed = sv.seed; roundDiff = 0; holesDone = 0;
+        SetCourse(sv.course); practice = false; daily = false; CancelInvoke(); hud.HideChoice(); hud.HidePaper(); roundSeed = sv.seed; roundDiff = 0; holesDone = 0;
         for (int k = 0; k < 18; k++) { scores[k] = sv.scores[k]; pars[k] = sv.pars[k]; if (scores[k] > 0) { roundDiff += scores[k] - pars[k]; holesDone++; } }
         if (gLook != null && gLook.Ok) Try("weather", () => gLook.Weather(Mathf.Clamp(sv.wx, 0, GolfGoLook.WX.Length - 1)));
         resuming = true; LoadHole(sv.hi); resuming = false;
@@ -1414,7 +1428,7 @@ public partial class HoleTest : MonoBehaviour
     // ---------- the round (stage 5): Troy Burne's 18 in order, the web game's Quick play pins and wind ----------
     void NewRound()
     {
-        CancelInvoke(); hud.HideChoice(); hud.HidePaper(); cardUp = false; practice = false; roundSeed = Random.Range(1, 1000000000); roundDiff = 0; holesDone = 0; NewWeather();
+        CancelInvoke(); hud.HideChoice(); hud.HidePaper(); cardUp = false; practice = false; daily = false; roundSeed = Random.Range(1, 1000000000); roundDiff = 0; holesDone = 0; NewWeather();
         for (int k = 0; k < 18; k++) { scores[k] = 0; pars[k] = 0; }
         LoadHole(0);
     }
@@ -1424,7 +1438,7 @@ public partial class HoleTest : MonoBehaviour
         D = HoleData.Load(HolePath(""));
         CO = new GolfGo.Sim.Course(CourseStore.Load<TextAsset>(HolePath("")).text);
         // pinIndex (a Quick play round): one of the hole's three pin spots, from the round's seed
-        if (CO.pins != null && CO.pins.Length == 3) { int k = (int)System.Math.Floor(new GolfGo.Sim.Rng(roundSeed + i * 7919).Next() * 3) % 3; CO.pin = new[] { CO.pins[k][0], CO.pins[k][1] }; }
+        if (CO.pins != null && CO.pins.Length == 3) { int k = (int)System.Math.Floor(new GolfGo.Sim.Rng(daily ? DailyPinSeed(i) : roundSeed + i * 7919).Next() * 3) % 3; CO.pin = new[] { CO.pins[k][0], CO.pins[k][1] }; }
         D.pin = new[] { (float)CO.pin[0], (float)CO.pin[1] };
         SK = new GolfGo.Sim.Strike(TU, CO) { Cm = GolferMods(golferId) };   // the golfer's own game (charMods)
         SH = new GolfGo.Sim.SimHole(CourseStore.Load<TextAsset>(HolePath("_sim")).text); SB = new GolfGo.Sim.Ball(SH, CO, SK); SG = new GolfGo.Sim.Short(SK, SH, CO); PT = new GolfGo.Sim.Putt(SK, SH, CO);
@@ -1440,6 +1454,13 @@ public partial class HoleTest : MonoBehaviour
     {
         if (practice) { PracticeDone(); return; }
         cardUp = true; bool last = hi >= 17; int s0 = scores[hi]; var c = CardBase(); var btn = new List<string>();
+        if (last && daily)
+        {   // the daily round's end: posted to the day's leaderboard
+            DailyFinish(); c.eyebrow = "Daily round · " + DayNice(dailyDayCur); c.title = Total() + " (" + DiffStr(roundDiff) + ")";
+            c.note = "Your official round for today. It’s on the leaderboard: see where you stand."; btn.Add("!Leaderboard"); btn.Add("_Home"); c.buttons = btn.ToArray();
+            hud.ShowPaper(c, k => { cardUp = false; daily = false; if (k == 0) OpenBoard(dailyDayCur); else ShowHome(); });
+            return;
+        }
         if (last)
         {   // the round's end: the total, a personal best on this device (back tees only on the web; Unity plays one set)
             ClearSave(); int tot = Total(); string bk = CourseId == "troy" ? "troyburne-best-18" : "best-18-" + CourseId; int best = PlayerPrefs.GetInt(bk, 0); bool isBest = best == 0 || tot < best; if (isBest) PlayerPrefs.SetInt(bk, tot);
@@ -1472,7 +1493,7 @@ public partial class HoleTest : MonoBehaviour
         if (afterHole) { HoleDone(); return; }
         var c = CardBase(); c.eyebrow = (Tips?.name ?? CourseName) + " · " + (holesDone >= 18 ? "Final" : "Thru " + holesDone); c.title = "Round " + DiffStr(roundDiff);
         c.note = holesDone > 0 ? Total() + " strokes through " + holesDone + (holesDone == 1 ? " hole." : " holes.") : "No holes finished yet.";
-        c.buttons = new[] { "!Back to the hole", "~New round" };
+        c.buttons = daily ? new[] { "!Back to the hole" } : new[] { "!Back to the hole", "~New round" };
         hud.ShowPaper(c, k => { if (k == 1) { ClearSave(); NewRound(); } else if (cardUp && st == S.Holed) HoleDone(); });
     }
     void PickGolfer()
@@ -1484,23 +1505,33 @@ public partial class HoleTest : MonoBehaviour
     {
         if (hud.ChoiceOpen || !(st == S.Aim || st == S.Holed)) return;
         string gName = System.Array.Find(Golfers, g => g[0] == golferId)?[1] ?? golferId;
-        var opts = new List<(string, string, bool)> { ("Resume", "", true),
-            ("Scorecard", practice ? "Practice · no round" : "Thru " + holesDone + " · Round " + DiffStr(roundDiff), false), ("Golfer", "Playing as " + gName, false), ("Bag", BagSummary(), false),
-            ("Settings", "Flight zoom, graphics, grid lines, FPS", false), ("Restart hole", "Hole " + (hi + 1) + " from the tee", false),
-            ("Home", practice ? "Courses and rounds" : "Your round is saved", false) };
-        hud.ShowChoice("Paused", CourseName + " · Hole " + (hi + 1), null, opts, k =>
+        var opts = new List<(string, string, bool)>(); var act = new List<string>();
+        void O(string id, string a, string b, bool best = false) { opts.Add((a, b, best)); act.Add(id); }
+        O("resume", "Resume", "", true);
+        O("card", "Scorecard", practice ? "Practice · no round" : (daily ? "Daily round · " : "") + "Thru " + holesDone + " · Round " + DiffStr(roundDiff));
+        O("golfer", "Golfer", "Playing as " + gName); O("bag", "Bag", BagSummary());
+        O("settings", "Settings", "Flight zoom, graphics, grid lines, FPS");
+        O("feedback", "Send feedback", "A bug, an idea, anything that looks off");
+        if (!daily) O("restart", "Restart hole", "Hole " + (hi + 1) + " from the tee");   // (the daily round is one official attempt)
+        O("home", "Home", practice ? "Courses and rounds" : daily ? "Your daily round is saved" : "Your round is saved");
+        hud.ShowChoice(daily ? "Paused · Daily round" : "Paused", CourseName + " · Hole " + (hi + 1), null, opts, k =>
         {
-            if (k == 0) { if (cardUp && st == S.Holed) HoleDone(); }
-            else if (k == 1) { if (practice) { hud.HideChoice(); Menu(); } else ShowCard(false); }
-            else if (k == 2) PickGolfer(); else if (k == 3) { hud.HideChoice(); BagMenu(); }
-            else if (k == 4) { hud.HideChoice(); Settings(); }
-            else if (k == 5) { if (!practice && scores[hi] > 0) { roundDiff -= scores[hi] - pars[hi]; scores[hi] = 0; holesDone--; } LoadHole(hi); }
-            else if (k == 6) { hud.HideChoice(); if (!practice && st != S.Holed) SaveRound(false); ShowHome(); }
+            switch (act[k])
+            {
+                case "resume": if (cardUp && st == S.Holed) HoleDone(); break;
+                case "card": if (practice) { hud.HideChoice(); Menu(); } else ShowCard(false); break;
+                case "golfer": PickGolfer(); break;
+                case "bag": hud.HideChoice(); BagMenu(); break;
+                case "settings": hud.HideChoice(); Settings(); break;
+                case "feedback": hud.HideChoice(); FeedbackForm(menuShot, () => Menu()); break;
+                case "restart": if (!practice && scores[hi] > 0) { roundDiff -= scores[hi] - pars[hi]; scores[hi] = 0; holesDone--; } LoadHole(hi); break;
+                case "home": hud.HideChoice(); if (!practice && st != S.Holed) SaveRound(false); ShowHome(); break;
+            }
         });
     }
     // the web's pause-menu settings: Flight zoom, Graphics (Enhanced / Web), Grid lines (Standard / Darker: the green's slope grid
     // with a soft dark edge either side of each line, so the yellow and green lines still read on a bright green), Show FPS
-    void Settings()
+    void Settings(bool fromHome = false)
     {
         bool dk = PlayerPrefs.GetInt("grid", 0) == 1, fps = PlayerPrefs.GetInt("fps", 1) == 1;
         var opts = new List<(string, string, bool)> {
@@ -1508,13 +1539,13 @@ public partial class HoleTest : MonoBehaviour
             ("Graphics", GolfGoLook.Enhanced ? "Enhanced · tap for the web's look" : "Web · tap for Enhanced", false),
             ("Grid lines", dk ? "Darker · tap for Standard" : "Standard · tap for Darker", false),
             ("Show FPS", fps ? "On" : "Off", false), ("Back", "", true) };
-        hud.ShowChoice("Paused", "Settings", null, opts, k =>
+        hud.ShowChoice(fromHome ? "Home" : "Paused", "Settings", null, opts, k =>
         {
             if (k == 0) { float z = TRZ; PlayerPrefs.SetFloat("trz", z >= 1.5f ? 1 : z >= 1.3f ? 1.5f : 1.3f); }
             else if (k == 1) { bool e = !GolfGoLook.Enhanced; PlayerPrefs.SetInt("gfx", e ? 1 : 0); ApplyGfx(e); }
             else if (k == 2) PlayerPrefs.SetInt("grid", dk ? 0 : 1);
             else if (k == 3) { PlayerPrefs.SetInt("fps", fps ? 0 : 1); hud.SetFps(""); }
-            hud.HideChoice(); if (k == 4) Menu(); else Settings();
+            hud.HideChoice(); if (k == 4) { if (!fromHome) Menu(); } else Settings(fromHome);
         });
     }
 

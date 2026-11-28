@@ -6,7 +6,7 @@ using UnityEngine;
    (practice: no score kept, the saved round untouched). While it's up the 3D view stops drawing. */
 public partial class HoleTest
 {
-    bool practice, homeUp, newArmed; string homeState; bool homeHoles;
+    bool practice, homeUp, newArmed; string homeState, homeTab = "courses"; bool homeHoles;
     void ShowHome() { homeUp = true; newArmed = false; homeHoles = false; homeState = null; RefreshHome(false); }
     void RefreshHome(bool keep)
     {
@@ -27,6 +27,7 @@ public partial class HoleTest
             d.saveNote = "Your round at " + (sc?.name ?? sv.course) + ": hole " + (sv.hi + 1) + ", stroke " + (sv.mid ? sv.strokes + 1 : 1) + (thru > 0 ? " · " + DiffStr(diff) + " through " + thru : "");
             if (newArmed) d.warn = "Tap New round again to start over at " + (ci?.name ?? CourseId) + ": the saved round ends.";
         }
+        d.tab = homeTab; if (homeTab == "daily") DailyHome(d);
         if (homeHoles) d.holePars = ParsFull();
         else if (homeState != null)
         {
@@ -52,6 +53,12 @@ public partial class HoleTest
             hud.ShowChoice("Golfer", "Who's playing?", null, opts, k => { if (Golfers[k][0] != golferId) LoadGolfer(Golfers[k][0]); PlaceGolfer(); RefreshHome(true); });
             return;
         }
+        if (e.StartsWith("tab:")) { homeTab = e.Substring(4); homeHoles = false; newArmed = false; RefreshHome(false); return; }
+        if (e == "daily") { DailyPlay(); return; }
+        if (e == "board") { OpenBoard(DailyDay()); return; }
+        if (e == "settings") { Settings(true); return; }
+        if (e == "feedback") { FeedbackForm(null, null); return; }
+        if (e == "request") { RequestForm(); return; }
         if (e.StartsWith("state:")) { homeState = e.Substring(6); homeHoles = false; }
         else if (e == "map") homeState = null;
         else if (e.StartsWith("course:"))
@@ -95,7 +102,7 @@ public partial class HoleTest
     // Play a hole (the web's practice mode): one hole of the current course, a fresh seed and weather, no score kept
     void PlayHole(int i)
     {
-        HideHome(); practice = true; roundSeed = Random.Range(1, 1000000000); roundDiff = 0; NewWeather();
+        HideHome(); practice = true; daily = false; roundSeed = Random.Range(1, 1000000000); roundDiff = 0; NewWeather();
         LoadHole(Mathf.Clamp(i, 0, 17));
     }
     void PracticeDone()

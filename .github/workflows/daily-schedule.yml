@@ -1,0 +1,49 @@
+name: Daily round schedule for the app
+# The Unity app's daily round plays the same course as the web each day: unity/Assets/Resources/daily.json is the web's own
+# dailyCourse (src/daily-round.js) for every day from Oct 1 2026 to 500 days ahead, made by opening the web game headless
+# (unity/SimTests/recorder/export_daily.js). Remade when the daily code or the course list changes (a course joining the
+# rotation changes the days from its first day on), and once a month to keep 500 days ahead. The app also fetches this file
+# from main on launch, so it picks up a change without a new build. Committed only when a day's course changed.
+on:
+  push:
+    branches: [main]
+    paths: ['src/daily-round.js', 'src/terrain-height.js', 'unity/SimTests/recorder/export_daily.js', '.github/workflows/daily-schedule.yml']
+  schedule:
+    - cron: '17 9 1 * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: daily-schedule
+  cancel-in-progress: false
+jobs:
+  schedule:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install the headless browser
+        run: cd tools/check && npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Make the schedule
+        run: |
+          cp unity/Assets/Resources/daily.json /tmp/daily-old.json 2>/dev/null || echo '{"days":[]}' > /tmp/daily-old.json
+          PLAYWRIGHT_CORE="$GITHUB_WORKSPACE/tools/check/node_modules/playwright" node unity/SimTests/recorder/export_daily.js "$GITHUB_WORKSPACE" 500
+      - name: Commit if a day changed
+        run: |
+          python3 - <<'PY'
+          import json,sys
+          a=json.load(open('/tmp/daily-old.json'));b=json.load(open('unity/Assets/Resources/daily.json'))
+          same=a.get('days')==b['days'] and a.get('from')==b['from']
+          if same: print('no change'); open('/tmp/same','w').write('1')
+          else:
+            old=a.get('days') or []
+            ch=[i for i in range(min(len(old),len(b['days']))) if old[i]!=b['days'][i]]
+            print('changed days:',len(ch),'first',ch[:5],'length',len(old),'->',len(b['days']))
+          PY
+          if [ -f /tmp/same ]; then git checkout -- unity/Assets/Resources/daily.json; exit 0; fi
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add unity/Assets/Resources/daily.json; git commit -qm "Daily round schedule for the app: remade from the web's dailyCourse"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
