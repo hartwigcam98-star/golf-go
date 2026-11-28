@@ -200,6 +200,7 @@ public partial class Hud
                 float h3 = TextH(w, iw); At(w.rectTransform, px, y - 4, iw, h3 + 2); y += h3 + 8;
             }
             Ghost("Play a hole", "holes");
+            Ghost("Course records", "records");
         }
         y += 6; Link("Settings", "settings"); Link("Send feedback", "feedback");
         if (!string.IsNullOrEmpty(d.footer)) { var ft = Txt(ct, "Foot", fBody, 12, PMuted, TextAnchor.MiddleCenter); At(ft.rectTransform, px, y + 4, iw, 18); ft.text = d.footer; y += 26; }

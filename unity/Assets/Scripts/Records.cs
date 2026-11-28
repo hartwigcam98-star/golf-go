@@ -1,0 +1,137 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+/* Course records (daily-round.js recOffer / recPost / recFetch / openRecords, v85): a finished 18-hole Quick play round can be posted
+   to that course's all-time board (course_scores); daily rounds played on the course count too (daily_scores, v2026-10-08). The
+   board shows each golfer once with their best round (fewest strokes, earliest first), the top 100; tap one for their card.
+   Home: Course records (the course picked); the round's last card: Post to <course> records, then See <course> records. */
+public partial class HoleTest
+{
+    class RecPend { public string cid; public int strokes, toPar; public int[] holes; public bool done; }
+    RecPend recPend;
+    // recCanPost: a Quick play round with all 18 played (not practice, not the daily)
+    void RecOffer(int tot)
+    {
+        if (practice || daily) { recPend = null; return; }
+        for (int k = 0; k < 18; k++) if (scores[k] <= 0) { recPend = null; return; }
+        if (recPend != null && recPend.cid == CourseId && recPend.strokes == tot && System.Linq.Enumerable.SequenceEqual(recPend.holes, scores)) return;   // (the same round's card again, after a replay)
+        recPend = new RecPend { cid = CourseId, strokes = tot, toPar = roundDiff, holes = (int[])scores.Clone() };
+    }
+    void RecPost()
+    {
+        var P = recPend; if (P == null) return;
+        if (P.done) { OpenRecords(P.cid, true); return; }
+        if (Online.Name == "") { RecName(); return; }
+        hud.Toast("POSTING…", CourseName + " records", Hud.Cream);
+        var body = new Online.Obj().S("course", P.cid).S("player_id", Online.Pid).S("name", Online.Name).N("strokes", P.strokes).N("to_par", P.toPar).Ints("holes", P.holes).ToString();
+        StartCoroutine(Online.Rest("POST", "course_scores", body, (code, t) =>
+        {
+            if (code >= 200 && code < 300) { P.done = true; hud.Toast("POSTED", "as " + Online.Name, Hud.Mint); OpenRecords(P.cid, true); return; }
+            if (code != 0) Debug.Log("[records] post " + code + " " + t);
+            string why = code == 404 ? "Course records aren’t switched on yet." : "Couldn’t post your score. Check your connection and try again.";
+            hud.ShowPaper(new Hud.Paper { eyebrow = "Course records", title = "Not posted", note = why, buttons = new[] { "!Try again", "_Back" } }, k => { if (k == 0) RecPost(); else HoleDone(); });
+        }));
+    }
+    // the name for the board (the card's #cardName when there's no name yet)
+    void RecName()
+    {
+        var f = new Hud.Form
+        {
+            eyebrow = "Course records", title = CourseName, note = "Pick the name for the records. It’s the same name as on the daily leaderboard.",
+            fields = { new Hud.Field { label = "Your name", placeholder = "Your name", value = Online.Name, max = 16 } }, buttons = new[] { "!Post my round", "_Back" }
+        };
+        hud.ShowForm(f, (k, v) =>
+        {
+            if (k == 1) { hud.HidePaper(); HoleDone(); return; }
+            var n = Online.Clean(v.Value(0), 16); if (n == "") { v.Status("Add a name first.", -1); return; }
+            Online.Name = n; hud.HidePaper(); RecPost();
+        });
+    }
+
+    // ---- the board ----
+    class RecRow { public string name, pid, day, at; public int strokes, toPar; public int[] holes; }
+    string recCid; List<RecRow> recRows; int recAll, recTok; bool recErr, recFromCard;
+    void OpenRecords(string cid, bool fromCard = false)
+    {
+        recCid = CourseOf(cid) != null ? cid : CourseId; recRows = null; recErr = false; recFromCard = fromCard;
+        ShowRecords(); StartCoroutine(RecFetch(recCid, ++recTok));
+    }
+    static List<RecRow> RecParse(string t, bool fromDaily)
+    {
+        var L = new List<RecRow>();
+        foreach (var o in (List<object>)GolfGo.Sim.MiniJson.Parse(t))
+        {
+            var j = (Dictionary<string, object>)o; string Str(string k) => j.TryGetValue(k, out var v) && v != null ? v.ToString() : null;
+            var r = new RecRow { name = Str("name") ?? "Golfer", pid = Str("player_id") ?? "", day = fromDaily ? Str("day") : null, at = Str("created_at") ?? "" };
+            r.strokes = j.TryGetValue("strokes", out var s) && s != null ? Convert.ToInt32(s) : 0; r.toPar = j.TryGetValue("to_par", out var tp) && tp != null ? Convert.ToInt32(tp) : 0;
+            if (j.TryGetValue("holes", out var h) && h is List<object> hl) { r.holes = new int[18]; for (int i = 0; i < 18 && i < hl.Count; i++) r.holes[i] = hl[i] == null ? 0 : Convert.ToInt32(hl[i]); if (fromDaily && hl.Count < 18) r.holes = null; }
+            if (fromDaily && (r.strokes <= 0 || r.holes == null)) continue;   // (a daily round counts when it's a full 18)
+            L.Add(r);
+        }
+        return L;
+    }
+    IEnumerator RecFetch(string cid, int tok)
+    {
+        List<RecRow> all = null; long code = 0; string q = Uri.EscapeDataString(cid);
+        yield return Online.Rest("GET", "course_scores?select=id,name,player_id,strokes,to_par,holes,created_at&course=eq." + q + "&order=strokes.asc,created_at.asc&limit=2000", null, (c, t) =>
+        { code = c; if (c == 200) try { all = RecParse(t, false); } catch (Exception e) { Debug.Log("[records] parse " + e.Message); } });
+        if (all != null)
+            yield return Online.Rest("GET", "daily_scores?select=name,player_id,strokes,to_par,holes,day,created_at&course=eq." + q + "&order=strokes.asc,created_at.asc&limit=2000", null, (c, t) =>
+            { if (c == 200) try { all.AddRange(RecParse(t, true)); } catch { } });
+        if (tok != recTok || !hud.ChoiceOpen) yield break;
+        if (all == null) { recErr = true; recRows = new List<RecRow>(); recCode = code; ShowRecords(); yield break; }
+        all.Sort((a, b) => a.strokes != b.strokes ? a.strokes.CompareTo(b.strokes) : string.CompareOrdinal(a.at, b.at));
+        var seen = new HashSet<string>(); recRows = new List<RecRow>(); recAll = all.Count;
+        foreach (var r in all) { var k = PKey(new Row { name = r.name, pid = r.pid }); if (seen.Add(k)) recRows.Add(r); }
+        ShowRecords();
+    }
+    long recCode;
+    void ShowRecords()
+    {
+        var ci = CourseOf(recCid); int par = 0;
+        try { var ta = Resources.Load<TextAsset>(recCid + "/tips"); var T = ta ? JsonUtility.FromJson<TipsData>(ta.text) : null; if (T?.par != null) foreach (var p in T.par) par += p; } catch { }
+        var bd = new Hud.Board { eyebrow = "Course records" + (par > 0 ? " · par " + par : ""), title = ci?.name ?? recCid, date = ci?.town ?? "", nav = false };
+        int myRank = 0, mineAt = -1;
+        if (recRows == null) bd.empty = "Loading…";
+        else if (recErr) bd.empty = recCode == 404 ? "Course records aren’t switched on yet." : "Couldn’t load the records. Check your connection.";
+        else
+        {
+            int rank = 0, prevS = int.MinValue;
+            for (int i = 0; i < recRows.Count; i++)
+            {
+                var r = recRows[i]; bool me = PMine(new Row { name = r.name, pid = r.pid }); if (me && mineAt < 0) mineAt = i;
+                if (i >= 100) continue;
+                if (r.strokes != prevS) { rank = i + 1; prevS = r.strokes; }
+                if (me && myRank == 0) myRank = rank;
+                bd.rows.Add((rank.ToString(), r.name + (r.day != null ? "  · Daily " + DayNice(r.day) : ""), DiffStr(r.toPar), r.strokes.ToString(), me, r.holes != null));
+            }
+            bd.empty = "No rounds yet. Finish a Quick play round here and post it, or play this course when it comes up as the daily round.";
+            int n = recRows.Count;
+            if (n > 0)
+            {
+                string st = n + (n == 1 ? " golfer" : " golfers") + " · best round each";
+                if (myRank > 0) { int ties = 0; foreach (var r in recRows) if (r.strokes == recRows[myRank - 1].strokes) ties++; st += " · you’re " + (ties > 1 ? "tied " : "") + Ordinal(myRank); }
+                else if (mineAt >= 0) st += " · you’re outside the top 100";
+                bd.status = "Tap a golfer for their card · " + st;
+            }
+        }
+        bd.buttons = new[] { "_Back" };
+        hud.ShowBoard(bd, e =>
+        {
+            SFX?.Tick();
+            if (e.StartsWith("row:")) { int i = int.Parse(e.Substring(4)); if (recRows != null && i < recRows.Count) RecCard(recRows[i]); return; }
+            if (e.StartsWith("btn:")) { hud.HidePaper(); recTok++; if (homeUp) RefreshHome(true); else if (recFromCard) HoleDone(); else ShowHome(); }
+        });
+    }
+    void RecCard(RecRow r)
+    {
+        int[] par = new int[18]; int tp = 0;
+        try { var ta = Resources.Load<TextAsset>(recCid + "/tips"); var T = ta ? JsonUtility.FromJson<TipsData>(ta.text) : null; if (T?.par != null) for (int k = 0; k < 18 && k < T.par.Length; k++) { par[k] = T.par[k]; tp += par[k]; } } catch { }
+        string when = r.day != null ? " · daily round " + DayNice(r.day) : r.at.Length >= 10 ? " · " + DayNice(r.at.Substring(0, 10)) : "";
+        var c = new Hud.Paper { eyebrow = (CourseOf(recCid)?.name ?? recCid) + " · course records", title = r.name, pars = par, scores = r.holes, totalPar = tp,
+            note = r.strokes + " strokes · " + DiffStr(r.toPar) + when, legend = "Circle birdie · double circle eagle or better · square bogey · double square double or worse", buttons = new[] { "!Back to the records" } };
+        hud.ShowPaper(c, k => ShowRecords());
+    }
+}

@@ -1426,6 +1426,7 @@ public partial class HoleTest : MonoBehaviour
     static string Cap1(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1).ToLowerInvariant();
 
     // ---------- the round (stage 5): Troy Burne's 18 in order, the web game's Quick play pins and wind ----------
+    string endKey, endNote;
     void NewRound()
     {
         CancelInvoke(); hud.HideChoice(); hud.HidePaper(); cardUp = false; practice = false; daily = false; roundSeed = Random.Range(1, 1000000000); roundDiff = 0; holesDone = 0; NewWeather();
@@ -1463,9 +1464,14 @@ public partial class HoleTest : MonoBehaviour
         }
         if (last)
         {   // the round's end: the total, a personal best on this device (back tees only on the web; Unity plays one set)
-            ClearSave(); int tot = Total(); string bk = CourseId == "troy" ? "troyburne-best-18" : "best-18-" + CourseId; int best = PlayerPrefs.GetInt(bk, 0); bool isBest = best == 0 || tot < best; if (isBest) PlayerPrefs.SetInt(bk, tot);
-            c.eyebrow = "Round complete"; c.title = tot + " (" + DiffStr(roundDiff) + ")";
-            c.note = isBest ? (best > 0 ? "New personal best — beat your old " + best + "." : "First round in the books. Go again and beat it.") : "Personal best on this device: " + best + ".";
+            ClearSave(); int tot = Total(); string ek = CourseId + "|" + roundSeed;
+            if (endKey != ek)
+            {   // (once per round: the card comes back after a replay or the records)
+                string bk = CourseId == "troy" ? "troyburne-best-18" : "best-18-" + CourseId; int best = PlayerPrefs.GetInt(bk, 0); bool isBest = best == 0 || tot < best; if (isBest) PlayerPrefs.SetInt(bk, tot);
+                endNote = isBest ? (best > 0 ? "New personal best — beat your old " + best + "." : "First round in the books. Go again and beat it.") : "Personal best on this device: " + best + "."; endKey = ek;
+            }
+            c.eyebrow = "Round complete"; c.title = tot + " (" + DiffStr(roundDiff) + ")"; c.note = endNote;
+            RecOffer(tot); if (recPend != null) btn.Add(recPend.done ? "~See " + CourseName + " records" : "~Post to " + CourseName + " records");   // recCanPost: a full Quick play round
         }
         else
         {
@@ -1478,6 +1484,7 @@ public partial class HoleTest : MonoBehaviour
         {
             var a = btn[k].Substring(1);
             if (a.EndsWith("Watch replay")) { StartReplay(HoleDone); return; }
+            if (a.EndsWith(" records")) { RecPost(); return; }
             cardUp = false;
             if (a == "Menu") { cardUp = true; Menu(); return; }
             if (last) NewRound(); else LoadHole(hi + 1);

@@ -127,7 +127,7 @@ public partial class Hud
     public class Board
     {
         public string eyebrow, title, date, status, empty;
-        public bool prevOn, nextOn;
+        public bool prevOn, nextOn, nav = true;   // nav: the ‹ › day row (off: the date line alone)
         public List<(string rank, string name, string toPar, string strokes, bool me, bool tap)> rows = new List<(string, string, string, string, bool, bool)>();
         public string[] buttons;
     }
@@ -150,7 +150,7 @@ public partial class Hud
                 var t = Txt(b.transform, "T", fBody, 24, on ? PInk : A(PInk, .25f), TextAnchor.MiddleCenter); At(t.rectTransform, 0, -2, 44, 36); t.text = s;
                 if (on) Press(b, () => ev?.Invoke(e));
             }
-            Nav("‹", px, d.prevOn, "prev"); Nav("›", px + iw - 44, d.nextOn, "next");
+            if (d.nav) { Nav("‹", px, d.prevOn, "prev"); Nav("›", px + iw - 44, d.nextOn, "next"); }
             var dt = Txt(ct, "Date", fBold, 16, PInk, TextAnchor.MiddleCenter); At(dt.rectTransform, px + 50, y, iw - 100, 36); dt.text = d.date ?? "";
             y += 36 + 10;
         }
