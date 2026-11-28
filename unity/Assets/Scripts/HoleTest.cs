@@ -246,6 +246,7 @@ public partial class HoleTest : MonoBehaviour
         }
         HomeEvent("map"); HomeEvent("tab:daily"); yield return Snap("home_daily.png", .2f);
         OpenBoard(DayShift(DailyDay(), -1)); yield return Snap("daily_board.png", 8);
+        hud.HidePaper(); OpenRecords("troy"); yield return Snap("records.png", 8);
         hud.HidePaper(); RequestForm(); yield return Snap("request.png", .6f);
         hud.HidePaper(); FeedbackForm(null, null); yield return Snap("feedback.png", .6f);
         hud.HidePaper(); HomeEvent("tab:courses");
