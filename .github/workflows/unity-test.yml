@@ -92,7 +92,8 @@ jobs:
           BV=1; MAXNEW=12; n=0
           have=$(gh release view courses -R "$GITHUB_REPOSITORY" --json assets -q '.assets[]|.name+" "+(.size|tostring)' 2>/dev/null || true)
           mkdir -p "$RUNNER_TEMP/courses-out"; : > unity/course_build.txt; : > unity/course_prebuilt.txt
-          for d in unity/Assets/Courses/*/; do id=$(basename "$d"); key=$(echo "$BV $(git rev-parse HEAD:unity/Assets/Courses/$id)" | shasum | cut -c1-16); f="$id-$key.bundle"
+          # (in the home screen's order: the courses added first go up first)
+          for id in $(python3 -c "import json;print(' '.join(c['id'] for c in json.load(open('unity/Assets/Resources/courses.json'))['courses']))"); do d="unity/Assets/Courses/$id/"; [ -d "$d" ] || continue; key=$(echo "$BV $(git rev-parse HEAD:unity/Assets/Courses/$id)" | shasum | cut -c1-16); f="$id-$key.bundle"
             sz=$(echo "$have" | awk -v f="$f" '$1==f{print $2}')
             if [ -n "$sz" ]; then echo "$id $f $sz" >> unity/course_prebuilt.txt; mv "$d" "$RUNNER_TEMP/courses-out/"
             elif [ $n -lt $MAXNEW ]; then echo "$id $f" >> unity/course_build.txt; n=$((n+1))
