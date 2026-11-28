@@ -10,4 +10,4 @@ const fs=require('fs'),path=require('path'),boot=require('./boot.js');
     return JSON.stringify({from,days});})()`));
   out.made=new Date().toISOString().slice(0,10);
   const f=path.join(SITE,'unity/Assets/Resources/daily.json');fs.writeFileSync(f,JSON.stringify(out));
-  console.log(out.days.length,'days from',out.from,'· today (UTC)',out.days[Math.round(Date.now()/864e5)-Math.round(Date.parse(out.from)/864e5)]);await g.close();})();
+  console.log(out.days.length,'days from',out.from,'· today (UTC)',out.days[Math.floor(Date.now()/864e5)-Math.round(Date.parse(out.from)/864e5)]);await g.close();})();
