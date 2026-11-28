@@ -1,0 +1,60 @@
+name: TestFlight internal tester
+# Adds someone as an internal tester (no Apple review: they get every build straight away). Internal testers have to be members
+# of the App Store Connect team, so this runs in two steps:
+#   1. not on the team yet: invite them (role Marketing, this app only; Apple emails the invitation)
+#   2. once they've accepted: run it again: they join the internal group "Team" (every build), and TestFlight emails them
+on:
+  workflow_dispatch:
+    inputs:
+      email: { description: "Their email", required: true }
+      first: { description: "First name", required: true }
+      last: { description: "Last name", required: true }
+jobs:
+  tester:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tester
+        env:
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          EMAIL: ${{ github.event.inputs.email }}
+          FIRST: ${{ github.event.inputs.first }}
+          LAST: ${{ github.event.inputs.last }}
+        run: |
+          python3 -m pip install -q pyjwt cryptography
+          python3 - <<'PY'
+          import os, time, json, urllib.request, urllib.error, urllib.parse, jwt
+          tok = jwt.encode({'iss': os.environ['ISS'].strip(), 'iat': int(time.time()), 'exp': int(time.time()) + 1100, 'aud': 'appstoreconnect-v1'}, os.environ['P8'], algorithm='ES256', headers={'kid': os.environ['KID'].strip(), 'typ': 'JWT'})
+          def call(method, u, body=None):
+              r = urllib.request.Request('https://api.appstoreconnect.apple.com' + u, method=method, data=json.dumps(body).encode() if body is not None else None, headers={'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json'})
+              try:
+                  with urllib.request.urlopen(r) as f: t = f.read(); return f.status, (json.loads(t) if t else {})
+              except urllib.error.HTTPError as e: t = e.read(); return e.code, (json.loads(t) if t else {})
+          def errs(j): return [x.get('title', '') + ': ' + x.get('detail', '') for x in j.get('errors', [])]
+          email, first, last = os.environ['EMAIL'].strip().lower(), os.environ['FIRST'].strip(), os.environ['LAST'].strip()
+          q = urllib.parse.quote(email)
+          st, j = call('GET', '/v1/apps?filter[bundleId]=Golfgo'); app = j['data'][0]['id']
+          st, j = call('GET', f'/v1/users?filter[username]={q}')
+          user = (j.get('data') or [None])[0]
+          if not user:
+              st, j = call('GET', f'/v1/userInvitations?filter[email]={q}')
+              if j.get('data'): print('INVITED ALREADY: waiting for', first, 'to accept the email from App Store Connect, then run this again'); raise SystemExit(0)
+              st, j = call('POST', '/v1/userInvitations', {'data': {'type': 'userInvitations', 'attributes': {'email': email, 'firstName': first, 'lastName': last, 'roles': ['MARKETING'], 'allAppsVisible': False, 'provisioningAllowed': False},
+                                                                     'relationships': {'visibleApps': {'data': [{'type': 'apps', 'id': app}]}}}})
+              print('INVITATION SENT:', st, errs(j), '· once', first, 'accepts the email, run this again to add them to TestFlight'); raise SystemExit(0)
+          print('on the team:', user['attributes'].get('roles'))
+          st, j = call('GET', f'/v1/apps/{app}/betaGroups?limit=50')
+          g = next((x for x in j.get('data', []) if x['attributes'].get('isInternalGroup')), None)
+          if not g:
+              st, j = call('POST', '/v1/betaGroups', {'data': {'type': 'betaGroups', 'attributes': {'name': 'Team', 'isInternalGroup': True, 'hasAccessToAllBuilds': True}, 'relationships': {'app': {'data': {'type': 'apps', 'id': app}}}}})
+              print('internal group created:', st, errs(j)); g = j.get('data')
+          print('internal group:', g['attributes']['name'])
+          st, j = call('GET', f'/v1/betaTesters?filter[email]={q}&filter[apps]={app}')
+          t = (j.get('data') or [None])[0]
+          if t:
+              st, j = call('POST', f"/v1/betaGroups/{g['id']}/relationships/betaTesters", {'data': [{'type': 'betaTesters', 'id': t['id']}]})
+          else:
+              st, j = call('POST', '/v1/betaTesters', {'data': {'type': 'betaTesters', 'attributes': {'email': email, 'firstName': first, 'lastName': last}, 'relationships': {'betaGroups': {'data': [{'type': 'betaGroups', 'id': g['id']}]}}}})
+          print('ADDED TO TESTFLIGHT:', st, errs(j))
+          PY
