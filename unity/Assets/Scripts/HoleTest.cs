@@ -138,7 +138,7 @@ public partial class HoleTest : MonoBehaviour
     static void OnLog(string msg, string stack, LogType t)
     {
         if (t != LogType.Error && t != LogType.Exception && t != LogType.Assert) return;
-        string line = msg + (string.IsNullOrEmpty(stack) ? "" : " @ " + stack.Split('\n')[0]);
+        string line = msg + (string.IsNullOrEmpty(stack) ? "" : " @ " + string.Join(" < ", System.Linq.Enumerable.Take(System.Linq.Enumerable.Where(stack.Split('\n'), l => l.Trim().Length > 0), 3)));   // (three frames: where, and from where)
         if (errs.Count < 6 && !errs.Contains(line)) errs.Add(line);
     }
     GUIStyle errStyle;
@@ -369,15 +369,17 @@ public partial class HoleTest : MonoBehaviour
         float ph = D.H(D.pin[0], D.pin[1]); flag = new GameObject("Flag").transform; flag.SetParent(holeRoot); flag.position = HoleData.U(D.pin[0], D.pin[1], ph);
         Make(flag, cyl, M("White"), flag.position + Vector3.up * 1.2f, new Vector3(.03f, 1.2f, .03f));
         // the flag (r3FlagMesh): a 12 x 4 cloth in the course's colours and emblem (troy/flag.png, r3FlagCanvas), rippled every frame
-        if (flagMesh == null)
-        {
-            flagMesh = new Mesh { name = "Flag cloth" }; flagMesh.MarkDynamic(); var fv = new Vector3[FLAG_N * 2]; var fuv = new Vector2[FLAG_N * 2]; var ft = new List<int>();
+        {   // (a new cloth with each hole, kept with the hole's things; the material once per course: SetCourse clears it)
+            flagMesh = new Mesh { name = "Flag cloth" }; holeAssets.Add(flagMesh); flagMesh.MarkDynamic(); var fv = new Vector3[FLAG_N * 2]; var fuv = new Vector2[FLAG_N * 2]; var ft = new List<int>();
             for (int j = 0; j <= 4; j++) for (int i = 0; i <= 12; i++) { int k = j * 13 + i; fuv[k] = fuv[k + FLAG_N] = new Vector2(i / 12f, j / 4f); }
             for (int j = 0; j < 4; j++) for (int i = 0; i < 12; i++)
             {   // both faces (the web's DoubleSide): the back is its own copy, wound the other way, so its normals face out too
                 int a = j * 13 + i, c = a + 13; ft.AddRange(new[] { a, c, a + 1, a + 1, c, c + 1 }); int A = a + FLAG_N, Cc = c + FLAG_N; ft.AddRange(new[] { A, A + 1, Cc, A + 1, Cc + 1, Cc });
             }
             flagMesh.vertices = fv; flagMesh.uv = fuv; flagMesh.SetTriangles(ft, 0);
+        }
+        if (flagMat == null)
+        {
             var ftex = CourseStore.Load<Texture2D>(CourseId + "/flag"); flagMat = new Material(Shader.Find("Standard")); flagMat.SetFloat("_Glossiness", .15f);
             if (ftex) flagMat.mainTexture = ftex; else flagMat.color = new Color(.12f, .31f, .24f);
         }
@@ -1013,6 +1015,7 @@ public partial class HoleTest : MonoBehaviour
     // the flagstick grows when far off so it's always at least 30 px tall (ps), and the pin's yardage sits above it (drawPinLabel)
     void PinAndFlag()
     {
+        if (!flag || D == null) return;
         var pw = HoleData.U(D.pin[0], D.pin[1], D.H(D.pin[0], D.pin[1])); var pc = cam.WorldToScreenPoint(pw);
         float ps = pc.z >= .3f ? Mathf.Max(1, 30 / (2.6f * (VfPx / pc.z / hud.K))) : 1;
         if (flag.childCount >= 2)
@@ -1025,7 +1028,7 @@ public partial class HoleTest : MonoBehaviour
     }
     // r3FlagPose: the flag hangs from the top of the stick, turned downwind (swaying when it's calm), rippling faster in more wind,
     // drooping when there's none; 0.64 x 0.4 yd, scaled up with distance like the stick
-    const int FLAG_N = 65; static Mesh flagMesh; static Material flagMat; readonly Vector3[] flagV = new Vector3[FLAG_N * 2];
+    const int FLAG_N = 65; Mesh flagMesh; static Material flagMat; readonly Vector3[] flagV = new Vector3[FLAG_N * 2];
     void FlagPose(float top, float ps)
     {
         float T = Time.time, mph = (float)windMph * (1 + .22f * Mathf.Sin(T * .41f) * Mathf.Sin(T * 1.7f + .6f)), calm = Mathf.Clamp01(1 - mph / 4);
@@ -1039,7 +1042,7 @@ public partial class HoleTest : MonoBehaviour
             var p = fx * (u * (1 - .08f * calm) * sx) + Vector3.up * (y0 + (v - droop * u * u) * sy) + fz * (amp * Mathf.Sin(u * 7.5f - T * fq + v * 1.4f) * Mathf.Pow(u, .8f) * sx);
             flagV[k] = flagV[k + FLAG_N] = p;
         }
-        flagMesh.vertices = flagV; flagMesh.RecalculateNormals(); flagMesh.RecalculateBounds();
+        if (!flagMesh) return; flagMesh.vertices = flagV; flagMesh.RecalculateNormals(); flagMesh.RecalculateBounds();
         if (flag.childCount >= 2) { flag.GetChild(1).localPosition = Vector3.zero; flag.GetChild(1).localScale = Vector3.one; flag.GetChild(1).localRotation = Quaternion.identity; }
     }
     void LookRet(bool on)
