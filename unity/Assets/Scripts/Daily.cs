@@ -103,7 +103,7 @@ public partial class HoleTest
     {
         string day = DailyDay(), cid = DailyCourse(day); var me = DailyToday(); var ci = cid != null ? CourseOf(cid) : null;
         d.dailyName = ci?.name ?? (cid == null ? "No course today" : CourseTitle(cid)); d.dailyHero = cid != null ? Resources.Load<Texture2D>(cid + "/hero") : null;
-        d.dailyBtn = me != null && me.done ? "Today’s leaderboard" : me != null && (me.hi > 0 || me.mid) ? "Continue today’s round" : "Play today’s round";
+        d.dailyBtn = cid != null && (ci == null || (!CourseStore.Ready(cid) && !CourseStore.Known(cid))) ? "Today’s course: not in the app yet" : me != null && me.done ? "Today’s leaderboard" : me != null && (me.hi > 0 || me.mid) ? "Continue today’s round" : "Play today’s round";
         d.dailySub = DayNice(day) + " · " + (me != null && me.done ? "You shot " + me.total + " (" + DiffStr(me.toPar) + ")" : me != null && (me.hi > 0 || me.mid) ? "In progress · hole " + (me.hi + 1) : "Same course for everyone today");
         if (cid != null && ci == null) d.dailyNote = "Today’s course isn’t in the app yet: play it on the web version today.";
         else if (ci != null && !CourseStore.Ready(cid)) d.dailyNote = CourseStore.Known(cid) ? "First time on this course: a " + CourseStore.MB(CourseStore.Size(cid)) + " download." : "Today’s course comes in a later build.";
@@ -121,6 +121,12 @@ public partial class HoleTest
         if (CourseOf(cid) == null)
         {
             hud.ShowPaper(new Hud.Paper { eyebrow = "Daily round · " + DayNice(day), title = CourseTitle(cid), note = "Today’s daily is on a course that isn’t in the app yet. Play it on the web version today; the leaderboard is the same.", buttons = new[] { "~Leaderboard", "_Back" } },
+                k => { if (k == 0) OpenBoard(day); else if (homeUp) RefreshHome(true); });
+            return;
+        }
+        if (!CourseStore.Ready(cid) && !CourseStore.Known(cid))
+        {   // (its download isn't up yet: say so on a card, not a toast that's easy to miss)
+            hud.ShowPaper(new Hud.Paper { eyebrow = "Daily round · " + DayNice(day), title = CourseOf(cid).name, note = "Today’s course isn’t downloadable in the app yet: it comes with the next build. Play today’s daily on the web version; the leaderboard is the same.", buttons = new[] { "~Leaderboard", "_Back" } },
                 k => { if (k == 0) OpenBoard(day); else if (homeUp) RefreshHome(true); });
             return;
         }
