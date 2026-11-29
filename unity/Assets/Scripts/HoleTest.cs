@@ -758,7 +758,7 @@ public partial class HoleTest : MonoBehaviour
     bool pendRes; Pend pendCur;
     bool PendResume(Pend P)
     {
-        if (P == null || !P.on || st != S.Aim || strokes != P.s || (b - new Vector2(P.bx, P.by)).magnitude > .1f || P.c < 0 || P.c >= Clubs.Length) return false;
+        if (P == null || !P.on || st != S.Aim || strokes != P.s || (b - new Vector2(P.bx, P.by)).magnitude > .1f || P.c < 0 || P.c >= Clubs.Count) return false;
         pendCur = P; PendSet(); SaveRound(false, P);   // (loading the hole saved it without the swing: put it back)
         pendRes = true; hud.SetSwing("SWING", 0, false); hud.Toast("FINISHING YOUR SHOT", "Closing the game mid-shot doesn’t give you a mulligan", Hud.Cream);
         Invoke(nameof(PendFire), 1.2f); return true;
