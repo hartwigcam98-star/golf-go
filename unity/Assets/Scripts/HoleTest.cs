@@ -850,7 +850,7 @@ public partial class HoleTest : MonoBehaviour
         float dt = Mathf.Min(Time.unscaledDeltaTime, .05f);
         Fps(Time.unscaledDeltaTime);
         if (CourseStore.Busy != null && hud.LoadOpen) { long sz = CourseStore.Size(CourseStore.Busy); hud.SetLoad(CourseStore.Progress, CourseStore.MB((long)(sz * CourseStore.Progress)) + " of " + CourseStore.MB(sz)); }
-        if (hud.ImpOpen && (st != S.Aim || C.putter || fc != null)) hud.ShowImp(false);
+        if (hud.ImpOpen && (st != S.Aim || C.putter)) hud.ShowImp(false);   // (open while scouting too, as on the web: draw, fade and height can be set from the look camera)
         if (st == S.Aim && !hud.ChoiceOpen) { HandleTouches(); ShortFlag(); DrawAim(); } else hud.AimHide();
         LookStep(dt);
         bool aimingHud = st == S.Aim && !hud.ChoiceOpen, lkH = fc != null && aimingHud;
@@ -1010,6 +1010,7 @@ public partial class HoleTest : MonoBehaviour
     bool LookStart()
     {
         if (st != S.Aim || hud.ChoiceOpen) return false; mapView = false;
+        if (fc == null) hud.ShowImp(false);   // (lookStart closes the strike point once; it can be opened again while looking)
         if (fc == null)
         {
             var q = landPt ?? b; var L = ScoutLevels();
