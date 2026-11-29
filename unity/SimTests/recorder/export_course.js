@@ -6,7 +6,7 @@
      hNN_sim.json    what GolfGo.Sim needs (as record_land.js): the lie grid with dirt under the trees, trees with crown profiles,
                      cart paths, the course's surface tables, sand, heights beyond the grid
      hNN_ground.jpg  the course map texture (buildTerrain's canvas)
-     hNN_light.png   the Blender-baked light (b10/light/<course>/hNN.webp) as Unity's x2 detail grey: .5(.4+.6(.1+.9R))(.75+.25G)
+     hNN_light.jpg   the Blender-baked light (b10/light/<course>/hNN.webp) as it is: red the sun, green the sky (GolfGoBake.cginc applies them as the web does)
    Pins: the round's pin with pinSeed 424242 (the same as the parity cases).                                                   */
 const fs = require('fs'), path = require('path'), boot = require('./boot.js');
 const SITE = process.argv[2], OUT = process.argv[3], CID = process.argv[4] || 'troy';
@@ -38,12 +38,12 @@ const SITE = process.argv[2], OUT = process.argv[3], CID = process.argv[4] || 't
     // the ground texture: the web game's own canvas
     const jpg = await g.ev(`(()=>{const c=buildTerrain(G.hole);return c.toDataURL('image/jpeg',.9);})()`);
     fs.writeFileSync(path.join(OUT, 'h' + nn + '_ground.jpg'), Buffer.from(jpg.split(',')[1], 'base64'));
-    // the baked light, converted for Unity's x2 detail map
+    // the baked light, pixel for pixel (until Nov 28 this wrote the old grey detail map, which the shaders read as half light: every course but Troy Burne was too dark)
     const lt = await g.ev(`new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
-        const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let k=0;k<a.length;k+=4){const R=a[k]/255,Gn=a[k+1]/255,v=.5*(.4+.6*(.1+.9*R))*(.75+.25*Gn),q=Math.round(v*255);a[k]=a[k+1]=a[k+2]=q;a[k+3]=255;}
-        x.putImageData(d,0,0);res(JSON.stringify({png:c.toDataURL('image/png'),w:c.width,h:c.height}));};im.onerror=()=>res(JSON.stringify({err:1}));im.src='b10/light/${CID}/h${nn}.webp';})`);
+        const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let k=0;k<a.length;k+=4){a[k+3]=255;}
+        x.putImageData(d,0,0);res(JSON.stringify({png:c.toDataURL('image/jpeg',.92),w:c.width,h:c.height}));};im.onerror=()=>res(JSON.stringify({err:1}));im.src='b10/light/${CID}/h${nn}.webp';})`);
     const L = JSON.parse(lt);
-    if (!L.err) fs.writeFileSync(path.join(OUT, 'h' + nn + '_light.png'), Buffer.from(L.png.split(',')[1], 'base64'));
+    if (!L.err) fs.writeFileSync(path.join(OUT, 'h' + nn + '_light.jpg'), Buffer.from(L.png.split(',')[1], 'base64'));
     console.log('hole', i + 1, 'par', JSON.parse(hole).par, 'light', L.err ? 'none' : L.w + 'x' + L.h);
   }
   // the light maps' rects (they can differ from the ground texture's)

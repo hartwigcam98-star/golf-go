@@ -18,7 +18,7 @@ permissions:
 jobs:
   build:
     runs-on: macos-15
-    timeout-minutes: 120
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
       - name: Check secrets
@@ -91,9 +91,9 @@ jobs:
         run: |
           # every course but Troy Burne is downloaded by the app (CourseStore.cs). A course's file is named by its data (the git tree of
           # its folder, plus BV: raise it to rebuild them all); one already on the "courses" release isn't built again, and its folder is
-          # moved out of the project so Unity doesn't import it. At most MAXNEW new ones a build (each takes a few minutes per platform);
+          # moved out of the project so Unity doesn't import it. At most MAXNEW new ones a build (each takes about two minutes over both platforms);
           # the rest wait for the next build.
-          BV=1; MAXNEW=12; n=0; LOOK=",${{ inputs.look }},"   # (a pictures-only run: just these courses are built, for the Mac player)
+          BV=1; MAXNEW=30; n=0; LOOK=",${{ inputs.look }},"   # (a pictures-only run: just these courses are built, for the Mac player)
           have=$(gh release view courses -R "$GITHUB_REPOSITORY" --json assets -q '.assets[]|.name+" "+(.size|tostring)' 2>/dev/null || true)
           mkdir -p "$RUNNER_TEMP/courses-out"; : > unity/course_build.txt; : > unity/course_prebuilt.txt
           # (the coming daily courses first, the next 45 days in the order they come up (daily.json), so the day's daily can be
@@ -108,7 +108,8 @@ jobs:
             if [ "$LOOK" != ",," ]; then if echo "$LOOK" | grep -q ",$id,"; then echo "$id $f" >> unity/course_build.txt; else mv "$d" "$RUNNER_TEMP/courses-out/"; fi
             elif [ -n "$sz" ]; then echo "$id $f $sz" >> unity/course_prebuilt.txt; mv "$d" "$RUNNER_TEMP/courses-out/"
             elif [ $n -lt $MAXNEW ]; then echo "$id $f" >> unity/course_build.txt; n=$((n+1))
-            else echo "later: $id"; mv "$d" "$RUNNER_TEMP/courses-out/"; fi; done
+            else old=$(echo "$have" | awk -v p="$id-" 'index($1,p)==1{o=$1" "$2} END{print o}')   # (over the limit: the app keeps the course's last upload until a later build makes the new one)
+              if [ -n "$old" ]; then echo "later, the old file for now: $id"; echo "$id $old" >> unity/course_prebuilt.txt; else echo "later: $id"; fi; mv "$d" "$RUNNER_TEMP/courses-out/"; fi; done
           echo "to build:"; cat unity/course_build.txt; echo "already there: $(wc -l < unity/course_prebuilt.txt)"
       - name: Look check (Mac player pictures)
         continue-on-error: true
