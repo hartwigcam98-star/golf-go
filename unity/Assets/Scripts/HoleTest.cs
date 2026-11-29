@@ -222,7 +222,8 @@ public partial class HoleTest : MonoBehaviour
         foreach (var co in Courses)
         {
             if (co.id == "troy" || !CourseStore.Ready(co.id)) continue; SetCourse(co.id);   // (the courses built this time)
-            foreach (int h in new[] { 0, 9 })
+            bool allH = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-ggholes") >= 0;   // (a pictures-only run: every hole's tee view and the whole hole)
+            foreach (int h in allH ? System.Linq.Enumerable.Range(0, 18).ToArray() : new[] { 0, 9 })
             {
                 Try("course " + co.id, () => { LoadHole(h); CAMV = 1; hud.HidePaper(); intro = false; mapView = false; });
                 yield return new WaitForSecondsRealtime(3.5f); camPos = Vector3.zero; for (int fr = 0; fr < 3; fr++) yield return null; yield return new WaitForEndOfFrame();
@@ -230,6 +231,7 @@ public partial class HoleTest : MonoBehaviour
                 var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply();
                 System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, name), t.EncodeToPNG()); Destroy(t);
                 Try("hi-res", () => Shot3D(dir, name.Replace(".png", "_3d.png"), true));
+                if (allH) { mapView = true; fc = null; yield return new WaitForSecondsRealtime(1.2f); camPos = Vector3.zero; for (int fr = 0; fr < 3; fr++) yield return null; Try("map", () => Shot3D(dir, name.Replace("_tee.png", "_map_3d.png"), true)); mapView = false; }
                 Debug.Log("GGSHOT " + name + " · " + Diag() + (errs.Count > 0 ? " · errors: " + string.Join(" | ", errs) : ""));
             }
         }

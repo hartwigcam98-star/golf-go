@@ -6,6 +6,10 @@ name: Unity test to TestFlight
 on:
   workflow_dispatch:
     inputs:
+      look:
+        description: "Pictures only (no TestFlight build): course ids, comma separated, each one's 18 tee views"
+        required: false
+        default: ""
       version:
         description: App version for this build
         default: '2.0'
@@ -89,7 +93,7 @@ jobs:
           # its folder, plus BV: raise it to rebuild them all); one already on the "courses" release isn't built again, and its folder is
           # moved out of the project so Unity doesn't import it. At most MAXNEW new ones a build (each takes a few minutes per platform);
           # the rest wait for the next build.
-          BV=1; MAXNEW=12; n=0
+          BV=1; MAXNEW=12; n=0; LOOK=",${{ inputs.look }},"   # (a pictures-only run: just these courses are built, for the Mac player)
           have=$(gh release view courses -R "$GITHUB_REPOSITORY" --json assets -q '.assets[]|.name+" "+(.size|tostring)' 2>/dev/null || true)
           mkdir -p "$RUNNER_TEMP/courses-out"; : > unity/course_build.txt; : > unity/course_prebuilt.txt
           # (the coming daily courses first, the next 45 days in the order they come up (daily.json), so the day's daily can be
@@ -101,13 +105,14 @@ jobs:
           o=[];[o.append(c) for c in d['days'][max(0,k):k+45]+cs if c in cs and c not in o];print(' '.join(o))")
           for id in $ORDER; do d="unity/Assets/Courses/$id/"; [ -d "$d" ] || continue; key=$(echo "$BV $(git rev-parse HEAD:unity/Assets/Courses/$id)" | shasum | cut -c1-16); f="$id-$key.bundle"
             sz=$(echo "$have" | awk -v f="$f" '$1==f{print $2}')
-            if [ -n "$sz" ]; then echo "$id $f $sz" >> unity/course_prebuilt.txt; mv "$d" "$RUNNER_TEMP/courses-out/"
+            if [ "$LOOK" != ",," ]; then if echo "$LOOK" | grep -q ",$id,"; then echo "$id $f" >> unity/course_build.txt; else mv "$d" "$RUNNER_TEMP/courses-out/"; fi
+            elif [ -n "$sz" ]; then echo "$id $f $sz" >> unity/course_prebuilt.txt; mv "$d" "$RUNNER_TEMP/courses-out/"
             elif [ $n -lt $MAXNEW ]; then echo "$id $f" >> unity/course_build.txt; n=$((n+1))
             else echo "later: $id"; mv "$d" "$RUNNER_TEMP/courses-out/"; fi; done
           echo "to build:"; cat unity/course_build.txt; echo "already there: $(wc -l < unity/course_prebuilt.txt)"
       - name: Look check (Mac player pictures)
         continue-on-error: true
-        timeout-minutes: 35
+        timeout-minutes: 60
         run: |
           mkdir -p shots
           "$UNITY_EDITOR_PATH" -batchmode -quit -nographics -projectPath "$GITHUB_WORKSPACE/unity" -buildTarget StandaloneOSX \
@@ -115,9 +120,9 @@ jobs:
           APP=unity/build/mac/GolfGo.app; BIN=$(ls "$APP"/Contents/MacOS/* 2>/dev/null | head -1); echo "player: $BIN"; test -n "$BIN"
           system_profiler SPDisplaysDataType 2>/dev/null | head -20 || true
           # (the runner's screen is 768 tall: the window is a third of a phone at the same shape; the 3D view is also rendered off screen at 590 x 1278)
-          "$BIN" -ggshots "$GITHUB_WORKSPACE/shots" -ggbundles "$GITHUB_WORKSPACE/unity/build/bundles-mac" -screen-width 300 -screen-height 650 -screen-fullscreen 0 -logFile "$GITHUB_WORKSPACE/shots/player.log" &
+          "$BIN" -ggshots "$GITHUB_WORKSPACE/shots" -ggbundles "$GITHUB_WORKSPACE/unity/build/bundles-mac" ${{ inputs.look != '' && '-ggholes all' || '' }} -screen-width 300 -screen-height 650 -screen-fullscreen 0 -logFile "$GITHUB_WORKSPACE/shots/player.log" &
           P=$!; echo "player pid $P"; SECONDS=0
-          while kill -0 "$P" 2>/dev/null; do [ $SECONDS -gt 720 ] && { echo "player still running after 720 s: stopping it"; kill "$P"; break; }; sleep 3; done
+          while kill -0 "$P" 2>/dev/null; do [ $SECONDS -gt ${{ inputs.look != '' && '1700' || '720' }} ] && { echo "player still running after the limit: stopping it"; kill "$P"; break; }; sleep 3; done
           echo "player ran $SECONDS s"; ls -la shots
           grep -E "GGSHOT|Error|Exception|error" shots/player.log | head -60 || true; echo "--- player.log tail"; tail -40 shots/player.log || true
           # (also onto the unity-shots branch: artifact downloads come from a storage host Claude's sessions can't reach)
@@ -132,6 +137,7 @@ jobs:
           path: shots
           if-no-files-found: warn
       - name: Unity build (Xcode project)
+        if: inputs.look == ''
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           APP_VERSION: ${{ inputs.version }}
@@ -142,6 +148,7 @@ jobs:
             -executeMethod GolfGoBuild.BuildIOS -logFile - 2>&1 | tee unity.log | grep -E "error|Error|GolfGoBuild|Exception|warning CS" | head -200
           test -d unity/build/iOS/Unity-iPhone.xcodeproj || { echo "::error::Unity did not write the Xcode project (see the log above)"; tail -80 unity.log; exit 1; }
       - name: Course downloads (the courses release)
+        if: inputs.look == ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -153,10 +160,12 @@ jobs:
           have=$(gh release view courses -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name')
           for f in unity/build/bundles-ios/upload/*.bundle; do n=$(basename "$f"); if echo "$have" | grep -qx "$n"; then echo "have $n"; else echo "upload $n ($(du -h "$f" | cut -f1))"; gh release upload courses "$f" -R "$GITHUB_REPOSITORY"; fi; done
       - name: Xcode
+        if: inputs.look == ''
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
           xcodebuild -version
       - name: API key
+        if: inputs.look == ''
         env:
           P8: ${{ secrets.ASC_KEY_P8 }}
           KID: ${{ secrets.ASC_KEY_ID }}
@@ -164,6 +173,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/keys"
           printf '%s\n' "$P8" > "$RUNNER_TEMP/keys/AuthKey_$KID.p8"
       - name: Archive (unsigned; signed at export)
+        if: inputs.look == ''
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
         run: |
@@ -173,6 +183,7 @@ jobs:
             DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -40
           test -d "$RUNNER_TEMP/App.xcarchive" || exit 1
       - name: Upload to App Store Connect
+        if: inputs.look == ''
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           KID: ${{ secrets.ASC_KEY_ID }}
