@@ -765,7 +765,7 @@ public partial class HoleTest : MonoBehaviour
     }
     void PendSet()
     {
-        var P = pendCur; windA = P.wa; windMph = P.wm; buried = P.bur; aim = P.aim; ci = P.c; stype = string.IsNullOrEmpty(P.st) ? "full" : P.st; imp = new Vector2(P.ix, P.iy); traj = P.tr; pshot = P.ps;
+        var P = pendCur; windA = P.wa; windMph = P.wm; buried = P.bur; aim = P.aim; ci = P.c; stype = string.IsNullOrEmpty(P.st) ? "full" : P.st; imp = new Vector2(P.ix, P.iy); traj = Mathf.RoundToInt(P.tr); pshot = P.ps;
         PrepareShot(false); flagOut = P.fo; ShowFlag(); mPower = P.p; hud.SetSwing("SWING", 0, false);
     }
     void PendFire()
