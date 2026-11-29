@@ -85,7 +85,7 @@ public partial class HoleTest
     {
         var d = LoadDaily(); if (d == null) return null; string day = DailyDay();
         if (d.day == day) return d;
-        if (d.done && !d.posted && LoadDaily("daily-owed") == null) StoreDaily(d, "daily-owed");
+        if (d.done && !d.posted && LoadDaily("daily-owed") == null) { StoreDaily(d, "daily-owed"); ShotMove("daily", "owed"); }
         return null;
     }
     void SaveDaily(bool holeDone, Pend pend = null)
@@ -165,9 +165,15 @@ public partial class HoleTest
     // dailySend / dailyPost: posted, or already there (409: this player has today's round); a 4xx other than that drops an owed round
     IEnumerator DailyPost(DailySave d, string key, Action<bool> done = null)
     {
-        var body = new Online.Obj().S("day", d.day).S("course", d.cid).S("player_id", Online.Pid).S("name", Online.Name == "" ? "Golfer" : Online.Name)
-            .N("strokes", d.total).N("to_par", d.toPar).Ints("holes", d.scores).ToString();
-        long code = 0; yield return Online.Rest("POST", "daily_scores", body, (c, t) => { code = c; if (c >= 400 && c != 409) Debug.Log("[daily] post " + c + " " + t); });
+        string Body(string shots)
+        {
+            var o = new Online.Obj().S("day", d.day).S("course", d.cid).S("player_id", Online.Pid).S("name", Online.Name == "" ? "Golfer" : Online.Name)
+                .N("strokes", d.total).N("to_par", d.toPar).Ints("holes", d.scores);
+            if (shots != null) o.Raw("shots", shots); return o.ToString();
+        }
+        string sh = ShotsBody(key == "daily-owed" ? "owed" : "daily", "d:" + d.day, golferId);
+        long code = 0; yield return Online.Rest("POST", "daily_scores", Body(sh), (c, t) => { code = c; if (c >= 400 && c != 409) Debug.Log("[daily] post " + c + " " + t); });
+        if (sh != null && code != 0 && !(code >= 200 && code < 300) && code != 409) yield return Online.Rest("POST", "daily_scores", Body(null), (c, t) => { code = c; });   // (the shots turned down: the score alone)
         bool ok = code >= 200 && code < 300 || code == 409;
         if (ok || (key == "daily-owed" && code >= 400 && code < 500))
         {

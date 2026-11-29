@@ -9,7 +9,7 @@ using UnityEngine;
    Home: Course records (the course picked); the round's last card: Post to <course> records, then See <course> records. */
 public partial class HoleTest
 {
-    class RecPend { public string cid; public int strokes, toPar; public int[] holes; public bool done; }
+    class RecPend { public string cid, shots; public int strokes, toPar; public int[] holes; public bool done; }
     RecPend recPend;
     // recCanPost: a Quick play round with all 18 played (not practice, not the daily)
     void RecOffer(int tot)
@@ -17,7 +17,7 @@ public partial class HoleTest
         if (practice || daily) { recPend = null; return; }
         for (int k = 0; k < 18; k++) if (scores[k] <= 0) { recPend = null; return; }
         if (recPend != null && recPend.cid == CourseId && recPend.strokes == tot && System.Linq.Enumerable.SequenceEqual(recPend.holes, scores)) return;   // (the same round's card again, after a replay)
-        recPend = new RecPend { cid = CourseId, strokes = tot, toPar = roundDiff, holes = (int[])scores.Clone() };
+        recPend = new RecPend { cid = CourseId, strokes = tot, toPar = roundDiff, holes = (int[])scores.Clone(), shots = ShotsBody("round", "r:" + CourseId + "|" + roundSeed, golferId, roundSeed, gLook != null ? gLook.wx : -1) };   // (recOffer: the round's shots, its pins' seed and weather)
     }
     void RecPost()
     {
@@ -25,14 +25,18 @@ public partial class HoleTest
         if (P.done) { OpenRecords(P.cid, true); return; }
         if (Online.Name == "") { RecName(); return; }
         hud.Toast("POSTING…", CourseName + " records", Hud.Cream);
-        var body = new Online.Obj().S("course", P.cid).S("player_id", Online.Pid).S("name", Online.Name).N("strokes", P.strokes).N("to_par", P.toPar).Ints("holes", P.holes).ToString();
-        StartCoroutine(Online.Rest("POST", "course_scores", body, (code, t) =>
-        {
-            if (code >= 200 && code < 300) { P.done = true; hud.Toast("POSTED", "as " + Online.Name, Hud.Mint); OpenRecords(P.cid, true); return; }
-            if (code != 0) Debug.Log("[records] post " + code + " " + t);
-            string why = code == 404 ? "Course records aren’t switched on yet." : "Couldn’t post your score. Check your connection and try again.";
-            hud.ShowPaper(new Hud.Paper { eyebrow = "Course records", title = "Not posted", note = why, buttons = new[] { "!Try again", "_Back" } }, k => { if (k == 0) RecPost(); else HoleDone(); });
-        }));
+        string Body(string shots) { var o = new Online.Obj().S("course", P.cid).S("player_id", Online.Pid).S("name", Online.Name).N("strokes", P.strokes).N("to_par", P.toPar).Ints("holes", P.holes); if (shots != null) o.Raw("shots", shots); return o.ToString(); }
+        StartCoroutine(RecSend(P, Body));
+    }
+    IEnumerator RecSend(RecPend P, Func<string, string> Body)
+    {
+        long code = 0; string text = "";
+        yield return Online.Rest("POST", "course_scores", Body(P.shots), (c, t) => { code = c; text = t; });
+        if (P.shots != null && code != 0 && code != 404 && !(code >= 200 && code < 300)) yield return Online.Rest("POST", "course_scores", Body(null), (c, t) => { code = c; text = t; });   // (the shots turned down: the score alone)
+        if (code >= 200 && code < 300) { P.done = true; hud.Toast("POSTED", "as " + Online.Name, Hud.Mint); OpenRecords(P.cid, true); yield break; }
+        if (code != 0) Debug.Log("[records] post " + code + " " + text);
+        string why = code == 404 ? "Course records aren’t switched on yet." : "Couldn’t post your score. Check your connection and try again.";
+        hud.ShowPaper(new Hud.Paper { eyebrow = "Course records", title = "Not posted", note = why, buttons = new[] { "!Try again", "_Back" } }, k => { if (k == 0) RecPost(); else HoleDone(); });
     }
     // the name for the board (the card's #cardName when there's no name yet)
     void RecName()

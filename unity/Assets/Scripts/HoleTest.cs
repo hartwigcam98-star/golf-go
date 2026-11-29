@@ -1262,6 +1262,7 @@ public partial class HoleTest : MonoBehaviour
         if (!recOn) return; recOn = false; rec.Add(new Vector4(recT + .02f, b.x, b.y, D.H(b.x, b.y)));
         last = new LastShot { rec = rec, at = prev, aim = shotAim, launchAt = launchAt, back = swingBack, holed = holedIt, putt = fPutt, club = C.id, stype = stype };
         canReplay = rec.Count > 6;
+        Try("shots", ShotKeep);   // (dailyRecShot / roundRecShot: kept to post with the score)
     }
     Vector4 ReplayPoint(float t)
     {
