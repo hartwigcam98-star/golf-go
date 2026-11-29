@@ -85,6 +85,31 @@ public partial class HoleTest : MonoBehaviour
             ApplyClubs(); hud.HideChoice(); ClubsMenu();
         });
     }
+    // openBag / pickClub: every club with its carry from this lie; tap one to play it
+    void OpenBag()
+    {
+        if (st != S.Aim || hud.ChoiceOpen || pendRes) return;
+        if (fc != null) LookEnd();
+        SFX?.Tick(); bool green = Lie0 == "green", tee = Lie0 == "tee";
+        int rec = -1; try { rec = RD.Prepare(b.x, b.y, buried, windA, windMph).club; } catch { }
+        var groups = new List<(string, List<Hud.BagItem>)>(); string last = null;
+        for (int i = 0; i < Clubs.Count; i++)
+        {
+            var c = Clubs[i]; string head = c.putter ? "Putter" : c.kind == "wood" || c.kind == "hybrid" ? "Woods & hybrid" : c.kind == "iron" ? "Irons" : "Wedges";
+            if (head != last) { groups.Add((head, new List<Hud.BagItem>())); last = head; }
+            bool dvr = c.id == "1W" && !tee;
+            string lbl = c.id == "1W" ? "DR" : char.IsDigit(c.id[0]) && c.id.Length == 2 && c.kind == "wedge" ? c.id + "°" : c.id;
+            string sub = c.putter ? "Putt" : dvr ? "Tee only" : Mathf.RoundToInt((float)(c.carry * SK.Cm.Carry(c) * SK.LieMul(c, Lie0, "full", strokes == 0))) + "y";
+            groups[groups.Count - 1].Item2.Add(new Hud.BagItem { label = lbl, sub = sub, on = i == ci, rec = i == rec, off = (green && !c.putter) || dvr, idx = i });
+        }
+        string ln = LieNm(Lie0, true).ToLowerInvariant();
+        hud.ShowBag("Your bag · from the " + ln + (Lie0 == "tee" || Lie0 == "fairway" || green ? "" : " (carries adjusted)"), groups, k =>
+        {
+            if (st != S.Aim) return; SFX?.Tick(); ci = Mathf.Clamp(k, 0, Clubs.Count - 1);
+            if (C.putter) pshot = false; else if (!SG.ShotOK(stype, ci)) stype = "full";
+            PrepareShot(false);
+        });
+    }
     void BagMenu()
     {
         var q = BagNow(); var opts = new List<(string, string, bool)>();
@@ -618,6 +643,7 @@ public partial class HoleTest : MonoBehaviour
         hud.onClub = d => { if (st != S.Aim || Lie0 == "green") return; SFX?.Tick(); ci = Mathf.Clamp(ci + d, 0, Clubs.Count - 1);
             if (C.id == "1W" && Lie0 != "tee") { hud.Toast("NO DRIVER", "Driver is off the tee only", Hud.Cream); ci = Mathf.Min(1, Clubs.Count - 1); }   // (pickClub: driverOK)
             if (C.putter) pshot = false; else if (!SG.ShotOK(stype, ci)) stype = "full"; PrepareShot(false); };
+        hud.onBag = OpenBag;
         hud.onAimTap = d => { if (st != S.Aim) return; float Dd = Mathf.Max(MaxDist, 3); aim += d * Mathf.Max(.4f, Dd * .006f) / Dd; aimHeld = 0; PlaceGolfer(); };
         hud.onPower = () => { if (st != S.Aim || C.putter) return; if (!pshot && stype != "full") return; pshot = !pshot; SFX?.Tick(); if (pshot) hud.Toast("POWER SHOT", "+15% on a pure strike · faster impact", Hud.Hex("#ff9a3c")); RefreshHud(); };
         hud.onShotType = SetShot;

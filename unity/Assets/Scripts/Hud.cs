@@ -28,6 +28,7 @@ public partial class Hud
     // what the game wires up
     public Action onSwing, onMeter, onMap, onMenu, onSpin, onPower;
     public Action<int> onClub;           // -1 longer, +1 shorter (the web's ‹ ›)
+    public Action onBag;                 // the club's name: the whole bag (#clubName → openBag)
     public Action<string> onShotType;
     public int aimHold;                // -1 / 0 / +1 while an aim arrow is held
     public Action<int> onAimTap;
@@ -265,6 +266,7 @@ public partial class Hud
         clubPrevT = Txt(clubPrevBg.transform, "T", fBody, 24, A(Cream, .9f), TextAnchor.MiddleCenter); At(clubPrevT.rectTransform, 0, 0, 28, 46); clubPrevT.text = "‹";
         Press(clubPrevBg, () => onClub?.Invoke(-1));
         var nm = Box(clubPanel, "Name", 0, Color.clear); clubNameRT = nm.rectTransform;
+        Press(nm, () => onBag?.Invoke());
         clubId = Txt(nm.transform, "Id", fDisp, 24, Sun, TextAnchor.UpperCenter); clubInfo = Txt(nm.transform, "Info", fBody, 12, A(Cream, .85f), TextAnchor.UpperCenter);
         clubNextBg = Box(clubPanel, "Next", 0, Color.clear);
         clubNextT = Txt(clubNextBg.transform, "T", fBody, 24, A(Cream, .9f), TextAnchor.MiddleCenter); clubNextT.text = "›";
