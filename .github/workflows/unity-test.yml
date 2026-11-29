@@ -147,6 +147,7 @@ jobs:
         run: |
           # every course but Troy Burne is downloaded by the app when it's picked: its bundle goes on the "courses" release as
           # <id>-<hash>.bundle (a file already there is the same course data, so it's skipped)
+          if [ ! -s unity/course_build.txt ]; then echo "no new courses this build: every course is already on the release"; exit 0; fi
           ls -la unity/build/bundles-ios/upload || { echo "::error::no course bundles"; exit 1; }
           gh release view courses -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create courses -R "$GITHUB_REPOSITORY" --title "Course downloads" --notes "Course data the Unity app downloads when a course is picked (built with each TestFlight build)." --latest=false
           have=$(gh release view courses -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name')
