@@ -7,7 +7,8 @@ using UnityEngine;
      - the strike: the recorded driver / iron, voiced per club, darker and softer the worse the contact (five contact levels), with
        turf under it from the rough and dirt and a spray of sand from a bunker; the swoosh just before; flames and a "nice" chime
      - the ball: landing, trees, the flagstick, lip-outs and the rim, the cup (six cup-mic variants), water
-     - the course (ambTick): wind that follows the hole's wind, chickadees and robins, a loon on holes with water, a mower far off;
+     - the course (ambTick): wind that follows the hole's wind; by region chickadees, robins and a loon on holes with water (north),
+       a mockingbird and cicadas (south), quail and a cactus wren (desert); a mower far off;
        quieter birds under cloud; faded out on menus
      - UI ticks; the sound button (AudioListener.volume) mutes everything */
 public class SoundFX : MonoBehaviour
@@ -16,7 +17,7 @@ public class SoundFX : MonoBehaviour
     readonly List<AudioSource> pool = new List<AudioSource>(); readonly List<(float at, System.Action a)> later = new List<(float, System.Action)>();
     AudioSource wind; AudioLowPassFilter windLp; float bus, busT, windPh1, windPh2;
     readonly Dictionary<string, float> amb = new Dictionary<string, float>();
-    public bool ambWanted; public float windMph; public bool water; public int wx;
+    public bool ambWanted; public float windMph; public bool water; public int wx; public string reg = "north"; string regWas;   // reg: the course's region (ambReg)
 
     void Awake()
     {
@@ -87,8 +88,18 @@ public class SoundFX : MonoBehaviour
         wind.volume = Mathf.Clamp01(2.2f * bus * wg * (1 + .4f * Mathf.Sin(windPh1) + .25f * Mathf.Sin(windPh2))); windLp.cutoffFrequency = 220 + mph * 24;
         if (!ambWanted) return;
         float dim = wx >= 2 ? .55f : 1;
-        Ev("bird", 5 / dim, 12 / dim, () => { if (Random.value < .5f) Play("amb_chickadee_" + Random.Range(0, 4), bus, 1, Pan); else Play("amb_robin_" + Random.Range(0, 6), bus, 1, Pan); });
-        if (water) Ev("loon", 45, 110, () => Play("amb_loon_" + Random.Range(0, 2), bus, 1, Pan * .6f));
+        if (reg != regWas) { regWas = reg; amb.Clear(); }
+        if (reg == "south")
+        {   // the South: a mockingbird, and cicadas rising and falling
+            Ev("bird", 5 / dim, 13 / dim, () => Play("amb_mock_" + Random.Range(0, 4), bus, 1, Pan));
+            Ev("cic", 16, 38, () => Play("amb_cicada_" + Random.Range(0, 2), bus));
+        }
+        else if (reg == "desert") Ev("bird", 9, 22, () => { if (Random.value < .55f) Play("amb_quail", bus, 1, Pan); else Play("amb_wren", bus, 1, Pan); });
+        else
+        {
+            Ev("bird", 5 / dim, 12 / dim, () => { if (Random.value < .5f) Play("amb_chickadee_" + Random.Range(0, 4), bus, 1, Pan); else Play("amb_robin_" + Random.Range(0, 6), bus, 1, Pan); });
+            if (water) Ev("loon", 45, 110, () => Play("amb_loon_" + Random.Range(0, 2), bus, 1, Pan * .6f));
+        }
         Ev("mow", 140, 320, () => Play("amb_mower", bus, 1, Pan));
     }
 }

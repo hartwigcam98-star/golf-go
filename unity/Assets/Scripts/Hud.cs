@@ -490,6 +490,7 @@ public partial class Hud
         public string eyebrow, title, tip, note, fine, legend;
         public string[] meta, howto;
         public int[] pars, scores;            // the scorecard, 18 holes (0 = not played)
+        public int[] yards; public int cur = -1;   // the pause scorecard (pauseCardTable): a Yds row; the hole being played marked
         public int totalPar;
         public string[] buttons;              // "!Label" primary, "~Label" ghost, "_Label" text button
     }
@@ -582,34 +583,37 @@ public partial class Hud
     // #sc and #sc2: Hole / Par / You for each nine, an Out and an In total, the round's total on the second
     float ScoreTables(Transform ct, Paper c, float px, float y, float iw)
     {
+        bool yd = c.yards != null && c.yards.Length >= 18; int nr = yd ? 4 : 3, rp = yd ? 2 : 1, ry = rp + 1;   // rows: Hole, (Yds), Par, You
         for (int half = 0; half < 2; half++)
         {
-            int from = half * 9; bool withTot = half == 1; int cols = 1 + 9 + 1 + (withTot ? 1 : 0); float lw = 38, cwid = (iw - lw) / (cols - 1), rh = 30, th = rh * 3;
+            int from = half * 9; bool withTot = half == 1; int cols = 1 + 9 + 1 + (withTot ? 1 : 0); float lw = 38, cwid = (iw - lw) / (cols - 1), rh = 30, th = rh * nr;
             y += 10; var wrap = Box(ct, "Sc" + half, 12, PaperC, 2, PInk); At(wrap.rectTransform, px, y, iw, th); var wt = wrap.transform;
             var head = Box(wt, "Head", 10, PInk); At(head.rectTransform, 2, 2, iw - 4, rh - 2);
-            int ptot = 0, tot = 0, all = 0; for (int k = 0; k < 18; k++) all += c.scores[k];
+            int ptot = 0, tot = 0, all = 0, ytot = 0, yall = 0; for (int k = 0; k < 18; k++) { all += c.scores[k]; if (yd) yall += c.yards[k]; }
             for (int col = 0; col < cols; col++)
             {
                 float x = col == 0 ? 0 : lw + (col - 1) * cwid, w = col == 0 ? lw : cwid; bool totCol = col >= 10;
                 if (col > 0) { var ln = Box(wt, "V", 0, A(PInk, .18f)); At(ln.rectTransform, x, rh, 1, th - rh - 2); }
                 if (totCol) { var sh = Box(wt, "TotBg", 0, A(PInk, .07f)); At(sh.rectTransform, x + 1, rh, w - 1, th - rh - 2); }
-                string h, pr, me; int i = from + col - 1;
-                if (col == 0) { h = "Hole"; pr = "Par"; me = "You"; }
-                else if (col <= 9) { h = (i + 1).ToString(); ptot += c.pars[i]; pr = c.pars[i] > 0 ? c.pars[i].ToString() : ""; tot += c.scores[i]; me = c.scores[i] > 0 ? c.scores[i].ToString() : ""; }
-                else if (col == 10) { h = half == 0 ? "Out" : "In"; pr = ptot.ToString(); me = tot > 0 ? tot.ToString() : ""; }
-                else { h = "Tot"; pr = c.totalPar.ToString(); me = all > 0 ? all.ToString() : ""; }
+                string h, pr, me, ys = ""; int i = from + col - 1;
+                if (col >= 1 && col <= 9 && i == c.cur) { var cb = Box(wt, "Cur", 0, A(Sun, .38f)); At(cb.rectTransform, x + 1, rh, w - 1, th - rh - 2); }   // (td.cur)
+                if (col == 0) { h = "Hole"; pr = "Par"; me = "You"; ys = "Yds"; }
+                else if (col <= 9) { h = (i + 1).ToString(); ptot += c.pars[i]; pr = c.pars[i] > 0 ? c.pars[i].ToString() : ""; tot += c.scores[i]; me = c.scores[i] > 0 ? c.scores[i].ToString() : ""; if (yd) { ytot += c.yards[i]; ys = c.yards[i].ToString(); } }
+                else if (col == 10) { h = half == 0 ? "Out" : "In"; pr = ptot.ToString(); me = tot > 0 ? tot.ToString() : ""; ys = ytot.ToString(); }
+                else { h = "Tot"; pr = c.totalPar.ToString(); me = all > 0 ? all.ToString() : ""; ys = yall.ToString(); }
                 var t0 = Txt(wt, "H", fBold, 13, PaperC, TextAnchor.MiddleCenter); At(t0.rectTransform, x, 0, w, rh); t0.text = h;
-                var t1 = Txt(wt, "P", col == 0 || totCol ? fBold : fBody, 13, PInk, TextAnchor.MiddleCenter); At(t1.rectTransform, x, rh, w, rh); t1.text = pr;
-                var t2 = Txt(wt, "Y", col == 0 || totCol ? fBold : fBody, 13, PInk, TextAnchor.MiddleCenter); At(t2.rectTransform, x, rh * 2, w, rh); t2.text = me;
+                if (yd) { var ty = Txt(wt, "Yd", col == 0 || totCol ? fBold : fBody, 11, PMuted, TextAnchor.MiddleCenter); At(ty.rectTransform, x, rh, w, rh); ty.text = ys; }
+                var t1 = Txt(wt, "P", col == 0 || totCol ? fBold : fBody, 13, PInk, TextAnchor.MiddleCenter); At(t1.rectTransform, x, rh * rp, w, rh); t1.text = pr;
+                var t2 = Txt(wt, "Y", col == 0 || totCol ? fBold : fBody, 13, PInk, TextAnchor.MiddleCenter); At(t2.rectTransform, x, rh * ry, w, rh); t2.text = me;
                 if (col >= 1 && col <= 9 && c.scores[i] > 0)
                 {   // the marks: ○ birdie, ◎ eagle or better (coral); □ bogey, ⧈ double or worse (ink)
-                    int d = c.scores[i] - c.pars[i]; float cx = x + w / 2, cy = rh * 2 + rh / 2, s = Mathf.Min(22, w - 2);
+                    int d = c.scores[i] - c.pars[i]; float cx = x + w / 2, cy = rh * ry + rh / 2, s = Mathf.Min(22, w - 2);
                     void Mark(float size, bool round, Color mc) { var m = Box(wt, "Mk", round ? size / 2 : 0, Color.clear, 1.8f, mc); At(m.rectTransform, cx - size / 2, cy - size / 2, size, size); }
                     if (d <= -1) { Mark(s, true, PCoral); if (d <= -2) Mark(s + 7, true, PCoral); }
                     else if (d >= 1) { Mark(s, false, PInk); if (d >= 2) Mark(s + 7, false, PInk); }
                 }
             }
-            var rl = Box(wt, "R", 0, A(PInk, .18f)); At(rl.rectTransform, 2, rh * 2, iw - 4, 1);
+            for (int r = 2; r < nr; r++) { var rl = Box(wt, "R", 0, A(PInk, .18f)); At(rl.rectTransform, 2, rh * r, iw - 4, 1); }
             y += th + 4;
         }
         return y + 6;

@@ -28,7 +28,7 @@ public partial class HoleTest
             if (newArmed) d.warn = "Tap New round again to start over at " + (ci?.name ?? CourseId) + ": the saved round ends.";
         }
         d.tab = homeTab; if (homeTab == "daily") DailyHome(d);
-        if (homeHoles) d.holePars = ParsFull();
+        if (homeHoles) { d.holePars = ParsFull(); d.holeYards = Tips?.yards; }
         else if (homeState != null)
         {
             d.state = StateName(homeState); d.courses = new List<(string, string, string, Texture, bool)>();

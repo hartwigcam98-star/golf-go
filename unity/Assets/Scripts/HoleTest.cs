@@ -600,6 +600,14 @@ public partial class HoleTest : MonoBehaviour
 
     // ---------- HUD (Hud.cs: the web game's own HUD, rebuilt) ----------
     static readonly Dictionary<string, string> LieName = new Dictionary<string, string> { { "tee", "Tee box" }, { "fairway", "Fairway" }, { "cut", "First cut" }, { "rough", "Rough" }, { "sand", "Bunker" }, { "green", "Green" }, { "fescue", "Fescue" }, { "dirt", "Dirt & leaves" }, { "water", "Water" }, { "ob", "Out of bounds" }, { "path", "Cart path" } };
+    // lieNm: "Bunker · plugged"; on desert courses the native area is "Desert"; the woods' floor by region (pine straw, bare dirt)
+    string LieNm(string k, bool here = false)
+    {
+        if (k == "sand" && here && buried && st != S.Flight) return "Bunker · plugged";
+        var T = Tips; if (k == "fescue" && T != null && T.desert) return "Desert";
+        if (k == "dirt" && T != null && T.cover == 1) return "Pine straw"; if (k == "dirt" && T != null && T.cover == 4) return "Bare dirt";
+        return LieName.TryGetValue(k, out var ln) ? ln : Cap(k);
+    }
     static readonly Dictionary<string, string> LieCol = new Dictionary<string, string> { { "tee", "#7cc257" }, { "fairway", "#6db14a" }, { "cut", "#5ea247" }, { "rough", "#3f7d35" }, { "sand", "#f4efe2" }, { "green", "#9ad873" }, { "fescue", "#c9b35f" }, { "dirt", "#9b7651" }, { "path", "#c9c4b8" } };
     void BuildHud()
     {
@@ -665,7 +673,7 @@ public partial class HoleTest : MonoBehaviour
         string lie = Lie0; float pd = PinDist;
         hud.SetTop(D.course + " · " + (Tips?.town ?? CourseOf(CourseId)?.town ?? ""), D.hole, "Par " + D.par + " · " + D.len + " yds", "Stroke " + (strokes + 1) + (practice ? " · Practice" : " · Round " + DiffStr(roundDiff)));
         hud.SetClub(C.id == "1W" ? "Driver" : char.IsDigit(C.id[0]) && C.id.Length == 2 && C.kind == "wedge" ? C.id + "\u00b0" : C.id, C.putter ? "Putter · " + Mathf.RoundToInt(MaxDist * 3) + " ft" : (C.id == "1W" ? (strokes == 0 ? "Off the tee" : "Off the deck") : C.name) + " · " + Mathf.RoundToInt(MaxDist) + "y", ci > 0, ci < Clubs.Count - 1);
-        hud.SetLie(LieName.TryGetValue(lie, out var ln) ? ln : Cap(lie), Hud.Hex(LieCol.TryGetValue(lie, out var lc) ? lc : "#6db14a"), lie == "green" || pd < 20 ? "Cup " + Mathf.RoundToInt(pd * 3) + " ft" : "Pin " + Mathf.RoundToInt(pd) + " yds");
+        hud.SetLie(LieNm(lie, true), Hud.Hex(LieCol.TryGetValue(lie, out var lc) ? lc : "#6db14a"), lie == "green" || pd < 20 ? "Cup " + Mathf.RoundToInt(pd * 3) + " ft" : "Pin " + Mathf.RoundToInt(pd) + " yds");
         hud.SetShot(stype, C.putter, st == S.Aim, pshot && !C.putter, ShotEnabled, GolfGo.Sim.Short.BunkerSide(lie, pd)); winC = Win;
         // the meter's scale: carry yards along it (feet of roll for a putt on the green)
         bool pg = C.putter && lie == "green", pct = C.putter && !pg; float mx = C.putter ? MaxDist * 3 : MaxDist * (float)SK.ShotMods(C, Si()).carry;
@@ -890,7 +898,7 @@ public partial class HoleTest : MonoBehaviour
         hud.SetReplayBtn(st == S.Aim && canReplay && !mapView && fc == null && !hud.ChoiceOpen);
         hud.SetFF(FfActive, ff);
         CameraUpdate(fdt);
-        if (SFX != null) { SFX.ambWanted = !hud.ChoiceOpen && !mapView; SFX.windMph = (float)windMph; SFX.water = WR != null && WR.on; SFX.wx = gLook != null ? gLook.wx : 0; }   // (ambTick: off on menus)
+        if (SFX != null) { SFX.ambWanted = !hud.ChoiceOpen && !mapView; SFX.reg = Tips?.amb ?? "north"; SFX.windMph = (float)windMph; SFX.water = WR != null && WR.on; SFX.wx = gLook != null ? gLook.wx : 0; }   // (ambTick: off on menus)
         if (FX != null)
         {   // the bits that wait for the club to reach the ball (the divot, the tee peg, birds off a big drive), then everything moving
             bool launched = !(GF != null && swingClock >= 0 && swingClock < launchAt);
@@ -920,6 +928,7 @@ public partial class HoleTest : MonoBehaviour
             if (t.phase == TouchPhase.Began)
             {
                 if (OverHud(t.position, t.fingerId)) continue;
+                if (st == S.Power || st == S.Acc) { Swing(); continue; }   // (the meter is running: a tap anywhere on the picture counts)
                 pts[t.fingerId] = t.position; ptOrder.Add(t.fingerId);
                 if (pts.Count >= 2 && fc == null) LookStart();
                 dragId = fc != null ? -1 : t.fingerId; continue;
@@ -949,7 +958,7 @@ public partial class HoleTest : MonoBehaviour
     void HandleMouse()
     {   // (the editor: drag to aim, or to turn and look in the look camera; the wheel zooms)
         Vector2 mp = Input.mousePosition;
-        if (Input.GetMouseButtonDown(0)) { mouseDown = !OverHud(mp, -1); mouseOld = mp; }
+        if (Input.GetMouseButtonDown(0)) { mouseDown = !OverHud(mp, -1); mouseOld = mp; if (mouseDown && (st == S.Power || st == S.Acc)) { mouseDown = false; Swing(); } }
         if (!Input.GetMouseButton(0)) mouseDown = false;
         if (mouseDown) { var d = mp - mouseOld; mouseOld = mp; if (fc != null) { LookTurn(-d.x / hud.K * .0075f); LookPan(0, -d.y); } else if (d.x != 0) { aim += d.x / VfPx * (C.putter ? .5f : .8f); PlaceGolfer(); } }
         float w = Input.mouseScrollDelta.y; if (w != 0 && !mapView && (fc != null || LookStart())) LookZoom(Mathf.Exp(Mathf.Clamp(-w * 100, -120, 120) * .0025f));
@@ -1090,7 +1099,7 @@ public partial class HoleTest : MonoBehaviour
         if (!on) { hud.SetLookRet(false, default, false, 0, ""); return; }
         float ty = D.H(fc.tx, fc.tz); var q = cam.WorldToScreenPoint(HoleData.U(fc.tx, fc.tz, ty));
         float d = Vector2.Distance(new Vector2(fc.tx, fc.tz), b), rise = (ty - D.H(b.x, b.y)) * 3, pd = Vector2.Distance(new Vector2(fc.tx, fc.tz), new Vector2(D.pin[0], D.pin[1]));
-        bool fol = fc.follow && !C.putter; string lk = SH.Lie(fc.tx, fc.tz), lie = LieName.TryGetValue(lk, out var ln) ? ln : Cap(lk);
+        bool fol = fc.follow && !C.putter; string lk = SH.Lie(fc.tx, fc.tz), lie = LieNm(lk);
         string txt = (lie != "" && !C.putter ? lie + " \u00b7 " : "") + (d < 20 ? Mathf.RoundToInt(d * 3) + " ft" : Mathf.RoundToInt(d) + " yds") + (fol ? " carry" : "")
             + (Mathf.Abs(rise) >= 2 ? (rise > 0 ? " \u25b2" : " \u25bc") + Mathf.RoundToInt(Mathf.Abs(rise)) + " ft" : "") + (pd < 25 && pd >= 1 && d > 25 ? " \u00b7 " + Mathf.RoundToInt(pd * 3) + " ft to pin" : "");
         if (fol && landOk) { hud.SetLookRet(true, landPx, true, landRy, txt); return; }
@@ -1299,7 +1308,7 @@ public partial class HoleTest : MonoBehaviour
         if (o.kind == "water" || o.kind == "ob") { Penalty(o.kind); return; }
         if (o.kind == "holed")
         {
-            if (o.gimme) { SFX?.Cup(false); strokes++; hud.Toast("GIMME", "Inside 4 ft · conceded", Hud.Mint); Invoke(nameof(Holed), .7f); st = S.Holed; return; }
+            if (o.gimme) { holedHow = "Gimme"; strokes++; hud.Toast("GIMME", "Inside 4 ft · conceded", Hud.Mint); Invoke(nameof(Holed), .7f); st = S.Holed; return; }
             holedHow = o.how; SFX?.Cup(o.how == "Slam dunk" || o.how == "Off the pin" || o.how == "Dunked it"); Holed(); return;
         }
         if (o.spinBack) hud.Toast("SPIN BACK!", "", Hud.Mint);
@@ -1313,7 +1322,7 @@ public partial class HoleTest : MonoBehaviour
             string L = o.lie, from = fromLie;
             if (L == "green" && from != "green") hud.Toast(strokes <= D.par - 2 ? "NICE ON!" : "ON THE GREEN", Mathf.RoundToInt(PinDist * 3) + " ft to the cup", Hud.Mint);
             else if (L == "sand" && from != "sand") hud.Toast("BUNKER", "", Hud.Hex("#f0e0ab"));
-            else if (L == "fescue" && from != "fescue") hud.Toast("IN THE FESCUE", "Tough lie", Hud.Hex("#e3cf7e"));
+            else if (L == "fescue" && from != "fescue") hud.Toast(Tips != null && Tips.desert ? "IN THE DESERT" : "IN THE FESCUE", "Tough lie", Hud.Hex("#e3cf7e"));
             else if (L == "dirt" && from != "dirt") hud.Toast("UNDER THE TREES", "Leaves and dirt · tough lie", Hud.Hex("#c9a27a"));
         }
         Stop();
@@ -1322,7 +1331,7 @@ public partial class HoleTest : MonoBehaviour
     void AskPath()
     {
         var p = new Vector2(D.pin[0], D.pin[1]); float dr = Vector2.Distance(new Vector2((float)pathRel[0], (float)pathRel[1]), p); string Lr = SH.Lie(pathRel[0], pathRel[1]);
-        var opts = new List<(string, string, bool)> { ("Take free relief", Mathf.RoundToInt(dr) + " yds to the pin · " + (LieName.TryGetValue(Lr, out var ln) ? ln : Cap(Lr)) + " · dropped beside the path", true),
+        var opts = new List<(string, string, bool)> { ("Take free relief", Mathf.RoundToInt(dr) + " yds to the pin · " + LieNm(Lr) + " · dropped beside the path", true),
             ("Play it as it lies", Mathf.RoundToInt(PinDist) + " yds to the pin · Cart path · clean but firm, no spin shots", false) };
         hud.ShowChoice("Cart path · no penalty", "Free relief?", null, opts, k =>
         {
@@ -1346,7 +1355,7 @@ public partial class HoleTest : MonoBehaviour
     void AskRelief()
     {
         var L = new List<(string, string, bool)>();
-        foreach (var q in reliefOpts) L.Add((q.name, Mathf.RoundToInt((float)q.d) + " yds to the pin · " + (LieName.TryGetValue(q.L, out var ln) ? ln : Cap(q.L)) + (q.k == "lat" ? " · within two club-lengths" : q.k == "line" ? " · back on the line" : " · stroke and distance"), q == reliefBest));
+        foreach (var q in reliefOpts) L.Add((q.name, Mathf.RoundToInt((float)q.d) + " yds to the pin · " + LieNm(q.L) + (q.k == "lat" ? " · within two club-lengths" : q.k == "line" ? " · back on the line" : " · stroke and distance"), q == reliefBest));
         hud.ShowChoice("Penalty area · +1 stroke", "Take relief", null, L, k =>
         {
             var q = reliefOpts[k]; b = new Vector2((float)q.x, (float)q.y); bY = D.H(b.x, b.y);
@@ -1365,13 +1374,16 @@ public partial class HoleTest : MonoBehaviour
     {
         st = S.Holed; inCup = true; b = new Vector2(D.pin[0], D.pin[1]); bY = D.H(b.x, b.y) - .08f; int tp = strokes - D.par;
         string nm = strokes == 1 ? "HOLE IN ONE" : tp <= -3 ? "ALBATROSS" : tp == -2 ? "EAGLE" : tp == -1 ? "BIRDIE" : tp == 0 ? "PAR" : tp == 1 ? "BOGEY" : "+" + tp;
-        string how = holedHow; holedHow = "";
-        hud.Toast(nm, strokes + (strokes == 1 ? " stroke" : " strokes") + (how != "" ? " · " + how : ""), tp < 0 ? Hud.Sun : tp == 0 ? Hud.Mint : Hud.Cream); hud.SetHint(""); hud.SetSwing("SWING", 0, false);
+        string how = holedHow; holedHow = "";   // holed(): how it dropped, or "Chip-in", or a putt over 20 ft by its length
+        if (how == "" && fromLie != "green" && strokes > 1) how = "Chip-in";
+        if (how == "" && fromLie == "green") { float d = Vector2.Distance(prev, b) * 3; if (d > 20) how = Mathf.RoundToInt(d) + " ft putt"; }
+        if (tp < 0 && SFX != null) SFX.After(.25f, () => SFX.Play("fanfare", 1));   // (a score under par)
+        hud.Toast(nm, how, tp < 0 ? Hud.Sun : tp == 0 ? Hud.Mint : Hud.Cream); hud.SetHint(""); hud.SetSwing("SWING", 0, false);
         Record(strokes); shotInfo = null;
         Invoke(nameof(HoleDone), 1.8f);
     }
     // ---------- the round's framing (save-file.js): the hole intro, the scorecard, the 10-stroke pick-up, the saved round ----------
-    [System.Serializable] class TipsData { public string line, name, fine, town, tees; public string[] tips; public int[] par; }
+    [System.Serializable] class TipsData { public string line, name, fine, town, tees, amb; public string[] tips; public int[] par, yards; public int cover; public bool desert; }   // (yards, amb, cover, desert: export_extras.js)
     static TipsData tipsD; static TipsData Tips => tipsD ??= JsonUtility.FromJson<TipsData>(CourseStore.Load<TextAsset>(CourseId + "/tips").text);
     static readonly string[] HOWTO = {
         "<color=#c0542f><b>Aim:</b></color> drag the screen left or right (or use the arrows) to turn. The ring and dotted arc show where a full-power shot lands.",
@@ -1527,7 +1539,7 @@ public partial class HoleTest : MonoBehaviour
     void ShowCard(bool afterHole)
     {
         if (afterHole) { HoleDone(); return; }
-        var c = CardBase(); c.eyebrow = (Tips?.name ?? CourseName) + " · " + (holesDone >= 18 ? "Final" : "Thru " + holesDone); c.title = "Round " + DiffStr(roundDiff);
+        var c = CardBase(); c.yards = Tips?.yards; c.cur = st == S.Holed && scores[hi] > 0 ? -1 : hi; c.eyebrow = (Tips?.name ?? CourseName) + " · " + (holesDone >= 18 ? "Final" : "Thru " + holesDone); c.title = "Round " + DiffStr(roundDiff);
         c.note = holesDone > 0 ? Total() + " strokes through " + holesDone + (holesDone == 1 ? " hole." : " holes.") : "No holes finished yet.";
         c.buttons = daily ? new[] { "!Back to the hole" } : new[] { "!Back to the hole", "~New round" };
         hud.ShowPaper(c, k => { if (k == 1) { ClearSave(); NewRound(); } else if (cardUp && st == S.Holed) HoleDone(); });
@@ -1614,7 +1626,7 @@ public partial class HoleTest : MonoBehaviour
     {
         zoom = 1; float gb = D.H(b.x, b.y);
         if (st == S.Replay) { ReplayCam(out E, out L); return; }
-        if (mapView && st == S.Aim)
+        if ((mapView && st == S.Aim) || (cardUp && st == S.Holed))   // (camTarget: the overview, the intro and the card)
         {   // the overview: the whole hole from up the tee end, swaying slowly
             var pin = new Vector2(D.pin[0], D.pin[1]); float ax0 = Mathf.Atan2(pin.x, -pin.y); var A = Dir(ax0); float Ln = Mathf.Max(160, D.len);
             float sway = Mathf.Sin(Time.time * .25f) * Ln * .04f; var pp = new Vector2(-A.y, A.x);

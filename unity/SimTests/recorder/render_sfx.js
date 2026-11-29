@@ -1,7 +1,7 @@
 /* The web game's sounds rendered offline for Unity (sound.js, exactly as the game builds them): the game's own sfx code is run
    into an OfflineAudioContext with its master bus (gain 2.2 into the compressor), its timers folded into the offline timeline,
    and each result saved as a 16-bit mono WAV. Parameters the game varies per shot (strike quality, cup variant, bird song) are
-   rendered as a set of variants; volumes are applied in Unity.  node render_sfx.js <site> <out dir> */
+   rendered as a set of variants; volumes are applied in Unity.  node render_sfx.js <site> <out dir> [only names matching] */
 const fs=require('fs'),path=require('path'),boot=require('./boot.js');
 function wav(f32,sr){const n=f32.length,b=Buffer.alloc(44+n*2);b.write('RIFF',0);b.writeUInt32LE(36+n*2,4);b.write('WAVE',8);b.write('fmt ',12);b.writeUInt32LE(16,16);
   b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(sr,24);b.writeUInt32LE(sr*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);
@@ -20,6 +20,8 @@ function wav(f32,sr){const n=f32.length,b=Buffer.alloc(44+n*2);b.write('RIFF',0)
   for(let i=0;i<2;i++)L.push(['amb_loon_'+i,3.4,'ambLoon()']);
   for(let i=0;i<4;i++)L.push(['amb_mock_'+i,2.4,'ambMock()']);
   L.push(['amb_mower',14.5,'ambMower()'],['amb_quail',.8,'ambQuail()'],['amb_wren',1,'ambWren()']);
+  for(let i=0;i<2;i++)L.push(['amb_cicada_'+i,12.2,'ambCicada()']);   // (7 to 12 s each, fading in and out)
+  if(process.argv[4]){const re=new RegExp(process.argv[4]);for(let i=L.length-1;i>=0;i--)if(!re.test(L[i][0]))L.splice(i,1);}   // (only the names that match)
   await g.ev(`(()=>{window.__SFX={};return 1})()`);
   // the recorded strikes decode once (any context's buffers play in another at the same rate)
   // (the page's clock is paused by boot.js, so the wait for the decode is polled from here, not with the page's timers)

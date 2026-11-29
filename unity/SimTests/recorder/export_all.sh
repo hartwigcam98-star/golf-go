@@ -16,4 +16,5 @@ go far && node $R/export_far.js "$SITE" "$OUT" $CID
 go built && node $R/export_built.js "$SITE" "$OUT" $CID
 go flag && node $R/export_flag.js "$SITE" "$OUT/flag.png" $CID
 go tips && node $R/export_tips.js "$SITE" "$RES/$CID/tips.json" $CID
+go tips && node $R/export_extras.js "$SITE"   # (yards, sound region, woods floor: for every course, into its tips.json)
 echo "done $CID: $(du -sh "$OUT" | cut -f1)"

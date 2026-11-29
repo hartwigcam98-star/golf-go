@@ -92,7 +92,7 @@ public partial class HoleTest
     {
         var ci = CourseOf(recCid); int par = 0;
         try { var ta = Resources.Load<TextAsset>(recCid + "/tips"); var T = ta ? JsonUtility.FromJson<TipsData>(ta.text) : null; if (T?.par != null) foreach (var p in T.par) par += p; } catch { }
-        var bd = new Hud.Board { eyebrow = "Course records" + (par > 0 ? " · par " + par : ""), title = ci?.name ?? recCid, date = ci?.town ?? "", nav = false };
+        var bd = new Hud.Board { eyebrow = "Course records" + (par > 0 ? " · par " + par : ""), title = ci?.name ?? recCid, date = ci?.town ?? "", prevOn = true, nextOn = true };   // (‹ ›: recStep, the courses by state then name)
         int myRank = 0, mineAt = -1;
         if (recRows == null) bd.empty = "Loading…";
         else if (recErr) bd.empty = recCode == 404 ? "Course records aren’t switched on yet." : "Couldn’t load the records. Check your connection.";
@@ -121,6 +121,11 @@ public partial class HoleTest
         hud.ShowBoard(bd, e =>
         {
             SFX?.Tick();
+            if (e == "prev" || e == "next")
+            {
+                var L = new List<CourseInfo>(Courses); L.Sort((a, b2) => a.state != b2.state ? string.CompareOrdinal(a.state, b2.state) : string.Compare(a.name, b2.name, StringComparison.OrdinalIgnoreCase));
+                int i = L.FindIndex(x => x.id == recCid), n = L.Count; OpenRecords(L[((i < 0 ? 0 : i) + (e == "prev" ? -1 : 1) + n) % n].id, recFromCard); return;
+            }
             if (e.StartsWith("row:")) { int i = int.Parse(e.Substring(4)); if (recRows != null && i < recRows.Count) RecCard(recRows[i]); return; }
             if (e.StartsWith("btn:")) { hud.HidePaper(); recTok++; if (homeUp) RefreshHome(true); else if (recFromCard) HoleDone(); else ShowHome(); }
         });
