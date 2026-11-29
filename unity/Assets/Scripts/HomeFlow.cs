@@ -75,7 +75,7 @@ public partial class HoleTest
         {
             var sv = LoadSave(); if (sv == null) return;
             if (!CourseStore.Ready(sv.course)) { AskDownload(sv.course, () => HomeEvent("continue")); return; }
-            HideHome(); ResumeRound(sv); hud.Toast("WELCOME BACK", CourseName + " · hole " + (hi + 1), Hud.Mint); return; }
+            HideHome(); ResumeRound(sv); if (!pendRes) hud.Toast("WELCOME BACK", CourseName + " · hole " + (hi + 1), Hud.Mint); return; }
         else if (e == "new")
         {
             if (LoadSave() != null && !newArmed) { newArmed = true; RefreshHome(true); return; }

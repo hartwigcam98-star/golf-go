@@ -73,7 +73,7 @@ public partial class HoleTest
     }
 
     // ---- the saved daily round ----
-    [Serializable] class DailySave { public int v = 1, hi, strokes, total, toPar; public string day, cid; public int[] scores, pars; public float bx, by, px, py, windA, windMph; public bool mid, done, posted; }
+    [Serializable] class DailySave { public int v = 1, hi, strokes, total, toPar; public string day, cid; public int[] scores, pars; public float bx, by, px, py, windA, windMph; public bool mid, done, posted, bur; public Pend pend; }
     static DailySave LoadDaily(string key = "daily")
     {
         try { var j = PlayerPrefs.GetString(key, ""); if (j == "") return null; var d = JsonUtility.FromJson<DailySave>(j); return d != null && d.v == 1 && d.scores != null && d.scores.Length == 18 && d.pars != null && d.pars.Length == 18 ? d : null; }
@@ -88,11 +88,11 @@ public partial class HoleTest
         if (d.done && !d.posted && LoadDaily("daily-owed") == null) StoreDaily(d, "daily-owed");
         return null;
     }
-    void SaveDaily(bool holeDone)
+    void SaveDaily(bool holeDone, Pend pend = null)
     {
         var d = LoadDaily(); if (d == null || d.day != dailyDayCur) return;
         d.hi = holeDone ? hi + 1 : hi; d.strokes = holeDone ? 0 : strokes; d.scores = (int[])scores.Clone(); d.pars = (int[])pars.Clone();
-        d.bx = b.x; d.by = b.y; d.px = prev.x; d.py = prev.y; d.windA = (float)windA; d.windMph = (float)windMph; d.mid = !holeDone && strokes > 0;
+        d.bx = b.x; d.by = b.y; d.px = prev.x; d.py = prev.y; d.windA = (float)windA; d.windMph = (float)windMph; d.mid = !holeDone && (strokes > 0 || pend != null); d.bur = !holeDone && buried; d.pend = pend;
         StoreDaily(d);
     }
     int DailyPinSeed(int i) => unchecked(dailySeed * 31 + i * 7919 + 17);
@@ -141,14 +141,18 @@ public partial class HoleTest
         if (gLook != null && gLook.Ok) Try("weather", () => gLook.Weather(Mathf.Clamp(wx, 0, GolfGoLook.WX.Length - 1)));
         roundDiff = 0; holesDone = 0;
         for (int k = 0; k < 18; k++) { scores[k] = me.scores[k]; pars[k] = me.pars[k]; if (scores[k] > 0) { roundDiff += scores[k] - pars[k]; holesDone++; } }
-        int h0 = Mathf.Clamp(me.hi, 0, 17);
-        if (me.mid && me.strokes > 0)
+        int h0 = Mathf.Clamp(me.hi, 0, 17); var pend = me.pend != null && me.pend.on ? me.pend : null;
+        if (me.mid && (me.strokes > 0 || pend != null))
         {
-            resuming = true; LoadHole(h0); resuming = false;
-            strokes = me.strokes; b = new Vector2(me.bx, me.by); prev = new Vector2(me.px, me.py); bY = D.H(b.x, b.y); fromLie = Lie0;
-            windA = me.windA; windMph = me.windMph; var o = RD.Prepare(b.x, b.y, buried, windA, windMph); aim = (float)o.aim; ci = o.club; stype = o.stype;
-            PrepareShot(false); camPos = Vector3.zero; SaveDaily(false);
-            hud.Toast("WELCOME BACK", "Daily round · hole " + (h0 + 1), Hud.Mint);
+            resuming = true; LoadHole(h0); resuming = false;   // (LoadHole saves the hole's start: the stroke and any swing in the air go back below)
+            if (me.strokes > 0)
+            {
+                strokes = me.strokes; b = new Vector2(me.bx, me.by); prev = new Vector2(me.px, me.py); bY = D.H(b.x, b.y); fromLie = Lie0; buried = me.bur;
+                windA = me.windA; windMph = me.windMph; var o = RD.Prepare(b.x, b.y, buried, windA, windMph); aim = (float)o.aim; ci = o.club; stype = o.stype;
+                PrepareShot(false); camPos = Vector3.zero;
+            }
+            SaveDaily(false, pend);
+            if (!PendResume(pend)) hud.Toast("WELCOME BACK", "Daily round · hole " + (h0 + 1), Hud.Mint);
         }
         else LoadHole(h0);
     }

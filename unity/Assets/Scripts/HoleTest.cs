@@ -162,7 +162,7 @@ public partial class HoleTest : MonoBehaviour
         BuildWorld(); BuildHud();
         golferId = PlayerPrefs.GetString("golfer", "ch06"); LoadGolfer(golferId); BallColour();
         // the home screen first (home-screen.js), the saved round (or the course's 1st tee) loaded quietly behind it
-        var sv = LoadSave(); if (sv != null && CourseStore.Ready(sv.course)) { SetCourse(sv.course); ResumeRound(sv); }   // (a round on a course not downloaded yet: Continue asks for it) else { SetCourse(CourseId); resuming = true; NewRound(); resuming = false; }
+        var sv = LoadSave(); if (sv != null && CourseStore.Ready(sv.course)) { SetCourse(sv.course); ResumeRound(sv, false); }   // (a round on a course not downloaded yet: Continue asks for it) else { SetCourse(CourseId); resuming = true; NewRound(); resuming = false; }
         ShowHome();
         StartCoroutine(SchedFetch()); DailyOwed();   // the daily round: the newest schedule; a finished round that couldn't post yet
         // the look check on GitHub's Mac (unity-test.yml): -ggshots <folder> saves pictures of a few holes, then quits
@@ -735,6 +735,7 @@ public partial class HoleTest : MonoBehaviour
     // on the way back down strikes it: how far from the white line that tap lands decides perfect, nice, hook or slice
     void Swing()
     {
+        if (pendRes) return;   // (a swing from before the app closed is about to be played)
         if (st == S.Aim && fc != null) { LookEnd(); return; }   // tap(): while looking, Swing flies the camera back first
         if (st == S.Aim) { SFX?.Tick(); st = S.Power; mpos = IMPACT; mdir = 1; mapView = false; tapMark = -1; hud.SetSwing("POWER", 1, true); hud.SetHint("Tap to set power"); RefreshHud(); return; }
         if (st == S.Power) { SFX?.Tick(); mPower = (mpos - IMPACT) / (1 - IMPACT); st = S.Acc; hud.SetSwing("IMPACT!", 2, true); hud.SetHint("Tap on the white line"); return; }
@@ -750,8 +751,33 @@ public partial class HoleTest : MonoBehaviour
         return ae <= w * .5f ? 1 : ae <= w ? .86f - .1f * (ae - w * .5f) / (w * .5f) : Mathf.Clamp(.62f - (ae - w) / .06f * .55f, .06f, .62f);
     }
     SoundFX SFX;
-    void StrikeNow(float? e)
+    /* executeShot / pendSave (save-file.js): the swing is saved the moment it's struck (the tap, the power, the club and shot, the
+       seed of its chance), before anything plays. Closing the app mid-shot doesn't give the stroke back: on the way back in the
+       same swing is played again, to the same result (PendResume). Cleared by the next save (the next shot set up, or the hole's end). */
+    [System.Serializable] public class Pend { public bool on, he, ps, fo, bur; public int s, c, seed; public float bx, by, p, e, aim, ix, iy, tr, wa, wm; public string st; }
+    bool pendRes; Pend pendCur;
+    bool PendResume(Pend P)
     {
+        if (P == null || !P.on || st != S.Aim || strokes != P.s || (b - new Vector2(P.bx, P.by)).magnitude > .1f || P.c < 0 || P.c >= Clubs.Length) return false;
+        pendCur = P; PendSet(); SaveRound(false, P);   // (loading the hole saved it without the swing: put it back)
+        pendRes = true; hud.SetSwing("SWING", 0, false); hud.Toast("FINISHING YOUR SHOT", "Closing the game mid-shot doesn’t give you a mulligan", Hud.Cream);
+        Invoke(nameof(PendFire), 1.2f); return true;
+    }
+    void PendSet()
+    {
+        var P = pendCur; windA = P.wa; windMph = P.wm; buried = P.bur; aim = P.aim; ci = P.c; stype = string.IsNullOrEmpty(P.st) ? "full" : P.st; imp = new Vector2(P.ix, P.iy); traj = P.tr; pshot = P.ps;
+        PrepareShot(false); flagOut = P.fo; ShowFlag(); mPower = P.p; hud.SetSwing("SWING", 0, false);
+    }
+    void PendFire()
+    {
+        var P = pendCur; pendRes = false; if (P == null || st != S.Aim || strokes != P.s) return;
+        if (fc != null) LookEnd(); hud.HideChoice(); hud.HidePaper(); intro = false; mapView = false;
+        PendSet(); mpos = P.he ? IMPACT + P.e : 0; StrikeNow(P.he ? P.e : (float?)null, P.seed);
+    }
+    void StrikeNow(float? e, int? seed0 = null)
+    {
+        int seed = seed0 ?? Random.Range(1, int.MaxValue); var rs = new System.Random(seed);
+        if (!practice) SaveRound(false, new Pend { on = true, s = strokes, bx = b.x, by = b.y, p = mPower, he = e.HasValue, e = e ?? 0, seed = seed, aim = aim, c = ci, st = stype, ix = imp.x, iy = imp.y, tr = traj, ps = pshot, fo = flagOut, bur = buried, wa = (float)windA, wm = (float)windMph });
         float win = Win; tapMark = e.HasValue ? IMPACT + e.Value : -1; tapGood = e.HasValue && Mathf.Abs(e.Value) <= win;
         fromLie = Lie0; strokes++; prev = b; swingT = 0; shotRot = Dir(aim); shotAim = aim; ff = 1;
         rec = new List<Vector4>(); recT = 0; recOn = true; canReplay = false;
@@ -759,13 +785,13 @@ public partial class HoleTest : MonoBehaviour
         if (C.putter)
         {
             // the web game's putter stroke (GolfGo.Sim.Putt): the window, a pull or push and a short miss, then the roll on the same ball
-            var pst = PT.Hit(b.x, b.y, aim, Lie0, puttMax, mPower, e, false, Random.Range(1, int.MaxValue)); fPutt = true;
+            var pst = PT.Hit(b.x, b.y, aim, Lie0, puttMax, mPower, e, false, rs.Next(1, int.MaxValue)); fPutt = true;
             { float qp = StrikeQ(e); SFX?.After(launchAt, () => SFX.PuttQ(qp)); }
             if (pst.miss) hud.Toast("MISHIT!", "Timing missed the impact line", Hud.Coral); else if (pst.perfect == 2) hud.Toast("PURE STROKE", "", Hud.Hex("#ffe27a"));
-            SB.flagOut = flagOut; SB.LaunchRoll(b.x, b.y, pst.vx, pst.vy, Random.Range(1, int.MaxValue)); simAcc = 0; evSeen = 0; st = S.Roll; return;
+            SB.flagOut = flagOut; SB.LaunchRoll(b.x, b.y, pst.vx, pst.vy, rs.Next(1, int.MaxValue)); simAcc = 0; evSeen = 0; st = S.Roll; return;
         }
         strokes--; var si = Si(e); strokes++;   // (onTeeBox: the stroke being played is the first)
-        FL = SK.Hit(si, Random.Range(1, int.MaxValue));
+        FL = SK.Hit(si, rs.Next(1, int.MaxValue));
         // the web game's strike toasts (save-file.js strikeShot)
         float ev = e ?? 0;
         if (FL.miss) hud.Toast("MISHIT!", "Timing missed the impact line", Hud.Coral);
@@ -799,7 +825,7 @@ public partial class HoleTest : MonoBehaviour
             SFX.After(launchAt, () => { SFX.Strike(pw, q, kind, lie); if (red) SFX.After(.06f, () => SFX.Flame(true)); if (perf) SFX.After(.12f, SFX.Nice); });
         }
         fs = b; var td = new Vector2((float)FL.dx, (float)FL.dy); fd = td; fCarry = (float)FL.carry; fT = (float)FL.T; fu = 0; fRollMul = (float)FL.rollMul; fPutt = false;
-        SB.windA = windA; SB.windMph = windMph; SB.flagOut = flagOut; SB.Launch(FL, Random.Range(1, int.MaxValue)); simAcc = 0; evSeen = 0; st = S.Flight;
+        SB.windA = windA; SB.windMph = windMph; SB.flagOut = flagOut; SB.Launch(FL, rs.Next(1, int.MaxValue)); simAcc = 0; evSeen = 0; st = S.Flight;
     }
     static float FlightS(float u) => u <= 1 ? (1 - Mathf.Exp(-DRAG * u)) / DRAG_N : 1 + (u - 1) * DRAG * Mathf.Exp(-DRAG) / DRAG_N;
     static float ArcH(float s) => 2.802f * s * (1 - s) * (1 + .8f * s);
@@ -1380,12 +1406,12 @@ public partial class HoleTest : MonoBehaviour
         CancelInvoke(nameof(HoleDone)); Invoke(nameof(HoleDone), 1.6f);
     }
     // the saved round (saveGame / loadSave): after every shot and at each hole's end; Continue round on the next launch
-    [System.Serializable] class Save { public int v = 1, seed, hi, strokes, wx; public int[] scores, pars; public float bx, by, px, py, windA, windMph; public bool mid; public string course; }
-    void SaveRound(bool holeDone)
+    [System.Serializable] class Save { public int v = 1, seed, hi, strokes, wx; public int[] scores, pars; public float bx, by, px, py, windA, windMph; public bool mid, bur; public string course; public Pend pend; }
+    void SaveRound(bool holeDone, Pend pend = null)
     {
         var sv = new Save { seed = roundSeed, hi = holeDone ? hi + 1 : hi, strokes = holeDone ? 0 : strokes, wx = gLook != null ? gLook.wx : 0, scores = (int[])scores.Clone(), pars = (int[])pars.Clone(),
-            bx = b.x, by = b.y, px = prev.x, py = prev.y, windA = (float)windA, windMph = (float)windMph, mid = !holeDone && strokes > 0, course = CourseId };
-        if (daily) { SaveDaily(holeDone); return; }   // (the daily round is saved on its own)
+            bx = b.x, by = b.y, px = prev.x, py = prev.y, windA = (float)windA, windMph = (float)windMph, mid = !holeDone && (strokes > 0 || pend != null), bur = !holeDone && buried, course = CourseId, pend = pend };
+        if (daily) { SaveDaily(holeDone, pend); return; }   // (the daily round is saved on its own)
         if (practice) return;   // (a practice hole is never the saved round)
         try { PlayerPrefs.SetString("round", JsonUtility.ToJson(sv)); PlayerPrefs.Save(); } catch { }
     }
@@ -1407,7 +1433,7 @@ public partial class HoleTest : MonoBehaviour
         };
         hud.ShowPaper(c, k => { if (k == 1) { ClearSave(); NewRound(); } else hud.Toast("WELCOME BACK", "Hole " + (hi + 1) + " · stroke " + (strokes + 1), Hud.Mint); });
     }
-    void ResumeRound(Save sv)
+    void ResumeRound(Save sv, bool live = true)   // live: on screen (not the hole loaded quietly behind the home screen), so a swing left mid-air is finished
     {
         SetCourse(sv.course); practice = false; daily = false; CancelInvoke(); hud.HideChoice(); hud.HidePaper(); roundSeed = sv.seed; roundDiff = 0; holesDone = 0;
         for (int k = 0; k < 18; k++) { scores[k] = sv.scores[k]; pars[k] = sv.pars[k]; if (scores[k] > 0) { roundDiff += scores[k] - pars[k]; holesDone++; } }
@@ -1415,10 +1441,12 @@ public partial class HoleTest : MonoBehaviour
         resuming = true; LoadHole(sv.hi); resuming = false;
         if (sv.mid && sv.strokes > 0)
         {
-            strokes = sv.strokes; b = new Vector2(sv.bx, sv.by); prev = new Vector2(sv.px, sv.py); bY = D.H(b.x, b.y); fromLie = Lie0;
+            strokes = sv.strokes; b = new Vector2(sv.bx, sv.by); prev = new Vector2(sv.px, sv.py); bY = D.H(b.x, b.y); fromLie = Lie0; buried = sv.bur;
             windA = sv.windA; windMph = sv.windMph; var o = RD.Prepare(b.x, b.y, buried, windA, windMph); aim = (float)o.aim; ci = o.club; stype = o.stype;
-            PrepareShot(false); camPos = Vector3.zero; SaveRound(false);   // (loading the hole saved its start: put the stroke back)
+            PrepareShot(false); camPos = Vector3.zero; SaveRound(false, sv.pend != null && sv.pend.on ? sv.pend : null);   // (loading the hole saved its start: put the stroke back)
         }
+        else if (sv.pend != null && sv.pend.on) SaveRound(false, sv.pend);   // (a tee shot in the air: loading the hole saved it without the swing)
+        if (live) PendResume(sv.pend);
     }
     // #cardM: after each hole (and from the menu): the hole's result, both nines with the marks, the round so far
     Hud.Paper CardBase() => new Hud.Paper { pars = ParsFull(), scores = (int[])scores.Clone(), totalPar = TotalPar(), legend = "Circle birdie · double circle eagle or better · square bogey · double square double or worse" };
@@ -1436,7 +1464,7 @@ public partial class HoleTest : MonoBehaviour
     }
     void LoadHole(int i)
     {
-        CancelInvoke(); hud.HideChoice(); hud.HidePaper(); hud.HideStats(); fxR.Clear(); hopAir = false; cardUp = false; inCup = false; shotInfo = null; hi = i; canReplay = false; recOn = false; if (st == S.Replay) st = S.Aim;
+        CancelInvoke(); pendRes = false; hud.HideChoice(); hud.HidePaper(); hud.HideStats(); fxR.Clear(); hopAir = false; cardUp = false; inCup = false; shotInfo = null; hi = i; canReplay = false; recOn = false; if (st == S.Replay) st = S.Aim;
         D = HoleData.Load(HolePath(""));
         CO = new GolfGo.Sim.Course(CourseStore.Load<TextAsset>(HolePath("")).text);
         // pinIndex (a Quick play round): one of the hole's three pin spots, from the round's seed
@@ -1507,11 +1535,11 @@ public partial class HoleTest : MonoBehaviour
     void PickGolfer()
     {
         var opts = new List<(string, string, bool)>(); foreach (var g in Golfers) opts.Add((g[1], (g[0] == golferId ? "Playing now · " : "") + Trait(g[0]), g[0] == golferId));
-        hud.ShowChoice("Golfer", "Who's playing?", "The look only for now: shots play the same for every golfer", opts, k => { if (Golfers[k][0] != golferId) LoadGolfer(Golfers[k][0]); PlaceGolfer(); });
+        hud.ShowChoice("Golfer", "Who's playing?", null, opts, k => { if (Golfers[k][0] != golferId) LoadGolfer(Golfers[k][0]); PlaceGolfer(); });
     }
     void Menu()
     {
-        if (hud.ChoiceOpen || !(st == S.Aim || st == S.Holed)) return;
+        if (pendRes || hud.ChoiceOpen || !(st == S.Aim || st == S.Holed)) return;
         string gName = System.Array.Find(Golfers, g => g[0] == golferId)?[1] ?? golferId;
         var opts = new List<(string, string, bool)>(); var act = new List<string>();
         void O(string id, string a, string b, bool best = false) { opts.Add((a, b, best)); act.Add(id); }
@@ -1520,7 +1548,7 @@ public partial class HoleTest : MonoBehaviour
         O("golfer", "Golfer", "Playing as " + gName); O("bag", "Bag", BagSummary());
         O("settings", "Settings", "Flight zoom, graphics, grid lines, FPS");
         O("feedback", "Send feedback", "A bug, an idea, anything that looks off");
-        if (!daily) O("restart", "Restart hole", "Hole " + (hi + 1) + " from the tee");   // (the daily round is one official attempt)
+        if (practice) O("restart", "Restart hole", "Hole " + (hi + 1) + " from the tee");   // (practice only: a scored round has no do-overs, as on the web)
         O("home", "Home", practice ? "Courses and rounds" : daily ? "Your daily round is saved" : "Your round is saved");
         hud.ShowChoice(daily ? "Paused · Daily round" : "Paused", CourseName + " · Hole " + (hi + 1), null, opts, k =>
         {
@@ -1532,7 +1560,7 @@ public partial class HoleTest : MonoBehaviour
                 case "bag": hud.HideChoice(); BagMenu(); break;
                 case "settings": hud.HideChoice(); Settings(); break;
                 case "feedback": hud.HideChoice(); FeedbackForm(menuShot, () => Menu()); break;
-                case "restart": if (!practice && scores[hi] > 0) { roundDiff -= scores[hi] - pars[hi]; scores[hi] = 0; holesDone--; } LoadHole(hi); break;
+                case "restart": if (practice) LoadHole(hi); break;
                 case "home": hud.HideChoice(); if (!practice && st != S.Holed) SaveRound(false); ShowHome(); break;
             }
         });
