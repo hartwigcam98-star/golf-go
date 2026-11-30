@@ -753,6 +753,7 @@ public partial class Hud
     {
         HideSpecBar();
         var bg = Box(root, "SpecBar", 0, new Color(9 / 255f, 24 / 255f, 36 / 255f, 1)); bg.raycastTarget = true; specBar = At(bg.rectTransform, 0, Hh - BotH, W, BotH + 400);   // (solid, over the whole control panel and past the bottom edge)
+        { var cv = bg.gameObject.AddComponent<Canvas>(); cv.overrideSorting = true; cv.sortingOrder = 50; bg.gameObject.AddComponent<UnityEngine.UI.GraphicRaycaster>(); }   // (its own layer: the controls are redrawn later in the root and showed through)
         float bw = Mathf.Min(W - 32, 420), x0 = (W - bw) / 2, y = 12;
         specT1 = Txt(specBar, "T1", fBold, 12, Sun); At(specT1.rectTransform, x0, y, bw, 16); y += 18;
         specT2 = Txt(specBar, "T2", fDisp, 26, Cream); At(specT2.rectTransform, x0, y, bw, 32); y += 40;
