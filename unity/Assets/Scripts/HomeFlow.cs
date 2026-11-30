@@ -29,7 +29,7 @@ public partial class HoleTest
             if (newArmed) d.warn = "Tap New round again to start over at " + (ci?.name ?? CourseId) + ": the saved round ends.";
         }
         d.tab = homeTab; if (homeTab == "daily") DailyHome(d);
-        if (homeHoles) { d.holePars = ParsFull(); d.holeYards = Tips?.yards; }
+        if (homeHoles) { d.holePars = ParsFull(); d.holeYards = YardsNow(); }
         else if (homeState != null)
         {
             d.state = StateName(homeState); d.courses = new List<(string, string, string, Texture, bool)>();
@@ -79,7 +79,7 @@ public partial class HoleTest
         else if (e == "new")
         {
             if (LoadSave() != null && !newArmed) { newArmed = true; RefreshHome(true); return; }
-            ClearSave(); HideHome(); NewRound(); return;
+            PickTees(() => { ClearSave(); HideHome(); NewRound(); }); return;
         }
         RefreshHome(e.StartsWith("course:") || e == "holes" || e == "holes-back");
     }

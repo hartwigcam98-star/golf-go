@@ -1517,7 +1517,8 @@ public partial class HoleTest : MonoBehaviour
         else StartCoroutine(AfterReact(Mathf.Max(2.3f, rx), () => { if (st == S.Holed && !cardUp) HoleDone(); }));
     }
     // ---------- the round's framing (save-file.js): the hole intro, the scorecard, the 10-stroke pick-up, the saved round ----------
-    [System.Serializable] class TipsData { public string line, name, fine, town, tees, amb; public string[] tips; public int[] par, yards; public int cover; public bool desert; }   // (yards, amb, cover, desert: export_extras.js)
+    [System.Serializable] class TeeSet { public string n, c; public int y; public float[] h; }   // (export_tees.js: name, marker colour, course yards, per hole dx, dy, yards from the back tee)
+    [System.Serializable] class TipsData { public string line, name, fine, town, tees, amb; public string[] tips; public int[] par, yards; public int cover; public bool desert; public TeeSet[] teeSets; }   // (yards, amb, cover, desert: export_extras.js)
     static TipsData tipsD; static TipsData Tips => tipsD ??= JsonUtility.FromJson<TipsData>(CourseStore.Load<TextAsset>(CourseId + "/tips").text);
     static readonly string[] HOWTO = {
         "<color=#c0542f><b>Aim:</b></color> drag the screen left or right (or use the arrows) to turn. The ring and dotted arc show where a full-power shot lands.",
@@ -1552,11 +1553,11 @@ public partial class HoleTest : MonoBehaviour
         CancelInvoke(nameof(HoleDone)); Invoke(nameof(HoleDone), 1.6f);
     }
     // the saved round (saveGame / loadSave): after every shot and at each hole's end; Continue round on the next launch
-    [System.Serializable] class Save { public int v = 1, seed, hi, strokes, wx; public int[] scores, pars; public float bx, by, px, py, windA, windMph; public bool mid, bur; public string course; public Pend pend; }
+    [System.Serializable] class Save { public int v = 1, seed, hi, strokes, wx, tee; public int[] scores, pars; public float bx, by, px, py, windA, windMph; public bool mid, bur; public string course; public Pend pend; }
     void SaveRound(bool holeDone, Pend pend = null)
     {
         var sv = new Save { seed = roundSeed, hi = holeDone ? hi + 1 : hi, strokes = holeDone ? 0 : strokes, wx = gLook != null ? gLook.wx : 0, scores = (int[])scores.Clone(), pars = (int[])pars.Clone(),
-            bx = b.x, by = b.y, px = prev.x, py = prev.y, windA = (float)windA, windMph = (float)windMph, mid = !holeDone && (strokes > 0 || pend != null), bur = !holeDone && buried, course = CourseId, pend = pend };
+            bx = b.x, by = b.y, px = prev.x, py = prev.y, windA = (float)windA, windMph = (float)windMph, mid = !holeDone && (strokes > 0 || pend != null), bur = !holeDone && buried, course = CourseId, pend = pend, tee = TEE };
         if (spec) return;   // (watching someone's round: nothing of it is saved)
         if (daily) { SaveDaily(holeDone, pend); return; }   // (the daily round is saved on its own)
         if (practice) return;   // (a practice hole is never the saved round)
@@ -1582,7 +1583,7 @@ public partial class HoleTest : MonoBehaviour
     }
     void ResumeRound(Save sv, bool live = true)   // live: on screen (not the hole loaded quietly behind the home screen), so a swing left mid-air is finished
     {
-        SetCourse(sv.course); practice = false; daily = false; CancelInvoke(); hud.HideChoice(); hud.HidePaper(); roundSeed = sv.seed; roundDiff = 0; holesDone = 0;
+        SetCourse(sv.course); practice = false; daily = false; TEE = Mathf.Clamp(sv.tee, 0, 2); CancelInvoke(); hud.HideChoice(); hud.HidePaper(); roundSeed = sv.seed; roundDiff = 0; holesDone = 0;
         for (int k = 0; k < 18; k++) { scores[k] = sv.scores[k]; pars[k] = sv.pars[k]; if (scores[k] > 0) { roundDiff += scores[k] - pars[k]; holesDone++; } }
         if (gLook != null && gLook.Ok) Try("weather", () => gLook.Weather(Mathf.Clamp(sv.wx, 0, GolfGoLook.WX.Length - 1)));
         resuming = true; LoadHole(sv.hi); resuming = false;
@@ -1609,6 +1610,27 @@ public partial class HoleTest : MonoBehaviour
         hud.ShowPaper(c, k => { if (k == 1) { DailyShare(); DailyEndCard(); return; } cardUp = false; daily = false; if (k == 0) OpenBoard(dailyDayCur); else ShowHome(); });
     }
     string endKey, endNote;
+    /* tees (input.js pickCourse / teeGo, hole-construction-from-the.js teeSpotsOf): each course's back set and the two others from its
+       scorecard. Unity's holes are built round the back tee; the other sets move the ball's start (and the tee box the driver plays
+       from) to where their tee is, and the hole's yards with it. Chosen when a round starts; kept with the saved round. The daily,
+       course records and personal bests are from the back tees only, as on the web. */
+    static int TEE;
+    int[] YardsNow() { var s = Tips?.teeSets; int t = daily ? 0 : TEE; if (t <= 0 || s == null || t >= s.Length || s[t].h == null) return Tips?.yards; var y = new int[18]; for (int k = 0; k < 18 && k * 3 + 2 < s[t].h.Length; k++) y[k] = Mathf.RoundToInt(s[t].h[k * 3 + 2]); return y; }
+    static string TeeName(int t) { var s = Tips?.teeSets; return s != null && t < s.Length ? s[t].n : t == 0 ? (Tips?.tees ?? "Back tees") : t == 1 ? "Middle tees" : "Forward tees"; }
+    void TeeApply(int i)
+    {
+        int t = daily || spec ? 0 : TEE; var s = Tips?.teeSets; if (t <= 0 || s == null || t >= s.Length || s[t].h == null || s[t].h.Length < i * 3 + 3) return;
+        float dx = s[t].h[i * 3], dy = s[t].h[i * 3 + 1]; int yd = Mathf.RoundToInt(s[t].h[i * 3 + 2]);
+        D.tee = new[] { D.tee[0] + dx, D.tee[1] + dy }; D.len = yd;
+        CO.tee = new double[] { D.tee[0], D.tee[1] }; CO.line0 = new double[] { D.tee[0], D.tee[1] };
+    }
+    // the tee choice before a new round (#teeM): each set with its marker colour and the course's yards from it
+    void PickTees(System.Action go)
+    {
+        var s = Tips?.teeSets; if (s == null || s.Length < 2) { TEE = 0; go(); return; }
+        var opts = new List<(string, string, bool)>(); for (int t = 0; t < s.Length; t++) opts.Add((s[t].n, s[t].y.ToString("N0") + " yds" + (t == 0 ? " · course records count from here" : ""), t == TEE));
+        hud.ShowChoice(CourseName, "Choose your tees", null, opts, k => { SFX?.Tick(); TEE = k; hud.HideChoice(); go(); });
+    }
     void NewRound()
     {
         CancelInvoke(); hud.HideChoice(); hud.HidePaper(); cardUp = false; practice = false; daily = false; roundSeed = Random.Range(1, 1000000000); roundDiff = 0; holesDone = 0; NewWeather();
@@ -1623,6 +1645,7 @@ public partial class HoleTest : MonoBehaviour
         // pinIndex (a Quick play round): one of the hole's three pin spots, from the round's seed
         if (CO.pins != null && CO.pins.Length == 3) { int k = (int)System.Math.Floor(new GolfGo.Sim.Rng(daily ? DailyPinSeed(i) : roundSeed + i * 7919).Next() * 3) % 3; CO.pin = new[] { CO.pins[k][0], CO.pins[k][1] }; }
         D.pin = new[] { (float)CO.pin[0], (float)CO.pin[1] };
+        TeeApply(i);
         SK = new GolfGo.Sim.Strike(TU, CO) { Cm = GolferMods(golferId) };   // the golfer's own game (charMods)
         SH = new GolfGo.Sim.SimHole(CourseStore.Load<TextAsset>(HolePath("_sim")).text); SB = new GolfGo.Sim.Ball(SH, CO, SK); SG = new GolfGo.Sim.Short(SK, SH, CO); PT = new GolfGo.Sim.Putt(SK, SH, CO);
         RD = new GolfGo.Sim.Round(SK, SH, CO, SG, PT); RD.SetClubs(Clubs);
@@ -1646,8 +1669,8 @@ public partial class HoleTest : MonoBehaviour
             ClearSave(); int tot = Total(); string ek = CourseId + "|" + roundSeed;
             if (endKey != ek)
             {   // (once per round: the card comes back after a replay or the records)
-                string bk = CourseId == "troy" ? "troyburne-best-18" : "best-18-" + CourseId; int best = PlayerPrefs.GetInt(bk, 0); bool isBest = best == 0 || tot < best; if (isBest) PlayerPrefs.SetInt(bk, tot);
-                endNote = isBest ? (best > 0 ? "New personal best — beat your old " + best + "." : "First round in the books. Go again and beat it.") : "Personal best on this device: " + best + "."; endKey = ek;
+                string bk = CourseId == "troy" ? "troyburne-best-18" : "best-18-" + CourseId; int best = PlayerPrefs.GetInt(bk, 0); bool isBest = TEE == 0 && (best == 0 || tot < best); if (isBest) PlayerPrefs.SetInt(bk, tot);
+                endNote = TEE > 0 ? "Played from the " + TeeName(TEE) + ". Course records and personal bests count from the " + TeeName(0) + " only." : isBest ? (best > 0 ? "New personal best — beat your old " + best + "." : "First round in the books. Go again and beat it.") : "Personal best on this device: " + best + "."; endKey = ek;
             }
             c.eyebrow = "Round complete"; c.title = tot + " (" + DiffStr(roundDiff) + ")"; c.note = endNote;
             RecOffer(tot); if (recPend != null) btn.Add(recPend.done ? "~See " + CourseName + " records" : "~Post to " + CourseName + " records");   // recCanPost: a full Quick play round
@@ -1677,7 +1700,7 @@ public partial class HoleTest : MonoBehaviour
     void ShowCard(bool afterHole)
     {
         if (afterHole) { HoleDone(); return; }
-        var c = CardBase(); c.yards = Tips?.yards; c.cur = st == S.Holed && scores[hi] > 0 ? -1 : hi; c.eyebrow = (Tips?.name ?? CourseName) + " · " + (holesDone >= 18 ? "Final" : "Thru " + holesDone); c.title = "Round " + DiffStr(roundDiff);
+        var c = CardBase(); c.yards = YardsNow(); c.cur = st == S.Holed && scores[hi] > 0 ? -1 : hi; c.eyebrow = (Tips?.name ?? CourseName) + " · " + (holesDone >= 18 ? "Final" : "Thru " + holesDone); c.title = "Round " + DiffStr(roundDiff);
         c.note = holesDone > 0 ? Total() + " strokes through " + holesDone + (holesDone == 1 ? " hole." : " holes.") : "No holes finished yet.";
         c.buttons = daily ? new[] { "!Back to the hole" } : new[] { "!Back to the hole", "~New round" };
         hud.ShowPaper(c, k => { if (k == 1) { ClearSave(); NewRound(); } else if (cardUp && st == S.Holed) HoleDone(); });
