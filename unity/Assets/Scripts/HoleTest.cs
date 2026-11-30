@@ -880,7 +880,8 @@ public partial class HoleTest : MonoBehaviour
     void Swing()
     {
         if (pendRes) return;   // (a swing from before the app closed is about to be played)
-        if (LifeTap()) return;   // (a tap skips his routine or ends a reaction)
+        if (Reacting && LifeTap()) return;   // (a tap ends a reaction)
+        if (Routining) LifeEnd();   // (Swing during his walk-up or read cuts it short and starts the swing: the one tap counts)
         if (st == S.Aim && fc != null) { LookEnd(); return; }   // tap(): while looking, Swing flies the camera back first
         if (st == S.Aim) { SFX?.Tick(); st = S.Power; mpos = IMPACT; mdir = 1; mapView = false; tapMark = -1; hud.SetSwing("POWER", 1, true); hud.SetHint("Tap to set power"); RefreshHud(); return; }
         if (st == S.Power) { SFX?.Tick(); mPower = (mpos - IMPACT) / (1 - IMPACT); st = S.Acc; hud.SetSwing("IMPACT!", 2, true); hud.SetHint("Tap on the white line"); return; }
@@ -1060,6 +1061,15 @@ public partial class HoleTest : MonoBehaviour
     // turns round the marker (sideways) and looks nearer or further (up and down), two pan, pinch-zoom and twist ----------
     readonly Dictionary<int, Vector2> pts = new Dictionary<int, Vector2>(); readonly List<int> ptOrder = new List<int>(); int dragId = -1;
     float VfPx => cam.projectionMatrix[1, 1] * Screen.height / 2;   // the focal length in screen pixels (the web's V.f, in its px)
+    // while the meter runs, a tap anywhere that isn't on a button counts (the panel's gaps, the hint, the plate): only real controls keep theirs
+    static readonly List<UnityEngine.EventSystems.RaycastResult> uiHits = new List<UnityEngine.EventSystems.RaycastResult>();
+    bool OverControl(Vector2 p)
+    {
+        var es = UnityEngine.EventSystems.EventSystem.current; if (es == null) return false;
+        uiHits.Clear(); es.RaycastAll(new UnityEngine.EventSystems.PointerEventData(es) { position = p }, uiHits);
+        foreach (var h in uiHits) { if (h.gameObject == null) continue; if (h.gameObject.GetComponentInParent<PressHandler>() != null || h.gameObject.GetComponentInParent<UnityEngine.UI.Selectable>() != null) return true; }
+        return false;
+    }
     bool OverHud(Vector2 p, int id) => p.y < hud.BottomFrac * Screen.height || (UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject(id));
     void HandleTouches()
     {
@@ -1072,8 +1082,8 @@ public partial class HoleTest : MonoBehaviour
             var t = Input.GetTouch(n);
             if (t.phase == TouchPhase.Began)
             {
-                if (OverHud(t.position, t.fingerId)) continue;
-                if (st == S.Power || st == S.Acc) { Swing(); continue; }   // (the meter is running: a tap anywhere on the picture counts)
+                if ((st == S.Power || st == S.Acc) && !hud.ChoiceOpen) { if (!OverControl(t.position)) Swing(); continue; }   // (the meter is running: a tap anywhere but a button counts)
+                if (OverHud(t.position, t.fingerId)) continue;   // (the meter is running: a tap anywhere on the picture counts)
                 if (st == S.Replay) { if (t.phase == TouchPhase.Began) rpT = Mathf.Max(rpT, rpDur + 1); continue; }   // (a tap ends a replay, as the web's endReplay)
                 if (st == S.Holed && Reacting && !cardUp) { if (t.phase == TouchPhase.Began) LifeTap(); continue; }   // (r3SkipReact)
                 if (Routining && st == S.Aim) LifeTap();   // (a tap on the picture skips his walk-up or green read; the finger still aims)
