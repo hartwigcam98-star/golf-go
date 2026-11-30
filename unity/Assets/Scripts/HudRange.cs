@@ -24,10 +24,11 @@ public partial class Hud
     {
         if (rgLeave == null)
         {
-            rgLeave = Pill("RangeLeave", "‹ Leave range", 12, false, () => onRangeLeave?.Invoke(), out rgLeaveD);
-            rgData = Pill("RangeData", "Data", 12, true, () => onRangeData?.Invoke(), out rgDataD);
+            // (beside the camera-height and look buttons, which sit at the two ends of the same row)
+            rgLeave = Pill("RangeLeave", "‹ Leave range", 12 + 46 + 8, false, () => onRangeLeave?.Invoke(), out rgLeaveD);
+            rgData = Pill("RangeData", "Data", 12 + 46 + 8, true, () => onRangeData?.Invoke(), out rgDataD);
             float dw = rgData.rectTransform.sizeDelta.x;
-            rgChart = Pill("RangeChart", "Chart", 12 + dw + 8, true, () => onRangeChart?.Invoke(), out rgChartD);
+            rgChart = Pill("RangeChart", "Chart", 12 + 46 + 8 + dw + 8, true, () => onRangeChart?.Invoke(), out rgChartD);
         }
         int key = (shown ? 1 : 0) | (chart ? 2 : 0) | (data ? 4 : 0); if (key == rgShown) return; rgShown = key;
         rgLeave.gameObject.SetActive(shown); rgLeaveD.gameObject.SetActive(shown);

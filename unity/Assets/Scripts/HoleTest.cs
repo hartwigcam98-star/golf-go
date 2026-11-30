@@ -1812,7 +1812,7 @@ public partial class HoleTest : MonoBehaviour
     // the settings card (from the pause card and the home screen): each setting's choices side by side; a tap takes effect at once
     void Settings(bool fromHome = false)
     {
-        bool snd = AudioListener.volume > 0, dk = PlayerPrefs.GetInt("grid", 0) == 1, fps = PlayerPrefs.GetInt("fps", 1) == 1; float z = TRZ;
+        bool snd = AudioListener.volume > 0, dk = PlayerPrefs.GetInt("grid", 0) == 1, fps = PlayerPrefs.GetInt("fps2", 0) == 1; float z = TRZ;
         var rows = new List<Hud.SetRow> {
             new Hud.SetRow { label = "Sound", opts = new[] { "On", "Off" }, on = snd ? 0 : 1 },
             new Hud.SetRow { label = "Swing", opts = new[] { "With meter", "After taps" }, on = SwAfterSet ? 1 : 0 },
@@ -1832,7 +1832,7 @@ public partial class HoleTest : MonoBehaviour
                 case 3: PlayerPrefs.SetFloat("trz", k == 2 ? 1.5f : k == 1 ? 1.3f : 1); break;
                 case 4: { bool e = k == 0; PlayerPrefs.SetInt("gfx", e ? 1 : 0); ApplyGfx(e); break; }
                 case 5: PlayerPrefs.SetInt("grid", k); break;
-                case 6: PlayerPrefs.SetInt("fps", k == 0 ? 1 : 0); hud.SetFps(""); break;
+                case 6: PlayerPrefs.SetInt("fps2", k == 0 ? 1 : 0); hud.SetFps(""); break;
             }
             PlayerPrefs.Save(); Settings(fromHome);
         }, () => { SFX?.Tick(); hud.HidePaper(); if (!fromHome) Menu(); else if (homeUp) RefreshHome(true); });
@@ -1922,7 +1922,7 @@ public partial class HoleTest : MonoBehaviour
         if (fAcc >= .5f)
         {
             int f = Mathf.RoundToInt(fN / fAcc);
-            if (PlayerPrefs.GetInt("fps", 1) == 1) hud.SetFps(f + " FPS · worst " + Mathf.RoundToInt(fMax * 1000) + " ms · " + Screen.currentResolution.refreshRateRatio.value.ToString("0") + " Hz\n" + Diag());
+            if (PlayerPrefs.GetInt("fps2", 0) == 1) hud.SetFps(f + " FPS");   // (a small chip, off by default; the long diagnostics line went with the testing builds)
             fN = 0; fAcc = 0; fMax = 0;
         }
     }
