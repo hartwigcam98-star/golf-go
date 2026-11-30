@@ -402,7 +402,7 @@ public partial class Hud
 public partial class Hud
 {
     /* Help & FAQ (#helpM): the questions, each opening to its answer when tapped (one at a time), in a scrolling card */
-    public void ShowFaq(List<(string q, string a)> L, int open, Action<int> tap, Action feedback, Action close)
+    public void ShowFaq(List<(string q, string a)> L, int open, Action<int> tap, Action feedback, Action close, string ebT = "HELP", string titleT = "Help & FAQ", string closeT = "Close")
     {
         HideChoice(); HidePaper();
         var dim = Box(root, "Modal", 0, new Color(6 / 255f, 18 / 255f, 28 / 255f, .55f)); paper = At(dim.rectTransform, 0, 0, W, Hh); dim.raycastTarget = true;
@@ -411,8 +411,8 @@ public partial class Hud
         paperCard = RT("Holder", paper); var card = Box(paperCard, "Card", 22, PaperC); var ct = card.transform; card.raycastTarget = true;
         paperCG = paper.gameObject.AddComponent<CanvasGroup>();
         float y = 18;
-        var eb = Txt(ct, "Eb", fBold, 12, PCoral); eb.text = "HELP"; At(eb.rectTransform, px, y, iw, 16); y += 20;
-        var h1 = Txt(ct, "H1", fDisp, 30, PInk); h1.text = "Help & FAQ"; At(h1.rectTransform, px, y, iw, 36); y += 44;
+        var eb = Txt(ct, "Eb", fBold, 12, PCoral); eb.text = ebT; At(eb.rectTransform, px, y, iw, 16); y += 20;
+        var h1 = Txt(ct, "H1", fDisp, 30, PInk); h1.text = titleT; At(h1.rectTransform, px, y, iw, 36); y += 44;
         float listH = ch - y - 100;
         var lw = Box(ct, "List", 14, A(PInk, .04f)); At(lw.rectTransform, px, y, iw, listH); lw.raycastTarget = true; lw.gameObject.AddComponent<RectMask2D>();
         var lc = RT("Rows", lw.transform); var sr = lw.gameObject.AddComponent<ScrollRect>(); sr.content = lc; sr.viewport = lw.rectTransform; sr.horizontal = false; sr.vertical = true;
@@ -433,8 +433,8 @@ public partial class Hud
         if (openY > 0) lc.anchoredPosition = new Vector2(0, Mathf.Max(0, Mathf.Min(openY - 10, ry + 6 - listH)));
         y += listH + 14;
         {
-            var b = Box(ct, "Ghost", 14, Color.clear, 2, PInk); At(b.rectTransform, px, y, iw, 44); var t = Txt(b.transform, "T", fDisp, 18, PInk, TextAnchor.MiddleCenter); At(t.rectTransform, 0, 0, iw, 44); t.text = "Still stuck? Send feedback"; Press(b, () => { HidePaper(); feedback?.Invoke(); }); y += 50;
-            var bb = Box(ct, "TextBtn", 0, Color.clear); At(bb.rectTransform, (cw - 160) / 2, y, 160, 32); var bt = Txt(bb.transform, "T", fBold, 15, PInk, TextAnchor.MiddleCenter); At(bt.rectTransform, 0, 0, 160, 32); bt.text = "Close";
+            if (feedback != null) { var b = Box(ct, "Ghost", 14, Color.clear, 2, PInk); At(b.rectTransform, px, y, iw, 44); var t = Txt(b.transform, "T", fDisp, 18, PInk, TextAnchor.MiddleCenter); At(t.rectTransform, 0, 0, iw, 44); t.text = "Still stuck? Send feedback"; Press(b, () => { HidePaper(); feedback?.Invoke(); }); y += 50; }
+            var bb = Box(ct, "TextBtn", 0, Color.clear); At(bb.rectTransform, (cw - 160) / 2, y, 160, 32); var bt = Txt(bb.transform, "T", fBold, 15, PInk, TextAnchor.MiddleCenter); At(bt.rectTransform, 0, 0, 160, 32); bt.text = closeT;
             float tw = bt.preferredWidth; var ul = Box(bb.transform, "U", 0, PInk); At(ul.rectTransform, (160 - tw) / 2, 24, tw, 1.5f); Press(bb, () => { HidePaper(); close?.Invoke(); });
         }
         At(paperCard, (W - cw) / 2, top, cw, ch); At(card.rectTransform, 0, 0, cw, ch); Drop(paperCard, card.rectTransform, 22, 8, new Color(0, 0, 0, .28f));

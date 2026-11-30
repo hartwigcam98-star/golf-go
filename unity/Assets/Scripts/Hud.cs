@@ -221,6 +221,7 @@ public partial class Hud
     // ---------- the choice sheet (the web game's #reliefM: an eyebrow, a heading, option buttons with a sub line, the best one marked) ----------
     RectTransform sheet;
     public bool ChoiceOpen => sheet != null || paper != null || home != null || load != null;
+    public bool OverHome => sheet != null || paper != null || load != null;
     public void HideChoice() { if (sheet) UnityEngine.Object.Destroy(sheet.gameObject); sheet = null; }
     // body: optional text above the buttons (the scorecard); opts: (label, sub line, marked best)
     public void ShowChoice(string eyebrow, string title, string body, IList<(string a, string b, bool best)> opts, Action<int> pick)
@@ -749,6 +750,21 @@ public partial class Hud
         flyD = Drop(root, flyB.rectTransform, 19, 3, new Color(0, 0, 0, .28f)); Press(flyB, () => onFlyCam?.Invoke()); flyB.gameObject.SetActive(false); flyD.gameObject.SetActive(false);
     }
     public Action onFlyCam; Image flyB, flyD; Text flyT; int flyShown = -1;
+    // .rpbar Save (saved-shots.js hlSave): right 12, on the same row; "Saved" once kept
+    public Action onHlSave; Image hlB, hlD; Text hlT; int hlShown = -1;
+    public void SetHlSave(bool shown, bool saved)
+    {
+        if (hlB == null)
+        {
+            hlB = Box(root, "HlSave", 19, new Color(15 / 255f, 34 / 255f, 51 / 255f, .9f)); hlT = Txt(hlB.transform, "T", fDisp, 15, Cream, TextAnchor.MiddleCenter);
+            hlD = Drop(root, hlB.rectTransform, 19, 3, new Color(0, 0, 0, .28f)); Press(hlB, () => onHlSave?.Invoke()); hlB.gameObject.SetActive(false); hlD.gameObject.SetActive(false);
+        }
+        if (hlB.gameObject.activeSelf != shown) { hlB.gameObject.SetActive(shown); hlD.gameObject.SetActive(shown); hlShown = -1; }
+        if (!shown || hlShown == (saved ? 1 : 0)) return; hlShown = saved ? 1 : 0;
+        hlT.text = saved ? "Saved" : "Save shot"; hlB.color = saved ? Sun : new Color(15 / 255f, 34 / 255f, 51 / 255f, .9f); hlT.color = saved ? Ink : Cream;
+        float w = Mathf.Ceil(hlT.preferredWidth) + 28;
+        At(hlB.rectTransform, W - 12 - w, Hh - BotH - 4 - 38, w, 38); At(hlT.rectTransform, 0, 0, w, 38); At(hlD.rectTransform, W - 12 - w, Hh - BotH - 4 - 38 + 3, w, 38);
+    }
     public void SetFlyCam(bool shown, bool tv)
     {
         if (flyB.gameObject.activeSelf != shown) { flyB.gameObject.SetActive(shown); flyD.gameObject.SetActive(shown); flyShown = -1; }

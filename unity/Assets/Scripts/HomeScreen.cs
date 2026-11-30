@@ -21,6 +21,7 @@ public partial class Hud
         public int[] holePars, holeYards;       // the hole picker (null: the main buttons), each hole's par and yards
         public string saveNote, warn; public bool hasSave;
         public string footer;
+        public int saved;                       // how many saved shots (Saved shots (n) under the course buttons when there are any)
         public string tab = "courses";          // "courses" or "daily" (the web's Courses / Daily tabs)
         public Texture dailyHero; public string dailyName, dailyBtn, dailySub, dailyNote;
         public bool dailyHold;                  // the owner's phone: holding Daily round for 2.5 s clears today's round here
@@ -209,8 +210,9 @@ public partial class Hud
             }
             Ghost("Play a hole", "holes");
             Ghost("Course records", "records");
+            if (d.saved > 0) Ghost("Saved shots (" + d.saved + ")", "saved");
         }
-        y += 6; Link("Settings", "settings"); Link("Help & FAQ", "help"); Link("Send feedback", "feedback");
+        y += 6; Link("Settings", "settings"); Link("Help & FAQ", "help"); Link("What’s new", "news"); Link("Send feedback", "feedback");
         if (!string.IsNullOrEmpty(d.footer)) { var ft = Txt(ct, "Foot", fBody, 12, PMuted, TextAnchor.MiddleCenter); At(ft.rectTransform, px, y + 4, iw, 18); ft.text = d.footer; y += 26; }
         At(ct, 0, 0, cw, y + 18);
         if (keepY > 0) ct.anchoredPosition = new Vector2(0, Mathf.Min(keepY, Mathf.Max(0, y + 18 - ch)));

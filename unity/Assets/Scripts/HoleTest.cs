@@ -14,7 +14,11 @@ public partial class HoleTest : MonoBehaviour
     readonly List<UnityEngine.Object> holeAssets = new List<UnityEngine.Object>();
     // stage 6: the web game's golfer (recorded body and swing), the swing's clock from the strike, how far back he went
     WaterReflect WR; Material waterMat;
-    Golfer GF; string golferId; float swingClock = -1, swingBack = 1, launchAt;
+    Golfer GF; string golferId; float swingClock = -1, swingBack = 1, launchAt, swingPre;
+    /* Swing: With meter (the backswing follows the meter, the default) or After taps (daily-round.js swAfter / SWT: he stands at address
+       through the taps, then makes the whole swing; the ball leaves .25 + .35 × the backswing later). Putts always follow the meter. */
+    static bool SwAfterSet => PlayerPrefs.GetInt("swt", 0) == 1;
+    bool SwAfter => SwAfterSet && !C.putter;
     // the golfer's own game with the bag the player built (Cam, Nov 25: "bring back the build your bag")
     static string[] BagNow() { var q = PlayerPrefs.GetString("bag", "std,std,std,std,std").Split(','); return q.Length == 5 ? q : new[] { "std", "std", "std", "std", "std" }; }
     static GolfGo.Sim.CharMods GolferMods(string id) { var q = BagNow(); return GolfGo.Sim.CharMods.For(id).WithBag(q[0], q[1], q[2], q[3], q[4]); }
@@ -115,8 +119,24 @@ public partial class HoleTest : MonoBehaviour
         var q = BagNow(); var opts = new List<(string, string, bool)>();
         for (int i = 0; i < 5; i++) { var Sl = BAG_SLOTS[i]; var cur = System.Array.Find(Sl.m, m => m.id == q[i]); if (cur.name == null) cur = Sl.m[0]; opts.Add((Sl.name + " \u00b7 " + cur.name, GearLine(cur), false)); }
         opts.Add(("Club swaps", SwapSummary(), false));
+        opts.Add(("Clubs & yardages", "Carry, total and the gaps through your bag", false));
         opts.Add(("Done", "", true));
-        hud.ShowChoice("Your bag", "Build your bag", "Every model trades a strength for a weakness.", opts, k => { hud.HideChoice(); if (k < 5) SlotMenu(k); else if (k == 5) ClubsMenu(); else Menu(); });
+        hud.ShowChoice("Your bag", "Build your bag", "Every model trades a strength for a weakness.", opts, k => { hud.HideChoice(); if (k < 5) SlotMenu(k); else if (k == 5) ClubsMenu(); else if (k == 6) Yardages(); else Menu(); });
+    }
+    // bagYardages / renderBag's table: each club with this golfer and bag, full swing, no wind, on the fairway: loft, carry, total, gap
+    void Yardages()
+    {
+        double sf = SH != null && SH.SURF.TryGetValue("fairway", out var fv) ? fv : .7;
+        var Y = new List<(GolfGo.Sim.Club c, double carry, double total)>();
+        foreach (var c in Clubs) { if (c.putter) continue; double ca = c.carry * SK.Cm.Carry(c); Y.Add((c, ca, ca + ca * c.roll * sf * SK.Cm.Roll(c, "full"))); }
+        var bd = new Hud.Board { eyebrow = "Your bag", title = "Clubs & yardages", nav = false, date = (System.Array.Find(Golfers, g => g[0] == golferId)?[1] ?? "Your golfer") + " with this bag", head = "Loft · club (gap to the next) · carry · total",
+            status = "Full swing, no wind, on the fairway. The gap to the next club in brackets: 20+ yards is a big gap, 6 or less a small one.", buttons = new[] { "_Back" } };
+        for (int i = 0; i < Y.Count; i++)
+        {
+            var y = Y[i]; int gap = i + 1 < Y.Count ? Mathf.RoundToInt((float)(y.carry - Y[i + 1].carry)) : -1;
+            bd.rows.Add((y.c.deg + "°", ClubLabel(y.c) + (gap >= 0 ? "  (" + gap + (gap >= 20 ? " !" : "") + ")" : ""), Mathf.RoundToInt((float)y.carry).ToString(), Mathf.RoundToInt((float)y.total).ToString(), false, false));
+        }
+        hud.ShowBoard(bd, ev => { SFX?.Tick(); hud.HidePaper(); BagMenu(); });
     }
     string SwapSummary() { var sw = Swaps(); if (sw.Count == 0) return "Stock set"; var n = new List<string>(); foreach (var kv in sw) { var c = System.Array.Find(GolfGo.Sim.Tuning.ALT[kv.Key], q => q.id == kv.Value); if (c != null) n.Add(ClubLabel(c)); } return string.Join(" \u00b7 ", n); }
     void SlotMenu(int i)
@@ -217,7 +237,7 @@ public partial class HoleTest : MonoBehaviour
     // sunny (the web screenshots' weather), the tee view on four holes in the lower camera, then the higher one and the green from the look camera
     System.Collections.IEnumerator Shots(string dir)
     {
-        System.IO.Directory.CreateDirectory(dir); Application.targetFrameRate = 30;
+        System.IO.Directory.CreateDirectory(dir); Application.targetFrameRate = 30; newsChecked = true;
         HideHome(); SetCourse("troy"); practice = false;
         if (gLook != null && gLook.Ok) Try("weather", () => gLook.Weather(0));
         foreach (int h in new[] { 0, 4, 9, 13 })
@@ -695,6 +715,7 @@ public partial class HoleTest : MonoBehaviour
         hud.onFlag = () => { if (st != S.Aim || !C.putter) return; flagOut = !flagOut; ShowFlag(); };
         hud.onCam = () => { if (st != S.Aim) return; SFX?.Tick(); CAMV = (CAMV + 1) % 3; PlayerPrefs.SetInt("camv", CAMV); };
         hud.onLookBar = k => { if (k == 0) LookGreen(); else if (k == 1) LookRead(); else if (k == 2) LookLanding(); else LookEnd(); };
+        hud.onHlSave = HlSave;
         hud.onFlyCam = () => { FlyTv = !FlyTv; tvF = null; tvCut = false; SFX?.Tick(); };
         hud.onFF = () => { if (FfActive) ff = ff == 1 ? 2 : ff == 2 ? 4 : 1; };
         hud.onReplay = () => { if (st == S.Aim && canReplay) StartReplay(); };
@@ -862,7 +883,7 @@ public partial class HoleTest : MonoBehaviour
         float win = Win; tapMark = e.HasValue ? IMPACT + e.Value : -1; tapGood = e.HasValue && Mathf.Abs(e.Value) <= win;
         fromLie = Lie0; strokes++; prev = b; swingT = 0; shotRot = Dir(aim); shotAim = aim; ff = 1;
         rec = new List<Vector4>(); recT = 0; recOn = true; canReplay = false;
-        if (GF != null) { swingClock = 0; swingBack = Mathf.Max(.15f, (float)Power); launchAt = C.putter ? GF.PuttImpactT : GF.ImpactT; } hud.SetSwing("SWING", 0, false); hud.SetHint(""); hud.AimHide();
+        if (GF != null) { swingClock = 0; swingBack = Mathf.Max(.15f, (float)Power); launchAt = C.putter ? GF.PuttImpactT : GF.ImpactT; swingPre = 0; if (SwAfter) { swingPre = .25f + .35f * swingBack; launchAt += swingPre; } } hud.SetSwing("SWING", 0, false); hud.SetHint(""); hud.AimHide();
         if (C.putter)
         {
             // the web game's putter stroke (GolfGo.Sim.Putt): the window, a pull or push and a short miss, then the roll on the same ball
@@ -963,19 +984,19 @@ public partial class HoleTest : MonoBehaviour
             if (LifePose(dt)) { }   // (a pre-shot routine or a reaction: Life.cs)
             else if (st == S.Aim || st == S.Power || st == S.Acc)
             {   // the backswing chases the meter (the web game's spring); the aim can change while he stands there
-                float tgt = st == S.Power ? (mpos - IMPACT) / (1 - IMPACT) : st == S.Acc ? mPower : 0;
+                float tgt = SwAfter ? 0 : st == S.Power ? (mpos - IMPACT) / (1 - IMPACT) : st == S.Acc ? mPower : 0;
                 GF.Place(b.x, b.y, D.H(b.x, b.y), aim); GF.Backswing(Mathf.Max(0, tgt), dt, st == S.Aim);
                 GF.Breathe(st == S.Aim ? 1 : st == S.Acc ? .5f : 0, Time.time);   // (r3bBreathe: hold 1 at address, .5 at the top)
             }
             else if (st == S.Replay) { GF.Place(rp0.x, rp0.y, D.H(rp0.x, rp0.y), rpAim); GF.SwingAt(Mathf.Max(.001f, rpLaunch + rpT), rpBack); }
-            else if (swingClock >= 0) { swingClock += fdt; GF.SwingAt(swingClock, swingBack); }
+            else if (swingClock >= 0) { swingClock += fdt; if (swingClock < swingPre) GF.Backswing(swingBack, fdt); else GF.SwingAt(swingClock - swingPre, swingBack); }   // (After taps: the backswing first, then the swing)
         }
         if (st == S.Flight || st == S.Roll) StepSim(fdt);
         if (st == S.Replay) StepReplay(fdt);
         BallAndTracer(fdt);
         DropDraw();
         hud.SetReplayBtn(st == S.Aim && canReplay && !mapView && fc == null && !hud.ChoiceOpen);
-        hud.SetFF(FfActive, ff); FlyCamHud();
+        hud.SetFF(FfActive, ff); FlyCamHud(); hud.SetHlSave(st == S.Replay && !spec && lastPack != null, lastSaved);
         CameraUpdate(fdt);
         if (SFX != null) { SFX.ambWanted = !hud.ChoiceOpen && !mapView; SFX.reg = Tips?.amb ?? "north"; SFX.windMph = (float)windMph; SFX.water = WR != null && WR.on; SFX.wx = gLook != null ? gLook.wx : 0; }   // (ambTick: off on menus)
         if (FX != null)
@@ -1343,9 +1364,10 @@ public partial class HoleTest : MonoBehaviour
     void EndRec(bool holedIt)
     {
         if (!recOn) return; recOn = false; rec.Add(new Vector4(recT + .02f, b.x, b.y, D.H(b.x, b.y)));
-        last = new LastShot { rec = rec, at = prev, aim = shotAim, launchAt = launchAt, back = swingBack, holed = holedIt, putt = fPutt, club = C.id, stype = stype };
+        last = new LastShot { rec = rec, at = prev, aim = shotAim, launchAt = launchAt - swingPre, back = swingBack, holed = holedIt, putt = fPutt, club = C.id, stype = stype };
         canReplay = rec.Count > 6;
         Try("shots", ShotKeep);   // (dailyRecShot / roundRecShot: kept to post with the score)
+        Try("saved", HlNote);     // (for ☆ Save in its replay: SavedShots.cs)
     }
     Vector4 ReplayPoint(float t)
     {
@@ -1691,14 +1713,16 @@ public partial class HoleTest : MonoBehaviour
             ("Flight zoom", TRZ >= 1.5f ? "Closest" : TRZ >= 1.3f ? "Closer" : "Standard", false),
             ("Graphics", GolfGoLook.Enhanced ? "Enhanced · tap for the web's look" : "Web · tap for Enhanced", false),
             ("Grid lines", dk ? "Darker · tap for Standard" : "Standard · tap for Darker", false),
-            ("Show FPS", fps ? "On" : "Off", false), ("Back", "", true) };
+            ("Show FPS", fps ? "On" : "Off", false),
+            ("Swing", SwAfterSet ? "After taps · tap for With meter" : "With meter · tap for After taps", false), ("Back", "", true) };
         hud.ShowChoice(fromHome ? "Home" : "Paused", "Settings", null, opts, k =>
         {
             if (k == 0) { float z = TRZ; PlayerPrefs.SetFloat("trz", z >= 1.5f ? 1 : z >= 1.3f ? 1.5f : 1.3f); }
             else if (k == 1) { bool e = !GolfGoLook.Enhanced; PlayerPrefs.SetInt("gfx", e ? 1 : 0); ApplyGfx(e); }
             else if (k == 2) PlayerPrefs.SetInt("grid", dk ? 0 : 1);
             else if (k == 3) { PlayerPrefs.SetInt("fps", fps ? 0 : 1); hud.SetFps(""); }
-            hud.HideChoice(); if (k == 4) { if (!fromHome) Menu(); } else Settings(fromHome);
+            else if (k == 4) { PlayerPrefs.SetInt("swt", SwAfterSet ? 0 : 1); PlayerPrefs.Save(); }
+            hud.HideChoice(); if (k == 5) { if (!fromHome) Menu(); } else Settings(fromHome);
         });
     }
 

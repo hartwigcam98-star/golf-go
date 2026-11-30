@@ -7,7 +7,7 @@ using UnityEngine;
 public partial class HoleTest
 {
     bool practice, homeUp, newArmed; string homeState, homeTab = "courses"; bool homeHoles;
-    void ShowHome() { if (drop != null) DropEnd(); homeUp = true; newArmed = false; homeHoles = false; homeState = null; RefreshHome(false); }
+    void ShowHome() { if (drop != null) DropEnd(); homeUp = true; newArmed = false; homeHoles = false; homeState = null; RefreshHome(false); NewsCheck(); }
     void RefreshHome(bool keep)
     {
         CancelInvoke(); hud.AimHide(); hud.HideStats();
@@ -19,6 +19,7 @@ public partial class HoleTest
             golferName = gName, golferSub = TraitShort(golferId) + " · change golfer", golferPic = Resources.Load<Texture2D>("golfers/" + golferId + "_pic"),
             hero = Resources.Load<Texture2D>(CourseId + "/hero"), heroLine = T?.line ?? ci?.name, heroName = ci?.name ?? CourseId,
             curState = ci?.state, hasSave = sv != null,
+            saved = HlCount,
             footer = "Golf Go · Unity · " + Courses.Length + (Courses.Length == 1 ? " course" : " courses")
         };
         if (sv != null)
@@ -56,6 +57,8 @@ public partial class HoleTest
         if (e == "feedback") { FeedbackForm(null, null); return; }
         if (e == "help") { OpenFaq(); return; }
         if (e == "request") { RequestForm(); return; }
+        if (e == "saved") { OpenHl(); return; }
+        if (e == "news") { OpenNews(false, 0); return; }
         if (e == "records") { OpenRecords(CourseId); return; }
         if (e.StartsWith("state:")) { homeState = e.Substring(6); homeHoles = false; }
         else if (e == "map") homeState = null;

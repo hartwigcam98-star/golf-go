@@ -168,3 +168,27 @@ public partial class HoleTest
         if (wait != null) view.Status("You have a request waiting (" + wait.course + "). You can ask for another once it’s added.", 0);
     }
 }
+
+/* What's new (index.html UPDATES, #newsM): the app's own updates, newest first (Resources/news.json). Shown once after an update,
+   with only what's new since this phone last looked; the whole list any time from What's new on the home screen. */
+public partial class HoleTest
+{
+    [System.Serializable] class NewsItem { public string id, date, title; public string[] items; }
+    [System.Serializable] class NewsList { public NewsItem[] news; }
+    bool newsChecked;
+    static NewsItem[] NewsAll() { try { return JsonUtility.FromJson<NewsList>(Resources.Load<TextAsset>("news").text).news ?? new NewsItem[0]; } catch { return new NewsItem[0]; } }
+    void NewsCheck()
+    {
+        if (newsChecked) return; newsChecked = true; var N = NewsAll(); if (N.Length == 0) return;
+        if (PlayerPrefs.GetString("news-seen", "") != N[0].id) StartCoroutine(After(1.2f, () => { if (homeUp && !hud.OverHome) OpenNews(true, 0); }));
+    }
+    void OpenNews(bool onlyNew, int open)
+    {
+        var N = NewsAll(); if (N.Length == 0) return; string seen = PlayerPrefs.GetString("news-seen", "");
+        int idx = System.Array.FindIndex(N, u => u.id == seen), unread = idx < 0 ? N.Length : idx, n = onlyNew ? Mathf.Max(1, unread) : N.Length;
+        var L = new System.Collections.Generic.List<(string, string)>();
+        for (int i = 0; i < n; i++) L.Add((N[i].date + (i < unread ? " · New" : "") + " · " + N[i].title, "• " + string.Join("\n• ", N[i].items ?? new string[0])));
+        hud.ShowFaq(L, open, k => OpenNews(onlyNew, k == open ? -1 : k), null, () => { PlayerPrefs.SetString("news-seen", N[0].id); PlayerPrefs.Save(); if (homeUp) RefreshHome(true); },
+            "UPDATES", onlyNew ? "New in this update" : "What’s new", "Got it");
+    }
+}
