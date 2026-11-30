@@ -617,7 +617,7 @@ public partial class Hud
                 if (col >= 1 && col <= 9 && c.scores[i] > 0)
                 {   // the marks: ○ birdie, ◎ eagle or better (coral); □ bogey, ⧈ double or worse (ink)
                     int d = c.scores[i] - c.pars[i]; float cx = x + w / 2, cy = rh * ry + rh / 2, s = Mathf.Min(22, w - 2);
-                    void Mark(float size, bool round, Color mc) { var m = Box(wt, "Mk", round ? size / 2 : 2.5f, Color.clear, 1.8f, mc);   // (a square needs a little radius: at 0 the sliced sprite stretched its border over the number) At(m.rectTransform, cx - size / 2, cy - size / 2, size, size); }
+                    void Mark(float size, bool round, Color mc) { var m = Box(wt, "Mk", round ? size / 2 : 2.5f, Color.clear, 1.8f, mc); At(m.rectTransform, cx - size / 2, cy - size / 2, size, size); }   // (a square needs a little radius: at 0 the sliced sprite stretched its border over the number)
                     if (d <= -1) { Mark(s, true, PCoral); if (d <= -2) Mark(s + 7, true, PCoral); }
                     else if (d >= 1) { Mark(s, false, PInk); if (d >= 2) Mark(s + 7, false, PInk); }
                 }

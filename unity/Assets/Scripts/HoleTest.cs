@@ -274,6 +274,12 @@ public partial class HoleTest : MonoBehaviour
         HomeEvent("map"); HomeEvent("tab:daily"); yield return Snap("home_daily.png", .2f);
         OpenBoard(DayShift(DailyDay(), -1)); yield return Snap("daily_board.png", 8);
         hud.HidePaper(); OpenRecords("troy"); yield return Snap("records.png", 8);
+        {   // watching a posted round: the first Troy Burne record with a replay, a few seconds into its first shot
+            Spec W = null; bool got = false;
+            if (recRows != null) foreach (var rr in recRows) { if (rr.id == null) continue; yield return SpecFetch("course_scores?select=shots&id=eq." + rr.id + "&limit=1", S2 => { W = S2; got = true; }); if (W != null) { Debug.Log("GGSHOT spectate: " + rr.name + " · " + W.s.Count + " shots on holes " + string.Join(",", W.holes)); SpecStart(W, "troy", null, rr.name, rr.holes, null); break; } }
+            if (W != null) { yield return Snap("spectate_1.png", 3.2f); yield return Snap("spectate_2.png", 2.5f); SpecEnd(false); yield return new WaitForSecondsRealtime(.5f); }
+            else Debug.Log("GGSHOT spectate: no Troy Burne record with a replay (" + got + ")");
+        }
         hud.HidePaper(); RequestForm(); yield return Snap("request.png", .6f);
         hud.HidePaper(); FeedbackForm(null, null); yield return Snap("feedback.png", .6f);
         hud.HidePaper(); HomeEvent("tab:courses");
