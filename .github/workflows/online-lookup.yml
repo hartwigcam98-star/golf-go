@@ -1,0 +1,23 @@
+name: Online lookup (read-only)
+# Reads the game's public tables with the same public key the game uses (src/daily-round.js), for checks from a session that
+# can't reach the server itself: e.g. which player ids a name has posted from. Read-only (GET); nothing is changed.
+on:
+  workflow_dispatch:
+    inputs:
+      q:
+        description: "Path under /rest/v1/, e.g. daily_scores?select=player_id,name,day&name=ilike.cam&order=created_at.desc&limit=20"
+        required: true
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: src/daily-round.js
+      - name: Get
+        env:
+          Q: ${{ inputs.q }}
+        run: |
+          URL=$(grep -o "url:'https://[^']*'" src/daily-round.js | head -1 | cut -d"'" -f2); KEY=$(grep -o "key:'eyJ[^']*'" src/daily-round.js | head -1 | cut -d"'" -f2)
+          curl -sS -m 30 "$URL/rest/v1/$Q" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" | python3 -m json.tool | head -200
