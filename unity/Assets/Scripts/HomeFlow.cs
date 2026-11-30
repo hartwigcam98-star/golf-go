@@ -47,12 +47,7 @@ public partial class HoleTest
     void HomeEvent(string e)
     {
         SFX?.Tick();
-        if (e == "golfer")
-        {
-            var opts = new List<(string, string, bool)>(); foreach (var g in Golfers) opts.Add((g[1], (g[0] == golferId ? "Playing now · " : "") + Trait(g[0]), g[0] == golferId));
-            hud.ShowChoice("Golfer", "Who's playing?", null, opts, k => { if (Golfers[k][0] != golferId) LoadGolfer(Golfers[k][0]); PlaceGolfer(); RefreshHome(true); });
-            return;
-        }
+        if (e == "golfer") { PickGolfer(); return; }
         if (e.StartsWith("tab:")) { homeTab = e.Substring(4); homeHoles = false; newArmed = false; RefreshHome(false); return; }
         if (e == "daily") { DailyPlay(); return; }
         if (e == "daily-hold") { DailyReset(); return; }

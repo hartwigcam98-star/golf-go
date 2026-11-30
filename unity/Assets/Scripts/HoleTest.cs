@@ -288,6 +288,7 @@ public partial class HoleTest : MonoBehaviour
             yield return Snap("life_react.png", 1.8f);
             lifeC = null; st = S.Aim; practice = false; ShowHome();
         }
+        hud.HidePaper(); PickGolfer(); yield return Snap("golfers.png", .6f);
         hud.HidePaper(); RequestForm(); yield return Snap("request.png", .6f);
         hud.HidePaper(); FeedbackForm(null, null); yield return Snap("feedback.png", .6f);
         hud.HidePaper(); HomeEvent("tab:courses");
@@ -1608,10 +1609,16 @@ public partial class HoleTest : MonoBehaviour
         c.buttons = daily ? new[] { "!Back to the hole" } : new[] { "!Back to the hole", "~New round" };
         hud.ShowPaper(c, k => { if (k == 1) { ClearSave(); NewRound(); } else if (cardUp && st == S.Holed) HoleDone(); });
     }
-    void PickGolfer()
+    // openChars: the golfer screen (golfers.js CHARS: the three in the app)
+    static readonly Dictionary<string, (string nick, string blurb, int[] st, string trait, string traitD)> GolferBio = new Dictionary<string, (string, string, int[], string, string)> {
+        { "ch06", ("College athlete, headphones on", "Long, smooth and locked in with his playlist. A pure iron player whose chipping and putting have not caught up yet.", new[] { 8, 8, 5, 3, 3, 6 }, "Pure striker", "His irons and hybrids stray 15% less.") },
+        { "ch28", ("Club pro on his day off", "Teaches all week and finally gets to play for himself. A tour-quality swing with the long clubs.", new[] { 8, 8, 5, 3, 5, 4 }, "Pro swing", "His driver and woods stray 15% less.") },
+        { "ch42", ("Summer job at the range", "Picks the range every morning and hits the leftovers every night. All speed and swagger; the short game can wait.", new[] { 8, 3, 8, 5, 3, 6 }, "Range rat", "Perfect strikes: +5% carry with woods (not 3%), and iron shots bite harder.") } };
+    void PickGolfer(System.Action back = null)
     {
-        var opts = new List<(string, string, bool)>(); foreach (var g in Golfers) opts.Add((g[1], (g[0] == golferId ? "Playing now · " : "") + Trait(g[0]), g[0] == golferId));
-        hud.ShowChoice("Golfer", "Who's playing?", null, opts, k => { if (Golfers[k][0] != golferId) LoadGolfer(Golfers[k][0]); PlaceGolfer(); });
+        var L = new List<Hud.GolferInfo>();
+        foreach (var g in Golfers) { var bio = GolferBio[g[0]]; L.Add(new Hud.GolferInfo { id = g[0], name = g[1], nick = bio.nick, blurb = bio.blurb, st = bio.st, trait = bio.trait, traitD = bio.traitD, pic = Resources.Load<Texture2D>("golfers/" + g[0] + "_pic") }); }
+        hud.ShowGolfers(L, golferId, golferId, id => { if (id != golferId) LoadGolfer(id); PlaceGolfer(); if (homeUp) RefreshHome(true); else back?.Invoke(); }, () => { if (homeUp) RefreshHome(true); else back?.Invoke(); });
     }
     void Menu()
     {

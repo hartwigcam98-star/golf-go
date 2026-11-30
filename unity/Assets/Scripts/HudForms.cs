@@ -247,3 +247,75 @@ public partial class Hud
         paperY = paperCard.anchoredPosition.y; paperT = 0; PaperTick(0);
     }
 }
+
+public partial class Hud
+{
+    /* the golfer screen (#charM, renderChars): the golfers' pictures; the one picked: name, nickname, blurb, six stat bars out of ten,
+       strengths and weaknesses, the signature trait; Play as / Keep */
+    public class GolferInfo { public string id, name, nick, blurb, trait, traitD; public int[] st; public Texture2D pic; }
+    static readonly string[] StatN = { "Power", "Control", "Impact", "Short game", "Putting", "Spin" };
+    static readonly string[] StatUp = { "Long hitter", "Keeps it in play", "Pure striker", "Short-game wizard", "Elite putter", "Spin master" };
+    static readonly string[] StatDn = { "Short off the tee", "Wild when he misses", "Tight timing window", "Shaky around the greens", "Streaky putter", "Little spin" };
+    public void ShowGolfers(List<GolferInfo> L, string sel, string cur, Action<string> go, Action back)
+    {
+        HideChoice(); HidePaper();
+        var dim = Box(root, "Modal", 0, new Color(6 / 255f, 18 / 255f, 28 / 255f, .5f)); paper = At(dim.rectTransform, 0, 0, W, Hh); dim.raycastTarget = true;
+        float cw = Mathf.Min(W - 24, 420), px = 18, iw = cw - 36;
+        paperCard = RT("Holder", paper); var card = Box(paperCard, "Card", 22, PaperC); var ct = card.transform; card.raycastTarget = true;
+        paperCG = paper.gameObject.AddComponent<CanvasGroup>();
+        float y = 18;
+        var eb = Txt(ct, "Eb", fBold, 12, PCoral); eb.text = "GOLFER"; At(eb.rectTransform, px, y, iw, 16); y += 20;
+        var h1 = Txt(ct, "H1", fDisp, 30, PInk); h1.text = "Who's playing?"; At(h1.rectTransform, px, y, iw, 36); y += 42;
+        float gw = (iw - 16) / 3, gh = gw * 1.12f + 24;
+        for (int i = 0; i < L.Count; i++)
+        {
+            var g = L[i]; bool on = g.id == sel; string gid = g.id;
+            var b = Box(ct, "G", 14, on ? PInk : Color.white, on ? 0 : 2, A(PInk, .35f)); At(b.rectTransform, px + i * (gw + 8), y, gw, gh);
+            if (g.pic) { var pic = Pic(b.transform, "Pic", g.pic); At(pic.rectTransform, 5, 5, gw - 10, gw * 1.12f - 10); }
+            var t = Txt(b.transform, "N", fBold, 15, on ? Sun : PInk, TextAnchor.MiddleCenter); At(t.rectTransform, 0, gh - 26, gw, 22); t.text = g.name + (g.id == cur ? " ✓" : "");
+            Press(b, () => ShowGolfers(L, gid, cur, go, back));
+        }
+        y += gh + 14;
+        var c = L.Find(x => x.id == sel) ?? L[0];
+        var nm = Txt(ct, "Nm", fDisp, 28, PInk); nm.text = c.name; At(nm.rectTransform, px, y, iw, 32); y += 32;
+        var nk = Txt(ct, "Nk", fBold, 14, PCoral); nk.text = c.nick; At(nk.rectTransform, px, y, iw, 18); y += 24;
+        Para(ct, c.blurb, fBody, 15, PInk, px, ref y, iw, 10);
+        for (int k = 0; k < 6 && k < c.st.Length; k++)
+        {   // .chstats: a bar of ten, gold at 9 and over
+            var sn = Txt(ct, "S", fBody, 13, PMuted); sn.text = StatN[k]; At(sn.rectTransform, px, y, 92, 16);
+            float bw = (iw - 96) / 10;
+            for (int j = 0; j < 10; j++) { var cell = Box(ct, "C", 3, j < c.st[k] ? (c.st[k] >= 9 ? Hex("#e0a526") : PInk) : A(PInk, .12f)); At(cell.rectTransform, px + 96 + j * bw, y + 3, bw - 3, 11); }
+            y += 20;
+        }
+        y += 4;
+        {   // .chtags
+            var tags = new List<(string, bool)>(); for (int k = 0; k < 6 && k < c.st.Length; k++) { if (c.st[k] >= 8) tags.Add((StatUp[k], true)); else if (c.st[k] <= 3) tags.Add((StatDn[k], false)); }
+            float x = px;
+            foreach (var (tx, up) in tags)
+            {
+                var tt = Txt(ct, "Tg", fBold, 12, up ? Hex("#2f7d4a") : PCoral, TextAnchor.MiddleCenter); tt.text = (up ? "▲ " : "▼ ") + tx; float tw = tt.preferredWidth + 18;
+                if (x + tw > px + iw) { x = px; y += 30; }
+                var tb = Box(ct, "TgB", 12, A(up ? Hex("#2f7d4a") : PCoral, .12f)); At(tb.rectTransform, x, y, tw, 24); tt.transform.SetParent(tb.transform, false); At(tt.rectTransform, 0, 0, tw, 24);
+                x += tw + 6;
+            }
+            y += 34;
+        }
+        {   // .chtrait
+            var tb = Box(ct, "Trait", 12, HowBg); float th0 = y; var tt = Txt(ct, "Tr", fBody, 14, PInk, TextAnchor.UpperLeft); tt.supportRichText = true; tt.horizontalOverflow = HorizontalWrapMode.Wrap;
+            tt.text = "<b>" + c.trait + "</b>  " + c.traitD; float h = TextH(tt, iw - 24) + 18; At(tb.rectTransform, px, y, iw, h); At(tt.rectTransform, px + 12, y + 9, iw - 24, h - 18); tb.transform.SetSiblingIndex(tt.transform.GetSiblingIndex()); y += h + 14;
+        }
+        {
+            var b = Box(ct, "Primary", 16, PInk); At(b.rectTransform, px, y, iw, 54); var t = Txt(b.transform, "T", fDisp, 24, Sun, TextAnchor.MiddleCenter); At(t.rectTransform, 0, 0, iw, 54);
+            t.text = c.id == cur ? "Keep " + c.name : "Play as " + c.name; string cid = c.id; Press(b, () => { HidePaper(); go?.Invoke(cid); }); y += 64;
+            var bb = Box(ct, "TextBtn", 0, Color.clear); At(bb.rectTransform, (cw - 160) / 2, y, 160, 34); var bt = Txt(bb.transform, "T", fBold, 15, PInk, TextAnchor.MiddleCenter); At(bt.rectTransform, 0, 0, 160, 34); bt.text = "Back";
+            float tw2 = bt.preferredWidth; var ul = Box(bb.transform, "U", 0, PInk); At(ul.rectTransform, (160 - tw2) / 2, 25, tw2, 1.5f); Press(bb, () => { HidePaper(); back?.Invoke(); }); y += 40;
+        }
+        float ch = y + 4, cy = Mathf.Max(STop + 10, (Hh - ch) / 2);
+        if (ch > Hh - STop - 20)
+        {   // taller than the screen: scroll
+            ch = Mathf.Min(ch, y + 4);
+        }
+        At(paperCard, (W - cw) / 2, Mathf.Max(STop + 8, Mathf.Min(cy, Hh - ch - 8)), cw, ch); At(card.rectTransform, 0, 0, cw, ch); Drop(paperCard, card.rectTransform, 22, 8, new Color(0, 0, 0, .28f));
+        paperY = paperCard.anchoredPosition.y; paperT = 0; PaperTick(0);
+    }
+}
