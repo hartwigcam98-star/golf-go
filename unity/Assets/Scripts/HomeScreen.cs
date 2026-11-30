@@ -23,6 +23,7 @@ public partial class Hud
         public string footer;
         public string tab = "courses";          // "courses" or "daily" (the web's Courses / Daily tabs)
         public Texture dailyHero; public string dailyName, dailyBtn, dailySub, dailyNote;
+        public bool dailyHold;                  // the owner's phone: holding Daily round for 2.5 s clears today's round here
     }
     public Action<string> onHome;
     RectTransform home, homeContent;
@@ -47,6 +48,11 @@ public partial class Hud
     {
         g.raycastTarget = true; var b = g.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; b.targetGraphic = g;
         var nav = b.navigation; nav.mode = Navigation.Mode.None; b.navigation = nav; b.onClick.AddListener(() => onHome?.Invoke(ev));
+    }
+    void HoldOn(GameObject g, string ev)
+    {
+        var h = g.AddComponent<HoldPress>(); h.onHold = () => onHome?.Invoke(ev);
+        var b = g.GetComponent<Button>(); if (b) { b.onClick.RemoveAllListeners(); b.onClick.AddListener(() => { if (h.Used) { h.Used = false; return; } onHome?.Invoke("daily"); }); }
     }
     public void ShowHome(HomeData d, bool keepScroll = false)
     {
@@ -116,6 +122,7 @@ public partial class Hud
             var nm = Txt(hb.transform, "Name", fBody, 28, Cream); At(nm.rectTransform, 14, hh - 42, iw - 28, 36); nm.text = d.dailyName ?? ""; FitText(nm, iw - 28);
             y += hh + 14;
             Primary(d.dailyBtn ?? "Daily round", "daily");
+            if (d.dailyHold) for (int ci2 = ct.childCount - 1; ci2 >= 0; ci2--) if (ct.GetChild(ci2).name == "Primary") { HoldOn(ct.GetChild(ci2).gameObject, "daily-hold"); break; }   // (the owner's hold: nothing on screen hints at it)
             if (!string.IsNullOrEmpty(d.dailySub)) Sub(d.dailySub, PMuted);
             Ghost("Leaderboard", "board");
             if (!string.IsNullOrEmpty(d.dailyNote)) Sub(d.dailyNote, PMuted);

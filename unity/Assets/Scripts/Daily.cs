@@ -102,12 +102,24 @@ public partial class HoleTest
     void DailyHome(Hud.HomeData d)
     {
         string day = DailyDay(), cid = DailyCourse(day); var me = DailyToday(); var ci = cid != null ? CourseOf(cid) : null;
+        d.dailyHold = DailyOwner;
         d.dailyName = ci?.name ?? (cid == null ? "No course today" : CourseTitle(cid)); d.dailyHero = cid != null ? Resources.Load<Texture2D>(cid + "/hero") : null;
         d.dailyBtn = cid != null && (ci == null || (!CourseStore.Ready(cid) && !CourseStore.Known(cid))) ? "Today’s course: not in the app yet" : me != null && me.done ? "Today’s leaderboard" : me != null && (me.hi > 0 || me.mid) ? "Continue today’s round" : "Play today’s round";
         d.dailySub = DayNice(day) + " · " + (me != null && me.done ? "You shot " + me.total + " (" + DiffStr(me.toPar) + ")" : me != null && (me.hi > 0 || me.mid) ? "In progress · hole " + (me.hi + 1) : "Same course for everyone today");
         if (cid != null && ci == null) d.dailyNote = "Today’s course isn’t in the app yet: play it on the web version today.";
         else if (ci != null && !CourseStore.Ready(cid)) d.dailyNote = CourseStore.Known(cid) ? "First time on this course: a " + CourseStore.MB(CourseStore.Size(cid)) + " download." : "Today’s course comes in a later build.";
         else d.dailyNote = "One official round a day. Your Quick play round stays saved.";
+    }
+    /* the owner's reset (home-screen.js, by player id, not name): on Cam's phones, holding Daily round for 2.5 s clears today's
+       saved round on this phone so it can be played again. Nothing on screen hints at it; for anyone else the button works as normal.
+       A round already posted stays on the leaderboard (each golfer shows once, with their best), as on the web. */
+    static readonly string[] DailyOwners = { "pnjxmivs3mx0wzb1u", "p5sa6c8gmmuvyzitv", "p266y26e7muq7fyur" };   // (the app on Cam's phone; the web's two)
+    static bool DailyOwner => Array.IndexOf(DailyOwners, Online.Pid) >= 0;
+    void DailyReset()
+    {
+        if (!DailyOwner) return; var d = LoadDaily(); if (d != null && d.day == DailyDay()) StoreDaily(null);
+        try { if (System.IO.File.Exists(ShotPath("daily"))) System.IO.File.Delete(ShotPath("daily")); } catch { }
+        SFX?.Tick(); hud.Toast("DAILY ROUND", "Today’s round has been reset on this phone", Hud.Mint); if (homeUp) RefreshHome(true);
     }
     static string CourseTitle(string id) => id == "tiburon" ? "Tiburón" : id;
 

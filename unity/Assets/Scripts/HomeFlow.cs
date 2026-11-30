@@ -55,6 +55,7 @@ public partial class HoleTest
         }
         if (e.StartsWith("tab:")) { homeTab = e.Substring(4); homeHoles = false; newArmed = false; RefreshHome(false); return; }
         if (e == "daily") { DailyPlay(); return; }
+        if (e == "daily-hold") { DailyReset(); return; }
         if (e == "board") { OpenBoard(DailyDay()); return; }
         if (e == "settings") { Settings(true); return; }
         if (e == "feedback") { FeedbackForm(null, null); return; }
