@@ -51,7 +51,7 @@ public static class Scenery
         }
         var me = new Mesh { name = "Waterfalls" }; me.SetVertices(P); me.SetUVs(0, UV); me.SetUVs(1, K); me.SetTriangles(I, 0); me.RecalculateBounds(); assets.Add(me);
         var go = new GameObject("Waterfalls"); go.transform.SetParent(root, false); go.AddComponent<MeshFilter>().sharedMesh = me;
-        var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+        var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false;
     }
 
     static Font signFont;
