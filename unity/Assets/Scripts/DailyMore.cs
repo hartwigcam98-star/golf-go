@@ -147,7 +147,7 @@ public partial class HoleTest
             {
                 var p = allRows[i]; bool mine = p.pids.Contains(Online.Pid) || PMine(new Row { name = p.name, pid = "" }); float a = Mathf.Round(p.avg * 10) / 10;
                 string cn = p.bestCourse != null ? CourseOf(p.bestCourse)?.name ?? CourseTitle(p.bestCourse) : "";
-                bd.rows.Add(((i + 1).ToString(), p.name + "  · best " + DiffStr(p.bestToPar) + (cn != "" ? " " + cn : "") + " · " + p.n + (p.n == 1 ? " rd" : " rds"), p.w.ToString(), a == 0 ? "E" : a > 0 ? "+" + a.ToString("0.0") : "−" + (-a).ToString("0.0"), mine, false));
+                bd.rows.Add(((i + 1).ToString(), p.name + "  · " + p.n + (p.n == 1 ? " rd" : " rds") + " · best " + DiffStr(p.bestToPar), p.w.ToString(), a == 0 ? "E" : a > 0 ? "+" + a.ToString("0.0") : "−" + (-a).ToString("0.0"), mine, false));
             }
             bd.empty = "No daily rounds posted yet.";
             bd.status = allDays > 0 ? allDays + (allDays == 1 ? " day played" : " days played") + " · most wins first, then the best average" : "";

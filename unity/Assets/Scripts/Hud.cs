@@ -258,7 +258,7 @@ public partial class Hud
         var bgC = new Color(9 / 255f, 24 / 255f, 36 / 255f, .94f);
         var bg = Pic(root, "BottomFade", Tex(4, 64, (x, y) => { float t = y / 64f; return A(bgC, t >= .62f ? 1 : t / .62f); }));   // (the texture's rows run bottom up: solid at the foot, clear at the top, as the web's)
         At(bg.rectTransform, 0, top, W, Hh - top); BottomFrac = (Hh - top) / Hh; BotH = Hh - yClub + 8;
-        var inner = At(RT("Inner", root), ix, 0, iw, Hh);
+        var inner = At(RT("Inner", root), ix, 0, iw, Hh); ctlInner = inner;
 
         // club row: [‹ name ›] [lie / pin chips] [strike point]
         clubPanel = At(Box(inner, "Club", 14, Panel2).rectTransform, 0, yClub, 150, 48);
@@ -744,14 +744,25 @@ public partial class Hud
         ffT = Txt(ffB.transform, "T", fDisp, 16, Sun, TextAnchor.MiddleLeft); ffIco = Pic(ffB.transform, "Ico", Icon("ff")); ffIco.color = Sun;
         ffD = Drop(root, ffB.rectTransform, 17, 3, new Color(0, 0, 0, .25f)); Press(ffB, () => onFF?.Invoke());
         SetReplayBtn(false); SetFF(false, 1);
+        // .flycam (TV view / Trail view): left 12, just above the controls, a dark pill
+        flyB = Box(root, "FlyCam", 19, new Color(15 / 255f, 34 / 255f, 51 / 255f, .9f)); flyT = Txt(flyB.transform, "T", fDisp, 15, Cream, TextAnchor.MiddleCenter);
+        flyD = Drop(root, flyB.rectTransform, 19, 3, new Color(0, 0, 0, .28f)); Press(flyB, () => onFlyCam?.Invoke()); flyB.gameObject.SetActive(false); flyD.gameObject.SetActive(false);
+    }
+    public Action onFlyCam; Image flyB, flyD; Text flyT; int flyShown = -1;
+    public void SetFlyCam(bool shown, bool tv)
+    {
+        if (flyB.gameObject.activeSelf != shown) { flyB.gameObject.SetActive(shown); flyD.gameObject.SetActive(shown); flyShown = -1; }
+        if (!shown || flyShown == (tv ? 1 : 0)) return; flyShown = tv ? 1 : 0;
+        flyT.text = tv ? "Trail view" : "TV view"; float w = Mathf.Ceil(flyT.preferredWidth) + 28;
+        At(flyB.rectTransform, 12, Hh - BotH - 4 - 38, w, 38); At(flyT.rectTransform, 0, 0, w, 38); At(flyD.rectTransform, 12, Hh - BotH - 4 - 38 + 3, w, 38);
     }
     public void SetReplayBtn(bool shown) { if (replayB.gameObject.activeSelf != shown) { replayB.gameObject.SetActive(shown); replayD.gameObject.SetActive(shown); } }
     int ffShown = -1;
     // the spectating bar (#specBar): who and which hole, Next hole, Exit; over the swing controls
-    RectTransform specBar; Text specT1, specT2;
+    RectTransform specBar, ctlInner; Text specT1, specT2;
     public void ShowSpecBar(Action next, Action end)
     {
-        HideSpecBar();
+        HideSpecBar(); if (ctlInner) ctlInner.gameObject.SetActive(false);   // (the swing controls go while watching: they showed through the bar)
         var bg = Box(root, "SpecBar", 0, new Color(9 / 255f, 24 / 255f, 36 / 255f, 1)); bg.raycastTarget = true; specBar = At(bg.rectTransform, 0, Hh - BotH, W, BotH + 400);   // (solid, over the whole control panel and past the bottom edge)
         { var cv = bg.gameObject.AddComponent<Canvas>(); cv.overrideSorting = true; cv.sortingOrder = 50; bg.gameObject.AddComponent<UnityEngine.UI.GraphicRaycaster>(); }   // (its own layer: the controls are redrawn later in the root and showed through)
         float bw = Mathf.Min(W - 32, 420), x0 = (W - bw) / 2, y = 12;
@@ -762,8 +773,24 @@ public partial class Hud
         var eb = Box(specBar, "Exit", 16, Color.clear, 2, A(Cream, .7f)); At(eb.rectTransform, x0 + hw + 10, y, hw, 54); var et = Txt(eb.transform, "T", fDisp, 22, Cream, TextAnchor.MiddleCenter); At(et.rectTransform, 0, 0, hw, 54); et.text = "Exit"; Press(eb, () => end?.Invoke());
     }
     public void SetSpecLine(string a, string b) { if (specT1) { specT1.text = (a ?? "").ToUpperInvariant(); specT2.text = b ?? ""; } }
-    public void HideSpecBar() { if (specBar) UnityEngine.Object.Destroy(specBar.gameObject); specBar = null; }
+    public void HideSpecBar() { if (ctlInner) ctlInner.gameObject.SetActive(true); if (specBar) UnityEngine.Object.Destroy(specBar.gameObject); specBar = null; }
     public bool SpecOn => specBar != null;
+    // #dropBar: picking the drop spot (save-file.js dropStart): the help line, yards and lie, Other options / Drop here; the controls go
+    RectTransform dropBar; Text dropInfoT;
+    public void ShowDropBar(string help, Action other, Action go)
+    {
+        HideDropBar(); if (ctlInner) ctlInner.gameObject.SetActive(false);
+        var sa = Screen.safeArea; float sBot = sa.yMin / K, bw = Mathf.Min(W - 24, 520), bh = 12 + 18 + 4 + 24 + 10 + 48 + 10;
+        var bg = Box(root, "DropBar", 18, new Color(12 / 255f, 30 / 255f, 46 / 255f, .94f)); bg.raycastTarget = true; dropBar = At(bg.rectTransform, (W - bw) / 2, Hh - sBot - 14 - bh, bw, bh);
+        float y = 12;
+        var ht = Txt(dropBar, "Help", fBody, 14, A(Cream, .85f), TextAnchor.MiddleCenter); At(ht.rectTransform, 14, y, bw - 28, 18); ht.text = help; ht.resizeTextForBestFit = true; ht.resizeTextMinSize = 10; ht.resizeTextMaxSize = 14; y += 22;
+        dropInfoT = Txt(dropBar, "Info", fBold, 19, Cream, TextAnchor.MiddleCenter); At(dropInfoT.rectTransform, 14, y, bw - 28, 24); y += 34;
+        float hw = (bw - 28 - 10) / 2;
+        var ob = Box(dropBar, "Other", 14, new Color(1, 1, 1, .12f)); At(ob.rectTransform, 14, y, hw, 48); var ot = Txt(ob.transform, "T", fDisp, 16, Cream, TextAnchor.MiddleCenter); At(ot.rectTransform, 0, 0, hw, 48); ot.text = "Other options"; Press(ob, () => other?.Invoke());
+        var gb = Box(dropBar, "Go", 14, Sun); At(gb.rectTransform, 14 + hw + 10, y, hw, 48); var gt = Txt(gb.transform, "T", fDisp, 20, Ink, TextAnchor.MiddleCenter); At(gt.rectTransform, 0, 0, hw, 48); gt.text = "Drop here"; Press(gb, () => go?.Invoke());
+    }
+    public void SetDropInfo(string s) { if (dropInfoT) dropInfoT.text = s; }
+    public void HideDropBar() { if (dropBar) { UnityEngine.Object.Destroy(dropBar.gameObject); if (ctlInner && specBar == null) ctlInner.gameObject.SetActive(true); } dropBar = null; dropInfoT = null; }
     public void SetFF(bool shown, int ff)
     {
         if (ffB.gameObject.activeSelf != shown) { ffB.gameObject.SetActive(shown); ffD.gameObject.SetActive(shown); }

@@ -322,7 +322,7 @@ public partial class HoleTest : MonoBehaviour
     void BuildHole()
     {
         if (holeRoot) Destroy(holeRoot.gameObject);
-        foreach (var o in holeAssets) if (o) Destroy(o); holeAssets.Clear(); slopeMat = null;
+        foreach (var o in holeAssets) if (o) Destroy(o); holeAssets.Clear(); slopeMat = null; scOn = false; scCx = 1e9f;
         holeRoot = new GameObject("Hole " + (hi + 1)).transform;
         var g = D.hg; int nx = g.nx, ny = g.ny;
         var v = new Vector3[nx * ny]; var uv = new Vector2[nx * ny];
@@ -529,6 +529,30 @@ public partial class HoleTest : MonoBehaviour
         bool moving = st == S.Flight || st == S.Roll || st == S.Holed; var o = st == S.Replay ? rp0 : moving ? prev : b;   // the grid runs ball-to-pin from where the shot was played
         var d = new Vector2(D.pin[0], D.pin[1]) - o; float l = d.magnitude; if (l > .3f) slRotV = d / l;
         slopeMat.SetFloat("_SlOn", slFade); slopeMat.SetVector("_SlRot", new Vector4(slRotV.x, slRotV.y, 0, 0)); slopeMat.SetFloat("_SlDk", PlayerPrefs.GetInt("grid", 0));
+        // scouting a shot that lands off the green (post-chain.js r3ScoutSlope): the grid round the landing spot, 2-yd squares along the aim
+        bool sc = ScoutSlope(), keep = !sc && scOn && slFade > 0 && !SlopeWanted();
+        if ((sc || keep) && scTex) { slopeMat.SetTexture("_SlT", scTex); slopeMat.SetVector("_SLB", scR); var ad = Dir(aim); slopeMat.SetVector("_SlRot", new Vector4(ad.x, ad.y, 0, 0)); slopeMat.SetFloat("_SLG", 2); scOn = true; }
+        else if (scOn) { scOn = false; slopeMat.SetTexture("_SlT", slGreenT); slopeMat.SetVector("_SLB", slGreenB); slopeMat.SetFloat("_SLG", 1); }
+    }
+    Texture2D scTex, slGreenT; Vector4 scR, slGreenB; bool scOn; float scCx = 1e9f, scCz;
+    bool ScoutSlope()
+    {
+        if (fc == null || st != S.Aim || C.putter || fc.fly != null) return false;
+        if (D.Lie(fc.tx, fc.tz) == "green") return false;
+        const float RD = 20, ppy = 1.5f;
+        if (scTex == null || Mathf.Sqrt((fc.tx - scCx) * (fc.tx - scCx) + (fc.tz - scCz) * (fc.tz - scCz)) > 4)
+        {
+            float cx = fc.tx, cz = fc.tz, x0 = cx - RD, y0 = cz - RD; int n = Mathf.RoundToInt(2 * RD * ppy); var px = new Color32[n * n];
+            for (int j = 0; j < n; j++) for (int i = 0; i < n; i++)
+            {
+                float x = x0 + (i + .5f) / ppy, y = y0 + (j + .5f) / ppy; var g = D.Grad(x, y); float mg = g.magnitude;
+                float dx = mg > .004f ? -g.x / mg : 0, dy = mg > .004f ? -g.y / mg : 0, k = Mathf.Clamp01((mg * 100 - 2) / (11 - 2)), r = Mathf.Sqrt((x - cx) * (x - cx) + (y - cz) * (y - cz)); var L = D.Lie(x, y);
+                px[j * n + i] = new Color32((byte)Mathf.RoundToInt((dx * .5f + .5f) * 255), (byte)Mathf.RoundToInt((dy * .5f + .5f) * 255), (byte)Mathf.RoundToInt(k * 255), L == "water" || L == "ob" ? (byte)0 : (byte)Mathf.RoundToInt(Mathf.Clamp01((RD * .92f - r) / (RD * .4f)) * 255));
+            }
+            if (scTex == null) { scTex = new Texture2D(n, n, TextureFormat.RGBA32, false, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear }; }
+            scTex.SetPixels32(px); scTex.Apply(false); scCx = cx; scCz = cz; scR = new Vector4(x0, y0, 2 * RD, 2 * RD);
+        }
+        return true;
     }
     Material GroundMat()
     {
@@ -550,7 +574,7 @@ public partial class HoleTest : MonoBehaviour
             int nx = System.BitConverter.ToInt32(by, 16), ny = System.BitConverter.ToInt32(by, 20);
             var st = new Texture2D(nx, ny, TextureFormat.RGBA32, false, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             var raw = new byte[nx * ny * 4]; System.Buffer.BlockCopy(by, 24, raw, 0, raw.Length); st.LoadRawTextureData(raw); st.Apply(false, true); holeAssets.Add(st);
-            gm.SetTexture("_SlT", st); gm.SetVector("_SLB", new Vector4(x0, y0, sw, sh)); gm.SetFloat("_SLG", 1); gm.SetFloat("_SlOn", 0); if (slopeMat == null) slopeMat = gm;   // (the hole's ground, built first; the skirt shares the code)
+            gm.SetTexture("_SlT", st); gm.SetVector("_SLB", new Vector4(x0, y0, sw, sh)); if (slopeMat == null) { slGreenT = st; slGreenB = new Vector4(x0, y0, sw, sh); } gm.SetFloat("_SLG", 1); gm.SetFloat("_SlOn", 0); if (slopeMat == null) slopeMat = gm;   // (the hole's ground, built first; the skirt shares the code)
         }
         return gm;
     }
@@ -671,6 +695,7 @@ public partial class HoleTest : MonoBehaviour
         hud.onFlag = () => { if (st != S.Aim || !C.putter) return; flagOut = !flagOut; ShowFlag(); };
         hud.onCam = () => { if (st != S.Aim) return; SFX?.Tick(); CAMV = (CAMV + 1) % 3; PlayerPrefs.SetInt("camv", CAMV); };
         hud.onLookBar = k => { if (k == 0) LookGreen(); else if (k == 1) LookRead(); else if (k == 2) LookLanding(); else LookEnd(); };
+        hud.onFlyCam = () => { FlyTv = !FlyTv; tvF = null; tvCut = false; SFX?.Tick(); };
         hud.onFF = () => { if (FfActive) ff = ff == 1 ? 2 : ff == 2 ? 4 : 1; };
         hud.onReplay = () => { if (st == S.Aim && canReplay) StartReplay(); };
         hud.onImpReset = () => { imp = Vector2.zero; traj = 0; RefreshHud(); };
@@ -948,8 +973,9 @@ public partial class HoleTest : MonoBehaviour
         if (st == S.Flight || st == S.Roll) StepSim(fdt);
         if (st == S.Replay) StepReplay(fdt);
         BallAndTracer(fdt);
+        DropDraw();
         hud.SetReplayBtn(st == S.Aim && canReplay && !mapView && fc == null && !hud.ChoiceOpen);
-        hud.SetFF(FfActive, ff);
+        hud.SetFF(FfActive, ff); FlyCamHud();
         CameraUpdate(fdt);
         if (SFX != null) { SFX.ambWanted = !hud.ChoiceOpen && !mapView; SFX.reg = Tips?.amb ?? "north"; SFX.windMph = (float)windMph; SFX.water = WR != null && WR.on; SFX.wx = gLook != null ? gLook.wx : 0; }   // (ambTick: off on menus)
         if (FX != null)
@@ -972,6 +998,7 @@ public partial class HoleTest : MonoBehaviour
     bool OverHud(Vector2 p, int id) => p.y < hud.BottomFrac * Screen.height || (UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject(id));
     void HandleTouches()
     {
+        if (drop != null) { pts.Clear(); ptOrder.Clear(); dragId = -1; DropInput(); return; }
         if (Input.touchCount == 0) { pts.Clear(); ptOrder.Clear(); dragId = -1; HandleMouse(); return; }
         // the first two fingers down, as they were last frame
         var prev2 = ptOrder.Take(2).Select(i => (i, pts[i])).ToList(); Vector2 dragOld = dragId >= 0 && pts.TryGetValue(dragId, out var dq) ? dq : default;
@@ -1415,7 +1442,8 @@ public partial class HoleTest : MonoBehaviour
         foreach (var q in reliefOpts) L.Add((q.name, Mathf.RoundToInt((float)q.d) + " yds to the pin · " + LieNm(q.L) + (q.k == "lat" ? " · within two club-lengths" : q.k == "line" ? " · back on the line" : " · stroke and distance"), q == reliefBest));
         hud.ShowChoice("Penalty area · +1 stroke", "Take relief", null, L, k =>
         {
-            var q = reliefOpts[k]; b = new Vector2((float)q.x, (float)q.y); bY = D.H(b.x, b.y);
+            var q = reliefOpts[k]; if ((q.k == "lat" || q.k == "line") && q.C != null) { DropStart(q); return; }   // (the golfer places it: Drop.cs)
+            b = new Vector2((float)q.x, (float)q.y); bY = D.H(b.x, b.y);
             hud.Toast(q.k == "replay" ? "REPLAY" : "DROP", q.name + " · " + Mathf.RoundToInt((float)q.d) + " yds", Hud.Mint); PrepareShot(true);
         });
     }
@@ -1547,7 +1575,7 @@ public partial class HoleTest : MonoBehaviour
     }
     void LoadHole(int i)
     {
-        CancelInvoke(); pendRes = false; lifeC = null; routineKey = null; hud.HideChoice(); hud.HidePaper(); hud.HideStats(); fxR.Clear(); hopAir = false; cardUp = false; inCup = false; shotInfo = null; hi = i; canReplay = false; recOn = false; if (st == S.Replay) st = S.Aim;
+        CancelInvoke(); pendRes = false; lifeC = null; routineKey = null; if (drop != null) DropEnd(); hud.HideChoice(); hud.HidePaper(); hud.HideStats(); fxR.Clear(); hopAir = false; cardUp = false; inCup = false; shotInfo = null; hi = i; canReplay = false; recOn = false; if (st == S.Replay) st = S.Aim;
         D = HoleData.Load(HolePath(""));
         CO = new GolfGo.Sim.Course(CourseStore.Load<TextAsset>(HolePath("")).text);
         // pinIndex (a Quick play round): one of the hole's three pin spots, from the round's seed
@@ -1702,7 +1730,8 @@ public partial class HoleTest : MonoBehaviour
     void NormalTarget(out Vector3 E, out Vector3 L, out float zoom)
     {
         zoom = 1; float gb = D.H(b.x, b.y);
-        if (st == S.Replay) { ReplayCam(out E, out L); return; }
+        if (drop != null) { DropCam(out E, out L); return; }
+        if (st == S.Replay) { if (FlyTv) ReplayCamTv(out E, out L); else ReplayCam(out E, out L); return; }
         if (LifeCam(out E, out L, out zoom)) return;   // (his routine or reaction: the broadcast cameras, Life.cs)
         if ((mapView && st == S.Aim) || (cardUp && st == S.Holed))   // (camTarget: the overview, the intro and the card)
         {   // the overview: the whole hole from up the tee end, swaying slowly
@@ -1717,6 +1746,7 @@ public partial class HoleTest : MonoBehaviour
             if (CamAddress(b, aim, out E, out L)) return;
             { float look = Mathf.Min(70, Dd * .6f); var l = b + d * look; var e = b - d * 13; E = HoleData.U(e.x, e.y, gb + 5.4f); L = HoleData.U(l.x, l.y, D.H(l.x, l.y) * .6f + gb * .4f); return; }
         }
+        if (TvCam(out E, out L, out zoom)) return;   // (the TV view, when it's on: TvCam.cs)
         if ((st == S.Flight || st == S.Roll) && swingClock > 0 && swingClock < launchAt + .4f)
         {   // the first moments of the shot: still behind the golfer
             var ga = prev; float g0 = D.H(ga.x, ga.y); var a3 = Dir(Mathf.Atan2(shotRot.x, -shotRot.y));
