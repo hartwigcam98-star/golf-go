@@ -20,7 +20,7 @@ public class Golfer
     readonly Transform shaft, grip, head; readonly Material clubMat, headMat;
     class Rig { public string ck, club; public bool putter; public float[] rootP; public float k; public Frame[] back; public float[] times; public List<Swing> swings = new List<Swing>(); }
     class Swing { public string type; public List<string> also = new List<string>(); public float back, end; public float[] b0; public Frame[][] levels; }
-    class Frame { public Quaternion[] q; public Vector3 hip; public Vector3 grip, head, cd, fd, toe; }
+    internal class Frame { public Quaternion[] q; public Vector3 hip; public Vector3 grip, head, cd, fd, toe; }
     readonly Dictionary<string, Rig> rigs = new Dictionary<string, Rig>();
     public float ImpactT { get; private set; } = .1944f; public float PuttImpactT { get; private set; } = .18f;
     static readonly Dictionary<string, float[]> BackEnd = new Dictionary<string, float[]> {   // R3B_CFG: swing, backswing share, finish share
@@ -198,7 +198,7 @@ public class Golfer
     }
 
     // ---------- the golfer between shots (bake_life.js): reactions, pre-shot routines, the idle breath ----------
-    public class Clip { public string kind, rig; public float dur, dist, ly, fps; public bool face, travel; public float[] cams; public Frame[] f; public float[] segAt; public string[] segCam; }
+    public class Clip { public string kind, rig; public float dur, dist, ly, fps; public bool face, travel; public float[] cams; internal Frame[] f; public float[] segAt; public string[] segCam; }
     Dictionary<string, Clip> life; int[] brB; Vector3[] brA; bool lifeTried;
     void LoadLife()
     {
