@@ -173,14 +173,14 @@ public partial class HoleTest
     }
     void SpecNext()
     {
-        var S = specS; if (!spec || S == null) return; SFX?.Tick(); S.tok++; if (st == S.Replay) { rpDone = null; st = S_Watch; }
-        int nx = S.holes.FindIndex(x => x > S.hi); if (nx >= 0) SpecHole(S.holes[nx]); else SpecEnd(true);
+        var W = specS; if (!spec || W == null) return; SFX?.Tick(); W.tok++; if (st == HoleTest.S.Replay) { rpDone = null; st = S_Watch; }
+        int nx = W.holes.FindIndex(x => x > W.hi); if (nx >= 0) SpecHole(W.holes[nx]); else SpecEnd(true);
     }
     void SpecEnd(bool back)
     {
-        var S = specS; if (!spec) return; spec = false; specS = null; if (S != null) S.tok++;
-        if (st == S.Replay) { rpDone = null; st = S_Watch; }
+        var W = specS; if (!spec) return; spec = false; specS = null; if (W != null) W.tok++;
+        if (st == HoleTest.S.Replay) { rpDone = null; st = S_Watch; }
         hud.HideSpecBar(); daily = false; ShowHome();
-        if (back) S?.back?.Invoke();
+        if (back) W?.back?.Invoke();
     }
 }
