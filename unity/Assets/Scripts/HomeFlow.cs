@@ -54,6 +54,7 @@ public partial class HoleTest
         if (e == "board") { OpenBoard(DailyDay()); return; }
         if (e == "settings") { Settings(true); return; }
         if (e == "feedback") { FeedbackForm(null, null); return; }
+        if (e == "help") { OpenFaq(); return; }
         if (e == "request") { RequestForm(); return; }
         if (e == "records") { OpenRecords(CourseId); return; }
         if (e.StartsWith("state:")) { homeState = e.Substring(6); homeHoles = false; }

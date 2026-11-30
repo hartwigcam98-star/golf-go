@@ -124,10 +124,87 @@ public partial class Hud
         return v;
     }
 
+    // .dtabs: a row of pills, the chosen one filled
+    float Tabs(Transform ct, string[] tabs, int on, float px, float y, float iw, Action<string> ev)
+    {
+        float tw = (iw - 6 * (tabs.Length - 1)) / tabs.Length;
+        for (int i = 0; i < tabs.Length; i++)
+        {
+            int k = i; bool o = i == on; var tb = Box(ct, "Tab", 12, o ? PInk : Color.clear, o ? 0 : 2, PInk); At(tb.rectTransform, px + i * (tw + 6), y, tw, 34);
+            var t = Txt(tb.transform, "T", fBold, 14, o ? Sun : PInk, TextAnchor.MiddleCenter); At(t.rectTransform, 0, 0, tw, 34); t.text = tabs[i];
+            if (!o) Press(tb, () => ev?.Invoke("tab:" + k));
+        }
+        return y + 34 + 10;
+    }
+    /* the daily calendar (#dCal, calDraw / calDetail): a month of days, each with its course's picture (a "?" for the days ahead) and
+       your score; the picked day's picture, when, course and how it went; Leaderboard / Play */
+    public class CalCell { public string day; public int n; public Texture2D pic; public bool mystery, today, sel, off; public string score; }
+    public class Cal { public string eyebrow, title, month; public bool prevOn, nextOn; public string[] tabs; public int tabOn; public List<CalCell> cells = new List<CalCell>(); public int wd0; public Texture2D dPic; public bool dMystery; public string dWhen, dName, dInfo; public string[] buttons; }
+    public void ShowCalendar(Cal d, Action<string> ev)
+    {
+        HideChoice(); HidePaper();
+        var dim = Box(root, "Modal", 0, new Color(6 / 255f, 18 / 255f, 28 / 255f, .55f)); paper = At(dim.rectTransform, 0, 0, W, Hh); dim.raycastTarget = true;
+        float cw = Mathf.Min(W - 24, 440), px = 16, iw = cw - 32;
+        paperCard = RT("Holder", paper); var card = Box(paperCard, "Card", 22, PaperC); var ct = card.transform; card.raycastTarget = true;
+        paperCG = paper.gameObject.AddComponent<CanvasGroup>();
+        float y = 16;
+        var eb = Txt(ct, "Eb", fBold, 12, PCoral); eb.text = (d.eyebrow ?? "").ToUpperInvariant(); At(eb.rectTransform, px, y, iw, 16); y += 20;
+        var h1 = Txt(ct, "H1", fDisp, 30, PInk); h1.text = d.title ?? ""; At(h1.rectTransform, px, y, iw, 36); y += 38;
+        if (d.tabs != null) y = Tabs(ct, d.tabs, d.tabOn, px, y, iw, ev);
+        {   // the month: ‹ November 2026 ›
+            void Nav(string s, float x, bool on, string e) { var b = Box(ct, "Nav", 12, Color.clear, 2, on ? PInk : A(PInk, .25f)); At(b.rectTransform, x, y, 40, 32); var t = Txt(b.transform, "T", fBody, 22, on ? PInk : A(PInk, .25f), TextAnchor.MiddleCenter); At(t.rectTransform, 0, -2, 40, 32); t.text = s; if (on) Press(b, () => ev?.Invoke(e)); }
+            Nav("‹", px, d.prevOn, "prev"); Nav("›", px + iw - 40, d.nextOn, "next");
+            var mt = Txt(ct, "M", fBold, 16, PInk, TextAnchor.MiddleCenter); mt.text = d.month; At(mt.rectTransform, px + 44, y, iw - 88, 32); y += 38;
+        }
+        float cwid = iw / 7, chh = Mathf.Round(cwid * .8f);
+        string[] wd = { "S", "M", "T", "W", "T", "F", "S" };
+        for (int i = 0; i < 7; i++) { var t = Txt(ct, "Wd", fBold, 11, PMuted, TextAnchor.MiddleCenter); t.text = wd[i]; At(t.rectTransform, px + i * cwid, y, cwid, 14); }
+        y += 16;
+        int col = d.wd0, row = 0;
+        foreach (var c in d.cells)
+        {
+            float x = px + col * cwid + 1.5f, yy = y + row * (chh + 3); var cc = c;
+            var b = Box(ct, "Day", 8, c.sel ? PInk : c.today ? A(Sun, .45f) : A(PInk, c.off ? .03f : .07f)); At(b.rectTransform, x, yy, cwid - 3, chh);
+            if (!c.off)
+            {
+                if (c.mystery) { var q = Txt(b.transform, "Q", fDisp, 18, Sun, TextAnchor.MiddleCenter); q.text = "?"; var mb = Box(b.transform, "MB", 6, Hex("#1d3a52")); At(mb.rectTransform, 3, 14, cwid - 9, chh - 17); q.transform.SetParent(mb.transform, false); At(q.rectTransform, 0, 0, cwid - 9, chh - 17); }
+                else if (c.pic) { var pc = Pic(b.transform, "P", c.pic); At(pc.rectTransform, 3, 14, cwid - 9, chh - 17); float uh = Mathf.Clamp01(((cwid - 9) / (chh - 17)) > 0 ? (chh - 17) / (cwid - 9) * c.pic.width / c.pic.height : 1); pc.uvRect = new Rect(0, (1 - uh) / 2, 1, uh); }
+                Press(b, () => ev?.Invoke("day:" + cc.day));
+            }
+            var n = Txt(b.transform, "N", fBold, 10, c.sel ? Sun : PInk); n.text = c.n.ToString(); At(n.rectTransform, 4, 1, cwid - 8, 13);
+            if (!string.IsNullOrEmpty(c.score)) { var sb = Box(b.transform, "SB", 5, PCoral); At(sb.rectTransform, cwid - 3 - 26, chh - 15, 24, 13); var st = Txt(sb.transform, "S", fBold, 9, Color.white, TextAnchor.MiddleCenter); st.text = c.score; At(st.rectTransform, 0, 0, 24, 13); }
+            col++; if (col == 7) { col = 0; row++; }
+        }
+        y += (row + (col > 0 ? 1 : 0)) * (chh + 3) + 10;
+        {   // the picked day
+            float ih = Hh - STop > 900 ? Mathf.Round(iw * .34f) : 0;   // (a shorter phone: no picture, so the card fits)
+            if (ih > 0) { var hb = Box(ct, "Hero", 12, d.dMystery ? Hex("#1d3a52") : PInk); At(hb.rectTransform, px, y, iw, ih);
+            if (d.dMystery) { var q = Txt(hb.transform, "Q", fDisp, 60, Sun, TextAnchor.MiddleCenter); q.text = "?"; At(q.rectTransform, 0, 0, iw, ih); }
+            else if (d.dPic) { var pc = Pic(hb.transform, "P", d.dPic); At(pc.rectTransform, 0, 0, iw, ih); float uh = Mathf.Clamp01(.34f * d.dPic.width / d.dPic.height); pc.uvRect = new Rect(0, (1 - uh) / 2, 1, uh); }
+            y += ih + 8; }
+            var w = Txt(ct, "W", fBold, 12, PCoral); w.text = (d.dWhen ?? "").ToUpperInvariant(); At(w.rectTransform, px, y, iw, 16); y += 18;
+            var nm = Txt(ct, "Nm", fDisp, 24, PInk); nm.text = d.dName ?? ""; At(nm.rectTransform, px, y, iw, 28); FitText(nm, iw); y += 30;
+            if (!string.IsNullOrEmpty(d.dInfo)) Para(ct, d.dInfo, fBody, 14, PMuted, px, ref y, iw, 8);
+        }
+        if (d.buttons != null)
+            for (int i = 0; i < d.buttons.Length; i++)
+            {
+                int k = i; string lb = d.buttons[i]; char kind = lb[0]; string label = lb.Substring(1);
+                if (kind == '!') { var b = Box(ct, "Primary", 16, PInk); At(b.rectTransform, px, y, iw, 50); var t = Txt(b.transform, "T", fDisp, 22, Sun, TextAnchor.MiddleCenter); At(t.rectTransform, 0, 0, iw, 50); t.text = label; Press(b, () => ev?.Invoke("btn:" + k)); y += 58; }
+                else if (kind == '~') { var b = Box(ct, "Ghost", 14, Color.clear, 2, PInk); At(b.rectTransform, px, y, iw, 44); var t = Txt(b.transform, "T", fDisp, 18, PInk, TextAnchor.MiddleCenter); At(t.rectTransform, 0, 0, iw, 44); t.text = label; Press(b, () => ev?.Invoke("btn:" + k)); y += 52; }
+                else { var b = Box(ct, "TextBtn", 0, Color.clear); At(b.rectTransform, (cw - 160) / 2, y, 160, 32); var t = Txt(b.transform, "T", fBold, 15, PInk, TextAnchor.MiddleCenter); At(t.rectTransform, 0, 0, 160, 32); t.text = label; float tw = t.preferredWidth; var ul = Box(b.transform, "U", 0, PInk); At(ul.rectTransform, (160 - tw) / 2, 24, tw, 1.5f); Press(b, () => ev?.Invoke("btn:" + k)); y += 34; }
+            }
+        float ch = y + 10, top = Mathf.Max(STop + 8, (Hh - ch) / 2);
+        At(paperCard, (W - cw) / 2, top, cw, ch); At(card.rectTransform, 0, 0, cw, ch); Drop(paperCard, card.rectTransform, 22, 8, new Color(0, 0, 0, .28f));
+        paperY = paperCard.anchoredPosition.y; paperT = 0; PaperTick(0);
+    }
+
     public class Board
     {
         public string eyebrow, title, date, status, empty;
         public bool prevOn, nextOn, nav = true;   // nav: the ‹ › day row (off: the date line alone)
+        public string[] tabs; public int tabOn;   // (the daily's Day / Calendar / All-time: "tab:<i>")
+        public string head;                       // a header row over the list (the all-time columns)
         public List<(string rank, string name, string toPar, string strokes, bool me, bool tap)> rows = new List<(string, string, string, string, bool, bool)>();
         public string[] buttons;
     }
@@ -143,6 +220,7 @@ public partial class Hud
         float y = 18;
         var eb = Txt(ct, "Eb", fBold, 12, PCoral); eb.text = (d.eyebrow ?? "").ToUpperInvariant(); At(eb.rectTransform, px, y, iw, 16); y += 20;
         var h1 = Txt(ct, "H1", fDisp, 32, PInk); h1.text = d.title ?? ""; At(h1.rectTransform, px, y, iw, 38); FitText(h1, iw); y += 40;
+        if (d.tabs != null) { y = Tabs(ct, d.tabs, d.tabOn, px, y, iw, ev); }
         {   // the day: ‹ Today · Nov 28 ›
             void Nav(string s, float x, bool on, string e)
             {
@@ -157,6 +235,7 @@ public partial class Hud
         float btnH = 0; if (d.buttons != null) foreach (var b in d.buttons) btnH += b[0] == '!' ? 64 : b[0] == '~' ? 56 : 34;
         float listH = Mathf.Max(120, ch - y - 44 - btnH - 16);
         {   // the list
+            if (d.head != null) { var hd = Txt(ct, "Head", fBold, 11, PMuted); hd.text = d.head; At(hd.rectTransform, px + 8, y - 2, iw - 16, 14); y += 14; listH -= 14; }
             var lw = Box(ct, "List", 14, A(PInk, .05f)); At(lw.rectTransform, px, y, iw, listH); lw.raycastTarget = true; lw.gameObject.AddComponent<RectMask2D>();
             var lc = RT("Rows", lw.transform); var sr = lw.gameObject.AddComponent<ScrollRect>(); sr.content = lc; sr.viewport = lw.rectTransform; sr.horizontal = false; sr.vertical = true;
             sr.movementType = ScrollRect.MovementType.Elastic; sr.scrollSensitivity = 20; sr.decelerationRate = .12f;
@@ -316,6 +395,49 @@ public partial class Hud
             ch = Mathf.Min(ch, y + 4);
         }
         At(paperCard, (W - cw) / 2, Mathf.Max(STop + 8, Mathf.Min(cy, Hh - ch - 8)), cw, ch); At(card.rectTransform, 0, 0, cw, ch); Drop(paperCard, card.rectTransform, 22, 8, new Color(0, 0, 0, .28f));
+        paperY = paperCard.anchoredPosition.y; paperT = 0; PaperTick(0);
+    }
+}
+
+public partial class Hud
+{
+    /* Help & FAQ (#helpM): the questions, each opening to its answer when tapped (one at a time), in a scrolling card */
+    public void ShowFaq(List<(string q, string a)> L, int open, Action<int> tap, Action feedback, Action close)
+    {
+        HideChoice(); HidePaper();
+        var dim = Box(root, "Modal", 0, new Color(6 / 255f, 18 / 255f, 28 / 255f, .55f)); paper = At(dim.rectTransform, 0, 0, W, Hh); dim.raycastTarget = true;
+        var sa = Screen.safeArea; float sBot = sa.yMin / K;
+        float cw = Mathf.Min(W - 24, 440), px = 18, iw = cw - 36, top = STop + 12, ch = Hh - top - sBot - 12;
+        paperCard = RT("Holder", paper); var card = Box(paperCard, "Card", 22, PaperC); var ct = card.transform; card.raycastTarget = true;
+        paperCG = paper.gameObject.AddComponent<CanvasGroup>();
+        float y = 18;
+        var eb = Txt(ct, "Eb", fBold, 12, PCoral); eb.text = "HELP"; At(eb.rectTransform, px, y, iw, 16); y += 20;
+        var h1 = Txt(ct, "H1", fDisp, 30, PInk); h1.text = "Help & FAQ"; At(h1.rectTransform, px, y, iw, 36); y += 44;
+        float listH = ch - y - 100;
+        var lw = Box(ct, "List", 14, A(PInk, .04f)); At(lw.rectTransform, px, y, iw, listH); lw.raycastTarget = true; lw.gameObject.AddComponent<RectMask2D>();
+        var lc = RT("Rows", lw.transform); var sr = lw.gameObject.AddComponent<ScrollRect>(); sr.content = lc; sr.viewport = lw.rectTransform; sr.horizontal = false; sr.vertical = true;
+        sr.movementType = ScrollRect.MovementType.Elastic; sr.scrollSensitivity = 20; sr.decelerationRate = .12f;
+        float ry = 6, openY = -1;
+        for (int i = 0; i < L.Count; i++)
+        {
+            int k = i; bool on = i == open;
+            var qb = Box(lc, "Q", 10, on ? PInk : Color.clear); var qt = Txt(qb.transform, "T", fBold, 15, on ? Sun : PInk, TextAnchor.MiddleLeft); qt.horizontalOverflow = HorizontalWrapMode.Wrap; qt.text = (on ? "▾  " : "▸  ") + L[i].q;
+            float qh = Mathf.Max(38, TextH(qt, iw - 36) + 16); At(qb.rectTransform, 6, ry, iw - 12, qh); At(qt.rectTransform, 10, 0, iw - 32, qh);
+            qb.raycastTarget = true; var bt = qb.gameObject.AddComponent<Button>(); bt.transition = Selectable.Transition.None; bt.targetGraphic = qb; var nav = bt.navigation; nav.mode = Navigation.Mode.None; bt.navigation = nav; bt.onClick.AddListener(() => tap?.Invoke(k == open ? -1 : k));
+            if (on) openY = ry;
+            ry += qh + 4;
+            if (on) { var at = Txt(lc, "A", fBody, 15, PInk, TextAnchor.UpperLeft); at.horizontalOverflow = HorizontalWrapMode.Wrap; at.text = L[i].a; float ah = TextH(at, iw - 32); At(at.rectTransform, 16, ry + 2, iw - 32, ah + 4); ry += ah + 16; }
+            var ln = Box(lc, "Ln", 0, A(PInk, .1f)); At(ln.rectTransform, 12, ry - 2, iw - 24, 1);
+        }
+        At(lc, 0, 0, iw, ry + 6);
+        if (openY > 0) lc.anchoredPosition = new Vector2(0, Mathf.Max(0, Mathf.Min(openY - 10, ry + 6 - listH)));
+        y += listH + 14;
+        {
+            var b = Box(ct, "Ghost", 14, Color.clear, 2, PInk); At(b.rectTransform, px, y, iw, 44); var t = Txt(b.transform, "T", fDisp, 18, PInk, TextAnchor.MiddleCenter); At(t.rectTransform, 0, 0, iw, 44); t.text = "Still stuck? Send feedback"; Press(b, () => { HidePaper(); feedback?.Invoke(); }); y += 50;
+            var bb = Box(ct, "TextBtn", 0, Color.clear); At(bb.rectTransform, (cw - 160) / 2, y, 160, 32); var bt = Txt(bb.transform, "T", fBold, 15, PInk, TextAnchor.MiddleCenter); At(bt.rectTransform, 0, 0, 160, 32); bt.text = "Close";
+            float tw = bt.preferredWidth; var ul = Box(bb.transform, "U", 0, PInk); At(ul.rectTransform, (160 - tw) / 2, 24, tw, 1.5f); Press(bb, () => { HidePaper(); close?.Invoke(); });
+        }
+        At(paperCard, (W - cw) / 2, top, cw, ch); At(card.rectTransform, 0, 0, cw, ch); Drop(paperCard, card.rectTransform, 22, 8, new Color(0, 0, 0, .28f));
         paperY = paperCard.anchoredPosition.y; paperT = 0; PaperTick(0);
     }
 }

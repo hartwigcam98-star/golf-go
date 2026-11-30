@@ -255,7 +255,7 @@ public partial class HoleTest
         var bd = new Hud.Board
         {
             eyebrow = "Daily round · " + DayNice(day), title = cid != null ? CourseOf(cid)?.name ?? CourseTitle(cid) : "Daily round",
-            date = isToday ? "Today · " + DayNice(day) : DayLong(day), prevOn = string.CompareOrdinal(day, DailyStart) > 0, nextOn = string.CompareOrdinal(day, today) < 0
+            tabs = DailyTabs, tabOn = 0, date = isToday ? "Today · " + DayNice(day) : DayLong(day), prevOn = string.CompareOrdinal(day, DailyStart) > 0, nextOn = string.CompareOrdinal(day, today) < 0
         };
         bool canSee = !isToday || (me != null && me.done); int myRank = 0;
         if (boardRows == null) bd.empty = "Loading…";
@@ -284,6 +284,7 @@ public partial class HoleTest
         hud.ShowBoard(bd, e =>
         {
             SFX?.Tick();
+            if (e.StartsWith("tab:")) { DailyTab(int.Parse(e.Substring(4)), day); return; }
             if (e == "prev" || e == "next") { OpenBoard(DayShift(day, e == "prev" ? -1 : 1)); return; }
             if (e.StartsWith("row:")) { int i = int.Parse(e.Substring(4)); if (boardRows != null && i < boardRows.Count) TheirCard(boardRows[i], cid, day); return; }
             var a = btn[int.Parse(e.Substring(4))].Substring(1);

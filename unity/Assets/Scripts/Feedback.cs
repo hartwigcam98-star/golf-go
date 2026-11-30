@@ -31,6 +31,15 @@ public partial class HoleTest
         catch (Exception e) { Debug.Log("[feedback] screenshot " + e.Message); menuShot = null; menuShotUrl = null; }
         Menu();
     }
+    // Help & FAQ (v107-help-and-faq.js; Resources/faq.json: the web's answers, minus VS and Tournaments, worded for the app)
+    [Serializable] class FaqItem { public string q, a; } [Serializable] class FaqList { public List<FaqItem> faq; }
+    void OpenFaq(int open = -1, Action back = null)
+    {
+        var L = new List<(string, string)>();
+        try { var ta = Resources.Load<TextAsset>("faq"); foreach (var x in JsonUtility.FromJson<FaqList>(ta.text).faq) L.Add((x.q, x.a)); } catch { }
+        Action home = () => { if (back != null) back(); else if (homeUp) RefreshHome(true); };
+        hud.ShowFaq(L, open, k => OpenFaq(k, back), () => FeedbackForm(null, back), home);
+    }
     // pauseCtx: what was going on, for whoever reads the note
     string FeedbackCtx()
     {

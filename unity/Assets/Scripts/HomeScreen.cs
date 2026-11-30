@@ -210,7 +210,7 @@ public partial class Hud
             Ghost("Play a hole", "holes");
             Ghost("Course records", "records");
         }
-        y += 6; Link("Settings", "settings"); Link("Send feedback", "feedback");
+        y += 6; Link("Settings", "settings"); Link("Help & FAQ", "help"); Link("Send feedback", "feedback");
         if (!string.IsNullOrEmpty(d.footer)) { var ft = Txt(ct, "Foot", fBody, 12, PMuted, TextAnchor.MiddleCenter); At(ft.rectTransform, px, y + 4, iw, 18); ft.text = d.footer; y += 26; }
         At(ct, 0, 0, cw, y + 18);
         if (keepY > 0) ct.anchoredPosition = new Vector2(0, Mathf.Min(keepY, Mathf.Max(0, y + 18 - ch)));

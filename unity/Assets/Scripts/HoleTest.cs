@@ -273,6 +273,8 @@ public partial class HoleTest : MonoBehaviour
         }
         HomeEvent("map"); HomeEvent("tab:daily"); yield return Snap("home_daily.png", .2f);
         OpenBoard(DayShift(DailyDay(), -1)); yield return Snap("daily_board.png", 8);
+        OpenCalendar(DailyDay()); yield return Snap("daily_cal.png", 6);
+        OpenAllTime(); yield return Snap("daily_alltime.png", 7);
         hud.HidePaper(); OpenRecords("troy"); yield return Snap("records.png", 8);
         {   // watching a posted round: the first Troy Burne record with a replay, a few seconds into its first shot
             Spec W = null; bool got = false;
@@ -289,6 +291,7 @@ public partial class HoleTest : MonoBehaviour
             lifeC = null; st = S.Aim; practice = false; ShowHome();
         }
         hud.HidePaper(); PickGolfer(); yield return Snap("golfers.png", .6f);
+        hud.HidePaper(); OpenFaq(0); yield return Snap("faq.png", .6f);
         hud.HidePaper(); RequestForm(); yield return Snap("request.png", .6f);
         hud.HidePaper(); FeedbackForm(null, null); yield return Snap("feedback.png", .6f);
         hud.HidePaper(); HomeEvent("tab:courses");
@@ -1632,6 +1635,7 @@ public partial class HoleTest : MonoBehaviour
         O("golfer", "Golfer", "Playing as " + gName); O("bag", "Bag", BagSummary());
         O("settings", "Settings", "Flight zoom, graphics, grid lines, FPS");
         O("feedback", "Send feedback", "A bug, an idea, anything that looks off");
+        O("help", "Help & FAQ", "How things work, answers to common questions");
         if (practice) O("restart", "Restart hole", "Hole " + (hi + 1) + " from the tee");   // (practice only: a scored round has no do-overs, as on the web)
         O("home", "Home", practice ? "Courses and rounds" : daily ? "Your daily round is saved" : "Your round is saved");
         hud.ShowChoice(daily ? "Paused · Daily round" : "Paused", CourseName + " · Hole " + (hi + 1), null, opts, k =>
@@ -1644,6 +1648,7 @@ public partial class HoleTest : MonoBehaviour
                 case "bag": hud.HideChoice(); BagMenu(); break;
                 case "settings": hud.HideChoice(); Settings(); break;
                 case "feedback": hud.HideChoice(); FeedbackForm(menuShot, () => Menu()); break;
+                case "help": hud.HideChoice(); OpenFaq(-1, () => Menu()); break;
                 case "restart": if (practice) LoadHole(hi); break;
                 case "home": hud.HideChoice(); if (!practice && st != S.Holed) SaveRound(false); ShowHome(); break;
             }
