@@ -20,6 +20,24 @@ public partial class HoleTest : MonoBehaviour
     static bool SwAfterSet => PlayerPrefs.GetInt("swt", 0) == 1;
     bool SwAfter => SwAfterSet && !C.putter;
     // the golfer's own game with the bag the player built (Cam, Nov 25: "bring back the build your bag")
+    // the clouds' shade at the golfer (GolfGo/CloudPoint into 1 x 1, read back a quarter second later; his colours ease to it)
+    Material cpMat; RenderTexture cpRT; float cpT, cpK = 1, cpWant = 1; bool cpBusy;
+    void CloudShade(float dt)
+    {
+        if (GF == null) return;
+        cpK += (cpWant - cpK) * (1 - Mathf.Exp(-dt * 2)); GF.Shade(cpK);
+        if (cpBusy || (cpT -= dt) > 0 || !SystemInfo.supportsAsyncGPUReadback) return; cpT = .25f;
+        if (cpMat == null) { cpMat = M("CloudPoint"); if (cpMat == null || cpMat.shader == null || !cpMat.shader.isSupported) { cpT = 1e9f; return; } }
+        if (cpRT == null) { cpRT = new RenderTexture(1, 1, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear); cpRT.Create(); }
+        var p = HoleData.U(b.x, b.y, D != null ? D.H(b.x, b.y) + 1 : 1);
+        cpMat.SetVector("_GGPt", new Vector4(p.x, p.y, -p.z, 0)); Graphics.Blit(null, cpRT, cpMat); cpBusy = true;
+        UnityEngine.Rendering.AsyncGPUReadback.Request(cpRT, 0, TextureFormat.RGBA32, r =>
+        {
+            cpBusy = false; if (r.hasError) return; var px = r.GetData<Color32>(); if (px.Length == 0) return;
+            float sh = px[0].r / 255f; cpWant = 1 - .65f * (1 - sh);   // (sun share of his light: under a cloud the sun is 60% less)
+        });
+    }
+    void GearOn(string kind) { if (GF == null) return; var q = BagNow(); GF.clubKind = kind ?? ""; GF.gDrv = q[0]; GF.gIrn = q[1]; GF.gWdg = q[2]; GF.gPtr = q[3]; }   // (the head drawn for this club and bag: Golfer.KitBuild)
     static string[] BagNow() { var q = PlayerPrefs.GetString("bag", "std,std,std,std,std").Split(','); return q.Length == 5 ? q : new[] { "std", "std", "std", "std", "std" }; }
     static GolfGo.Sim.CharMods GolferMods(string id) { var q = BagNow(); return GolfGo.Sim.CharMods.For(id).WithBag(q[0], q[1], q[2], q[3], q[4]); }
     // BAG_SLOTS (golfers.js): each slot's models, with what each gains (+) and gives up (−)
@@ -441,6 +459,7 @@ public partial class HoleTest : MonoBehaviour
         // flag
         BuildWater(); BuildSkirt();
         Try("buildings", () => Built.Build(HolePath(""), holeRoot, holeAssets));   // the clubhouse, houses, structures, bridges and props (Built.cs)
+        Try("scenery", () => Scenery.Build(HolePath(""), holeRoot, holeAssets, D.tee != null ? new Vector2(D.tee[0], D.tee[1]) : Vector2.zero, new Vector2(D.pin[0], D.pin[1])));   // waterfalls, signs, cattails (Scenery.cs)
         // the grass blades (Grass.cs), on this hole's ground textures
         grass?.Dispose(); grass = null; far?.Dispose(); far = null; Try("far trees", () => far = new FarTrees(HolePath(""), holeRoot));   // (the far trees: FarTrees.cs)
         if (slopeMat != null && slopeMat.shader.name == "GolfGo/Ground")
@@ -824,7 +843,7 @@ public partial class HoleTest : MonoBehaviour
         if (GF != null)
         {   // the recorded golfer at the ball: the club and shot's own swing, at address
             if (Reacting) lifeC = null;   // (the next shot: his reaction is over)
-            GF.Setup(C.id, C.putter, stype); GF.Place(b.x, b.y, D.H(b.x, b.y), aim); if (st == S.Aim) GF.Backswing(0, 0, true); swingClock = -1; return;
+            GearOn(C.kind); GF.Setup(C.id, C.putter, stype); GF.Place(b.x, b.y, D.H(b.x, b.y), aim); if (st == S.Aim) GF.Backswing(0, 0, true); swingClock = -1; return;
         }
         var d = Dir(aim); var right = new Vector2(-d.y, d.x) * -1;
         var gp = b - right * (C.putter ? .55f : .75f);
@@ -995,6 +1014,7 @@ public partial class HoleTest : MonoBehaviour
         if (st == S.Replay) StepReplay(fdt);
         BallAndTracer(fdt);
         DropDraw();
+        CloudShade(dt);
         hud.SetReplayBtn(st == S.Aim && canReplay && !mapView && fc == null && !hud.ChoiceOpen);
         hud.SetFF(FfActive, ff); FlyCamHud(); hud.SetHlSave(st == S.Replay && !spec && lastPack != null, lastSaved);
         CameraUpdate(fdt);
@@ -1381,7 +1401,7 @@ public partial class HoleTest : MonoBehaviour
         if (last == null || last.rec.Count < 6) { done?.Invoke(); return; }
         rpPrev = st; rpDone = done; ff = 1; fc = null; mapView = false;
         rpT = -.55f; rpDur = last.rec[last.rec.Count - 1].x; rp0 = last.at; rpAim = last.aim; rpLaunch = last.launchAt; rpBack = last.back;
-        if (GF != null) GF.Setup(last.club, last.putt, last.stype);
+        if (GF != null) { GearOn(Clubs.Find(q => q.id == last.club)?.kind ?? ""); GF.Setup(last.club, last.putt, last.stype); }
         st = S.Replay; hud.SetSwing("SWING", 0, false); hud.SetHint(""); hud.AimHide();
         NormalTarget(out camPos, out camLook);   // (the camera cuts to the replay's first view)
     }

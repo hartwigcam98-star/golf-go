@@ -114,6 +114,14 @@ public static class GolfGoBuild
         AssetDatabase.ImportAsset("Assets/Shaders/GolfGoTracer.shader", ImportAssetOptions.ForceUpdate);
         { var trs = Shader.Find("GolfGo/Tracer"); var trp = "Assets/Resources/Mats/Tracer.mat"; var trm = AssetDatabase.LoadAssetAtPath<Material>(trp);
           if (trs) { if (!trm) { trm = new Material(trs); AssetDatabase.CreateAsset(trm, trp); } else trm.shader = trs; EditorUtility.SetDirty(trm); } else Debug.LogError("GolfGo/Tracer shader didn't compile"); }
+        // the waterfalls (Ross Bridge, Mystic Lake)
+        AssetDatabase.ImportAsset("Assets/Shaders/GolfGoWaterfall.shader", ImportAssetOptions.ForceUpdate);
+        { var wfs = Shader.Find("GolfGo/Waterfall"); var wfp = "Assets/Resources/Mats/Waterfall.mat"; var wfm = AssetDatabase.LoadAssetAtPath<Material>(wfp);
+          if (wfs) { if (!wfm) { wfm = new Material(wfs); AssetDatabase.CreateAsset(wfm, wfp); } else wfm.shader = wfs; EditorUtility.SetDirty(wfm); } else Debug.LogError("GolfGo/Waterfall shader didn't compile"); }
+        // the clouds' shade at the golfer (a 1 x 1 read back each quarter second)
+        AssetDatabase.ImportAsset("Assets/Shaders/GolfGoCloudPoint.shader", ImportAssetOptions.ForceUpdate);
+        { var cps = Shader.Find("GolfGo/CloudPoint"); var cpp = "Assets/Resources/Mats/CloudPoint.mat"; var cpm = AssetDatabase.LoadAssetAtPath<Material>(cpp);
+          if (cps) { if (!cpm) { cpm = new Material(cps); AssetDatabase.CreateAsset(cpm, cpp); } else cpm.shader = cps; EditorUtility.SetDirty(cpm); } else Debug.LogError("GolfGo/CloudPoint shader didn't compile"); }
         // the web game's light: linear colour, physical light intensities, its sky / finish / cloud shadow shaders (materials in Resources keep them in the build)
         PlayerSettings.colorSpace = ColorSpace.Linear; UnityEngine.Rendering.GraphicsSettings.lightsUseLinearIntensity = true;
         // keep every instancing variant: the grass and the far trees are drawn with procedural instancing (DrawMeshInstancedProcedural),

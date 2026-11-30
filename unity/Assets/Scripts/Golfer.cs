@@ -17,7 +17,13 @@ public class Golfer
 {
     public readonly string id;
     readonly Transform root; readonly Transform[] bones; readonly SkinnedMeshRenderer smr;
-    readonly Transform shaft, grip, head; readonly Material clubMat, headMat;
+    readonly Transform shaft, grip, head; readonly Material clubMat, headMat; Material bodyMat; Color clubC0, headC0; bool shadeInit;
+    // the clouds' shadow on him (the web dims the sun's light on every material under a cloud): his colours scaled by k (1 in the sun)
+    public void Shade(float k)
+    {
+        if (!shadeInit) { shadeInit = true; clubC0 = clubMat.color; headC0 = headMat.color; }
+        if (bodyMat) bodyMat.color = new Color(k, k, k, 1); clubMat.color = clubC0 * k; clubC0.a = 1; headMat.color = headC0 * k;
+    }
     class Rig { public string ck, club; public bool putter; public float[] rootP; public float k; public Frame[] back; public float[] times; public List<Swing> swings = new List<Swing>(); }
     class Swing { public string type; public List<string> also = new List<string>(); public float back, end; public float[] b0; public Frame[][] levels; }
     internal class Frame { public Quaternion[] q; public Vector3 hip; public Vector3 grip, head, cd, fd, toe; }
@@ -76,7 +82,7 @@ public class Golfer
         mesh.bindposes = bp; if (nrm == null) mesh.RecalculateNormals(); mesh.RecalculateBounds();
         var go = new GameObject("Body"); go.transform.SetParent(root, false);
         smr = go.AddComponent<SkinnedMeshRenderer>(); smr.sharedMesh = mesh; smr.bones = bones; smr.rootBone = bones[0]; smr.updateWhenOffscreen = true;
-        var mat = new Material(baseMat) { color = Color.white, mainTexture = Resources.Load<Texture2D>("golfers/" + id + "_tex") };
+        var mat = new Material(baseMat) { color = Color.white, mainTexture = Resources.Load<Texture2D>("golfers/" + id + "_tex") }; bodyMat = mat;
         if (!alpha) { mat.DisableKeyword("_ALPHATEST_ON"); mat.SetFloat("_Mode", 0); mat.renderQueue = -1; }
         smr.sharedMaterial = mat; smr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
         // the club: shaft (#c9d3da), grip (#1d1f22), head (#23292e), as the game draws them
@@ -122,8 +128,69 @@ public class Golfer
     // ---------- driving it ----------
     Rig rig; Swing swing; string clubId, stype = "full"; bool putter; float spX, spV;   // the backswing spring (x and velocity)
     Vector3 o, fU, uU;                // the ball frame in Unity's world: origin, f (away from the target line side), u (the aim)
-    public void Destroy() { foreach (var t in new[] { root, shaft, grip, head }) if (t) UnityEngine.Object.Destroy(t.gameObject); }
-    public void SetVisible(bool v) { root.gameObject.SetActive(v); shaft.gameObject.SetActive(v); grip.gameObject.SetActive(v); head.gameObject.SetActive(v); }
+    public void Destroy() { foreach (var t in new[] { root, shaft, grip, head }) if (t) UnityEngine.Object.Destroy(t.gameObject); foreach (var k in kit) if (k.t) UnityEngine.Object.Destroy(k.t.gameObject); }
+    public void SetVisible(bool v) { root.gameObject.SetActive(v); shaft.gameObject.SetActive(v); grip.gameObject.SetActive(v); head.gameObject.SetActive(v && kit.Count == 0); foreach (var k in kit) if (k.t) k.t.gameObject.SetActive(v); }
+
+    /* the club head by club and bag model (feel.js drawClubHead): a wood's round head with its face, crown stripe and the model's
+       sole plate; the hybrid; wedges by bounce; the driving iron; irons by model (cavity back with its badge, forged, blade); putters
+       (blade with its sightline, mallet). Parts are placed along toe, the shaft (cd) and through the face (fd) from the head centre;
+       boxes by their half sizes, spheres by their radii, as the web's unit box and sphere. Set from the game: kind and the bag. */
+    public string clubKind = "", gDrv = "std", gIrn = "std", gWdg = "std", gPtr = "std";
+    class KitPart { public Transform t; public bool sph; public Vector3 at, half; public Material m; }
+    readonly List<KitPart> kit = new List<KitPart>(); string kitKey;
+    static readonly Dictionary<string, Material> kitMats = new Dictionary<string, Material>();
+    static Material KitMat(string hex)
+    {
+        if (kitMats.TryGetValue(hex, out var m) && m) return m;
+        ColorUtility.TryParseHtmlString(hex, out var c); m = new Material(Shader.Find("Standard")) { color = c }; m.SetFloat("_Glossiness", .55f); m.SetFloat("_Metallic", .3f); kitMats[hex] = m; return m;
+    }
+    void KitBuild()
+    {
+        string key = clubId + "|" + clubKind + "|" + gDrv + gIrn + gWdg + gPtr; if (key == kitKey) return; kitKey = key;
+        foreach (var k in kit) if (k.t) UnityEngine.Object.Destroy(k.t.gameObject); kit.Clear();
+        void Box(float a, float b, float c, float x, float y, float z, string col) => kit.Add(new KitPart { at = new Vector3(a, b, c), half = new Vector3(x, y, z), m = KitMat(col) });
+        void Sph(float a, float b, float c, float x, float y, float z, string col) => kit.Add(new KitPart { sph = true, at = new Vector3(a, b, c), half = new Vector3(x, y, z), m = KitMat(col) });
+        if (putter)
+        {
+            if (gPtr == "blade") { Box(0, 0, 0, .1f, .024f, .016f, "#b9c3c9"); Box(0, -.024f, 0, .004f, .001f, .012f, "#ffffff"); }
+            else if (gPtr == "mallet") { Sph(0, 0, -.026f, .062f, .022f, .056f, "#2a2e33"); Box(0, 0, .008f, .08f, .02f, .01f, "#3a3f45"); Box(0, -.023f, -.02f, .004f, .002f, .045f, "#ffffff"); }
+            else Box(0, 0, 0, .1f, .028f, .04f, "#23292e");
+        }
+        else if (clubKind == "wood")
+        {
+            bool drv = clubId == "1W" || clubId == "MD"; float rx = drv ? .068f : .056f, ry = drv ? .04f : .031f, rz = drv ? .06f : .047f;
+            if (clubId == "MD") { rx *= .92f; rz *= .92f; } if (clubId == "7W") { rx *= .94f; ry *= .95f; rz *= .94f; }
+            string col = "#23292e", acc = null;
+            if (gDrv == "bomb") { rx *= 1.08f; ry *= 1.12f; rz *= 1.15f; col = "#141618"; acc = "#e0482f"; }
+            else if (gDrv == "max") { rx *= 1.12f; ry *= .86f; rz *= 1.16f; col = "#22344a"; acc = "#7fc4ff"; }
+            else if (gDrv == "shape") { rx *= .9f; ry *= 1.06f; rz *= .86f; col = "#4a3a2c"; acc = "#d8b46a"; }
+            Sph(0, -.02f, 0, rx, ry, rz, col); Box(0, -.02f, rz * .9f, rx * .78f, ry * .62f, .004f, "#5b636b");
+            Box(0, -.02f - ry * .93f, rz * .05f, .005f, .003f, rz * .75f, acc ?? "#d9d9d9");
+            if (acc != null) Sph(0, -.02f + ry * .6f, -rz * .12f, rx * .55f, ry * .28f, rz * .5f, acc);
+        }
+        else if (clubKind == "hybrid") { Sph(0, -.016f, -.004f, .05f, .026f, .034f, "#2c3135"); Sph(0, .004f, -.004f, .04f, .008f, .026f, "#9aa5ad"); }
+        else if (clubKind == "wedge" && clubId != "PW")
+        {
+            string col = gWdg == "high" ? "#202326" : gWdg == "low" ? "#8d969c" : gWdg == "milled" ? "#9a6a48" : "#c3cbd0";
+            Box(0, 0, 0, .08f, .058f, .019f, col); if (gWdg == "high") Box(0, .052f, -.016f, .07f, .008f, .012f, "#3a3e42");
+        }
+        else if (clubId == "DI") Box(0, 0, 0, .082f, .046f, .03f, "#4a5157");
+        else if (gIrn == "cav") { Box(0, 0, 0, .086f, .052f, .026f, "#b8c0c6"); Box(0, .012f, -.024f, .06f, .024f, .006f, "#3f6f9a"); }
+        else if (gIrn == "forged") Box(0, 0, 0, .08f, .05f, .021f, "#959ea4");
+        else if (gIrn == "blade") Box(0, 0, 0, .078f, .046f, .013f, "#e6edf1");
+        else Box(0, 0, 0, .08f, .05f, .02f, "#aeb8bf");
+        foreach (var k in kit)
+        {
+            var o = new GameObject("Head part"); o.AddComponent<MeshFilter>().sharedMesh = Prims.Get(k.sph ? PrimitiveType.Sphere : PrimitiveType.Cube);
+            var r = o.AddComponent<MeshRenderer>(); r.sharedMaterial = k.m; o.transform.SetParent(root.parent, false); o.SetActive(root.gameObject.activeSelf); k.t = o.transform;
+        }
+        head.gameObject.SetActive(kit.Count == 0 && root.gameObject.activeSelf);
+    }
+    void KitPose(Vector3 hd, Vector3 cd, Vector3 fd, Vector3 toe)
+    {
+        if (kit.Count == 0) return; var rot = Quaternion.LookRotation(fd, cd); var tx = rot * Vector3.right;   // (the part's own x: toe or heel, whichever way the mirror left it)
+        foreach (var k in kit) { if (!k.t) continue; k.t.position = hd + toe * k.at.x + cd * k.at.y + fd * k.at.z; k.t.rotation = rot; k.t.localScale = k.half * 2; }
+    }
     // the club and shot about to be played (prepareShot / a club or shot change)
     public void Setup(string club, bool isPutter, string shotType)
     {
@@ -190,6 +257,7 @@ public class Golfer
         Vector3 size = putter ? new Vector3(.1f, .024f, .016f) : wood ? new Vector3(.11f, .045f, .1f) : new Vector3(.075f, .045f, .012f);
         head.position = hd - (wood ? fd * size.z * .5f : Vector3.zero); head.rotation = Quaternion.LookRotation(fd, cd); head.localScale = new Vector3(size.x, size.y, size.z);
         if (Vector3.Dot(head.right, toe) < 0) head.localScale = new Vector3(size.x, size.y, size.z);   // (a cube is symmetric: only the axes matter)
+        KitBuild(); KitPose(hd, cd, fd, toe);
     }
     static void Rod(Transform t, Vector3 a, Vector3 b, float r)
     {
