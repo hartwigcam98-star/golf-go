@@ -103,7 +103,7 @@ public partial class HoleTest
     bool LifeTap()
     {
         if (Routining && st == S.Aim) { LifeEnd(); return true; }
-        if (Reacting && st == S.Holed && lifeT < lifeC.dur) { lifeT = lifeC.dur + 1; lifeSkip = true; camPos = Vector3.zero; lifeE = Vector3.zero; return true; }
+        if (Reacting && st == S.Holed) { if (lifeT < lifeC.dur) { lifeT = lifeC.dur + 1; camPos = Vector3.zero; lifeE = Vector3.zero; } lifeSkip = true; return true; }   // (also once he's done: the wait before the card goes)
         return false;
     }
 

@@ -1076,6 +1076,7 @@ public partial class HoleTest : MonoBehaviour
                 if (st == S.Power || st == S.Acc) { Swing(); continue; }   // (the meter is running: a tap anywhere on the picture counts)
                 if (st == S.Replay) { if (t.phase == TouchPhase.Began) rpT = Mathf.Max(rpT, rpDur + 1); continue; }   // (a tap ends a replay, as the web's endReplay)
                 if (st == S.Holed && Reacting && !cardUp) { if (t.phase == TouchPhase.Began) LifeTap(); continue; }   // (r3SkipReact)
+                if (Routining && st == S.Aim) LifeTap();   // (a tap on the picture skips his walk-up or green read; the finger still aims)
                 pts[t.fingerId] = t.position; ptOrder.Add(t.fingerId);
                 if (pts.Count >= 2 && fc == null) LookStart();
                 dragId = fc != null ? -1 : t.fingerId; continue;
@@ -1105,7 +1106,7 @@ public partial class HoleTest : MonoBehaviour
     void HandleMouse()
     {   // (the editor: drag to aim, or to turn and look in the look camera; the wheel zooms)
         Vector2 mp = Input.mousePosition;
-        if (Input.GetMouseButtonDown(0)) { mouseDown = !OverHud(mp, -1); mouseOld = mp; if (mouseDown && (st == S.Power || st == S.Acc)) { mouseDown = false; Swing(); } if (mouseDown && st == S.Replay) { mouseDown = false; rpT = Mathf.Max(rpT, rpDur + 1); } }
+        if (Input.GetMouseButtonDown(0)) { mouseDown = !OverHud(mp, -1); mouseOld = mp; if (mouseDown && Routining && st == S.Aim) LifeTap(); if (mouseDown && (st == S.Power || st == S.Acc)) { mouseDown = false; Swing(); } if (mouseDown && st == S.Replay) { mouseDown = false; rpT = Mathf.Max(rpT, rpDur + 1); } }
         if (!Input.GetMouseButton(0)) mouseDown = false;
         if (mouseDown) { var d = mp - mouseOld; mouseOld = mp; if (fc != null) { LookTurn(-d.x / hud.K * .0075f); LookPan(0, -d.y); } else if (d.x != 0) { aim += d.x / VfPx * (C.putter ? .5f : .8f); PlaceGolfer(); } }
         float w = Input.mouseScrollDelta.y; if (w != 0 && !mapView && (fc != null || LookStart())) LookZoom(Mathf.Exp(Mathf.Clamp(-w * 100, -120, 120) * .0025f));
