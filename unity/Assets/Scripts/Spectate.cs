@@ -140,7 +140,7 @@ public partial class HoleTest
         resuming = true; LoadHole(h); resuming = false; intro = false; mapView = false; hud.HidePaper();
         st = S_Watch; hud.SetSwing("SWING", 0, false); hud.AimHide(); hud.SetHint("");
         for (int k = 0; k < 18; k++) { scores[k] = k < h && k < S.sc.Length ? S.sc[k] : 0; }
-        hud.SetSpecLine("Watching " + S.name, "Hole " + (h + 1) + " · Par " + pars[h]);
+        var pf = ParsFull(); hud.SetSpecLine("Watching " + S.name, "Hole " + (h + 1) + " · Par " + (h < pf.Length ? pf[h] : pars[h]));
         StartCoroutine(After(1.2f, () => { if (spec && S.tok == tok) SpecShotNext(); }));
     }
     const S S_Watch = S.Holed;   // (between replays: nothing to swing)
@@ -150,7 +150,7 @@ public partial class HoleTest
         var list = S.s.FindAll(x => x.h == S.hi);
         if (S.k >= list.Count)
         {
-            int v = S.hi < S.sc.Length ? S.sc[S.hi] : 0, par = pars[S.hi];
+            int v = S.hi < S.sc.Length ? S.sc[S.hi] : 0, par = ParsFull()[S.hi];
             hud.Toast("HOLE " + (S.hi + 1), S.name + (v > 0 ? " · " + v + " · " + Cap1(ScoreName(v, par).Replace("!", "").ToLowerInvariant()) : ""), Hud.Mint);
             int nx = S.holes.FindIndex(x => x > S.hi);
             StartCoroutine(After(2.6f / Mathf.Max(1, S.ff), () => { if (!spec || S.tok != tok) return; if (nx >= 0) SpecHole(S.holes[nx]); else SpecEnd(true); }));
