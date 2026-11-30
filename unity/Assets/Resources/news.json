@@ -1,26 +1,62 @@
-{"news":[
-{"id":"b40","date":"Dec 2026","title":"Cameras, saved shots and more","items":[
-"TV view: during a ball flight or a replay, tap TV view and the camera stays behind you as the ball climbs, then cuts to a camera near where it comes down. Tap Trail view to follow the ball again. The game remembers your choice.",
-"Scouting a fairway shot now shows the slope grid around where the ball lands.",
-"After a ball in the water, Lateral drop and Back on the line let you drag the ball to the spot you want, then tap Drop here.",
-"Save shot: during a replay, keep the shot on your phone. Saved shots on the home screen lists them to watch again.",
-"What's new: this list, shown once after each update.",
-"Settings: Swing with meter or after taps. Your bag's yardage table is on the golfer screen."]},
-{"id":"b39","date":"Nov 30, 2026","title":"Your golfer between shots","items":[
+{
+"news": [
+{
+"id": "b40",
+"date": "Dec 2026",
+"title": "Tees, the range and two new courses",
+"items": [
+"Choose your tees: each course's three sets from its scorecard, picked when you start a new round. Course records and personal bests count from the back tees.",
+"The driving range: tap Hit the range on the 1st tee's card. Target greens every 50 yards, a launch monitor after every ball, Data and a shot chart. Every ball comes back to the mat.",
+"Tiburón is in the app, with its stacked sod-wall bunkers: when your shot won't clear the lip, the aim line turns red and says so.",
+"The Sandbox is in the app: 17 par 3s.",
+"TV view: during a ball flight or a replay, tap TV view and the camera stays behind you as the ball climbs, then cuts to a camera near where it comes down.",
+"Scouting a fairway shot shows the slope grid around where the ball lands.",
+"After a ball in the water, Lateral drop and Back on the line let you drag the ball to the spot you want.",
+"Save shot during a replay; Saved shots on the home screen lists them to watch again.",
+"Settings: Swing with meter or after taps. Your bag's yardage table is under Your bag.",
+"Waterfalls at Ross Bridge and Mystic Lake, cattails at Rush Creek and Mystic Lake, the Mystic Lake sign, club heads by club and bag, and cloud shadows on your golfer."
+]
+},
+{
+"id": "b39",
+"date": "Nov 30, 2026",
+"title": "Your golfer between shots",
+"items": [
 "Your golfer walks up and lines up before tee shots, reads long putts, and reacts after each shot. Tap to skip.",
 "Holed chip-ins, long putts and aces replay automatically.",
 "A new golfer screen with stats, a daily calendar and all-time standings, and Help & FAQ on the home screen.",
-"Short putts use more of the putting meter."]},
-{"id":"b38","date":"Nov 29, 2026","title":"Watch rounds and share the daily","items":[
+"Short putts use more of the putting meter."
+]
+},
+{
+"id": "b38",
+"date": "Nov 29, 2026",
+"title": "Watch rounds and share the daily",
+"items": [
 "Watch anyone's round from the daily leaderboard or the course records.",
 "Share your daily score with its row of squares.",
 "Tap the club's name to pick any club from your bag.",
-"Draw, fade and shot height can be changed while scouting."]},
-{"id":"b35","date":"Nov 28, 2026","title":"Daily round and course records","items":[
+"Draw, fade and shot height can be changed while scouting."
+]
+},
+{
+"id": "b35",
+"date": "Nov 28, 2026",
+"title": "Daily round and course records",
+"items": [
 "The daily round: the same course, pins, wind and weather for everyone, with its leaderboard.",
 "Course records for every course, feedback with a screenshot, course requests and Settings on the home screen.",
 "Every shot is recorded and posted with your score, so others can watch your round.",
-"Courses are brighter: the baked light now matches the web on every course."]},
-{"id":"b34","date":"Nov 27, 2026","title":"All 61 courses","items":[
-"Every course from the web version is in the app, downloaded the first time you pick it."]}
-]}
+"Courses are brighter: the baked light now matches the web on every course."
+]
+},
+{
+"id": "b34",
+"date": "Nov 27, 2026",
+"title": "All 61 courses",
+"items": [
+"Every course from the web version is in the app, downloaded the first time you pick it."
+]
+}
+]
+}

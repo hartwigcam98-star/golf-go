@@ -328,6 +328,28 @@ public partial class HoleTest : MonoBehaviour
             yield return Snap("life_react.png", 1.8f);
             lifeC = null; st = S.Aim; practice = false; ShowHome();
         }
+        {   // Dec: what's new, tees, the bag's yardages, saved shots, the range (with a few made-up balls for its chart), the drop
+            hud.HidePaper(); SetCourse("troy"); ShowHome(); OpenNews(false, 0); yield return Snap("news.png", .6f);
+            hud.HidePaper(); PickTees(() => { }); yield return Snap("tees.png", .6f);
+            hud.HideChoice(); Yardages(); yield return Snap("yardages.png", .6f);
+            hud.HidePaper(); OpenHl(); yield return Snap("saved.png", .6f);
+            hud.HidePaper(); HideHome(); practice = false; daily = false; roundSeed = 1234; RangeGo(); camPos = Vector3.zero; yield return Snap("range_tee.png", 3);
+            if (rg?.targets != null && rg.targets.Length > 2)
+            {
+                var t = rg.targets[2]; var rr = new System.Random(5);
+                for (int k = 0; k < 9; k++) rgLog.Add(new RgLog { d = t.d, lo = (float)(rr.NextDouble() - .5) * 14, ri = (float)(rr.NextDouble() - .5) * 12, carry = t.d - 3 + k });
+                tmHist.Add(new TmRow { club = "8 iron", bs = 112, cs = 84, carry = 148, tot = 152, side = "2.1R", spin = 7800, launch = "17.9" });
+                hud.SetTm(new[] { "112", "84", "1.33", "17.9°", "7800", "92 ft", "148", "152", "2.1 R" }, new[] { "Ball speed", "Club speed", "Smash", "Launch", "Spin", "Apex", "Carry", "Total", "Side" });
+                yield return Snap("range_tm.png", .8f); RangeChart(); yield return Snap("range_chart.png", 1.2f); hud.HidePaper(); RangeData(); yield return Snap("range_data.png", .6f); hud.HidePaper();
+            }
+            RangeLeave(); hud.HidePaper(); intro = false; mapView = false;
+            {   // the drop: a lateral drop drawn 60 yd up the 1st hole
+                var C0 = new[] { (double)D.tee[0] + 4, (double)D.tee[1] - 60 };
+                DropStart(new GolfGo.Sim.Round.Relief { k = "lat", name = "Lateral drop", x = C0[0] + 1.5, y = C0[1] - .5, L = SH.Lie(C0[0] + 1.5, C0[1] - .5), C = C0, d = 300 });
+                yield return Snap("drop.png", 2.5f); DropEnd();
+            }
+            ShowHome();
+        }
         hud.HidePaper(); PickGolfer(); yield return Snap("golfers.png", .6f);
         hud.HidePaper(); OpenFaq(0); yield return Snap("faq.png", .6f);
         hud.HidePaper(); RequestForm(); yield return Snap("request.png", .6f);

@@ -253,6 +253,7 @@ static class Program
             int hn = (int)D(hc["hole"]); string nn = hn.ToString("00");
             string cdir = Directory.Exists(Path.Combine(root, $"Assets/Courses/{cid}")) ? $"Assets/Courses/{cid}" : $"Assets/Resources/{cid}";   // (downloadable courses live in Assets/Courses)
             var C = new Course(File.ReadAllText(Path.Combine(root, $"{cdir}/h{nn}.json")));
+            { var bkp = Path.Combine(root, $"{cdir}/h{nn}_bk.json"); if (File.Exists(bkp)) C.bk = BkFaces.Parse(File.ReadAllText(bkp)); }   // (built bunker faces: Tiburón)
             var H = new SimHole(File.ReadAllText(Path.Combine(root, $"{cdir}/h{nn}_sim.json")));
             var S = new Strike(T, C); var R = new Round(S, H, C, new Short(S, H, C), new Putt(S, H, C));
             void Bad(string what) { bad++; if (bad <= 40) Console.WriteLine($"{cid} hole {hn}: {what}"); }
