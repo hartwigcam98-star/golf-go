@@ -267,6 +267,7 @@ public partial class HoleTest
         }
         var btn = new List<string>();
         if (isToday && !(me != null && me.done)) btn.Add(me != null && (me.hi > 0 || me.mid) ? "!Continue today’s round" : "!Play today’s round");
+        if (isToday && me != null && me.done) btn.Add("~Share my score");
         btn.Add("_Back"); bd.buttons = btn.ToArray();
         hud.ShowBoard(bd, e =>
         {
@@ -274,18 +275,32 @@ public partial class HoleTest
             if (e == "prev" || e == "next") { OpenBoard(DayShift(day, e == "prev" ? -1 : 1)); return; }
             if (e.StartsWith("row:")) { int i = int.Parse(e.Substring(4)); if (boardRows != null && i < boardRows.Count) TheirCard(boardRows[i], cid, day); return; }
             var a = btn[int.Parse(e.Substring(4))].Substring(1);
+            if (a == "Share my score") { DailyShare(); return; }
             hud.HidePaper(); boardTok++;
             if (a.EndsWith("round")) DailyPlay();
             else if (homeUp) RefreshHome(true); else ShowHome();   // (from the round's last card: home)
         });
     }
     // a golfer's card from the board (the web's dcTable): their 18 against the course's pars
-    void TheirCard(Row r, string cid, string day)
+    void TheirCard(Row r, string cid, string day, Spec S = null, bool loaded = false)
     {
         int[] par = new int[18]; int tp = 0;
         try { var ta = Resources.Load<TextAsset>(cid + "/tips"); var T = ta ? JsonUtility.FromJson<TipsData>(ta.text) : null; if (T?.par != null) for (int k = 0; k < 18 && k < T.par.Length; k++) { par[k] = T.par[k]; tp += par[k]; } } catch { }
+        Action back = () => TheirCard(r, cid, day, S, true);
         var c = new Hud.Paper { eyebrow = (CourseOf(cid)?.name ?? CourseTitle(cid)) + " · " + DayNice(day), title = r.name, pars = par, scores = r.holes, totalPar = tp,
-            note = r.strokes + " strokes · " + DiffStr(r.toPar), legend = "Circle birdie · double circle eagle or better · square bogey · double square double or worse", buttons = new[] { "!Back to the leaderboard" } };
-        hud.ShowPaper(c, k => ShowBoardNow());
+            note = r.strokes + " strokes · " + DiffStr(r.toPar) + (!loaded ? " · loading replays…" : S != null ? " · tap a gold hole number to watch it" : " · no replays for this round"),
+            legend = "Circle birdie · double circle eagle or better · square bogey · double square double or worse",
+            buttons = S != null ? new[] { "!Watch the round", "_Back to the leaderboard" } : new[] { "!Back to the leaderboard" } };
+        if (S != null) { c.watch = new bool[18]; foreach (var h in S.holes) c.watch[h] = true; c.onHole = h => { hud.HidePaper(); SpecFrom(S, h, cid, day, r.name, r.holes, back); }; }
+        int tok = ++cardTok;
+        hud.ShowPaper(c, k => { cardTok++; if (S != null && k == 0) SpecFrom(S, S.holes[0], cid, day, r.name, r.holes, back); else ShowBoardNow(); });
+        if (!loaded) StartCoroutine(SpecFetch("daily_scores?select=shots&day=eq." + day + "&player_id=eq." + Uri.EscapeDataString(r.pid) + "&limit=1", S2 => { if (tok == cardTok) TheirCard(r, cid, day, S2, true); }));
+    }
+    int cardTok;
+    void SpecFrom(Spec S, int h, string cid, string day, string name, int[] sc, Action back)
+    {
+        var S2 = new Spec { pin = S.pin, wx = S.wx, s = S.s, holes = S.holes.FindAll(x => x >= h) };   // (watch from that hole on)
+        if (S2.holes.Count == 0) S2.holes = S.holes;
+        SpecStart(S2, cid, day, name, sc, back);
     }
 }

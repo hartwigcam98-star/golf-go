@@ -492,7 +492,9 @@ public partial class Hud
         public string eyebrow, title, tip, note, fine, legend;
         public string[] meta, howto;
         public int[] pars, scores;            // the scorecard, 18 holes (0 = not played)
-        public int[] yards; public int cur = -1;   // the pause scorecard (pauseCardTable): a Yds row; the hole being played marked
+        public int[] yards; public int cur = -1;
+        public bool[] watch;                  // the holes with a replay (their number underlined, tappable: onHole)
+        public Action<int> onHole;   // the pause scorecard (pauseCardTable): a Yds row; the hole being played marked
         public int totalPar;
         public string[] buttons;              // "!Label" primary, "~Label" ghost, "_Label" text button
     }
@@ -604,13 +606,18 @@ public partial class Hud
                 else if (col == 10) { h = half == 0 ? "Out" : "In"; pr = ptot.ToString(); me = tot > 0 ? tot.ToString() : ""; ys = ytot.ToString(); }
                 else { h = "Tot"; pr = c.totalPar.ToString(); me = all > 0 ? all.ToString() : ""; ys = yall.ToString(); }
                 var t0 = Txt(wt, "H", fBold, 13, PaperC, TextAnchor.MiddleCenter); At(t0.rectTransform, x, 0, w, rh); t0.text = h;
+                if (col >= 1 && col <= 9 && c.watch != null && i < c.watch.Length && c.watch[i])
+                {   // a hole you can watch: its number in gold, underlined; tap to watch from there
+                    t0.color = Sun; var u = Box(wt, "U", 0, Sun); At(u.rectTransform, x + w * .25f, rh - 6, w * .5f, 1.5f);
+                    var hb = Box(wt, "HB", 0, Color.clear); At(hb.rectTransform, x, 0, w, rh); int hk = i; var cb2 = c.onHole; Press(hb, () => cb2?.Invoke(hk));
+                }
                 if (yd) { var ty = Txt(wt, "Yd", col == 0 || totCol ? fBold : fBody, 11, PMuted, TextAnchor.MiddleCenter); At(ty.rectTransform, x, rh, w, rh); ty.text = ys; }
                 var t1 = Txt(wt, "P", col == 0 || totCol ? fBold : fBody, 13, PInk, TextAnchor.MiddleCenter); At(t1.rectTransform, x, rh * rp, w, rh); t1.text = pr;
                 var t2 = Txt(wt, "Y", col == 0 || totCol ? fBold : fBody, 13, PInk, TextAnchor.MiddleCenter); At(t2.rectTransform, x, rh * ry, w, rh); t2.text = me;
                 if (col >= 1 && col <= 9 && c.scores[i] > 0)
                 {   // the marks: ○ birdie, ◎ eagle or better (coral); □ bogey, ⧈ double or worse (ink)
                     int d = c.scores[i] - c.pars[i]; float cx = x + w / 2, cy = rh * ry + rh / 2, s = Mathf.Min(22, w - 2);
-                    void Mark(float size, bool round, Color mc) { var m = Box(wt, "Mk", round ? size / 2 : 0, Color.clear, 1.8f, mc); At(m.rectTransform, cx - size / 2, cy - size / 2, size, size); }
+                    void Mark(float size, bool round, Color mc) { var m = Box(wt, "Mk", round ? size / 2 : 2.5f, Color.clear, 1.8f, mc);   // (a square needs a little radius: at 0 the sliced sprite stretched its border over the number) At(m.rectTransform, cx - size / 2, cy - size / 2, size, size); }
                     if (d <= -1) { Mark(s, true, PCoral); if (d <= -2) Mark(s + 7, true, PCoral); }
                     else if (d >= 1) { Mark(s, false, PInk); if (d >= 2) Mark(s + 7, false, PInk); }
                 }
@@ -740,6 +747,22 @@ public partial class Hud
     }
     public void SetReplayBtn(bool shown) { if (replayB.gameObject.activeSelf != shown) { replayB.gameObject.SetActive(shown); replayD.gameObject.SetActive(shown); } }
     int ffShown = -1;
+    // the spectating bar (#specBar): who and which hole, Next hole, Exit; over the swing controls
+    RectTransform specBar; Text specT1, specT2;
+    public void ShowSpecBar(Action next, Action end)
+    {
+        HideSpecBar();
+        var bg = Box(root, "SpecBar", 0, new Color(9 / 255f, 24 / 255f, 36 / 255f, .97f)); bg.raycastTarget = true; specBar = At(bg.rectTransform, 0, Hh - BotH + 10, W, BotH - 10);
+        float bw = Mathf.Min(W - 32, 420), x0 = (W - bw) / 2, y = 12;
+        specT1 = Txt(specBar, "T1", fBold, 12, Sun); At(specT1.rectTransform, x0, y, bw, 16); y += 18;
+        specT2 = Txt(specBar, "T2", fDisp, 26, Cream); At(specT2.rectTransform, x0, y, bw, 32); y += 40;
+        float hw = (bw - 10) / 2;
+        var nb = Box(specBar, "Next", 16, Sun); At(nb.rectTransform, x0, y, hw, 54); var nt = Txt(nb.transform, "T", fDisp, 22, Ink, TextAnchor.MiddleCenter); At(nt.rectTransform, 0, 0, hw, 54); nt.text = "Next hole ›"; Press(nb, () => next?.Invoke());
+        var eb = Box(specBar, "Exit", 16, Color.clear, 2, A(Cream, .7f)); At(eb.rectTransform, x0 + hw + 10, y, hw, 54); var et = Txt(eb.transform, "T", fDisp, 22, Cream, TextAnchor.MiddleCenter); At(et.rectTransform, 0, 0, hw, 54); et.text = "Exit"; Press(eb, () => end?.Invoke());
+    }
+    public void SetSpecLine(string a, string b) { if (specT1) { specT1.text = (a ?? "").ToUpperInvariant(); specT2.text = b ?? ""; } }
+    public void HideSpecBar() { if (specBar) UnityEngine.Object.Destroy(specBar.gameObject); specBar = null; }
+    public bool SpecOn => specBar != null;
     public void SetFF(bool shown, int ff)
     {
         if (ffB.gameObject.activeSelf != shown) { ffB.gameObject.SetActive(shown); ffD.gameObject.SetActive(shown); }

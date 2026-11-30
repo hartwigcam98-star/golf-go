@@ -1453,6 +1453,7 @@ public partial class HoleTest : MonoBehaviour
     {
         var sv = new Save { seed = roundSeed, hi = holeDone ? hi + 1 : hi, strokes = holeDone ? 0 : strokes, wx = gLook != null ? gLook.wx : 0, scores = (int[])scores.Clone(), pars = (int[])pars.Clone(),
             bx = b.x, by = b.y, px = prev.x, py = prev.y, windA = (float)windA, windMph = (float)windMph, mid = !holeDone && (strokes > 0 || pend != null), bur = !holeDone && buried, course = CourseId, pend = pend };
+        if (spec) return;   // (watching someone's round: nothing of it is saved)
         if (daily) { SaveDaily(holeDone, pend); return; }   // (the daily round is saved on its own)
         if (practice) return;   // (a practice hole is never the saved round)
         try { PlayerPrefs.SetString("round", JsonUtility.ToJson(sv)); PlayerPrefs.Save(); } catch { }
@@ -1497,6 +1498,12 @@ public partial class HoleTest : MonoBehaviour
     static string Cap1(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1).ToLowerInvariant();
 
     // ---------- the round (stage 5): Troy Burne's 18 in order, the web game's Quick play pins and wind ----------
+    void DailyEndCard()
+    {
+        cardUp = true; var c = CardBase(); c.eyebrow = "Daily round · " + DayNice(dailyDayCur); c.title = Total() + " (" + DiffStr(roundDiff) + ")";
+        c.note = "Your official round for today. It’s on the leaderboard: see where you stand."; c.buttons = new[] { "!Leaderboard", "~Share my score", "_Home" };
+        hud.ShowPaper(c, k => { if (k == 1) { DailyShare(); DailyEndCard(); return; } cardUp = false; daily = false; if (k == 0) OpenBoard(dailyDayCur); else ShowHome(); });
+    }
     string endKey, endNote;
     void NewRound()
     {
@@ -1528,10 +1535,7 @@ public partial class HoleTest : MonoBehaviour
         cardUp = true; bool last = hi >= 17; int s0 = scores[hi]; var c = CardBase(); var btn = new List<string>();
         if (last && daily)
         {   // the daily round's end: posted to the day's leaderboard
-            DailyFinish(); c.eyebrow = "Daily round · " + DayNice(dailyDayCur); c.title = Total() + " (" + DiffStr(roundDiff) + ")";
-            c.note = "Your official round for today. It’s on the leaderboard: see where you stand."; btn.Add("!Leaderboard"); btn.Add("_Home"); c.buttons = btn.ToArray();
-            hud.ShowPaper(c, k => { cardUp = false; daily = false; if (k == 0) OpenBoard(dailyDayCur); else ShowHome(); });
-            return;
+            DailyFinish(); DailyEndCard(); return;
         }
         if (last)
         {   // the round's end: the total, a personal best on this device (back tees only on the web; Unity plays one set)
@@ -1581,6 +1585,7 @@ public partial class HoleTest : MonoBehaviour
     }
     void Menu()
     {
+        if (spec) { SpecEnd(true); return; }   // (watching: the menu button leaves)
         if (pendRes || hud.ChoiceOpen || !(st == S.Aim || st == S.Holed)) return;
         string gName = System.Array.Find(Golfers, g => g[0] == golferId)?[1] ?? golferId;
         var opts = new List<(string, string, bool)>(); var act = new List<string>();
