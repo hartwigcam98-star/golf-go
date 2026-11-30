@@ -165,7 +165,9 @@ const shotApex=(c,carry)=>c.apex*SHOTS[G.stype].a*Math.sqrt(clamp(carry/(c.carry
    the way at 4 ft, 75% at 10, 65% at 25 and 50% from 60 ft (smooth in between, by the log of the distance). Short putts get time for
    the taps; on a long putt the flag sits low on a long meter, so the same tap off the flag leaves the ball further away (lag putting
    was far too easy when every meter was cut to put the flag about three-quarters up). Off the green it's still cut to fit. */
-const PUTT_FLAG=[[4,.85],[10,.75],[25,.65],[60,.5]];
+/* Nov 30 2026 (Cam): back towards the old feel. A short putt's meter was too big (its flag nearly at the top), so the flag now sits
+   about 60% of the way at 4 ft, rising to 75% from 60 ft: a short putt no longer needs most of the meter, and a long putt fills more. */
+const PUTT_FLAG=[[4,.6],[10,.64],[25,.69],[60,.75]];
 function puttFlagAt(ft){const P=PUTT_FLAG;if(ft<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(ft<=P[i][0]){const a=Math.log(P[i-1][0]),b=Math.log(P[i][0]),t=(Math.log(ft)-a)/(b-a);return P[i-1][1]+(P[i][1]-P[i-1][1])*t;}return P[P.length-1][1];}
 function calcPuttMax(){const q=puttNeed(),n=Math.max(0,q.need),k=cmod().puttM??1,b=G.lie==='green'?clamp(n/puttFlagAt(q.d*3),1,80):clamp(n*1.4+.1,.3,80);return k===1?b:Math.max(b*k,n*1.12+.2);}   // v103: a blade putter's meter is finer
 function aimTarget(){const h=G.hole,s=alongCl(h,G.ball.x,G.ball.y);if(h.len-s>300){const p=h.at(s+255);return[p[0],p[1]];}return h.pin;}

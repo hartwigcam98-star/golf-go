@@ -11,7 +11,7 @@ namespace GolfGo.Sim
     {
         readonly Strike S; readonly SimHole H; readonly Course C;
         public Putt(Strike s, SimHole h, Course c) { S = s; H = h; C = c; }
-        static readonly double[][] FLAG = { new[] { 4.0, .85 }, new[] { 10.0, .75 }, new[] { 25.0, .65 }, new[] { 60.0, .5 } };
+        static readonly double[][] FLAG = { new[] { 4.0, .6 }, new[] { 10.0, .64 }, new[] { 25.0, .69 }, new[] { 60.0, .75 } };   // (PUTT_FLAG, Nov 30 2026: the flag 60% up at 4 ft, 75% from 60 ft)
         double Mu(string L) => H.MU.TryGetValue(L, out var m) && m != 0 ? m : H.MU["fairway"];
         double MuGreen => H.MU["green"];
 
