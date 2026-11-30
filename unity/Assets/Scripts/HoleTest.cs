@@ -338,7 +338,7 @@ public partial class HoleTest : MonoBehaviour
 
     // ---------- world ----------
     Material M(string n) => Resources.Load<Material>("Mats/" + n);
-    string HolePath(string suffix) => CourseId + "/h" + (hi + 1).ToString("00") + suffix;
+    string HolePath(string suffix) => CourseId + "/h" + HoleFile.ToString("00") + suffix;
     /* ---------- the courses (Resources/courses.json, made by export_home.js; each course's folder by export_all.sh) ----------
        CourseId: the course being played; what's kept per course (its tips, flag, ground textures, light bounds) is dropped on a change */
     static string CourseId = "troy";
@@ -735,8 +735,9 @@ public partial class HoleTest : MonoBehaviour
         hud.onCam = () => { if (st != S.Aim) return; SFX?.Tick(); CAMV = (CAMV + 1) % 3; PlayerPrefs.SetInt("camv", CAMV); };
         hud.onLookBar = k => { if (k == 0) LookGreen(); else if (k == 1) LookRead(); else if (k == 2) LookLanding(); else LookEnd(); };
         hud.onHlSave = HlSave;
-        hud.onFlyCam = () => { FlyTv = !FlyTv; tvF = null; tvCut = false; SFX?.Tick(); };
-        hud.onFF = () => { if (FfActive) ff = ff == 1 ? 2 : ff == 2 ? 4 : 1; };
+        hud.onFlyCam = () => { if (rangeOn) { rangeFollow = !rangeFollow; PlayerPrefs.SetString("rangecam", rangeFollow ? "trail" : "golfer"); SFX?.Tick(); return; } FlyTv = !FlyTv; tvF = null; tvCut = false; SFX?.Tick(); };
+        hud.onFF = () => { if (FfActive) { ff = ff == 1 ? 2 : ff == 2 ? 4 : 1; if (rangeOn) rangeFF = ff; } };
+        hud.onRangeLeave = RangeLeave; hud.onRangeChart = () => RangeChart(); hud.onRangeData = RangeData;
         hud.onReplay = () => { if (st == S.Aim && canReplay) StartReplay(); };
         hud.onImpReset = () => { imp = Vector2.zero; traj = 0; RefreshHud(); };
         hud.onMap = () => { if (st == S.Aim) { mapView = !mapView; if (mapView) fc = null; } };
@@ -782,7 +783,7 @@ public partial class HoleTest : MonoBehaviour
     void RefreshHud()
     {
         string lie = Lie0; float pd = PinDist;
-        hud.SetTop(D.course + " · " + (Tips?.town ?? CourseOf(CourseId)?.town ?? ""), D.hole, "Par " + D.par + " · " + D.len + " yds", "Stroke " + (strokes + 1) + (practice ? " · Practice" : " · Round " + DiffStr(roundDiff)));
+        if (!rangeOn) hud.SetTop(D.course + " · " + (Tips?.town ?? CourseOf(CourseId)?.town ?? ""), D.hole, "Par " + D.par + " · " + D.len + " yds", "Stroke " + (strokes + 1) + (practice ? " · Practice" : " · Round " + DiffStr(roundDiff)));
         hud.SetClub(C.id == "1W" ? "Driver" : char.IsDigit(C.id[0]) && C.id.Length == 2 && C.kind == "wedge" ? C.id + "\u00b0" : C.id, C.putter ? "Putter · " + Mathf.RoundToInt(MaxDist * 3) + " ft" : (C.id == "1W" ? (strokes == 0 ? "Off the tee" : "Off the deck") : C.name) + " · " + Mathf.RoundToInt(MaxDist) + "y", ci > 0, ci < Clubs.Count - 1);
         hud.SetLie(LieNm(lie, true), Hud.Hex(LieCol.TryGetValue(lie, out var lc) ? lc : "#6db14a"), lie == "green" || pd < 20 ? "Cup " + Mathf.RoundToInt(pd * 3) + " ft" : "Pin " + Mathf.RoundToInt(pd) + " yds");
         hud.SetShot(stype, C.putter, st == S.Aim, pshot && !C.putter, ShotEnabled, GolfGo.Sim.Short.BunkerSide(lie, pd)); winC = Win;
@@ -900,7 +901,7 @@ public partial class HoleTest : MonoBehaviour
         int seed = seed0 ?? Random.Range(1, int.MaxValue); var rs = new System.Random(seed);
         if (!practice) SaveRound(false, new Pend { on = true, s = strokes, bx = b.x, by = b.y, p = mPower, he = e.HasValue, e = e ?? 0, seed = seed, aim = aim, c = ci, st = stype, ix = imp.x, iy = imp.y, tr = traj, ps = pshot, fo = flagOut, bur = buried, wa = (float)windA, wm = (float)windMph });
         float win = Win; tapMark = e.HasValue ? IMPACT + e.Value : -1; tapGood = e.HasValue && Mathf.Abs(e.Value) <= win;
-        fromLie = Lie0; strokes++; prev = b; swingT = 0; shotRot = Dir(aim); shotAim = aim; ff = 1;
+        fromLie = Lie0; strokes++; prev = b; swingT = 0; shotRot = Dir(aim); shotAim = aim; ff = rangeOn ? rangeFF : 1;
         rec = new List<Vector4>(); recT = 0; recOn = true; canReplay = false;
         if (GF != null) { swingClock = 0; swingBack = Mathf.Max(.15f, (float)Power); launchAt = C.putter ? GF.PuttImpactT : GF.ImpactT; swingPre = 0; if (SwAfter) { swingPre = .25f + .35f * swingBack; launchAt += swingPre; } } hud.SetSwing("SWING", 0, false); hud.SetHint(""); hud.AimHide();
         if (C.putter)
@@ -939,7 +940,7 @@ public partial class HoleTest : MonoBehaviour
                 if (birds && Random.value < .4f) FX.BirdsNear(SH, (float)land.x, (float)land.y, ft * .75f);
             };
         }
-        shotInfo = new Vector4(b.x, b.y, (float)FL.carry, (float)FL.apex);   // (showShotStats: carry and peak from the flight, total from where it stops)
+        shotInfo = new Vector4(b.x, b.y, (float)FL.carry, (float)FL.apex); if (rangeOn) RangeStrike(FL);   // (showShotStats: carry and peak from the flight, total from where it stops)
         if (FL.fat > 0) Invoke(nameof(HeavyToast), .3f);
         if (SFX != null)
         {
@@ -1013,7 +1014,7 @@ public partial class HoleTest : MonoBehaviour
         if (st == S.Flight || st == S.Roll) StepSim(fdt);
         if (st == S.Replay) StepReplay(fdt);
         BallAndTracer(fdt);
-        DropDraw();
+        DropDraw(); RangeTick();
         CloudShade(dt);
         hud.SetReplayBtn(st == S.Aim && canReplay && !mapView && fc == null && !hud.ChoiceOpen);
         hud.SetFF(FfActive, ff); FlyCamHud(); hud.SetHlSave(st == S.Replay && !spec && lastPack != null, lastSaved);
@@ -1429,6 +1430,7 @@ public partial class HoleTest : MonoBehaviour
     }
     void Finish(GolfGo.Sim.Outcome o)
     {
+        if (rangeOn) { RangeFinish(o); return; }   // (the range: Range.cs)
         EndRec(o != null && o.kind == "holed");
         if (o == null) { Stop(); return; }
         if (o.kind == "water" || o.kind == "ob") { Penalty(o.kind); return; }
@@ -1530,15 +1532,15 @@ public partial class HoleTest : MonoBehaviour
     // #introM: the hole, its par, length and wind, the tip; on the 1st also how to play and the fine print; the whole hole behind it
     void ShowIntro()
     {
-        intro = true; mapView = true; fc = null;
+        intro = true; mapView = true; fc = null; bool canRange = hi == 0 && !practice && !spec && !rangeOn && RangeHere;   // (#iRange: the 1st tee of a round or the daily)
         var T = Tips; string tip = T != null && T.tips != null && hi < T.tips.Length ? T.tips[hi] : "";
         var c = new Hud.Paper
         {
             eyebrow = (practice ? "Practice · " : daily ? "Daily round · " : "") + (T?.line ?? CourseName), title = "Hole " + (hi + 1),
             meta = new[] { "Par " + D.par, D.len + " yds", windMph >= .5 ? "Wind " + Mathf.RoundToInt((float)windMph) + " mph" : "Calm" },
-            tip = tip, fine = hi == 0 ? T?.fine : null, howto = hi == 0 ? HOWTO : null, buttons = new[] { "!Tee off", "_Menu" }
+            tip = tip, fine = hi == 0 ? T?.fine : null, howto = hi == 0 ? HOWTO : null, buttons = canRange ? new[] { "!Tee off", "~Hit the range", "_Menu" } : new[] { "!Tee off", "_Menu" }
         };
-        hud.ShowPaper(c, k => { intro = false; mapView = false; if (k == 1) Menu(); });
+        hud.ShowPaper(c, k => { intro = false; mapView = false; if (canRange && k == 1) { RangeGo(); return; } if (k == (canRange ? 2 : 1)) Menu(); });
     }
     void Record(int s)
     {
@@ -1558,7 +1560,7 @@ public partial class HoleTest : MonoBehaviour
     {
         var sv = new Save { seed = roundSeed, hi = holeDone ? hi + 1 : hi, strokes = holeDone ? 0 : strokes, wx = gLook != null ? gLook.wx : 0, scores = (int[])scores.Clone(), pars = (int[])pars.Clone(),
             bx = b.x, by = b.y, px = prev.x, py = prev.y, windA = (float)windA, windMph = (float)windMph, mid = !holeDone && (strokes > 0 || pend != null), bur = !holeDone && buried, course = CourseId, pend = pend, tee = TEE };
-        if (spec) return;   // (watching someone's round: nothing of it is saved)
+        if (spec || rangeOn) return;   // (watching someone's round, or the range: nothing of it is saved)
         if (daily) { SaveDaily(holeDone, pend); return; }   // (the daily round is saved on its own)
         if (practice) return;   // (a practice hole is never the saved round)
         try { PlayerPrefs.SetString("round", JsonUtility.ToJson(sv)); PlayerPrefs.Save(); } catch { }
@@ -1650,7 +1652,7 @@ public partial class HoleTest : MonoBehaviour
         SH = new GolfGo.Sim.SimHole(CourseStore.Load<TextAsset>(HolePath("_sim")).text); SB = new GolfGo.Sim.Ball(SH, CO, SK); SG = new GolfGo.Sim.Short(SK, SH, CO); PT = new GolfGo.Sim.Putt(SK, SH, CO);
         RD = new GolfGo.Sim.Round(SK, SH, CO, SG, PT); RD.SetClubs(Clubs);
         var w = GolfGo.Sim.Round.HoleWind(roundSeed, i); windA = w.a; windMph = w.mph;
-        BuildHole(); Resources.UnloadUnusedAssets();   // (the last hole's 4K textures go)
+        BuildHole(); Try("range", RangeBuild); Resources.UnloadUnusedAssets();   // (the last hole's 4K textures go)
         FX = new Effects(D); fxQ = null;   // (a new hole: no divots, marks or bits from the last)
         strokes = 0; buried = false; b = new Vector2(D.tee[0], D.tee[1]); prev = b; bY = D.H(b.x, b.y); fromLie = "tee";
         PrepareShot(true);
@@ -1813,6 +1815,7 @@ public partial class HoleTest : MonoBehaviour
             if (CamAddress(b, aim, out E, out L)) return;
             { float look = Mathf.Min(70, Dd * .6f); var l = b + d * look; var e = b - d * 13; E = HoleData.U(e.x, e.y, gb + 5.4f); L = HoleData.U(l.x, l.y, D.H(l.x, l.y) * .6f + gb * .4f); return; }
         }
+        if (RangeCam(out E, out L)) return;   // (the range, the view held at the golfer)
         if (TvCam(out E, out L, out zoom)) return;   // (the TV view, when it's on: TvCam.cs)
         if ((st == S.Flight || st == S.Roll) && swingClock > 0 && swingClock < launchAt + .4f)
         {   // the first moments of the shot: still behind the golfer

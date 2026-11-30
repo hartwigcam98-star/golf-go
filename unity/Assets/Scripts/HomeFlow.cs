@@ -7,7 +7,7 @@ using UnityEngine;
 public partial class HoleTest
 {
     bool practice, homeUp, newArmed; string homeState, homeTab = "courses"; bool homeHoles;
-    void ShowHome() { if (drop != null) DropEnd(); homeUp = true; newArmed = false; homeHoles = false; homeState = null; RefreshHome(false); NewsCheck(); }
+    void ShowHome() { if (drop != null) DropEnd(); if (rangeOn) { rangeOn = false; hud.SetTm(null, null); hud.SetRangeLabels(null); hud.SetRangeBar(false, false, false); } homeUp = true; newArmed = false; homeHoles = false; homeState = null; RefreshHome(false); NewsCheck(); }
     void RefreshHome(bool keep)
     {
         CancelInvoke(); hud.AimHide(); hud.HideStats();

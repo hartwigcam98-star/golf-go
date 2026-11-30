@@ -13,7 +13,7 @@ const SITE = process.argv[2], OUT = process.argv[3], CID = process.argv[4] || 't
 (async () => {
   const g = await boot(SITE);
   const n = JSON.parse(await g.ev(`(()=>{Math.random=rng(99);G.mode='practice';G.pinSeed=424242;setCourse('${CID}',false);return JSON.stringify(TB.length);})()`));
-  for (let i = 0; i < n; i++) {
+  for (const i of (process.env.GGHOLES?process.env.GGHOLES.split(',').map(Number):[...Array(n).keys()])) {
     const nn = String(i + 1).padStart(2, '0');
     const look = await g.ev(`(()=>{startHole(${i});$('introM').hidden=true;try{R3R.on=false;}catch(e){}
       try{r3Water(G.hole);}catch(e){}

@@ -23,7 +23,7 @@ public partial class HoleTest
     // r3RoutineWanted: which routine this shot gets (null: none)
     string RoutineWanted()
     {
-        if (st != S.Aim || fc != null || mapView || intro || hud.ChoiceOpen || pendRes || spec) return null;
+        if (st != S.Aim || fc != null || mapView || intro || hud.ChoiceOpen || pendRes || spec || (rangeOn && rangeN > 0)) return null;
         if (strokes == 0 && Lie0 == "tee" && !C.putter)
         {
             if (D.par == 3) { if (p3For != hi) { p3For = hi; p3Yes = lifeR.NextDouble() < .35; } if (p3Yes) return "p3"; }

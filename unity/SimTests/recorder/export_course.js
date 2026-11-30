@@ -15,7 +15,7 @@ const SITE = process.argv[2], OUT = process.argv[3], CID = process.argv[4] || 't
   fs.mkdirSync(OUT, { recursive: true });
   const n = JSON.parse(await g.ev(`(()=>{Math.random=rng(99);G.mode='practice';G.pinSeed=424242;G.scores=[];setCourse('${CID}',false);return JSON.stringify({n:TB.length,name:CUR.name||CUR.id});})()`));
   console.log(CID, n);
-  for (let i = 0; i < n.n; i++) {
+  for (const i of (process.env.GGHOLES?process.env.GGHOLES.split(',').map(Number):[...Array(n.n).keys()])) {
     const nn = String(i + 1).padStart(2, '0');
     const hole = await g.ev(`(()=>{startHole(${i});$('introM').hidden=true;try{R3R.on=false;}catch(e){}prepareShot();const h=G.hole,b=h.bounds;
       const grid=q=>q?{x0:q.x0,y0:q.y0,st:q.st,nx:q.nx,ny:q.ny,data:Array.from(q.data)}:null;

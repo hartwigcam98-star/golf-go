@@ -42,7 +42,7 @@ public partial class HoleTest
     }
     void ShotKeep()
     {
-        if (practice || spec) return; var s = ShotPack(); if (s == null) return;
+        if (practice || spec || rangeOn) return; var s = ShotPack(); if (s == null) return;
         string kind = daily ? "daily" : "round", key = ShotKey; var f = ShotLoad(kind);
         if (f.key != key) { f = new ShotFile { key = key }; }
         f.s.Add(s); ShotStore(kind, f);

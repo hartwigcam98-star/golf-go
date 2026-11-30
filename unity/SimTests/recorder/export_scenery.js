@@ -6,7 +6,7 @@
    web coordinates: x across, z (the hole's y) along, y up; Unity: (x, y, -z). Usage: node export_scenery.js <site> <out dir> <course> */
 const fs=require('fs'),path=require('path'),boot=require('./boot.js');
 (async()=>{const OUT=process.argv[3],CID=process.argv[4]||'troy';const g=await boot(process.argv[2]);let nf=0;
-  for(let i=0;i<18;i++){
+  for(const i of (process.env.GGHOLES?process.env.GGHOLES.split(',').map(Number):[...Array(18).keys()])){
     const r=JSON.parse(await g.ev(`(()=>{G.mode='practice';setCourse('${CID}',false);startHole(${i});$('introM').hidden=true;const h=G.hole,R=n=>Math.round(n*100)/100;
       const wf=(h._wfs||[]).map(w=>({x:R(w.x),z:R(w.z),ux:R(w.ux*1000)/1000,uz:R(w.uz*1000)/1000,top:R(w.top),bot:R(w.bot),S:w.S||1}));
       const sign=(h._signs||[]).map(s=>({x:R(s.x),y:R(s.y),z:R(s.z),nx:s.nx,nz:s.nz,w:R(s.w),h:R(s.hgt||s.w*170/1024),text:s.text,bg:s.bg||'#1d2a36',fg:s.fg||'#ffffff',it:/italic/.test(s.font||'')?1:0}));

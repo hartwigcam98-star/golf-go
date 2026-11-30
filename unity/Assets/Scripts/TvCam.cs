@@ -42,7 +42,7 @@ public partial class HoleTest
     bool TvCam(out Vector3 E, out Vector3 L, out float zoom)
     {
         E = L = default; zoom = 1;
-        if (!FlyTv || st == S.Replay || mapView || fromLie == "green") return false;
+        if (!FlyTv || rangeOn || st == S.Replay || mapView || fromLie == "green") return false;
         if (st == S.Flight && SB.f != null && SB.f != tvF) { tvF = SB.f; tvCut = false; tvHas = TvPlan(tvF, out tvE); }
         if (!(st == S.Flight || st == S.Roll) || !tvHas || tvF == null) return false;
         float gb = D.H(b.x, b.y);
@@ -68,6 +68,7 @@ public partial class HoleTest
     // the button's place in the HUD: during a flight off the green, and in replays of anything but a putt (hud.js)
     void FlyCamHud()
     {
+        if (rangeOn) { hud.SetFlyCam(st == S.Flight || st == S.Roll, true, rangeFollow ? "Golfer view" : "Trail view"); return; }   // (the range: trail the ball, or stay at the golfer)
         bool on = st == S.Replay ? !last.putt && !spec : (st == S.Flight || st == S.Roll) && fromLie != "green" && !spec;
         hud.SetFlyCam(on, FlyTv);
     }

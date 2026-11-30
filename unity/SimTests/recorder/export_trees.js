@@ -7,7 +7,7 @@
 const fs=require('fs'),path=require('path'),boot=require('./boot.js');
 (async()=>{const OUT=process.argv[3],CID=process.argv[4]||'troy',TOUT=process.env.GGTREES||path.join(OUT,'..','trees');fs.mkdirSync(TOUT,{recursive:true});const g=await boot(process.argv[2]);const done=new Set();
   const safe=k=>k.replace(/\|/g,'_').replace(/#/g,'-');
-  for(let i=0;i<18;i++){
+  for(const i of (process.env.GGHOLES?process.env.GGHOLES.split(',').map(Number):[...Array(18).keys()])){
     const r=JSON.parse(await g.ev(`(()=>{G.mode='practice';setCourse('${CID}',false);startHole(${i});$('introM').hidden=true;
       const P=r3tProtos(),gs=[];
       for(const gp of R3T.groups){const t=gp.ts[0],key=t.sp+(t.fall?'_fall':''),vs=P[key]||P[t.sp];let gk,v;

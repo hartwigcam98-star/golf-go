@@ -765,11 +765,12 @@ public partial class Hud
         float w = Mathf.Ceil(hlT.preferredWidth) + 28;
         At(hlB.rectTransform, W - 12 - w, Hh - BotH - 4 - 38, w, 38); At(hlT.rectTransform, 0, 0, w, 38); At(hlD.rectTransform, W - 12 - w, Hh - BotH - 4 - 38 + 3, w, 38);
     }
-    public void SetFlyCam(bool shown, bool tv)
+    string flyLbl;
+    public void SetFlyCam(bool shown, bool tv, string label = null)
     {
         if (flyB.gameObject.activeSelf != shown) { flyB.gameObject.SetActive(shown); flyD.gameObject.SetActive(shown); flyShown = -1; }
-        if (!shown || flyShown == (tv ? 1 : 0)) return; flyShown = tv ? 1 : 0;
-        flyT.text = tv ? "Trail view" : "TV view"; float w = Mathf.Ceil(flyT.preferredWidth) + 28;
+        if (!shown || (flyShown == (tv ? 1 : 0) && flyLbl == label)) return; flyShown = tv ? 1 : 0; flyLbl = label;
+        flyT.text = label ?? (tv ? "Trail view" : "TV view"); float w = Mathf.Ceil(flyT.preferredWidth) + 28;
         At(flyB.rectTransform, 12, Hh - BotH - 4 - 38, w, 38); At(flyT.rectTransform, 0, 0, w, 38); At(flyD.rectTransform, 12, Hh - BotH - 4 - 38 + 3, w, 38);
     }
     public void SetReplayBtn(bool shown) { if (replayB.gameObject.activeSelf != shown) { replayB.gameObject.SetActive(shown); replayD.gameObject.SetActive(shown); } }
