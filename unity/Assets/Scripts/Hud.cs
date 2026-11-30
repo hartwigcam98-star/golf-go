@@ -228,19 +228,28 @@ public partial class Hud
     {
         HideChoice();
         var dim = Box(root, "Sheet", 0, new Color(0, 0, 0, .45f)); sheet = At(dim.rectTransform, 0, 0, W, Hh); dim.raycastTarget = true;   // (swallows taps behind it)
-        float pw = Mathf.Min(W - 32, 360), bh = 58, gap = 8, bodyH = string.IsNullOrEmpty(body) ? 0 : 18 * (body.Split('\n').Length) + 12;
-        float ph = 20 + 16 + 6 + 30 + 12 + bodyH + opts.Count * (bh + gap) + 12;
-        var pnl = Box(sheet, "Panel", 18, new Color(12 / 255f, 30 / 255f, 46 / 255f, .97f), 2, new Color(1, 1, 1, .12f)); At(pnl.rectTransform, (W - pw) / 2, Mathf.Max(20, (Hh - ph) / 2 - 40), pw, ph);
-        var eb = Txt(pnl.transform, "Eb", fBold, 12, A(Sun, .9f)); At(eb.rectTransform, 18, 20, pw - 36, 16); eb.text = (eyebrow ?? "").ToUpperInvariant();
-        var hd = Txt(pnl.transform, "H", fDisp, 26, Cream); At(hd.rectTransform, 18, 40, pw - 36, 30); hd.text = title;
+        // (Dec 2026: the paper card's look, as the hole card, pause and settings: cream, ink type, light tiles; the suggested one dark)
+        float pw = Mathf.Min(W - 32, 380), gap = 8, bodyH = string.IsNullOrEmpty(body) ? 0 : 18 * (body.Split('\n').Length) + 12, head = 20 + 16 + 6 + 30 + 12 + bodyH;
+        float bh = Mathf.Clamp((Hh - STop - 40 - head - 12) / Mathf.Max(1, opts.Count) - gap, 44, 58);
+        float ph = head + opts.Count * (bh + gap) + 12;
+        var holder = RT("Holder", sheet); At(holder, (W - pw) / 2, Mathf.Max(STop + 8, (Hh - ph) / 2 - 20), pw, ph);
+        var pnl = Box(holder, "Panel", 22, PaperC); At(pnl.rectTransform, 0, 0, pw, ph); pnl.raycastTarget = true; Drop(holder, pnl.rectTransform, 22, 8, new Color(0, 0, 0, .28f));
+        var eb = Txt(pnl.transform, "Eb", fBold, 12, PCoral); At(eb.rectTransform, 18, 20, pw - 36, 16); eb.text = (eyebrow ?? "").ToUpperInvariant();
+        var hd = Txt(pnl.transform, "H", fDisp, 26, PInk); At(hd.rectTransform, 18, 40, pw - 36, 30); hd.text = title; hd.resizeTextForBestFit = true; hd.resizeTextMinSize = 16; hd.resizeTextMaxSize = 26;
         float y = 82;
-        if (bodyH > 0) { var bt = Txt(pnl.transform, "Body", fBody, 14, Cream, TextAnchor.UpperLeft); At(bt.rectTransform, 18, y, pw - 36, bodyH); bt.text = body; bt.supportRichText = true; y += bodyH; }
+        if (bodyH > 0) { var bt = Txt(pnl.transform, "Body", fBody, 14, PInk, TextAnchor.UpperLeft); At(bt.rectTransform, 18, y, pw - 36, bodyH); bt.text = body; bt.supportRichText = true; y += bodyH; }
         for (int i = 0; i < opts.Count; i++)
         {
-            int k = i; var o = opts[i];
-            var bb = Box(pnl.transform, "Opt" + i, 12, o.best ? A(Sun, .18f) : Panel2, o.best ? 2 : 0, Sun); At(bb.rectTransform, 14, y, pw - 28, bh);
-            var ta = Txt(bb.transform, "A", fBold, 16, o.best ? Sun : Cream); At(ta.rectTransform, 14, 9, pw - 56, 20); ta.text = o.a;
-            var tb = Txt(bb.transform, "B", fBody, 12, A(Cream, .75f)); At(tb.rectTransform, 14, 31, pw - 56, 18); tb.text = o.b ?? ""; tb.horizontalOverflow = HorizontalWrapMode.Wrap;
+            int k = i; var o = opts[i]; bool hasB = !string.IsNullOrEmpty(o.b);
+            var bb = Box(pnl.transform, "Opt" + i, 14, o.best ? PInk : new Color(1, 1, 1, .55f), o.best ? 0 : 2, A(PInk, .16f)); At(bb.rectTransform, 14, y, pw - 28, bh);
+            var ta = Txt(bb.transform, "A", hasB ? fBold : fDisp, hasB ? 16 : 18, o.best ? Sun : PInk, hasB ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter); ta.text = o.a;
+            if (hasB)
+            {
+                float ty = (bh - 38) / 2; At(ta.rectTransform, 14, ty, pw - 56, 20);
+                var tb = Txt(bb.transform, "B", fBody, 12, o.best ? A(Cream, .8f) : PMuted); At(tb.rectTransform, 14, ty + 21, pw - 56, 17); tb.text = o.b; tb.resizeTextForBestFit = true; tb.resizeTextMinSize = 9; tb.resizeTextMaxSize = 12;
+            }
+            else At(ta.rectTransform, 14, 0, pw - 56, bh);
+            var chev = Txt(bb.transform, "Chev", fBody, 22, o.best ? Sun : A(PInk, .45f), TextAnchor.MiddleCenter); chev.text = "›"; At(chev.rectTransform, pw - 28 - 30, 0, 24, bh);
             Press(bb, () => { HideChoice(); pick?.Invoke(k); });
             y += bh + gap;
         }
