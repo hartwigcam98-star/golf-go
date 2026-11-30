@@ -348,6 +348,7 @@ public partial class HoleTest : MonoBehaviour
                 DropStart(new GolfGo.Sim.Round.Relief { k = "lat", name = "Lateral drop", x = C0[0] + 1.5, y = C0[1] - .5, L = SH.Lie(C0[0] + 1.5, C0[1] - .5), C = C0, d = 300 });
                 yield return Snap("drop.png", 2.5f); DropEnd();
             }
+            hud.HidePaper(); hud.HideChoice(); st = S.Aim; Menu(); yield return Snap("pause.png", .8f); Settings(); yield return Snap("settings.png", .8f); hud.HidePaper();
             ShowHome();
         }
         hud.HidePaper(); PickGolfer(); yield return Snap("golfers.png", .6f);
@@ -1773,52 +1774,68 @@ public partial class HoleTest : MonoBehaviour
         if (spec) { SpecEnd(true); return; }   // (watching: the menu button leaves)
         if (pendRes || hud.ChoiceOpen || !(st == S.Aim || st == S.Holed)) return;
         string gName = System.Array.Find(Golfers, g => g[0] == golferId)?[1] ?? golferId;
-        var opts = new List<(string, string, bool)>(); var act = new List<string>();
-        void O(string id, string a, string b, bool best = false) { opts.Add((a, b, best)); act.Add(id); }
-        O("resume", "Resume", "", true);
-        O("card", "Scorecard", practice ? "Practice · no round" : (daily ? "Daily round · " : "") + "Thru " + holesDone + " · Round " + DiffStr(roundDiff));
-        O("golfer", "Golfer", "Playing as " + gName); O("bag", "Bag", BagSummary());
-        O("settings", "Settings", "Flight zoom, graphics, grid lines, FPS");
-        O("feedback", "Send feedback", "A bug, an idea, anything that looks off");
-        O("help", "Help & FAQ", "How things work, answers to common questions");
-        if (practice) O("restart", "Restart hole", "Hole " + (hi + 1) + " from the tee");   // (practice only: a scored round has no do-overs, as on the web)
-        O("home", "Home", practice ? "Courses and rounds" : daily ? "Your daily round is saved" : "Your round is saved");
-        hud.ShowChoice(daily ? "Paused · Daily round" : "Paused", CourseName + " · Hole " + (hi + 1), null, opts, k =>
+        int par = D != null ? D.par : 0, yd = D != null ? D.len : 0; var T = Tips;
+        string tees = !daily && T?.teeSets != null && TEE < T.teeSets.Length && T.teeSets.Length > 1 ? " · " + T.teeSets[TEE].n : "";
+        var d = new Hud.PauseCard
         {
-            switch (act[k])
+            eyebrow = rangeOn ? "PAUSED · DRIVING RANGE" : practice ? "PAUSED · PRACTICE" : daily ? "PAUSED · DAILY ROUND" : "PAUSED",
+            title = CourseName,
+            sub = rangeOn ? "Every ball comes back to the mat" : "Hole " + (hi + 1) + " · Par " + par + " · " + yd + " yds" + tees,
+            stats = practice || rangeOn ? null : new[] { ((hi + 1) + "/" + NH, "Hole"), (holesDone > 0 ? DiffStr(roundDiff) : "E", "Score"), (holesDone.ToString(), "Thru") },
+            tiles = new[] {
+                ("card", "Scorecard", practice ? "No round in practice" : "Every hole so far"),
+                ("settings", "Settings", "Sound, swing, cameras"),
+                ("golfer", "Golfer", gName),
+                ("bag", "Your bag", BagSummary()),
+                ("help", "Help & FAQ", "How things work"),
+                ("feedback", "Feedback", "A bug or an idea") },
+            links = practice && !rangeOn ? new[] { ("restart", "Restart hole") } : null,
+            quitNote = rangeOn ? "Back to the course from Leave range." : practice ? "Practice isn’t saved." : daily ? "Today’s round is saved. Pick it up from the Daily round button." : "Your round is saved. Continue it any time from the home screen."
+        };
+        hud.ShowPause(d, e =>
+        {
+            SFX?.Tick();
+            switch (e)
             {
-                case "resume": if (cardUp && st == S.Holed) HoleDone(); break;
-                case "card": if (practice) { hud.HideChoice(); Menu(); } else ShowCard(false); break;
-                case "golfer": PickGolfer(); break;
-                case "bag": hud.HideChoice(); BagMenu(); break;
-                case "settings": hud.HideChoice(); Settings(); break;
-                case "feedback": hud.HideChoice(); FeedbackForm(menuShot, () => Menu()); break;
-                case "help": hud.HideChoice(); OpenFaq(-1, () => Menu()); break;
-                case "restart": if (practice) LoadHole(hi); break;
-                case "home": hud.HideChoice(); if (!practice && st != S.Holed) SaveRound(false); ShowHome(); break;
+                case "resume": hud.HidePaper(); if (cardUp && st == S.Holed) HoleDone(); break;
+                case "card": if (practice) return; hud.HidePaper(); ShowCard(false); break;
+                case "golfer": hud.HidePaper(); PickGolfer(); break;
+                case "bag": hud.HidePaper(); BagMenu(); break;
+                case "settings": Settings(); break;
+                case "feedback": hud.HidePaper(); FeedbackForm(menuShot, () => Menu()); break;
+                case "help": hud.HidePaper(); OpenFaq(-1, () => Menu()); break;
+                case "restart": hud.HidePaper(); if (practice) LoadHole(hi); break;
+                case "home": hud.HidePaper(); if (rangeOn) { RangeLeave(); } if (!practice && st != S.Holed) SaveRound(false); ShowHome(); break;
             }
         });
     }
-    // the web's pause-menu settings: Flight zoom, Graphics (Enhanced / Web), Grid lines (Standard / Darker: the green's slope grid
-    // with a soft dark edge either side of each line, so the yellow and green lines still read on a bright green), Show FPS
+    // the settings card (from the pause card and the home screen): each setting's choices side by side; a tap takes effect at once
     void Settings(bool fromHome = false)
     {
-        bool dk = PlayerPrefs.GetInt("grid", 0) == 1, fps = PlayerPrefs.GetInt("fps", 1) == 1;
-        var opts = new List<(string, string, bool)> {
-            ("Flight zoom", TRZ >= 1.5f ? "Closest" : TRZ >= 1.3f ? "Closer" : "Standard", false),
-            ("Graphics", GolfGoLook.Enhanced ? "Enhanced · tap for the web's look" : "Web · tap for Enhanced", false),
-            ("Grid lines", dk ? "Darker · tap for Standard" : "Standard · tap for Darker", false),
-            ("Show FPS", fps ? "On" : "Off", false),
-            ("Swing", SwAfterSet ? "After taps · tap for With meter" : "With meter · tap for After taps", false), ("Back", "", true) };
-        hud.ShowChoice(fromHome ? "Home" : "Paused", "Settings", null, opts, k =>
+        bool snd = AudioListener.volume > 0, dk = PlayerPrefs.GetInt("grid", 0) == 1, fps = PlayerPrefs.GetInt("fps", 1) == 1; float z = TRZ;
+        var rows = new List<Hud.SetRow> {
+            new Hud.SetRow { label = "Sound", opts = new[] { "On", "Off" }, on = snd ? 0 : 1 },
+            new Hud.SetRow { label = "Swing", opts = new[] { "With meter", "After taps" }, on = SwAfterSet ? 1 : 0 },
+            new Hud.SetRow { label = "Ball flight", opts = new[] { "Trail", "TV view" }, on = FlyTv ? 1 : 0 },
+            new Hud.SetRow { label = "Flight zoom", opts = new[] { "Standard", "Closer", "Closest" }, on = z >= 1.5f ? 2 : z >= 1.3f ? 1 : 0 },
+            new Hud.SetRow { label = "Graphics", opts = new[] { "Enhanced", "Web" }, on = GolfGoLook.Enhanced ? 0 : 1 },
+            new Hud.SetRow { label = "Grid lines", opts = new[] { "Standard", "Darker" }, on = dk ? 1 : 0 },
+            new Hud.SetRow { label = "Show FPS", opts = new[] { "On", "Off" }, on = fps ? 0 : 1 } };
+        hud.ShowSettings(fromHome ? "HOME" : "PAUSED", rows, (r, k) =>
         {
-            if (k == 0) { float z = TRZ; PlayerPrefs.SetFloat("trz", z >= 1.5f ? 1 : z >= 1.3f ? 1.5f : 1.3f); }
-            else if (k == 1) { bool e = !GolfGoLook.Enhanced; PlayerPrefs.SetInt("gfx", e ? 1 : 0); ApplyGfx(e); }
-            else if (k == 2) PlayerPrefs.SetInt("grid", dk ? 0 : 1);
-            else if (k == 3) { PlayerPrefs.SetInt("fps", fps ? 0 : 1); hud.SetFps(""); }
-            else if (k == 4) { PlayerPrefs.SetInt("swt", SwAfterSet ? 0 : 1); PlayerPrefs.Save(); }
-            hud.HideChoice(); if (k == 5) { if (!fromHome) Menu(); } else Settings(fromHome);
-        });
+            SFX?.Tick();
+            switch (r)
+            {
+                case 0: AudioListener.volume = k == 0 ? 1 : 0; PlayerPrefs.SetInt("sound", k == 0 ? 1 : 0); hud.SoundChanged(); break;
+                case 1: PlayerPrefs.SetInt("swt", k); break;
+                case 2: FlyTv = k == 1; tvF = null; tvCut = false; break;
+                case 3: PlayerPrefs.SetFloat("trz", k == 2 ? 1.5f : k == 1 ? 1.3f : 1); break;
+                case 4: { bool e = k == 0; PlayerPrefs.SetInt("gfx", e ? 1 : 0); ApplyGfx(e); break; }
+                case 5: PlayerPrefs.SetInt("grid", k); break;
+                case 6: PlayerPrefs.SetInt("fps", k == 0 ? 1 : 0); hud.SetFps(""); break;
+            }
+            PlayerPrefs.Save(); Settings(fromHome);
+        }, () => { SFX?.Tick(); hud.HidePaper(); if (!fromHome) Menu(); else if (homeUp) RefreshHome(true); });
     }
 
     /* the camera (camera.js camTarget + stepCam + camera-straight-from-v.js), copied from the web game: its own projection
