@@ -280,6 +280,14 @@ public partial class HoleTest : MonoBehaviour
             if (W != null) { yield return Snap("spectate_1.png", 3.2f); yield return Snap("spectate_2.png", 2.5f); SpecEnd(false); yield return new WaitForSecondsRealtime(.5f); }
             else Debug.Log("GGSHOT spectate: no Troy Burne record with a replay (" + got + ")");
         }
+        {   // the golfer between shots (Life.cs): his tee routine on Troy Burne 1, then a reaction
+            HideHome(); SetCourse("troy"); practice = true; resuming = true; LoadHole(0); resuming = false; intro = false; mapView = false; hud.HidePaper(); routineKey = null;
+            yield return Snap("life_tee1.png", 1.6f); Debug.Log("GGSHOT routine: " + (lifeC != null ? lifeC.kind : "none"));
+            yield return Snap("life_tee2.png", 4.5f);
+            LifeEnd(); st = S.Holed; float rw = React("samba", 0); Debug.Log("GGSHOT react samba: " + rw);
+            yield return Snap("life_react.png", 1.8f);
+            lifeC = null; st = S.Aim; practice = false; ShowHome();
+        }
         hud.HidePaper(); RequestForm(); yield return Snap("request.png", .6f);
         hud.HidePaper(); FeedbackForm(null, null); yield return Snap("feedback.png", .6f);
         hud.HidePaper(); HomeEvent("tab:courses");
@@ -765,6 +773,7 @@ public partial class HoleTest : MonoBehaviour
     {
         if (GF != null)
         {   // the recorded golfer at the ball: the club and shot's own swing, at address
+            if (Reacting) lifeC = null;   // (the next shot: his reaction is over)
             GF.Setup(C.id, C.putter, stype); GF.Place(b.x, b.y, D.H(b.x, b.y), aim); if (st == S.Aim) GF.Backswing(0, 0, true); swingClock = -1; return;
         }
         var d = Dir(aim); var right = new Vector2(-d.y, d.x) * -1;
@@ -778,6 +787,7 @@ public partial class HoleTest : MonoBehaviour
     void Swing()
     {
         if (pendRes) return;   // (a swing from before the app closed is about to be played)
+        if (LifeTap()) return;   // (a tap skips his routine or ends a reaction)
         if (st == S.Aim && fc != null) { LookEnd(); return; }   // tap(): while looking, Swing flies the camera back first
         if (st == S.Aim) { SFX?.Tick(); st = S.Power; mpos = IMPACT; mdir = 1; mapView = false; tapMark = -1; hud.SetSwing("POWER", 1, true); hud.SetHint("Tap to set power"); RefreshHud(); return; }
         if (st == S.Power) { SFX?.Tick(); mPower = (mpos - IMPACT) / (1 - IMPACT); st = S.Acc; hud.SetSwing("IMPACT!", 2, true); hud.SetHint("Tap on the white line"); return; }
@@ -829,6 +839,7 @@ public partial class HoleTest : MonoBehaviour
             // the web game's putter stroke (GolfGo.Sim.Putt): the window, a pull or push and a short miss, then the roll on the same ball
             var pst = PT.Hit(b.x, b.y, aim, Lie0, puttMax, mPower, e, false, rs.Next(1, int.MaxValue)); fPutt = true;
             { float qp = StrikeQ(e); SFX?.After(launchAt, () => SFX.PuttQ(qp)); }
+            lastPerf = pst.perfect; lastMiss = pst.miss; twirlOK = false;
             if (pst.miss) hud.Toast("MISHIT!", "Timing missed the impact line", Hud.Coral); else if (pst.perfect == 2) hud.Toast("PURE STROKE", "", Hud.Hex("#ffe27a"));
             SB.flagOut = flagOut; SB.LaunchRoll(b.x, b.y, pst.vx, pst.vy, rs.Next(1, int.MaxValue)); simAcc = 0; evSeen = 0; st = S.Roll; return;
         }
@@ -836,6 +847,7 @@ public partial class HoleTest : MonoBehaviour
         FL = SK.Hit(si, rs.Next(1, int.MaxValue));
         // the web game's strike toasts (save-file.js strikeShot)
         float ev = e ?? 0;
+        lastPerf = FL.perfect; lastMiss = FL.miss; twirlOK = FL.perfect == 2 && !Short && !(fromLie == "tee" && D.par >= 4);   // (G.twirl: a pure approach can end in the club twirl)
         if (FL.miss) hud.Toast("MISHIT!", "Timing missed the impact line", Hud.Coral);
         else if (FL.perfect == 2) hud.Toast("PERFECT!", (pshot ? "Full-power fireball" : "Dead centre") + (Short ? "" : C.kind == "wood" ? " · +" + Mathf.RoundToInt((float)(SK.Cm.Perf - 1) * 100) + "% carry" : " · bites on landing"), pshot ? Hud.Hex("#ff8a3c") : Hud.Hex("#7cc8ff"));
         else if (FL.perfect == 1) hud.Toast("NICE SHOT!", "", Hud.Sun);
@@ -918,10 +930,13 @@ public partial class HoleTest : MonoBehaviour
         if (swingT >= 0) { swingT += dt; float a = swingT < .35f ? -110 * (swingT / .35f) : Mathf.Lerp(-110, 120, Mathf.Clamp01((swingT - .35f) / .25f)); club.localRotation = Quaternion.Euler(0, 0, a); if (swingT > 1.4f) swingT = -1; }
         if (GF != null)
         {
-            if (st == S.Aim || st == S.Power || st == S.Acc)
+            RoutineTick();
+            if (LifePose(dt)) { }   // (a pre-shot routine or a reaction: Life.cs)
+            else if (st == S.Aim || st == S.Power || st == S.Acc)
             {   // the backswing chases the meter (the web game's spring); the aim can change while he stands there
                 float tgt = st == S.Power ? (mpos - IMPACT) / (1 - IMPACT) : st == S.Acc ? mPower : 0;
                 GF.Place(b.x, b.y, D.H(b.x, b.y), aim); GF.Backswing(Mathf.Max(0, tgt), dt, st == S.Aim);
+                GF.Breathe(st == S.Aim ? 1 : st == S.Acc ? .5f : 0, Time.time);   // (r3bBreathe: hold 1 at address, .5 at the top)
             }
             else if (st == S.Replay) { GF.Place(rp0.x, rp0.y, D.H(rp0.x, rp0.y), rpAim); GF.SwingAt(Mathf.Max(.001f, rpLaunch + rpT), rpBack); }
             else if (swingClock >= 0) { swingClock += fdt; GF.SwingAt(swingClock, swingBack); }
@@ -963,6 +978,8 @@ public partial class HoleTest : MonoBehaviour
             {
                 if (OverHud(t.position, t.fingerId)) continue;
                 if (st == S.Power || st == S.Acc) { Swing(); continue; }   // (the meter is running: a tap anywhere on the picture counts)
+                if (st == S.Replay) { if (t.phase == TouchPhase.Began) rpT = Mathf.Max(rpT, rpDur + 1); continue; }   // (a tap ends a replay, as the web's endReplay)
+                if (st == S.Holed && Reacting && !cardUp) { if (t.phase == TouchPhase.Began) LifeTap(); continue; }   // (r3SkipReact)
                 pts[t.fingerId] = t.position; ptOrder.Add(t.fingerId);
                 if (pts.Count >= 2 && fc == null) LookStart();
                 dragId = fc != null ? -1 : t.fingerId; continue;
@@ -992,7 +1009,7 @@ public partial class HoleTest : MonoBehaviour
     void HandleMouse()
     {   // (the editor: drag to aim, or to turn and look in the look camera; the wheel zooms)
         Vector2 mp = Input.mousePosition;
-        if (Input.GetMouseButtonDown(0)) { mouseDown = !OverHud(mp, -1); mouseOld = mp; if (mouseDown && (st == S.Power || st == S.Acc)) { mouseDown = false; Swing(); } }
+        if (Input.GetMouseButtonDown(0)) { mouseDown = !OverHud(mp, -1); mouseOld = mp; if (mouseDown && (st == S.Power || st == S.Acc)) { mouseDown = false; Swing(); } if (mouseDown && st == S.Replay) { mouseDown = false; rpT = Mathf.Max(rpT, rpDur + 1); } }
         if (!Input.GetMouseButton(0)) mouseDown = false;
         if (mouseDown) { var d = mp - mouseOld; mouseOld = mp; if (fc != null) { LookTurn(-d.x / hud.K * .0075f); LookPan(0, -d.y); } else if (d.x != 0) { aim += d.x / VfPx * (C.putter ? .5f : .8f); PlaceGolfer(); } }
         float w = Input.mouseScrollDelta.y; if (w != 0 && !mapView && (fc != null || LookStart())) LookZoom(Mathf.Exp(Mathf.Clamp(-w * 100, -120, 120) * .0025f));
@@ -1400,7 +1417,10 @@ public partial class HoleTest : MonoBehaviour
     }
     void Stop()
     {
-        st = S.Holed; Invoke(nameof(Next), .9f);
+        st = S.Holed;
+        // r3PostCutTime: once the ball is settled the camera cuts back to him for a reaction; the next shot waits for it
+        string rk = spec ? null : ReactPick(); float rw = rk != null ? React(rk, rk == "tee" ? 0 : .35f) : 0;
+        if (rw > 0) StartCoroutine(AfterReact(Mathf.Max(.9f, rw), () => { if (st == S.Holed && !cardUp) Next(); })); else Invoke(nameof(Next), .9f);
         if (shotInfo.HasValue) { var I = shotInfo.Value; shotInfo = null; hud.ShotStats(Mathf.RoundToInt(I.z), Mathf.RoundToInt(Vector2.Distance(b, new Vector2(I.x, I.y))), Mathf.RoundToInt(I.w * 3)); }
     }
     Vector4? shotInfo;
@@ -1416,7 +1436,11 @@ public partial class HoleTest : MonoBehaviour
         if (tp < 0 && SFX != null) SFX.After(.25f, () => SFX.Play("fanfare", 1));   // (a score under par)
         hud.Toast(nm, how, tp < 0 ? Hud.Sun : tp == 0 ? Hud.Mint : Hud.Cream); hud.SetHint(""); hud.SetSwing("SWING", 0, false);
         Record(strokes); shotInfo = null;
-        Invoke(nameof(HoleDone), 1.8f);
+        // holed(): an ace, a chip-in or a putt over 25 ft replays on its own (a tap ends it), then the card
+        bool highlight = how != "Gimme" && (strokes == 1 || fromLie != "green" || Vector2.Distance(prev, b) * 3 > 25);
+        float rx = React(ReactHoled(tp, how), .9f);
+        if (highlight && canReplay && !spec) StartCoroutine(AfterReact(Mathf.Max(1.6f, rx), () => { if (st == S.Holed && !cardUp) StartReplay(() => Invoke(nameof(HoleDone), .5f)); }));
+        else StartCoroutine(AfterReact(Mathf.Max(2.3f, rx), () => { if (st == S.Holed && !cardUp) HoleDone(); }));
     }
     // ---------- the round's framing (save-file.js): the hole intro, the scorecard, the 10-stroke pick-up, the saved round ----------
     [System.Serializable] class TipsData { public string line, name, fine, town, tees, amb; public string[] tips; public int[] par, yards; public int cover; public bool desert; }   // (yards, amb, cover, desert: export_extras.js)
@@ -1519,7 +1543,7 @@ public partial class HoleTest : MonoBehaviour
     }
     void LoadHole(int i)
     {
-        CancelInvoke(); pendRes = false; hud.HideChoice(); hud.HidePaper(); hud.HideStats(); fxR.Clear(); hopAir = false; cardUp = false; inCup = false; shotInfo = null; hi = i; canReplay = false; recOn = false; if (st == S.Replay) st = S.Aim;
+        CancelInvoke(); pendRes = false; lifeC = null; routineKey = null; hud.HideChoice(); hud.HidePaper(); hud.HideStats(); fxR.Clear(); hopAir = false; cardUp = false; inCup = false; shotInfo = null; hi = i; canReplay = false; recOn = false; if (st == S.Replay) st = S.Aim;
         D = HoleData.Load(HolePath(""));
         CO = new GolfGo.Sim.Course(CourseStore.Load<TextAsset>(HolePath("")).text);
         // pinIndex (a Quick play round): one of the hole's three pin spots, from the round's seed
@@ -1667,6 +1691,7 @@ public partial class HoleTest : MonoBehaviour
     {
         zoom = 1; float gb = D.H(b.x, b.y);
         if (st == S.Replay) { ReplayCam(out E, out L); return; }
+        if (LifeCam(out E, out L, out zoom)) return;   // (his routine or reaction: the broadcast cameras, Life.cs)
         if ((mapView && st == S.Aim) || (cardUp && st == S.Holed))   // (camTarget: the overview, the intro and the card)
         {   // the overview: the whole hole from up the tee end, swaying slowly
             var pin = new Vector2(D.pin[0], D.pin[1]); float ax0 = Mathf.Atan2(pin.x, -pin.y); var A = Dir(ax0); float Ln = Mathf.Max(160, D.len);

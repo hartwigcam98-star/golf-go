@@ -196,4 +196,56 @@ public class Golfer
         var d = b - a; float L = d.magnitude; if (L < 1e-5f) return;
         t.position = (a + b) / 2; t.rotation = Quaternion.FromToRotation(Vector3.up, d / L); t.localScale = new Vector3(r * 2, L / 2, r * 2);
     }
+
+    // ---------- the golfer between shots (bake_life.js): reactions, pre-shot routines, the idle breath ----------
+    public class Clip { public string kind, rig; public float dur, dist, ly, fps; public bool face, travel; public float[] cams; public Frame[] f; public float[] segAt; public string[] segCam; }
+    Dictionary<string, Clip> life; int[] brB; Vector3[] brA; bool lifeTried;
+    void LoadLife()
+    {
+        lifeTried = true; var ta = Resources.Load<TextAsset>("golfers/" + id + "_life"); if (!ta) return;
+        try
+        {
+            var J = (Dictionary<string, object>)GolfGo.Sim.MiniJson.Parse(ta.text); float fps = F(J["fps"]); int nb = bones.Length; life = new Dictionary<string, Clip>();
+            Clip Read(Dictionary<string, object> r)
+            {
+                var c = new Clip { kind = (string)r["kind"], rig = (string)r["rig"], dur = F(r["dur"]), fps = fps };
+                if (r.TryGetValue("dist", out var d) && d != null) c.dist = F(d); if (r.TryGetValue("ly", out var ly) && ly != null) c.ly = F(ly);
+                c.face = r.TryGetValue("face", out var fc) && fc is bool fb && fb; c.travel = r.TryGetValue("travel", out var tv) && tv is bool tb && tb;
+                if (r.TryGetValue("cams", out var cm) && cm is List<object> cl) { c.cams = new float[cl.Count]; for (int i = 0; i < cl.Count; i++) c.cams[i] = F(cl[i]); }
+                var fr = (List<object>)r["frames"]; c.f = new Frame[fr.Count]; for (int i = 0; i < fr.Count; i++) c.f[i] = Fr((Dictionary<string, object>)fr[i], nb);
+                if (r.TryGetValue("segs", out var sg) && sg is List<object> sl) { c.segAt = new float[sl.Count]; c.segCam = new string[sl.Count]; for (int i = 0; i < sl.Count; i++) { var o = (Dictionary<string, object>)sl[i]; c.segAt[i] = F(o["at"]); c.segCam[i] = (string)o["cam"]; } }
+                return c;
+            }
+            foreach (Dictionary<string, object> r in (List<object>)J["react"]) { var c = Read(r); life["react|" + c.kind + "|" + (c.rig.StartsWith("putt") ? "putt" : "swing")] = c; }
+            foreach (Dictionary<string, object> r in (List<object>)J["routine"]) { var c = Read(r); life["routine|" + c.kind] = c; }
+            var B = (Dictionary<string, object>)J["breathe"];
+            Vector3 Ax(string k) { var a = (List<object>)B[k]; return new Vector3(-F(a[0]), -F(a[1]), F(a[2])); }   // (axes: mirrored in z like the quaternions)
+            brB = new[] { (int)F(B["spine1"]), (int)F(B["spine2"]), (int)F(B["neck"]), (int)F(B["spine"]) }; brA = new[] { Ax("a1"), Ax("a2"), Ax("an"), Ax("as") };
+        }
+        catch (Exception e) { Debug.Log("[golfer] life " + e.Message); life = null; }
+    }
+    public Clip React(string kind, bool afterPutt)
+    {
+        if (!lifeTried) LoadLife(); if (life == null) return null;
+        return life.TryGetValue("react|" + kind + "|" + (afterPutt ? "putt" : "swing"), out var c) ? c : life.TryGetValue("react|" + kind + "|swing", out c) ? c : null;
+    }
+    public Clip Routine(string kind) { if (!lifeTried) LoadLife(); return life != null && life.TryGetValue("routine|" + kind, out var c) ? c : null; }
+    // a clip at time t (held on its last frame after the end); toAddr: the last part blends into this club's address (routines)
+    public void PlayClip(Clip c, float t, float toAddr = 0)
+    {
+        if (c == null || rig == null) return;
+        float fi = Mathf.Clamp(t * c.fps, 0, c.f.Length - 1); int i0 = Mathf.FloorToInt(fi), i1 = Mathf.Min(i0 + 1, c.f.Length - 1);
+        if (toAddr <= 0) { Apply(c.f[i0], c.f[i1], fi - i0); return; }
+        var m = Mix(c.f[i0], c.f[i1], fi - i0); Apply(m, rig.back[0], Mathf.SmoothStep(0, 1, Mathf.Clamp01(toAddr)));
+    }
+    public Vector3 HipWorld => bones != null && bones.Length > 0 ? bones[0].position : root.position;
+    // r3bBreathe: a slow breath through the chest and a faint weight shift on held poses (w 0..1), on the web's clock
+    public void Breathe(float w, float T)
+    {
+        if (w <= 0) return; if (!lifeTried) LoadLife(); if (brB == null) return;
+        float ph = T * 1.9f, a = Mathf.Sin(ph) * .012f * w, b = Mathf.Sin(T * .73f + 1) * .006f * w;
+        float[] ang = { -a * .6f, -a, a * .8f, b };
+        for (int k = 0; k < 4; k++) if (brB[k] >= 0 && brB[k] < bones.Length) bones[brB[k]].localRotation = bones[brB[k]].localRotation * Quaternion.AngleAxis(ang[k] * Mathf.Rad2Deg, brA[k]);
+        bones[0].localPosition += new Vector3(Mathf.Sin(T * .73f + 1) * .35f * w, Mathf.Sin(ph) * .25f * w, 0);
+    }
 }
