@@ -29,7 +29,8 @@ public class HoleData
     }
     bool InGG(float x, float y) => gg != null && gg.data != null && gg.data.Length > 0 && x > gg.x0 && y > gg.y0 && x < gg.x0 + (gg.nx - 1) * gg.st && y < gg.y0 + (gg.ny - 1) * gg.st;
     // height in yards at game (x, y): the fine green grid where there is one, else the 2-yd hole grid
-    public float H(float x, float y) => InGG(x, y) ? Bilinear(gg, x, y) : Bilinear(hg, x, y);
+    public GolfGo.Sim.BkFaces bk;   // a hole with built bunker faces (Tiburón): the rim up to the edge (bkHFix)
+    public float H(float x, float y) { float v = InGG(x, y) ? Bilinear(gg, x, y) : Bilinear(hg, x, y); return bk != null ? (float)bk.HFix(x, y, v) : v; }
     public Vector2 Grad(float x, float y) => new Vector2(H(x + .5f, y) - H(x - .5f, y), H(x, y + .5f) - H(x, y - .5f));
     public string Lie(float x, float y)
     {

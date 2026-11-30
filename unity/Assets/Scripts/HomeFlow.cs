@@ -29,7 +29,7 @@ public partial class HoleTest
             if (newArmed) d.warn = "Tap New round again to start over at " + (ci?.name ?? CourseId) + ": the saved round ends.";
         }
         d.tab = homeTab; if (homeTab == "daily") DailyHome(d);
-        if (homeHoles) { d.holePars = ParsFull(); d.holeYards = YardsNow(); }
+        if (homeHoles) { var pf = ParsFull(); d.holePars = new int[NH]; System.Array.Copy(pf, d.holePars, NH); d.holeYards = YardsNow(); }
         else if (homeState != null)
         {
             d.state = StateName(homeState); d.courses = new List<(string, string, string, Texture, bool)>();
@@ -104,12 +104,12 @@ public partial class HoleTest
     void PlayHole(int i)
     {
         HideHome(); practice = true; daily = false; roundSeed = Random.Range(1, 1000000000); roundDiff = 0; NewWeather();
-        LoadHole(Mathf.Clamp(i, 0, 17));
+        LoadHole(Mathf.Clamp(i, 0, NH - 1));
     }
     void PracticeDone()
     {
         cardUp = true; var btn = new List<string>(); if (canReplay) btn.Add("~▶ Watch replay");
-        btn.Add("!Play it again"); if (hi < 17) btn.Add("~Next hole"); btn.Add("_Home");
+        btn.Add("!Play it again"); if (hi < NH - 1) btn.Add("~Next hole"); btn.Add("_Home");
         var c = new Hud.Paper { eyebrow = "Practice · " + CourseName + " · Hole " + (hi + 1), title = Cap1(ScoreName(strokes, D.par)), note = strokes + (strokes == 1 ? " stroke" : " strokes") + " on a par " + D.par + ".", buttons = btn.ToArray() };
         hud.ShowPaper(c, k =>
         {

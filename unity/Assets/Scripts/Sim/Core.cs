@@ -139,13 +139,15 @@ namespace GolfGo.Sim
             if (o.TryGetValue("pins", out var pso) && pso is List<object> psl) { pins = new double[psl.Count][]; for (int i = 0; i < psl.Count; i++) pins[i] = Arr(psl[i]); }
         }
         // terrain-height.js hAtH: bilinear on the 2-yd grid (outside it the game reads the elevation model; the test hole stays inside)
+        public BkFaces bk;   // the hole's built bunker faces (Tiburón), or null
         public double HAt(double x, double y)
         {
-            var g = hg; double fx = (x - g.x0) / g.st, fy = (y - g.y0) / g.st;
-            if (outer != null && (fx < 0 || fy < 0 || fx >= g.nx - 1 || fy >= g.ny - 1)) { g = outer; fx = (x - g.x0) / g.st; fy = (y - g.y0) / g.st; }
+            var g = hg; double fx = (x - g.x0) / g.st, fy = (y - g.y0) / g.st; bool inG = true;
+            if (outer != null && (fx < 0 || fy < 0 || fx >= g.nx - 1 || fy >= g.ny - 1)) { g = outer; fx = (x - g.x0) / g.st; fy = (y - g.y0) / g.st; inG = false; }
             if (fx < 0) fx = 0; if (fy < 0) fy = 0; if (fx > g.nx - 1.000001) fx = g.nx - 1.000001; if (fy > g.ny - 1.000001) fy = g.ny - 1.000001;
             int i = (int)fx, j = (int)fy; double tx = fx - i, ty = fy - j; var d = g.d; int n = g.nx;
-            return (d[j * n + i] * (1 - tx) + d[j * n + i + 1] * tx) * (1 - ty) + (d[(j + 1) * n + i] * (1 - tx) + d[(j + 1) * n + i + 1] * tx) * ty;
+            double v = (d[j * n + i] * (1 - tx) + d[j * n + i + 1] * tx) * (1 - ty) + (d[(j + 1) * n + i] * (1 - tx) + d[(j + 1) * n + i + 1] * tx) * ty;
+            return bk != null && inG ? bk.HFix(x, y, v) : v;   // (hAtH: a faced bunker's rim right up to its edge)
         }
         // beyond the hole's grid the web game reads the course's elevation model (demRel); the sim uses the web game's own heights
         // there, sampled every 4 yd (hNN_sim.json "wide"): close, not bit for bit, and only out of bounds

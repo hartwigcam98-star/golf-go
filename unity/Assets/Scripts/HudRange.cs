@@ -79,6 +79,16 @@ public partial class Hud
         for (int i = used; i < rgLab.Count; i++) if (rgLab[i].bg.gameObject.activeSelf) rgLab[i].bg.gameObject.SetActive(false);
     }
 
+    // ---- a faced bunker's warning over the face (post-chain.js: WON'T CLEAR THE LIP) ----
+    Image lipB; Text lipT;
+    public void SetLipLabel(Vector2? px, string text)
+    {
+        if (px == null || text == null) { if (lipB && lipB.gameObject.activeSelf) lipB.gameObject.SetActive(false); return; }
+        if (lipB == null) { lipB = Box(root, "Lip", 10, new Color(1, 90 / 255f, 70 / 255f, .92f)); lipB.raycastTarget = false; lipT = Txt(lipB.transform, "T", fBold, 12, Color.white, TextAnchor.MiddleCenter); lipT.raycastTarget = false; lipB.transform.SetAsFirstSibling(); }
+        lipT.text = text; float w = Mathf.Ceil(lipT.preferredWidth) + 16, x = px.Value.x / K, y = Hh - px.Value.y / K - 12;
+        At(lipB.rectTransform, x - w / 2, y - 10, w, 20); At(lipT.rectTransform, 0, 0, w, 20); lipB.gameObject.SetActive(true);
+    }
+
     // ---- the shot chart (#chartM): tabs by target, the plot, five numbers ----
     public void ShowChart(List<(string label, Color col)> tabs, int on, Texture2D plot, List<(string v, string l)> stats, Action<int> tab, Action close)
     {

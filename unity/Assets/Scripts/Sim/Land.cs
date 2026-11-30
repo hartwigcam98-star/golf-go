@@ -129,7 +129,7 @@ namespace GolfGo.Sim
 
         public void Launch(Flight fl, int seed)
         {
-            f = fl; fc = S.Club(fl.club); u = 0; pinHitF = false; knocked = false; lx = ly = qx = qy = qY = null; rus = null; dropping = false;
+            f = fl; fc = S.Club(fl.club); u = 0; pinHitF = false; knocked = false; lx = ly = qx = qy = qY = null; rus = null; dropping = false; bkx = bky = null; faceHit = null;
             R = new Rng(seed); dice = 0; outcome = null; rim = false; rec.Clear();
             x = fl.sx; y = fl.sy; bY = fl.y0; state = BallState.Flight;
         }
@@ -170,6 +170,15 @@ namespace GolfGo.Sim
             x = pin[0] - tx * .1; y = pin[1] - ty * .1; bY = C.HAt(x, y);
             StartRollV((bx * c - by * s) * v, (bx * s + by * c) * v, true);
         }
+        double? bkx, bky; public BkFaces.Hit faceHit; public bool faceOver;
+        // bkFaceStrike: the ball meets the face: just over the top (on it rolls) or into the wall (back down into the sand)
+        void BkFaceStrike(BkFaces.Hit q)
+        {
+            var (tx, ty) = TravelDir(u); bool over = q.below < Math.Min(.12, .2 * q.fh); faceHit = q; faceOver = over;
+            if (over) { x = q.x + q.nx * .3; y = q.y + q.ny * .3; bY = C.HAt(x, y); Ev("bkover"); StartRollV(tx * 1.4, ty * 1.4, false); return; }
+            double tn = tx * -q.ny + ty * q.nx; x = q.x - q.nx * .25; y = q.y - q.ny * .25; bY = C.HAt(x, y);
+            Ev("bkwall", new[] { q.x, q.y, bY, 0, 0 }); StartRollV(-q.nx * .7 + (-q.ny) * tn * .3, -q.ny * .7 + q.nx * tn * .3, false);
+        }
         void StartRollV(double vx, double vy, bool lip) { rvx = vx; rvy = vy; rt = 0; rlip = lip; rcb = null; rtk = 0; rim = false; state = BallState.Roll; }
 
         void StepFlight(double dt)
@@ -181,6 +190,10 @@ namespace GolfGo.Sim
                 return;
             }
             u += dt / f.T; var (X, Yy, Y) = f.Pos(u); x = X; y = Yy; bY = Y;
+            if (C.bk != null)
+            {   // out of a bunker: did it clear the face?
+                double px = bkx ?? f.sx, py = bky ?? f.sy; bkx = x; bky = y; var hit = C.bk.FaceHit(px, py, x, y, Y - .03); if (hit != null) { BkFaceStrike(hit); return; }
+            }
             double gnd = C.HAt(x, y);
             if (!pinHitF && u > .3)
             {
@@ -295,7 +308,8 @@ namespace GolfGo.Sim
             int n = Math.Max(1, (int)Math.Ceiling(dt * 120)); double h = dt / n;
             for (int i = 0; i < n; i++)
             {
-                hvy -= hg * h; bY += hvy * h; x += hvx * h; y += hvz * h;
+                hvy -= hg * h; bY += hvy * h; { double ox = x, oy = y; x += hvx * h; y += hvz * h;
+                    if (C.bk != null) { var q = C.bk.FaceHit(ox, oy, x, y, bY); if (q != null) { double vn = hvx * q.nx + hvz * q.ny; hvx -= 1.25 * vn * q.nx; hvz -= 1.25 * vn * q.ny; x = q.x - q.nx * .05; y = q.y - q.ny * .05; Ev("land"); } } }
                 if (!hPinHit && M.Hypot(x - pin[0], y - pin[1]) < .075)
                 {
                     double hp = bY - C.HAt(pin[0], pin[1]);
@@ -360,6 +374,7 @@ namespace GolfGo.Sim
                 double ax = sx, ay = sy; if (sp > 1e-6) { ax += -mu * rvx / sp; ay += -mu * rvy / sp; }
                 rvx += ax * h; rvy += ay * h;
                 if (M.Hypot(rvx, rvy) < Math.Max(.1, mu * h * 1.5) && smag < H.MuStill(L) * .95) { Stop(); return; }
+                if (C.bk != null && L == "sand") { var q = C.bk.FaceHit(x, y, x + rvx * h, y + rvy * h, C.HAt(x, y)); if (q != null) { double vn = rvx * q.nx + rvy * q.ny; rvx -= 1.25 * vn * q.nx; rvy -= 1.25 * vn * q.ny; continue; } }   // (rolled into the face: back off it)
                 x += rvx * h; y += rvy * h;
             }
             if (rt > 30) Stop();

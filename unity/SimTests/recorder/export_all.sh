@@ -15,6 +15,7 @@ go trees && node $R/export_trees.js "$SITE" "$OUT" $CID
 go far && node $R/export_far.js "$SITE" "$OUT" $CID
 go built && node $R/export_built.js "$SITE" "$OUT" $CID
 go built && node $R/export_scenery.js "$SITE" "$OUT" $CID   # (waterfalls, signs, cattails: only holes that have any)
+go built && node $R/export_bunkers.js "$SITE" "$OUT" $CID   # (built bunker faces: Tiburón)
 go flag && node $R/export_flag.js "$SITE" "$OUT/flag.png" $CID
 go tips && node $R/export_tips.js "$SITE" "$RES/$CID/tips.json" $CID
 go tips && node $R/export_extras.js "$SITE"   # (yards, sound region, woods floor: for every course, into its tips.json)

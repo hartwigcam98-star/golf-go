@@ -603,7 +603,7 @@ public partial class Hud
                 string h, pr, me, ys = ""; int i = from + col - 1;
                 if (col >= 1 && col <= 9 && i == c.cur) { var cb = Box(wt, "Cur", 0, A(Sun, .38f)); At(cb.rectTransform, x + 1, rh, w - 1, th - rh - 2); }   // (td.cur)
                 if (col == 0) { h = "Hole"; pr = "Par"; me = "You"; ys = "Yds"; }
-                else if (col <= 9) { h = (i + 1).ToString(); ptot += c.pars[i]; pr = c.pars[i] > 0 ? c.pars[i].ToString() : ""; tot += c.scores[i]; me = c.scores[i] > 0 ? c.scores[i].ToString() : ""; if (yd) { ytot += c.yards[i]; ys = c.yards[i].ToString(); } }
+                else if (col <= 9) { h = c.pars[i] > 0 || c.scores[i] > 0 ? (i + 1).ToString() : ""; ptot += c.pars[i]; pr = c.pars[i] > 0 ? c.pars[i].ToString() : ""; tot += c.scores[i]; me = c.scores[i] > 0 ? c.scores[i].ToString() : ""; if (yd) { ytot += c.yards[i]; ys = c.yards[i].ToString(); } }
                 else if (col == 10) { h = half == 0 ? "Out" : "In"; pr = ptot.ToString(); me = tot > 0 ? tot.ToString() : ""; ys = ytot.ToString(); }
                 else { h = "Tot"; pr = c.totalPar.ToString(); me = all > 0 ? all.ToString() : ""; ys = yall.ToString(); }
                 var t0 = Txt(wt, "H", fBold, 13, PaperC, TextAnchor.MiddleCenter); At(t0.rectTransform, x, 0, w, rh); t0.text = h;
@@ -682,7 +682,7 @@ public partial class Hud
         for (int i = dotN; i < dots.Count; i++) dots[i].enabled = false;
         if (!ring) { ringInk.enabled = ringGold.enabled = false; ringT.enabled = false; }
     }
-    public void AimHide() { AimBegin(); AimEnd(false); }
+    public void AimHide() { AimBegin(); AimEnd(false); SetLipLabel(null, null); }
     // the landing rings (post-chain.js G.fx): drawn each frame from the game's list, a pool of outlines under the aim
     readonly List<EllipseRing> fxRings = new List<EllipseRing>(); int fxN;
     public void FxBegin() { fxN = 0; }

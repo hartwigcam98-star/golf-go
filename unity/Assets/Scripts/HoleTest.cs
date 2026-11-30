@@ -366,7 +366,7 @@ public partial class HoleTest : MonoBehaviour
         var v = new Vector3[nx * ny]; var uv = new Vector2[nx * ny];
         for (int j = 0; j < ny; j++) for (int i = 0; i < nx; i++)
         {
-            float x = g.x0 + i * g.st, y = g.y0 + j * g.st, h = g.data[j * nx + i];
+            float x = g.x0 + i * g.st, y = g.y0 + j * g.st, h = g.data[j * nx + i]; if (CO.bk != null) h = (float)CO.bk.MeshH(x, y, h);
             v[j * nx + i] = HoleData.U(x, y, h);
             uv[j * nx + i] = new Vector2((x - D.tex.x0) / D.tex.w, 1 - (y - D.tex.y0) / D.tex.h);
         }
@@ -459,6 +459,7 @@ public partial class HoleTest : MonoBehaviour
         // flag
         BuildWater(); BuildSkirt();
         Try("buildings", () => Built.Build(HolePath(""), holeRoot, holeAssets));   // the clubhouse, houses, structures, bridges and props (Built.cs)
+        Try("bunker faces", () => BkWalls.Build(HolePath(""), CourseId, holeRoot, holeAssets, gm));
         Try("scenery", () => Scenery.Build(HolePath(""), holeRoot, holeAssets, D.tee != null ? new Vector2(D.tee[0], D.tee[1]) : Vector2.zero, new Vector2(D.pin[0], D.pin[1])));   // waterfalls, signs, cattails (Scenery.cs)
         // the grass blades (Grass.cs), on this hole's ground textures
         grass?.Dispose(); grass = null; far?.Dispose(); far = null; Try("far trees", () => far = new FarTrees(HolePath(""), holeRoot));   // (the far trees: FarTrees.cs)
@@ -1247,12 +1248,15 @@ public partial class HoleTest : MonoBehaviour
     static readonly Color DotC = new Color(1, 1, 1, .9f);
     void Dot(Vector2 g, float h)
     {
+        // a bunker with a face (Tiburón): the line turns red from where this shot runs into it (post-chain.js G.lipBlk)
+        if (aimBlk == null && CO.bk != null && Lie0 == "sand") { aimBlk = CO.bk.FaceHit(aimLx, aimLz, g.x, g.y, h - .03f); aimLx = g.x; aimLz = g.y; }
         var p = cam.WorldToScreenPoint(HoleData.U(g.x, g.y, h)); if (p.z < .3f) return;
-        float k = VfPx / p.z / hud.K; hud.AimDot(p, Mathf.Clamp(.06f * k, 1.4f, 3), DotC);
+        float k = VfPx / p.z / hud.K; hud.AimDot(p, Mathf.Clamp(.06f * k, 1.4f, 3), aimBlk != null ? new Color(1, 90 / 255f, 70 / 255f, .9f) : DotC);
     }
+    GolfGo.Sim.BkFaces.Hit aimBlk; float aimLx, aimLz;
     void DrawAim()
     {
-        hud.AimBegin();
+        hud.AimBegin(); aimBlk = null; aimLx = b.x; aimLz = b.y;
         var d = Dir(aim); var pv = new Vector2(-d.y, d.x); Vector2 m; float landD; float y0 = D.H(b.x, b.y) + .03f;
         if (C.putter)
         {
@@ -1290,6 +1294,12 @@ public partial class HoleTest : MonoBehaviour
         }
         landOk = ring;
         hud.AimEnd(ring);
+        if (aimBlk != null)
+        {   // WON'T CLEAR THE LIP (or catches the top of it) over the face
+            var lp = cam.WorldToScreenPoint(HoleData.U((float)aimBlk.x, (float)aimBlk.y, (float)aimBlk.top + .25f));
+            hud.SetLipLabel(lp.z > .3f ? (Vector2?)new Vector2(lp.x, lp.y) : null, aimBlk.below < Mathf.Min(.12f, .2f * (float)aimBlk.fh) ? "CATCHES THE TOP OF THE LIP" : "WON’T CLEAR THE LIP");
+        }
+        else hud.SetLipLabel(null, null);
     }
     /* the ball after the strike: the web game's own flight, trees, landing, hops, roll and cup (GolfGo.Sim.Ball), stepped at its
        60 a second whatever the screen runs at, so a shot plays out exactly as it would in the web game */
@@ -1356,8 +1366,10 @@ public partial class HoleTest : MonoBehaviour
             else if (e == "pin") SFX.Pin(SB.state == GolfGo.Sim.BallState.Flight ? 1 : SB.state == GolfGo.Sim.BallState.Bounce ? .8f : .35f);
             else if (e == "lip") SFX.Lip();
             else if (e == "rim") SFX.Rim();
-            else if (e == "land") SFX.Land();
+            else if (e == "land" || e == "bkover" || e == "bkwall") SFX.Land();
         }
+        if ((e == "bkover" || e == "bkwall") && shotInfo.HasValue && SB.faceHit != null) { var I = shotInfo.Value; I.z = Vector2.Distance(new Vector2(I.x, I.y), new Vector2((float)SB.faceHit.x, (float)SB.faceHit.y)); shotInfo = I; }   // (bkFaceStrike: the carry is to the face)
+        if (e == "bkwall") FxRingAdd((float)SB.faceHit.x, (float)SB.faceHit.y, 0, 1);
         if (e == "land") { FxRingAdd(b.x, b.y, 0, SH.Lie(b.x, b.y) == "sand" ? 1 : 0); hopAir = false; }
         if (FX == null || at == null) return;
         if (e == "rustle") { FX.Leaves((float)at[0], (float)at[1], (float)at[2], (float)at[3], (float)at[4], 8 + Random.Range(0, 6)); if (at.Length >= 8 && Random.value < .4f) { FX.Birds((float)at[5], (float)at[6], (float)at[7], (float)at[0], (float)at[1], 2 + Random.Range(0, 3), 0); SFX?.Flutter(.6f); } }
@@ -1372,6 +1384,8 @@ public partial class HoleTest : MonoBehaviour
         else if (e == "pin" && !fPutt) hud.Toast("OFF THE PIN!", "", Hud.Cream);
         else if (e == "path" && st != S.Holed) hud.Toast("CART PATH!", "", Hud.Hex("#d8d2c4"));
         else if (e == "lip") hud.Toast("LIP OUT!", "", Hud.Hex("#ff9b6a"));
+        else if (e == "bkover") hud.Toast("JUST OVER!", "Clipped the top of the lip", Hud.Hex("#f0e0ab"));
+        else if (e == "bkwall") hud.Toast(SB.faceHit != null && SB.faceHit.fs == "sod" ? "INTO THE SOD WALL" : "CAUGHT THE LIP", "Not enough height to clear the face", Hud.Hex("#ffb46a"));
         else if (e == "plug") hud.Toast("FRIED EGG!", "Plugged in the sand · only a blast will do", Hud.Hex("#ffb46a"));
         if (o.spinBack && e == "spinback") hud.Toast("SPIN BACK!", "", Hud.Mint);
     }
@@ -1546,7 +1560,7 @@ public partial class HoleTest : MonoBehaviour
     {
         if (practice) return;
         if (scores[hi] == 0) { scores[hi] = s; pars[hi] = D.par; roundDiff += s - D.par; holesDone++; }
-        if (hi < 17) SaveRound(true);
+        if (hi < NH - 1) SaveRound(true);
     }
     // pickUp: the 10-stroke limit
     void PickUp()
@@ -1600,6 +1614,8 @@ public partial class HoleTest : MonoBehaviour
     }
     // #cardM: after each hole (and from the menu): the hole's result, both nines with the marks, the round so far
     Hud.Paper CardBase() => new Hud.Paper { pars = ParsFull(), scores = (int[])scores.Clone(), totalPar = TotalPar(), legend = "Circle birdie · double circle eagle or better · square bogey · double square double or worse" };
+    // the course's holes: 18, or fewer on a short course (The Sandbox: 17 par 3s; recCanPost counts a short course's full round)
+    static int NH => Mathf.Clamp(Tips?.par != null && Tips.par.Length > 0 ? Tips.par.Length : 18, 1, 18);
     int[] ParsFull() { var p = new int[18]; var T = Tips; for (int k = 0; k < 18; k++) p[k] = pars[k] > 0 ? pars[k] : T != null && T.par != null && k < T.par.Length ? T.par[k] : 0; return p; }
     int TotalPar() { int t = 0; foreach (var p in ParsFull()) t += p; return t; }
     static string Cap1(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1).ToLowerInvariant();
@@ -1644,6 +1660,7 @@ public partial class HoleTest : MonoBehaviour
         CancelInvoke(); pendRes = false; lifeC = null; routineKey = null; if (drop != null) DropEnd(); hud.HideChoice(); hud.HidePaper(); hud.HideStats(); fxR.Clear(); hopAir = false; cardUp = false; inCup = false; shotInfo = null; hi = i; canReplay = false; recOn = false; if (st == S.Replay) st = S.Aim;
         D = HoleData.Load(HolePath(""));
         CO = new GolfGo.Sim.Course(CourseStore.Load<TextAsset>(HolePath("")).text);
+        { var bt = CourseStore.Load<TextAsset>(HolePath("_bk")); CO.bk = bt != null ? GolfGo.Sim.BkFaces.Parse(bt.text) : null; D.bk = CO.bk; }   // (built bunker faces: Bunkers.cs)
         // pinIndex (a Quick play round): one of the hole's three pin spots, from the round's seed
         if (CO.pins != null && CO.pins.Length == 3) { int k = (int)System.Math.Floor(new GolfGo.Sim.Rng(daily ? DailyPinSeed(i) : roundSeed + i * 7919).Next() * 3) % 3; CO.pin = new[] { CO.pins[k][0], CO.pins[k][1] }; }
         D.pin = new[] { (float)CO.pin[0], (float)CO.pin[1] };
@@ -1661,7 +1678,7 @@ public partial class HoleTest : MonoBehaviour
     void HoleDone()
     {
         if (practice) { PracticeDone(); return; }
-        cardUp = true; bool last = hi >= 17; int s0 = scores[hi]; var c = CardBase(); var btn = new List<string>();
+        cardUp = true; bool last = hi >= NH - 1; int s0 = scores[hi]; var c = CardBase(); var btn = new List<string>();
         if (last && daily)
         {   // the daily round's end: posted to the day's leaderboard
             DailyFinish(); DailyEndCard(); return;
