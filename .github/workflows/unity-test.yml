@@ -160,6 +160,8 @@ jobs:
           gh release view courses -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create courses -R "$GITHUB_REPOSITORY" --title "Course downloads" --notes "Course data the Unity app downloads when a course is picked (built with each TestFlight build)." --latest=false
           have=$(gh release view courses -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name')
           for f in unity/build/bundles-ios/upload/*.bundle; do n=$(basename "$f"); if echo "$have" | grep -qx "$n"; then echo "have $n"; else echo "upload $n ($(du -h "$f" | cut -f1))"; gh release upload courses "$f" -R "$GITHUB_REPOSITORY"; fi; done
+          # (the bundles are on the release now: free their room, or the archive's export can run out of disk)
+          rm -rf unity/build/bundles-ios unity/build/bundles-mac unity/build/mac "$RUNNER_TEMP/courses-out" unity/Library/com.unity.addressables 2>/dev/null || true; df -h "$GITHUB_WORKSPACE" | tail -1
       - name: Xcode
         if: inputs.look == ''
         run: |
