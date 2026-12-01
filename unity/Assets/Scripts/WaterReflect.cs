@@ -13,7 +13,9 @@ public class WaterReflect
     public void Render(Camera cam)
     {
         if (!on || mat == null) { if (mat) mat.SetFloat("_ReflOn", 0); return; }
-        int w = Mathf.Max(64, cam.pixelWidth / 2), h = Mathf.Max(64, cam.pixelHeight / 2);
+        // (a quarter of the screen each way, and every other frame: it is blurred and rippled anyway; it was half, every frame)
+        if (rt != null && (Time.frameCount & 1) == 1) return;
+        int w = Mathf.Max(64, cam.pixelWidth / 4), h = Mathf.Max(64, cam.pixelHeight / 4);
         if (rt == null || rt.width != w || rt.height != h) { if (rt) Object.Destroy(rt); rt = new RenderTexture(w, h, 16) { name = "WaterRefl", hideFlags = HideFlags.DontSave }; }
         if (rc == null) { var go = new GameObject("Water reflection") { hideFlags = HideFlags.HideAndDontSave }; rc = go.AddComponent<Camera>(); rc.enabled = false; }
         rc.CopyFrom(cam); rc.cullingMask = cam.cullingMask & ~(1 << WaterLayer); rc.targetTexture = rt; rc.allowMSAA = false;
