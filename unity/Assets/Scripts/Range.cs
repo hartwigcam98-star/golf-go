@@ -20,13 +20,19 @@ public partial class HoleTest
     struct TmShot { public GolfGo.Sim.Club club; public float apex, miss, iy, pw, aim; public string st; }
     TmShot? tmShot;
 
-    bool RangeHere => CourseStore.Load<TextAsset>(CourseId + "/h19_range") != null;
+    // a few courses share another's range (the web's RANGE_AT): the range loads from that course, the round stays here
+    static readonly Dictionary<string, string> RANGE_AT = new Dictionary<string, string> { { "valley", "rossbridge" }, { "ridge", "rossbridge" }, { "gnlake", "gnlinks" }, { "sandbox", "sandvalley" }, { "gnshort", "gnlinks" } };
+    static string RangeCid => RANGE_AT.TryGetValue(CourseId, out var o) ? o : CourseId;
+    bool RangeHere => RangeCid != CourseId ? CourseStore.Known(RangeCid) : CourseStore.Load<TextAsset>(CourseId + "/h19_range") != null;
     int HoleFile => rangeOn ? 19 : hi + 1;
+    string HoleCid => rangeOn ? RangeCid : CourseId;
     void RangeGo()
     {
-        if (!RangeHere) return; SFX?.Tick();
+        if (!RangeHere) return;
+        if (!CourseStore.Ready(RangeCid)) { AskDownload(RangeCid, RangeGo, ShowIntro); return; }   // (the shared range's course isn't on the phone yet)
+        if (CourseStore.Load<TextAsset>(RangeCid + "/h19_range") == null) return; SFX?.Tick();
         rangeOn = true; rangeN = 0; tmHist.Clear(); rgLog.Clear(); tmLastCarry = null; rangeFollow = PlayerPrefs.GetString("rangecam", "trail") != "golfer";
-        try { rg = JsonUtility.FromJson<RgData>(CourseStore.Load<TextAsset>(CourseId + "/h19_range").text); } catch { rg = null; }
+        try { rg = JsonUtility.FromJson<RgData>(CourseStore.Load<TextAsset>(RangeCid + "/h19_range").text); } catch { rg = null; }
         hud.HidePaper(); intro = false; mapView = false; resuming = true; LoadHole(0); resuming = false; hud.HidePaper();
         hud.Toast("DRIVING RANGE", "Every ball comes back to the mat", Hud.Mint);
     }

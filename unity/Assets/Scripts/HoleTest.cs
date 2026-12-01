@@ -361,7 +361,7 @@ public partial class HoleTest : MonoBehaviour
 
     // ---------- world ----------
     Material M(string n) => Resources.Load<Material>("Mats/" + n);
-    string HolePath(string suffix) => CourseId + "/h" + HoleFile.ToString("00") + suffix;
+    string HolePath(string suffix) => HoleCid + "/h" + HoleFile.ToString("00") + suffix;
     /* ---------- the courses (Resources/courses.json, made by export_home.js; each course's folder by export_all.sh) ----------
        CourseId: the course being played; what's kept per course (its tips, flag, ground textures, light bounds) is dropped on a change */
     static string CourseId = "troy";
@@ -482,7 +482,7 @@ public partial class HoleTest : MonoBehaviour
         // flag
         BuildWater(); BuildSkirt();
         Try("buildings", () => Built.Build(HolePath(""), holeRoot, holeAssets));   // the clubhouse, houses, structures, bridges and props (Built.cs)
-        Try("bunker faces", () => BkWalls.Build(HolePath(""), CourseId, holeRoot, holeAssets, gm));
+        Try("bunker faces", () => BkWalls.Build(HolePath(""), HoleCid, holeRoot, holeAssets, gm));
         Try("scenery", () => Scenery.Build(HolePath(""), holeRoot, holeAssets, D.tee != null ? new Vector2(D.tee[0], D.tee[1]) : Vector2.zero, new Vector2(D.pin[0], D.pin[1])));   // waterfalls, signs, cattails (Scenery.cs)
         // the grass blades (Grass.cs), on this hole's ground textures
         grass?.Dispose(); grass = null; far?.Dispose(); far = null; Try("far trees", () => far = new FarTrees(HolePath(""), holeRoot));   // (the far trees: FarTrees.cs)

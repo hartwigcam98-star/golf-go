@@ -99,19 +99,19 @@ public partial class HoleTest
         RefreshHome(e.StartsWith("course:") || e == "holes" || e == "holes-back");
     }
     // a course not on the phone yet: its size, then the download with a bar (the web's courseGate / #cdlM)
-    void AskDownload(string id, System.Action then)
+    void AskDownload(string id, System.Action then, System.Action back = null)
     {
         var ci = CourseOf(id); string nm = ci?.name ?? id;
         if (!CourseStore.Known(id)) { hud.Toast("COMING SOON", nm + " comes in a later build", Hud.Coral); return; }
         var opts = new List<(string, string, bool)> { ("Download", CourseStore.MB(CourseStore.Size(id)) + " · kept on this phone after this", true), ("Not now", "", false) };
         hud.ShowChoice("New course", nm, "First time on this course: download it to play.", opts, k =>
         {
-            if (k != 0) { RefreshHome(true); return; }
+            if (k != 0) { if (back != null) back(); else RefreshHome(true); return; }
             hud.ShowLoad("Loading " + nm, "First time on this course: it’s saved on this phone after this.", () => CourseStore.Cancel());
             CourseStore.Download(id, (ok, err) =>
             {
                 hud.HideLoad();
-                if (ok) then(); else { hud.Toast("NOT DOWNLOADED", err ?? "Try again", Hud.Coral); RefreshHome(true); }
+                if (ok) then(); else { hud.Toast("NOT DOWNLOADED", err ?? "Try again", Hud.Coral); if (back != null) back(); else RefreshHome(true); }
             });
         });
     }
