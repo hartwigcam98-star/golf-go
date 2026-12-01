@@ -207,9 +207,9 @@ public partial class HoleTest : MonoBehaviour
     GUIStyle errStyle;
     void OnGUI()
     {
-        if (errs.Count == 0) return;
+        if (errs.Count == 0 || PlayerPrefs.GetInt("fps2", 0) != 1) return;   // (only with Show FPS on in settings: players never see it)
         errStyle ??= new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.height / 70), wordWrap = true, normal = { textColor = new Color(1, .35f, .3f) } };
-        GUI.Label(new Rect(10, Screen.height * .12f, Screen.width - 20, Screen.height * .5f), "Errors:\n" + string.Join("\n", errs), errStyle);
+        GUI.Label(new Rect(10, Screen.height * .2f, Screen.width - 20, Screen.height * .5f), "Errors:\n" + string.Join("\n", errs), errStyle);
     }
     // a step that may fail on the phone: it logs (and so shows) what went wrong, and the game carries on
     static void Try(string what, System.Action a) { try { a(); } catch (System.Exception e) { Debug.LogError(what + ": " + e.GetType().Name + " " + e.Message + " " + (e.StackTrace ?? "").Split('\n')[0]); } }
@@ -1605,7 +1605,7 @@ public partial class HoleTest : MonoBehaviour
     // ---------- the round's framing (save-file.js): the hole intro, the scorecard, the 10-stroke pick-up, the saved round ----------
     [System.Serializable] class TeeSet { public string n, c; public int y; public float[] h; }   // (export_tees.js: name, marker colour, course yards, per hole dx, dy, yards from the back tee)
     [System.Serializable] class TipsData { public string line, name, fine, town, tees, amb; public string[] tips; public int[] par, yards; public int cover; public bool desert; public TeeSet[] teeSets; }   // (yards, amb, cover, desert: export_extras.js)
-    static TipsData tipsD; static TipsData Tips => tipsD ??= JsonUtility.FromJson<TipsData>(CourseStore.Load<TextAsset>(CourseId + "/tips").text);
+    static TipsData tipsD; static TipsData Tips { get { if (tipsD == null) { var ta = CourseStore.Load<TextAsset>(CourseId + "/tips"); if (ta != null) tipsD = JsonUtility.FromJson<TipsData>(ta.text); } return tipsD; } }   // (null for a course not downloaded yet: the home screen can have one picked)
     static readonly string[] HOWTO = {
         "<color=#c0542f><b>Aim:</b></color> drag the screen left or right (or use the arrows) to turn. The ring and dotted arc show where a full-power shot lands.",
         "<color=#c0542f><b>Look:</b></color> tap the eye (or pinch the screen) to scout the hole. Drag to move, pinch to zoom, twist to turn, and tap Green to read the putting surface.",
