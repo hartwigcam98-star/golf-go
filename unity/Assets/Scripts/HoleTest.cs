@@ -1918,11 +1918,12 @@ public partial class HoleTest : MonoBehaviour
     }
     void Fps(float raw)
     {
+        PerfGuard(raw);
         fN++; fAcc += raw; fMax = Mathf.Max(fMax, raw);
         if (fAcc >= .5f)
         {
             int f = Mathf.RoundToInt(fN / fAcc);
-            if (PlayerPrefs.GetInt("fps2", 0) == 1) hud.SetFps(f + " FPS");   // (a small chip, off by default; the long diagnostics line went with the testing builds)
+            if (PlayerPrefs.GetInt("fps2", 0) == 1) hud.SetFps(f + " FPS" + (DynScale < .99f ? " · " + Mathf.RoundToInt(DynScale * 100) + "%" : "") + (pgCapped ? " · held" : ""));   // (a small chip, off by default; the long diagnostics line went with the testing builds)
             fN = 0; fAcc = 0; fMax = 0;
         }
     }
