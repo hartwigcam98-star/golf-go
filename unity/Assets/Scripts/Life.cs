@@ -14,6 +14,7 @@ using UnityEngine;
      at address      the slow breath and weight shift (r3bBreathe).                                                                      */
 public partial class HoleTest
 {
+    bool reactWait;   // AfterReact is holding the next step (a tap anywhere ends it)
     Golfer.Clip lifeC; float lifeT; bool lifeRoutine, lifeSkip; string routineKey; float routineAim; Vector3 lifeE; bool lifeCut; Vector2 lifeH0; int lifeSeg = -1; Vector3 lifeCamH;
     int lastPerf; bool lastMiss, twirlOK; System.Random lifeR = new System.Random();
     bool Reacting => lifeC != null && !lifeRoutine;
@@ -91,19 +92,24 @@ public partial class HoleTest
     // wait at least `min` s and for the reaction (at most 3 s past it); a tap during it ends it and the wait (.25 s later)
     IEnumerator AfterReact(float min, Action then)
     {
-        int h0 = hi, s0 = strokes; float t = 0, cap = min + 3;
+        int h0 = hi, s0 = strokes; float t = 0, cap = min + 3; reactWait = true;
         while (t < min || (Reacting && lifeT < lifeC.dur - .05f && t < cap))
         {
-            if (lifeSkip) { lifeSkip = false; yield return new WaitForSeconds(.25f); break; }
+            if (lifeSkip) { lifeSkip = false; yield return new WaitForSeconds(.2f); break; }
             t += Time.deltaTime; yield return null;
         }
+        reactWait = false;
         if (hi == h0 && strokes == s0) then();
     }
     // a tap: a routine or a reaction ends (true: the tap was used)
     bool LifeTap()
     {
         if (Routining && st == S.Aim) { LifeEnd(); return true; }
-        if (Reacting && st == S.Holed) { if (lifeT < lifeC.dur) { lifeT = lifeC.dur + 1; camPos = Vector3.zero; lifeE = Vector3.zero; } lifeSkip = true; return true; }   // (also once he's done: the wait before the card goes)
+        if ((Reacting || reactWait) && st == S.Holed)
+        {   // (also once he's done, or before he starts: the wait before the next shot or the card goes)
+            if (Reacting && lifeT < lifeC.dur) { GF?.BlendFrom(.25f); lifeT = lifeC.dur + 1; camPos = Vector3.zero; lifeE = Vector3.zero; }
+            lifeSkip = true; return true;
+        }
         return false;
     }
 

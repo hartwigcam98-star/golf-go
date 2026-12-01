@@ -926,6 +926,7 @@ public partial class HoleTest : MonoBehaviour
         int seed = seed0 ?? Random.Range(1, int.MaxValue); var rs = new System.Random(seed);
         if (!practice) SaveRound(false, new Pend { on = true, s = strokes, bx = b.x, by = b.y, p = mPower, he = e.HasValue, e = e ?? 0, seed = seed, aim = aim, c = ci, st = stype, ix = imp.x, iy = imp.y, tr = traj, ps = pshot, fo = flagOut, bur = buried, wa = (float)windA, wm = (float)windMph });
         float win = Win; tapMark = e.HasValue ? IMPACT + e.Value : -1; tapGood = e.HasValue && Mathf.Abs(e.Value) <= win;
+        meterRec = new[] { mPower, e.HasValue ? e.Value : -9f, SpeedP, SpeedA, win, SwAfter ? 1f : 0f };
         fromLie = Lie0; strokes++; prev = b; swingT = 0; shotRot = Dir(aim); shotAim = aim; ff = rangeOn ? rangeFF : 1;
         rec = new List<Vector4>(); recT = 0; recOn = true; canReplay = false;
         if (GF != null) { swingClock = 0; swingBack = Mathf.Max(.15f, (float)Power); launchAt = C.putter ? GF.PuttImpactT : GF.ImpactT; swingPre = 0; if (SwAfter) { swingPre = .25f + .35f * swingBack; launchAt += swingPre; } } hud.SetSwing("SWING", 0, false); hud.SetHint(""); hud.AimHide();
@@ -1014,7 +1015,16 @@ public partial class HoleTest : MonoBehaviour
         bool live = st == S.Power || st == S.Acc;
         float lockAt = IMPACT + mPower * (1 - IMPACT);
         ShortFlag();
-        hud.SetMeter(IMPACT, mpos, st == S.Power ? mpos : st == S.Acc ? lockAt : IMPACT, st == S.Acc ? lockAt : -1, winC, live ? -1 : tapMark, tapGood);   // (the cursor stays where it was tapped until the next shot, as the web's m.pos does)
+        if (st == S.Replay && RpMeter(out float rpS, out float raS, out float rtT))
+        {   // the replayed meter: the needle up to the power set, back down to where it was tapped, the tap shown from then on
+            var m = last.meter; float lk = IMPACT + m[0] * (1 - IMPACT), tp = m[1] > -8 ? IMPACT + m[1] : 0, pos, fill; float lock2 = -1, tm = -1;
+            if (rpT < rpS) { pos = IMPACT; fill = IMPACT; }
+            else if (rpT < raS) { pos = Mathf.Min(lk, IMPACT + (rpT - rpS) * m[2]); fill = pos; }
+            else if (rpT < rtT) { pos = Mathf.Max(tp, lk - (rpT - raS) * m[3]); fill = lk; lock2 = lk; }
+            else { pos = tp; fill = lk; lock2 = lk; tm = m[1] > -8 ? tp : -1; }
+            hud.SetMeter(IMPACT, pos, fill, lock2, m[4], tm, m[1] > -8 && Mathf.Abs(m[1]) <= m[4]);
+        }
+        else hud.SetMeter(IMPACT, mpos, st == S.Power ? mpos : st == S.Acc ? lockAt : IMPACT, st == S.Acc ? lockAt : -1, winC, live ? -1 : tapMark, tapGood);   // (the cursor stays where it was tapped until the next shot, as the web's m.pos does)
         if (st == S.Aim && hud.aimHold != 0)
         {   // loop.js: holding an aim arrow turns faster the longer it's held
             aimHeld += dt; float Dd = Mathf.Max(MaxDist, 3); aim += hud.aimHold * Mathf.Max(.6f, Dd * .04f) / Dd * (1 + aimHeld * 2.5f) * dt; PlaceGolfer();
@@ -1033,7 +1043,17 @@ public partial class HoleTest : MonoBehaviour
                 GF.Place(b.x, b.y, D.H(b.x, b.y), aim); GF.Backswing(Mathf.Max(0, tgt), dt, st == S.Aim);
                 GF.Breathe(st == S.Aim ? 1 : st == S.Acc ? .5f : 0, Time.time);   // (r3bBreathe: hold 1 at address, .5 at the top)
             }
-            else if (st == S.Replay) { GF.Place(rp0.x, rp0.y, D.H(rp0.x, rp0.y), rpAim); GF.SwingAt(Mathf.Max(.001f, rpLaunch + rpT), rpBack); }
+            else if (st == S.Replay)
+            {
+                GF.Place(rp0.x, rp0.y, D.H(rp0.x, rp0.y), rpAim);
+                if (RpMeter(out float pS, out float aS, out float tapT) && rpT < -rpLaunch)
+                {   // the meter's part: address, then the backswing following the needle (After taps: still through the taps, then the backswing)
+                    var m = last.meter;
+                    float tgt = m[5] > 0 ? (rpT < tapT ? 0 : rpBack) : rpT < pS ? 0 : rpT < aS ? Mathf.Clamp01((rpT - pS) * m[2] / (1 - IMPACT)) : m[0];
+                    GF.Backswing(tgt, fdt);
+                }
+                else GF.SwingAt(Mathf.Max(.001f, rpLaunch + rpT), rpBack);
+            }
             else if (swingClock >= 0) { swingClock += fdt; if (swingClock < swingPre) GF.Backswing(swingBack, fdt); else GF.SwingAt(swingClock - swingPre, swingBack); }   // (After taps: the backswing first, then the swing)
         }
         if (st == S.Flight || st == S.Roll) StepSim(fdt);
@@ -1084,9 +1104,14 @@ public partial class HoleTest : MonoBehaviour
             if (t.phase == TouchPhase.Began)
             {
                 if ((st == S.Power || st == S.Acc) && !hud.ChoiceOpen) { if (!OverControl(t.position)) Swing(); continue; }   // (the meter is running: a tap anywhere but a button counts)
-                if (OverHud(t.position, t.fingerId)) continue;   // (the meter is running: a tap anywhere on the picture counts)
-                if (st == S.Replay) { if (t.phase == TouchPhase.Began) rpT = Mathf.Max(rpT, rpDur + 1); continue; }   // (a tap ends a replay, as the web's endReplay)
-                if (st == S.Holed && Reacting && !cardUp) { if (t.phase == TouchPhase.Began) LifeTap(); continue; }   // (r3SkipReact)
+                // after the shot (his reaction, the wait before the next shot or the card) and in a replay: a tap anywhere but a button skips
+                if (st == S.Replay && !hud.ChoiceOpen) { if (!OverControl(t.position)) rpT = Mathf.Max(rpT, rpDur + 1); continue; }   // (endReplay)
+                if (st == S.Holed && !cardUp && !hud.ChoiceOpen && (Reacting || reactWait || IsInvoking(nameof(Next))))
+                {   // (r3SkipReact; with no reaction, the short pause before the next shot)
+                    if (!OverControl(t.position)) { if (IsInvoking(nameof(Next)) && !Reacting && !reactWait) { CancelInvoke(nameof(Next)); Next(); } else LifeTap(); }
+                    continue;
+                }
+                if (OverHud(t.position, t.fingerId)) continue;
                 if (Routining && st == S.Aim) LifeTap();   // (a tap on the picture skips his walk-up or green read; the finger still aims)
                 pts[t.fingerId] = t.position; ptOrder.Add(t.fingerId);
                 if (pts.Count >= 2 && fc == null) LookStart();
@@ -1428,12 +1453,15 @@ public partial class HoleTest : MonoBehaviour
     bool FfActive => st == S.Replay || ((st == S.Flight || st == S.Roll) && (GF == null || swingClock >= launchAt));
     List<Vector4> rec = new List<Vector4>(); float recT; bool recOn, canReplay;
     // the last shot: its flight (t, x, y, height), where he stood, the club and swing
-    class LastShot { public List<Vector4> rec; public Vector2 at; public float aim, launchAt, back; public bool holed, putt; public string club, stype; }
+    class LastShot { public List<Vector4> rec; public Vector2 at; public float aim, launchAt, back; public bool holed, putt; public string club, stype; public float[] meter; }
+    /* the meter as the player had it (Dec 2026): power set, where the impact tap landed (-9: no tap), the two speeds and the window;
+       a replay runs the meter again before the swing, the golfer's backswing following it as it did */
+    float[] meterRec;
     LastShot last; S rpPrev; System.Action rpDone; float rpT, rpDur, rpLaunch, rpBack, rpAim; Vector2 rp0;
     void EndRec(bool holedIt)
     {
         if (!recOn) return; recOn = false; rec.Add(new Vector4(recT + .02f, b.x, b.y, D.H(b.x, b.y)));
-        last = new LastShot { rec = rec, at = prev, aim = shotAim, launchAt = launchAt - swingPre, back = swingBack, holed = holedIt, putt = fPutt, club = C.id, stype = stype };
+        last = new LastShot { rec = rec, at = prev, aim = shotAim, launchAt = launchAt - swingPre, back = swingBack, holed = holedIt, putt = fPutt, club = C.id, stype = stype, meter = meterRec };
         canReplay = rec.Count > 6;
         Try("shots", ShotKeep);   // (dailyRecShot / roundRecShot: kept to post with the score)
         Try("saved", HlNote);     // (for ☆ Save in its replay: SavedShots.cs)
@@ -1450,9 +1478,17 @@ public partial class HoleTest : MonoBehaviour
         if (last == null || last.rec.Count < 6) { done?.Invoke(); return; }
         rpPrev = st; rpDone = done; ff = 1; fc = null; mapView = false;
         rpT = -.55f; rpDur = last.rec[last.rec.Count - 1].x; rp0 = last.at; rpAim = last.aim; rpLaunch = last.launchAt; rpBack = last.back;
-        if (GF != null) { GearOn(Clubs.Find(q => q.id == last.club)?.kind ?? ""); GF.Setup(last.club, last.putt, last.stype); }
+        if (RpMeter(out float pS, out _, out _)) rpT = pS - .35f;   // (the meter runs first, from the swing's start)
+        if (GF != null) { GearOn(Clubs.Find(q => q.id == last.club)?.kind ?? ""); GF.Setup(last.club, last.putt, last.stype); if (last.meter != null) GF.Backswing(0, 0, true); }
         st = S.Replay; hud.SetSwing("SWING", 0, false); hud.SetHint(""); hud.AimHide();
         NormalTarget(out camPos, out camLook);   // (the camera cuts to the replay's first view)
+    }
+    // the replay's meter timeline (rpT seconds, 0 = the ball leaves): power from pS, impact from aS, the tap at tapT (= the swing's start)
+    bool RpMeter(out float pS, out float aS, out float tapT)
+    {
+        pS = aS = tapT = 0; var m = last?.meter; if (m == null || m.Length < 6 || m[2] <= 0 || m[3] <= 0) return false;
+        float lk = IMPACT + m[0] * (1 - IMPACT), tp = m[1] > -8 ? IMPACT + m[1] : 0;
+        tapT = -rpLaunch - (m[5] > 0 ? .25f + .35f * rpBack : 0); aS = tapT - Mathf.Max(0, lk - tp) / m[3]; pS = aS - Mathf.Max(0, lk - IMPACT) / m[2]; return true;
     }
     void StepReplay(float dt)
     {

@@ -215,7 +215,7 @@ public class Golfer
     // address and backswing: target = the meter's position (0 at address); the web game's spring (K 150, damping .6 of critical)
     public void Backswing(float target, float dt, bool snap = false)
     {
-        if (rig == null) return;
+        if (rig == null) return; Src("swing");
         if (snap) { spX = target; spV = 0; }
         else { const float K = 150; float Dm = 2 * Mathf.Sqrt(K) * .6f; int n = Mathf.Max(1, Mathf.CeilToInt(dt / .008f)); for (int i = 0; i < n; i++) { float h = dt / n; spV += (K * (target - spX) - Dm * spV) * h; spX += spV * h; } }
         // the recorded backswing is indexed by meter x (putts: the putter's own mapping is in it already); a shot type swings a share of it
@@ -227,7 +227,7 @@ public class Golfer
     // the swing from the strike: t seconds since the swing began (impact at ImpactT), back = swingBack (max(.15, power))
     public void SwingAt(float t, float back)
     {
-        if (rig == null || swing == null) return;
+        if (rig == null || swing == null) return; Src("swing");
         // the recorded backswing lengths bracketing this one (below the shortest: the shortest)
         var b0 = swing.b0; int l0 = 0; while (l0 < b0.Length - 2 && back > b0[l0 + 1]) l0++; int l1 = Mathf.Min(l0 + 1, b0.Length - 1);
         float wl = l1 == l0 ? 0 : Mathf.Clamp01((back - b0[l0]) / (b0[l1] - b0[l0]));
@@ -245,8 +245,17 @@ public class Golfer
         m.hip = Vector3.Lerp(a.hip, b.hip, w); m.grip = Vector3.Lerp(a.grip, b.grip, w); m.head = Vector3.Lerp(a.head, b.head, w);
         m.cd = Vector3.Slerp(a.cd, b.cd, w); m.fd = Vector3.Slerp(a.fd, b.fd, w); m.toe = Vector3.Slerp(a.toe, b.toe, w); return m;
     }
-    void Apply(Frame a, Frame b, float w)
+    /* smooth changes of what moves him (Dec 2026, Cam: "smoother transitions"): when the pose switches source (a reaction or routine
+       clip starting, a clip giving way to address or the swing, a skipped clip) the new pose is eased in from the last one over .3 s,
+       body and club together. The swing itself (backswing into downswing) is one source: it was always continuous. */
+    object src; Frame lastF, blendF; float blendAt = -9, blendDur = .3f;
+    void Src(object key) { if (ReferenceEquals(key, src) || Equals(key, src)) return; src = key; BlendFrom(); }
+    public void BlendFrom(float dur = .3f) { if (lastF == null) return; blendF = lastF; blendAt = Time.time; blendDur = dur; }
+    void Apply(Frame a0, Frame b0, float w0)
     {
+        var m = Mix(a0, b0, w0); float k = (Time.time - blendAt) / blendDur;
+        if (blendF != null && k < 1) m = Mix(blendF, m, Mathf.SmoothStep(0, 1, Mathf.Clamp01(k))); else blendF = null;
+        lastF = m; Frame a = m, b = m; float w = 0;
         for (int i = 0; i < bones.Length; i++) bones[i].localRotation = Quaternion.Slerp(a.q[i], b.q[i], w);
         bones[0].localPosition = Vector3.Lerp(a.hip, b.hip, w);
         // the club, from the recorded grip and head (the shaft runs from 4 cm above the grip to the head)
@@ -301,7 +310,7 @@ public class Golfer
     // a clip at time t (held on its last frame after the end); toAddr: the last part blends into this club's address (routines)
     public void PlayClip(Clip c, float t, float toAddr = 0)
     {
-        if (c == null || rig == null) return;
+        if (c == null || rig == null) return; Src(c);
         float fi = Mathf.Clamp(t * c.fps, 0, c.f.Length - 1); int i0 = Mathf.FloorToInt(fi), i1 = Mathf.Min(i0 + 1, c.f.Length - 1);
         if (toAddr <= 0) { Apply(c.f[i0], c.f[i1], fi - i0); return; }
         var m = Mix(c.f[i0], c.f[i1], fi - i0); Apply(m, rig.back[0], Mathf.SmoothStep(0, 1, Mathf.Clamp01(toAddr)));

@@ -12,7 +12,7 @@ using UnityEngine;
 public partial class HoleTest
 {
     bool spec; Spec specS;
-    class SpecShot { public int h, c; public string k; public float b, l, a, gx, gy; public bool o; public int f; public List<double> p; }
+    class SpecShot { public int h, c; public string k; public float b, l, a, gx, gy; public bool o; public int f; public List<double> p; public float[] m; }
     class Spec { public string cid, day, name; public int pin = 0, wx = -1, ff = 1; public int[] sc; public List<SpecShot> s = new List<SpecShot>(); public List<int> holes = new List<int>(); public int hi, k, tok; public Action back; }
 
     static Spec SpecParse(string json)
@@ -31,6 +31,7 @@ public partial class HoleTest
             if (!(o is Dictionary<string, object> j)) continue;
             var x = new SpecShot { h = (int)D(j, "h"), c = (int)D(j, "c"), k = j.TryGetValue("k", out var kk) && kk != null ? kk.ToString() : "full", b = (float)D(j, "b", 1), l = (float)D(j, "l"), a = (float)D(j, "a"), gx = (float)D(j, "gx"), gy = (float)D(j, "gy"), o = D(j, "o") > 0, f = (int)D(j, "f"), p = new List<double>() };
             if (j.TryGetValue("p", out var pp) && pp is List<object> pl) foreach (var v in pl) x.p.Add(v == null ? 0 : Convert.ToDouble(v, System.Globalization.CultureInfo.InvariantCulture));
+            if (j.TryGetValue("m", out var mm) && mm is List<object> ml && ml.Count >= 6) { x.m = new float[ml.Count]; for (int q = 0; q < ml.Count; q++) x.m[q] = Convert.ToSingle(ml[q], System.Globalization.CultureInfo.InvariantCulture); }
             if (x.h >= 0 && x.h < 18) sp.s.Add(x);
         }
         foreach (var x in sp.s) if (!sp.holes.Contains(x.h)) sp.holes.Add(x.h);
@@ -161,7 +162,7 @@ public partial class HoleTest
         while (rec.Count < 6) { var e = rec[rec.Count - 1]; rec.Add(new Vector4(e.x + .05f, e.y, e.z, e.w)); }
         b = new Vector2(rec[0].y, rec[0].z); prev = b; strokes = S.k + 1; aim = s.a;
         int c = Mathf.Clamp(s.c, 0, Clubs.Count - 1); bool putt = s.k == "putt";
-        last = new LastShot { rec = rec, at = new Vector2(s.gx, s.gy), aim = s.a, launchAt = s.l > 0 ? s.l : putt ? .55f : .9f, back = s.b, holed = s.o, putt = putt, club = putt ? Clubs[Clubs.Count - 1].id : Clubs[c].id, stype = putt ? "full" : s.k };
+        last = new LastShot { rec = rec, at = new Vector2(s.gx, s.gy), aim = s.a, launchAt = s.l > 0 ? s.l : putt ? .55f : .9f, back = s.b, holed = s.o, putt = putt, club = putt ? Clubs[Clubs.Count - 1].id : Clubs[c].id, stype = putt ? "full" : s.k, meter = s.m };
         inCup = false;
         StartReplay(() =>
         {
