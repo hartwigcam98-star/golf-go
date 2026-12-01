@@ -225,7 +225,7 @@ public partial class HoleTest : MonoBehaviour
         BuildWorld(); BuildHud();
         golferId = PlayerPrefs.GetString("golfer", "ch06"); LoadGolfer(golferId); BallColour();
         // the home screen first (home-screen.js), the saved round (or the course's 1st tee) loaded quietly behind it
-        var sv = LoadSave(); if (sv != null && CourseStore.Ready(sv.course)) { SetCourse(sv.course); ResumeRound(sv, false); }   // (a round on a course not downloaded yet: Continue asks for it) else { SetCourse(CourseId); resuming = true; NewRound(); resuming = false; }
+        var sv = LoadSave(CourseId); if (sv != null && CourseStore.Ready(sv.course)) { SetCourse(sv.course); ResumeRound(sv, false); }   // (a round on a course not downloaded yet: Continue asks for it) else { SetCourse(CourseId); resuming = true; NewRound(); resuming = false; }
         ShowHome();
         StartCoroutine(SchedFetch()); DailyOwed();   // the daily round: the newest schedule; a finished round that couldn't post yet
         // the look check on GitHub's Mac (unity-test.yml): -ggshots <folder> saves pictures of a few holes, then quits
@@ -1603,22 +1603,34 @@ public partial class HoleTest : MonoBehaviour
         CancelInvoke(nameof(HoleDone)); Invoke(nameof(HoleDone), 1.6f);
     }
     // the saved round (saveGame / loadSave): after every shot and at each hole's end; Continue round on the next launch
-    [System.Serializable] class Save { public int v = 1, seed, hi, strokes, wx, tee; public int[] scores, pars; public float bx, by, px, py, windA, windMph; public bool mid, bur; public string course; public Pend pend; }
+    [System.Serializable] class Save { public long t; public int v = 1, seed, hi, strokes, wx, tee; public int[] scores, pars; public float bx, by, px, py, windA, windMph; public bool mid, bur; public string course; public Pend pend; }
     void SaveRound(bool holeDone, Pend pend = null)
     {
         var sv = new Save { seed = roundSeed, hi = holeDone ? hi + 1 : hi, strokes = holeDone ? 0 : strokes, wx = gLook != null ? gLook.wx : 0, scores = (int[])scores.Clone(), pars = (int[])pars.Clone(),
-            bx = b.x, by = b.y, px = prev.x, py = prev.y, windA = (float)windA, windMph = (float)windMph, mid = !holeDone && (strokes > 0 || pend != null), bur = !holeDone && buried, course = CourseId, pend = pend, tee = TEE };
+            bx = b.x, by = b.y, px = prev.x, py = prev.y, windA = (float)windA, windMph = (float)windMph, mid = !holeDone && (strokes > 0 || pend != null), bur = !holeDone && buried, course = CourseId, pend = pend, tee = TEE, t = System.DateTime.UtcNow.Ticks };
         if (spec || rangeOn) return;   // (watching someone's round, or the range: nothing of it is saved)
         if (daily) { SaveDaily(holeDone, pend); return; }   // (the daily round is saved on its own)
         if (practice) return;   // (a practice hole is never the saved round)
-        try { PlayerPrefs.SetString("round", JsonUtility.ToJson(sv)); PlayerPrefs.Save(); } catch { }
+        try { PlayerPrefs.SetString("round:" + CourseId, JsonUtility.ToJson(sv)); SaveIndex(CourseId, true); PlayerPrefs.Save(); } catch { }
     }
-    static Save LoadSave()
+    /* one saved round per course (save-file.js CUR.saveKey, Dec 2026): "round:<course>", with the list of courses that have one in
+       "rounds". The old single save ("round", before Dec) moves to its course's key the first time it's read. */
+    static List<string> SaveIds() { var s = PlayerPrefs.GetString("rounds", ""); return s == "" ? new List<string>() : new List<string>(s.Split(',')); }
+    static void SaveIndex(string cid, bool on) { var L = SaveIds(); L.Remove(cid); if (on) L.Insert(0, cid); PlayerPrefs.SetString("rounds", string.Join(",", L)); }
+    static void SaveMigrate()
     {
-        try { var j = PlayerPrefs.GetString("round", ""); if (j == "") return null; var sv = JsonUtility.FromJson<Save>(j); if (sv != null && string.IsNullOrEmpty(sv.course)) sv.course = "troy"; return sv != null && sv.v == 1 && sv.hi >= 0 && sv.hi < 18 && sv.scores != null && sv.scores.Length == 18 && sv.pars != null && sv.pars.Length == 18 ? sv : null; }
+        var j = PlayerPrefs.GetString("round", ""); if (j == "") return;
+        try { var sv = JsonUtility.FromJson<Save>(j); string c = sv != null && !string.IsNullOrEmpty(sv.course) ? sv.course : "troy"; if (sv != null && !PlayerPrefs.HasKey("round:" + c)) { PlayerPrefs.SetString("round:" + c, j); SaveIndex(c, true); } } catch { }
+        PlayerPrefs.DeleteKey("round"); PlayerPrefs.Save();
+    }
+    // every course's saved round, the most recent first
+    static List<Save> AllSaves() { SaveMigrate(); var R = new List<Save>(); foreach (var c in SaveIds()) { var sv = LoadSave(c); if (sv != null) R.Add(sv); } R.Sort((a, b) => b.t.CompareTo(a.t)); return R; }
+    static Save LoadSave(string cid)
+    {
+        try { SaveMigrate(); var j = PlayerPrefs.GetString("round:" + cid, ""); if (j == "") return null; var sv = JsonUtility.FromJson<Save>(j); if (sv != null && string.IsNullOrEmpty(sv.course)) sv.course = "troy"; return sv != null && sv.v == 1 && sv.hi >= 0 && sv.hi < 18 && sv.scores != null && sv.scores.Length == 18 && sv.pars != null && sv.pars.Length == 18 ? sv : null; }
         catch { return null; }
     }
-    static void ClearSave() { PlayerPrefs.DeleteKey("round"); PlayerPrefs.Save(); }
+    static void ClearSave(string cid) { PlayerPrefs.DeleteKey("round:" + cid); SaveIndex(cid, false); PlayerPrefs.Save(); }
     // the launch with a round saved: the hole behind, and Continue round / New round
     void Welcome(Save sv)
     {
@@ -1629,7 +1641,7 @@ public partial class HoleTest : MonoBehaviour
             note = "Your round is saved: hole " + (sv.hi + 1) + ", stroke " + (sv.mid ? sv.strokes + 1 : 1) + (holesDone > 0 ? " · " + DiffStr(roundDiff) + " through " + holesDone : "") + ".",
             buttons = new[] { "!Continue round", "~New round" }
         };
-        hud.ShowPaper(c, k => { if (k == 1) { ClearSave(); NewRound(); } else hud.Toast("WELCOME BACK", "Hole " + (hi + 1) + " · stroke " + (strokes + 1), Hud.Mint); });
+        hud.ShowPaper(c, k => { if (k == 1) { ClearSave(CourseId); NewRound(); } else hud.Toast("WELCOME BACK", "Hole " + (hi + 1) + " · stroke " + (strokes + 1), Hud.Mint); });
     }
     void ResumeRound(Save sv, bool live = true)   // live: on screen (not the hole loaded quietly behind the home screen), so a swing left mid-air is finished
     {
@@ -1719,7 +1731,7 @@ public partial class HoleTest : MonoBehaviour
         }
         if (last)
         {   // the round's end: the total, a personal best on this device (back tees only on the web; Unity plays one set)
-            ClearSave(); int tot = Total(); string ek = CourseId + "|" + roundSeed;
+            ClearSave(CourseId); int tot = Total(); string ek = CourseId + "|" + roundSeed;
             if (endKey != ek)
             {   // (once per round: the card comes back after a replay or the records)
                 string bk = CourseId == "troy" ? "troyburne-best-18" : "best-18-" + CourseId; int best = PlayerPrefs.GetInt(bk, 0); bool isBest = TEE == 0 && (best == 0 || tot < best); if (isBest) PlayerPrefs.SetInt(bk, tot);
@@ -1756,7 +1768,7 @@ public partial class HoleTest : MonoBehaviour
         var c = CardBase(); c.yards = YardsNow(); c.cur = st == S.Holed && scores[hi] > 0 ? -1 : hi; c.eyebrow = (Tips?.name ?? CourseName) + " · " + (holesDone >= 18 ? "Final" : "Thru " + holesDone); c.title = "Round " + DiffStr(roundDiff);
         c.note = holesDone > 0 ? Total() + " strokes through " + holesDone + (holesDone == 1 ? " hole." : " holes.") : "No holes finished yet.";
         c.buttons = daily ? new[] { "!Back to the hole" } : new[] { "!Back to the hole", "~New round" };
-        hud.ShowPaper(c, k => { if (k == 1) { ClearSave(); NewRound(); } else if (cardUp && st == S.Holed) HoleDone(); });
+        hud.ShowPaper(c, k => { if (k == 1) { ClearSave(CourseId); NewRound(); } else if (cardUp && st == S.Holed) HoleDone(); });
     }
     // openChars: the golfer screen (golfers.js CHARS: the three in the app)
     static readonly Dictionary<string, (string nick, string blurb, int[] st, string trait, string traitD)> GolferBio = new Dictionary<string, (string, string, int[], string, string)> {

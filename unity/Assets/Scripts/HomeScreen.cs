@@ -17,7 +17,8 @@ public partial class Hud
         public Texture hero; public string heroLine, heroName;
         public string curState;                 // the current course's state (coral on the map)
         public string state;                    // the state whose courses are shown (null: the map)
-        public List<(string id, string name, string town, Texture pic, bool on)> courses;
+        public List<(string id, string name, string town, Texture pic, bool on, string tag)> courses;   // tag: a round in progress there ("Hole 14")
+        public List<(string id, string name, string line)> rounds;   // rounds going at other courses (Rounds in progress)
         public int[] holePars, holeYards;       // the hole picker (null: the main buttons), each hole's par and yards
         public string saveNote, warn; public bool hasSave;
         public string footer;
@@ -64,8 +65,11 @@ public partial class Hud
         float cw = Mathf.Min(W - 24, 440), top = STop + 12, ch = Hh - top - sBot - 12;
         var card = Box(home, "Card", 22, PaperC); At(card.rectTransform, (W - cw) / 2, top, cw, ch); card.raycastTarget = true;
         card.gameObject.AddComponent<RectMask2D>();
-        var ct = RT("Content", card.transform); homeContent = ct;
-        var sr = card.gameObject.AddComponent<ScrollRect>(); sr.content = ct; sr.viewport = card.rectTransform; sr.horizontal = false; sr.vertical = true;
+        // (Dec 2026: the round's buttons stay at the bottom of the card, so the course's options are never a scroll away)
+        bool bar = d.tab != "daily" && d.holePars == null; float barH = bar ? 12 + (string.IsNullOrEmpty(d.saveNote) ? 0 : 22) + 54 + (string.IsNullOrEmpty(d.warn) ? 0 : 22) + 14 : 0;
+        var view = RT("View", card.transform); At(view, 0, 0, cw, ch - barH); view.gameObject.AddComponent<RectMask2D>();
+        var ct = RT("Content", view); homeContent = ct;
+        var sr = card.gameObject.AddComponent<ScrollRect>(); sr.content = ct; sr.viewport = view; sr.horizontal = false; sr.vertical = true;
         sr.movementType = ScrollRect.MovementType.Elastic; sr.scrollSensitivity = 20; sr.inertia = true; sr.decelerationRate = .12f;
         float px = 18, iw = cw - 36, y = 18;
 
@@ -90,6 +94,19 @@ public partial class Hud
             var sb = Txt(row.transform, "Sub", fBody, 13, PMuted); At(sb.rectTransform, 64, 33, iw - 100, 18); sb.text = d.golferSub;
             var ch2 = Txt(row.transform, "Chev", fBody, 26, PMuted, TextAnchor.MiddleCenter); At(ch2.rectTransform, iw - 34, 0, 26, 62); ch2.text = "›";
             y += 62 + 12;
+        }
+        if (d.tab != "daily" && d.holePars == null && d.rounds != null && d.rounds.Count > 0)
+        {   // Rounds in progress (at other courses): tap one to carry on there
+            var hd = Txt(ct, "RH", fBold, 12, PCoral); At(hd.rectTransform, px, y, iw, 16); hd.text = "ROUNDS IN PROGRESS"; y += 20;
+            foreach (var r in d.rounds)
+            {
+                var row = Box(ct, "Round", 14, A(PInk, .06f), 2, A(PInk, .18f)); At(row.rectTransform, px, y, iw, 50); Tap(row, "resume:" + r.id);
+                var n = Txt(row.transform, "N", fBody, 17, PInk); At(n.rectTransform, 14, 5, iw - 150, 24); n.text = r.name; FitText(n, iw - 150);
+                var l = Txt(row.transform, "L", fBody, 12, PMuted); At(l.rectTransform, 14, 27, iw - 150, 16); l.text = r.line;
+                var go = Txt(row.transform, "G", fBold, 14, PInk, TextAnchor.MiddleRight); At(go.rectTransform, iw - 140, 0, 126, 50); go.text = "Continue ›";
+                y += 50 + 8;
+            }
+            y += 6;
         }
         void Link(string label, string ev)
         {   // .reqlink / .textbtn: underlined, centred
@@ -191,22 +208,14 @@ public partial class Hud
                     var n = Txt(c.transform, "N", fBody, 17, c0.on ? Cream : PInk, TextAnchor.MiddleCenter); At(n.rectTransform, 4, 6 + ph + 4, gw - 8, 22); n.text = c0.name;
                     var tw = Txt(c.transform, "T", fBody, 12, c0.on ? A(Cream, .75f) : PMuted, TextAnchor.MiddleCenter); At(tw.rectTransform, 4, 6 + ph + 26, gw - 8, 16); tw.text = c0.town;
                     FitText(n, gw - 8);
+                    if (!string.IsNullOrEmpty(c0.tag))
+                    {   // a round in progress here
+                        var tg = Box(c.transform, "Tag", 8, PCoral); var tt2 = Txt(tg.transform, "T", fBold, 11, Color.white, TextAnchor.MiddleCenter); tt2.text = "IN PROGRESS · " + c0.tag.ToUpperInvariant();
+                        float tw2 = Mathf.Ceil(tt2.preferredWidth) + 14; At(tg.rectTransform, 12, 12, Mathf.Min(tw2, gw - 24), 20); At(tt2.rectTransform, 0, 0, Mathf.Min(tw2, gw - 24), 20);
+                    }
                 }
                 y += Mathf.Ceil(d.courses.Count / 2f) * (gh + 10) + 2;
                 Link("Request a course", "request"); y += 6;
-            }
-            // the buttons (#mMain)
-            if (!string.IsNullOrEmpty(d.saveNote))
-            {
-                var sn2 = Txt(ct, "Save", fBody, 13, PMuted, TextAnchor.UpperCenter); sn2.horizontalOverflow = HorizontalWrapMode.Wrap; sn2.text = d.saveNote;
-                float h2 = TextH(sn2, iw); At(sn2.rectTransform, px, y, iw, h2 + 2); y += h2 + 8;
-            }
-            if (d.hasSave) { Primary("Continue round", "continue"); Ghost("New round", "new"); }
-            else Primary("New round", "new");
-            if (!string.IsNullOrEmpty(d.warn))
-            {
-                var w = Txt(ct, "Warn", fBold, 13, PCoral, TextAnchor.UpperCenter); w.horizontalOverflow = HorizontalWrapMode.Wrap; w.text = d.warn;
-                float h3 = TextH(w, iw); At(w.rectTransform, px, y - 4, iw, h3 + 2); y += h3 + 8;
             }
             Ghost("Play a hole", "holes");
             Ghost("Course records", "records");
@@ -215,7 +224,24 @@ public partial class Hud
         y += 6; Link("Settings", "settings"); Link("Help & FAQ", "help"); Link("What’s new", "news"); Link("Send feedback", "feedback");
         if (!string.IsNullOrEmpty(d.footer)) { var ft = Txt(ct, "Foot", fBody, 12, PMuted, TextAnchor.MiddleCenter); At(ft.rectTransform, px, y + 4, iw, 18); ft.text = d.footer; y += 26; }
         At(ct, 0, 0, cw, y + 18);
-        if (keepY > 0) ct.anchoredPosition = new Vector2(0, Mathf.Min(keepY, Mathf.Max(0, y + 18 - ch)));
+        if (keepY > 0) ct.anchoredPosition = new Vector2(0, Mathf.Min(keepY, Mathf.Max(0, y + 18 - (ch - barH))));
+        if (bar)
+        {   // the round's buttons (#mMain), always in reach: Continue round + New round for this course's saved round, else Start round
+            var bb = Box(card.transform, "Bar", 0, PaperC); At(bb.rectTransform, 0, ch - barH, cw, barH); bb.raycastTarget = true;
+            var ln = Box(bb.transform, "Line", 0, A(PInk, .12f)); At(ln.rectTransform, 0, 0, cw, 1.5f);
+            float by = 12; var bt = bb.transform;
+            if (!string.IsNullOrEmpty(d.saveNote)) { var sn2 = Txt(bt, "Save", fBold, 13, PInk, TextAnchor.MiddleCenter); sn2.text = d.saveNote; At(sn2.rectTransform, px, by, iw, 18); FitText(sn2, iw); by += 22; }
+            if (!string.IsNullOrEmpty(d.warn)) { var w = Txt(bt, "Warn", fBold, 12, PCoral, TextAnchor.MiddleCenter); w.text = d.warn; At(w.rectTransform, px, by, iw, 18); FitText(w, iw); by += 22; }
+            float pw2 = d.hasSave ? Mathf.Round(iw * .64f) : iw;
+            var pb = Box(bt, "Primary", 16, PInk); At(pb.rectTransform, px, by, pw2, 54); Drop(bt, pb.rectTransform, 16, 4, Hex("#050e16")); Tap(pb, d.hasSave ? "continue" : "new");
+            var pt = Txt(pb.transform, "T", fDisp, 22, Sun, TextAnchor.MiddleCenter); At(pt.rectTransform, 0, 0, pw2, 54); pt.text = d.hasSave ? "Continue round" : "Start round"; FitText(pt, pw2 - 12);
+            if (d.hasSave)
+            {
+                float gx = px + pw2 + 8, gw2 = iw - pw2 - 8;
+                var gb = Box(bt, "Ghost", 14, Color.clear, 2, PInk); At(gb.rectTransform, gx, by, gw2, 54); Tap(gb, "new");
+                var gt = Txt(gb.transform, "T", fDisp, 17, PInk, TextAnchor.MiddleCenter); At(gt.rectTransform, 0, 0, gw2, 54); gt.text = "New round"; FitText(gt, gw2 - 8);
+            }
+        }
     }
     // the download overlay (the web's #cdlM): the course, a bar, what's come in, Cancel
     RectTransform load; RectTransform loadBar; Text loadT; float loadW;

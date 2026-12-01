@@ -13,7 +13,7 @@ public partial class HoleTest
         CancelInvoke(); hud.AimHide(); hud.HideStats();
         if (cam) cam.enabled = false;
         string gName = System.Array.Find(Golfers, g => g[0] == golferId)?[1] ?? golferId;
-        var ci = CourseOf(CourseId); var T = Tips; var sv = LoadSave();
+        var ci = CourseOf(CourseId); var T = Tips; var sv = LoadSave(CourseId); var all = AllSaves();
         var d = new Hud.HomeData
         {
             golferName = gName, golferSub = TraitShort(golferId) + " · change golfer", golferPic = Resources.Load<Texture2D>("golfers/" + golferId + "_pic"),
@@ -24,23 +24,33 @@ public partial class HoleTest
         };
         if (sv != null)
         {
-            var sc = CourseOf(sv.course); int thru = 0, diff = 0; for (int k = 0; k < 18; k++) if (sv.scores[k] > 0) { thru++; diff += sv.scores[k] - sv.pars[k]; }
-            d.saveNote = "Your round at " + (sc?.name ?? sv.course) + ": hole " + (sv.hi + 1) + ", stroke " + (sv.mid ? sv.strokes + 1 : 1) + (thru > 0 ? " · " + DiffStr(diff) + " through " + thru : "");
-            if (newArmed) d.warn = "Tap New round again to start over at " + (ci?.name ?? CourseId) + ": the saved round ends.";
+            d.saveNote = SaveLine(sv, true); d.heroLine = "Round in progress · " + SaveLine(sv, false);
+            if (newArmed) d.warn = "Tap New round again to start over: this round at " + (ci?.name ?? CourseId) + " ends.";
         }
+        // rounds going at other courses: a row each to jump back in
+        d.rounds = new List<(string, string, string)>();
+        foreach (var o in all) if (o.course != CourseId) d.rounds.Add((o.course, CourseOf(o.course)?.name ?? o.course, SaveLine(o, false)));
         d.tab = homeTab; if (homeTab == "daily") DailyHome(d);
         if (homeHoles) { var pf = ParsFull(); d.holePars = new int[NH]; System.Array.Copy(pf, d.holePars, NH); d.holeYards = YardsNow(); }
         else if (homeState != null)
         {
-            d.state = StateName(homeState); d.courses = new List<(string, string, string, Texture, bool)>();
+            d.state = StateName(homeState); d.courses = new List<(string, string, string, Texture, bool, string)>();
             foreach (var c in Courses) if (c.state == homeState)
                 {
                     string town = c.town.Contains(",") ? c.town.Substring(0, c.town.LastIndexOf(',')) : c.town;
                     if (!CourseStore.Ready(c.id)) town = CourseStore.Known(c.id) ? "↓ " + CourseStore.MB(CourseStore.Size(c.id)) + " · " + town : "Coming in a later build";
-                    d.courses.Add((c.id, c.name, town, Resources.Load<Texture2D>(c.id + "/hero"), c.id == CourseId));
+                    var cs = all.Find(o => o.course == c.id);
+                    d.courses.Add((c.id, c.name, town, Resources.Load<Texture2D>(c.id + "/hero"), c.id == CourseId, cs != null ? "Hole " + (cs.hi + 1) : null));
                 }
         }
         hud.ShowHome(d, keep);
+    }
+    // a saved round in a line: "Hole 14 · +2 thru 13" (long: "Hole 14, stroke 2 · +2 through 13")
+    static string SaveLine(Save sv, bool lng)
+    {
+        int thru = 0, diff = 0; for (int k = 0; k < 18; k++) if (sv.scores[k] > 0) { thru++; diff += sv.scores[k] - sv.pars[k]; }
+        return lng ? "Hole " + (sv.hi + 1) + ", stroke " + (sv.mid ? sv.strokes + 1 : 1) + (thru > 0 ? " · " + DiffStr(diff) + " through " + thru : "")
+                   : "Hole " + (sv.hi + 1) + (thru > 0 ? " · " + DiffStr(diff) + " thru " + thru : "");
     }
     void HideHome() { homeUp = false; hud.HideHome(); if (cam) cam.enabled = true; }
     static string StateName(string st) => st == "WI" ? "Wisconsin" : st == "MN" ? "Minnesota" : st == "SC" ? "South Carolina" : st == "AL" ? "Alabama" : st == "AZ" ? "Arizona" : st == "FL" ? "Florida" : st == "FR" ? "France" : st;
@@ -71,15 +81,20 @@ public partial class HoleTest
         else if (e == "holes") homeHoles = true;
         else if (e == "holes-back") homeHoles = false;
         else if (e.StartsWith("hole:")) { PlayHole(int.Parse(e.Substring(5))); return; }
+        else if (e.StartsWith("resume:"))
+        {   // a round at another course: that course, then carry on there
+            string id = e.Substring(7); if (!CourseStore.Ready(id)) { AskDownload(id, () => HomeEvent(e)); return; }
+            SetCourse(id); newArmed = false; HomeEvent("continue"); return;
+        }
         else if (e == "continue")
         {
-            var sv = LoadSave(); if (sv == null) return;
+            var sv = LoadSave(CourseId); if (sv == null) return;
             if (!CourseStore.Ready(sv.course)) { AskDownload(sv.course, () => HomeEvent("continue")); return; }
             HideHome(); ResumeRound(sv); if (!pendRes) hud.Toast("WELCOME BACK", CourseName + " · hole " + (hi + 1), Hud.Mint); return; }
         else if (e == "new")
         {
-            if (LoadSave() != null && !newArmed) { newArmed = true; RefreshHome(true); return; }
-            PickTees(() => { ClearSave(); HideHome(); NewRound(); }); return;
+            if (LoadSave(CourseId) != null && !newArmed) { newArmed = true; RefreshHome(true); return; }
+            PickTees(() => { ClearSave(CourseId); HideHome(); NewRound(); }); return;
         }
         RefreshHome(e.StartsWith("course:") || e == "holes" || e == "holes-back");
     }
