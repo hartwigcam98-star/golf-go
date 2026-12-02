@@ -189,13 +189,21 @@ def wood(name, A, Bd, H, loft, hybrid=False):
     # the face: a rounded plate on the flat of the face (the flattened part reaches past it all round)
     NA = 72; aw, ah = A * (.64 if not hybrid else .7), H * .35
     def zfa(x, y): return zf0 - (y - yc) * math.tan(L) - .006 * (x / A) ** 2 - .003 * ((y - yc) / H) ** 2 + .00035
-    cv = bm.verts.new(B(0, yc, zfa(0, yc))); ring = []
-    for i in range(NA):
-        al = 2 * math.pi * i / NA; c, sn = math.cos(al), math.sin(al)
-        x = aw * math.copysign(abs(c) ** (2 / 3.2), c); y = yc + ah * math.copysign(abs(sn) ** (2 / 3.2), sn) * (1 + .12 * x / aw)
-        ring.append(bm.verts.new(B(x, y, zfa(x, y))))
-    for i in range(NA):
-        f = bm.faces.new((cv, ring[i], ring[(i + 1) % NA])); f.material_index = SI["face"]; f.normal_update()
+    cv = bm.verts.new(B(0, yc, zfa(0, yc))); rings_p = []
+    for k in range(1, 7):   # rings, so the plate follows the face's bulge and roll
+        sc = k / 6; ring = []
+        for i in range(NA):
+            al = 2 * math.pi * i / NA; c, sn = math.cos(al), math.sin(al)
+            x = sc * aw * math.copysign(abs(c) ** (2 / 3.2), c); y = yc + sc * ah * math.copysign(abs(sn) ** (2 / 3.2), sn) * (1 + .12 * x / aw)
+            ring.append(bm.verts.new(B(x, y, zfa(x, y))))
+        rings_p.append(ring)
+    pf = []
+    for i in range(NA): pf.append(bm.faces.new((cv, rings_p[0][i], rings_p[0][(i + 1) % NA])))
+    for k in range(5):
+        a, b = rings_p[k], rings_p[k + 1]
+        for i in range(NA): pf.append(bm.faces.new((a[i], b[i], b[(i + 1) % NA], a[(i + 1) % NA])))
+    for f in pf:
+        f.material_index = SI["face"]; f.normal_update()
         if f.normal.y < 0: f.normal_flip()
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     return me, (-A * .8, H * .6, zf0 - .014), None
