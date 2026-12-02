@@ -156,13 +156,13 @@ def wood(name, A, Bd, H, loft, hybrid=False):
             prof.append(p)
     zf0 = .008; zc = zf0 - Bd * .86; yc = H * (.46 if not hybrid else .44)
     n = 2.5 if not hybrid else 2.9
-    bm = bmesh.new(); rings = []; faceV = set()
+    bm = bmesh.new(); rings = []; faceV = set(); clampXY = []
     for (r, yn) in prof:
         ring = []
         for j in range(NP):
             ph = 2 * math.pi * j / NP; c, s = math.cos(ph), math.sin(ph)
             ox = A * math.copysign(abs(c) ** (2 / n), c); oz = Bd * math.copysign(abs(s) ** (2 / n), s)
-            if c < 0: ox *= .93; oz *= 1 - .1 * (-c)   # the heel side: narrower (the pear)
+            if c < 0: ox *= .9; oz *= 1 - .16 * (-c) ** 1.5   # the heel side: narrower (the pear)
             x = ox * r; z = zc + oz * r
             fall = clamp((zf0 - z) / (2 * Bd), 0, 1); w = smooth(.12, .45, yn)
             y = yn * H * (1 - (.4 if not hybrid else .3) * fall ** 1.25 * w)
@@ -170,7 +170,7 @@ def wood(name, A, Bd, H, loft, hybrid=False):
             fz = z > zf
             if fz: z = zf
             v = bm.verts.new(B(x, y, z)); ring.append(v)
-            if fz: faceV.add(v)
+            if fz: faceV.add(v); clampXY.append((x, y))
         rings.append(ring)
     bot = bm.verts.new(B(0, 0, zc)); top = bm.verts.new(B(0, H * (1 - (.4 if not hybrid else .3) * .5 ** 1.25), zc))
     for i in range(len(rings) - 1):
@@ -182,10 +182,29 @@ def wood(name, A, Bd, H, loft, hybrid=False):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     for f in bm.faces:
         nY = f.normal.z  # Blender Z = up
-        if all(v in faceV for v in f.verts): f.material_index = SI["face"]
+        if all(v in faceV for v in f.verts): f.material_index = SI["body"]
         elif nY > .3: f.material_index = SI["crown"]
         elif nY < -.55: f.material_index = SI["sole"]
         else: f.material_index = SI["body"]
+    # the face: a plate on the flat of the face, its outline from the flattened part's own reach in each direction (smoothed)
+    NA = 72; rad = []
+    for i in range(NA):
+        al = 2 * math.pi * i / NA; best = 0
+        for (x, y) in clampXY:
+            dx, dy = x, y - yc; r = math.hypot(dx, dy)
+            if r < 1e-6: continue
+            d = abs((math.atan2(dy, dx) - al + math.pi) % (2 * math.pi) - math.pi)
+            if d < .09: best = max(best, r)
+        rad.append(best)
+    for _ in range(4): rad = [(rad[i - 1] + 2 * rad[i] + rad[(i + 1) % NA]) / 4 for i in range(NA)]
+    def zfa(x, y): return zf0 - (y - yc) * math.tan(L) - .006 * (x / A) ** 2 - .003 * ((y - yc) / H) ** 2 + .00035
+    cv = bm.verts.new(B(0, yc, zfa(0, yc))); ring = []
+    for i in range(NA):
+        al = 2 * math.pi * i / NA; r = max(0.0, rad[i] * .95 - .0012); x, y = r * math.cos(al), yc + r * math.sin(al) * .96
+        ring.append(bm.verts.new(B(x, y, zfa(x, y))))
+    for i in range(NA):
+        f = bm.faces.new((cv, ring[i], ring[(i + 1) % NA])); f.material_index = SI["face"]; f.normal_update()
+        if f.normal.y < 0: f.normal_flip()
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     return me, (-A * .8, H * .6, zf0 - .014), None
 
@@ -284,7 +303,7 @@ cam.data.type = "ORTHO"; cam.data.ortho_scale = .86
 for tag, rot, loc in (("front", (math.radians(80), 0, math.radians(180)), (.32, .9, -.08)), ("address", (math.radians(38), 0, math.radians(-90)), (-.9, 0, .5))):
     if tag == "address":   # the player's view: from the heel side, above
         for i, nm in enumerate(show): made[nm].location = ((i % 5) * .16, -(i // 5) * .16, 0)
-        cam.location = (.32, -.16, .75); cam.rotation_euler = (math.radians(25), 0, 0); cam.data.ortho_scale = .9
+        cam.location = (.32, -.16 - .75 * math.tan(math.radians(25)), .75); cam.rotation_euler = (math.radians(25), 0, 0); cam.data.ortho_scale = .9
     else:
         cam.location = (.32, .9, -.08); cam.rotation_euler = (math.radians(88), 0, math.radians(180))
     sc.render.filepath = OUT + "/preview_%s.png" % tag; bpy.ops.render.render(write_still=True); print("[clubs] rendered", tag)
