@@ -131,6 +131,7 @@ public class Golfer
 
     // ---------- driving it ----------
     Rig rig; Swing swing; string clubId, stype = "full"; bool putter; float spX, spV;   // the backswing spring (x and velocity)
+    public Vector3 HeadPos => headM && headM.gameObject.activeSelf ? headM.position : head.position; public Vector3 AwayDir => fU; public Vector3 AimDir => uU;   // (the look check's club close-ups)
     Vector3 o, fU, uU;                // the ball frame in Unity's world: origin, f (away from the target line side), u (the aim)
     public void Destroy() { foreach (var t in new[] { root, shaft, grip, head, hoselT, headM }) if (t) UnityEngine.Object.Destroy(t.gameObject); foreach (var k in kit) if (k.t) UnityEngine.Object.Destroy(k.t.gameObject); }
     public void SetVisible(bool v) { root.gameObject.SetActive(v); shaft.gameObject.SetActive(v); grip.gameObject.SetActive(v); head.gameObject.SetActive(v && kit.Count == 0 && curHead == null); headM.gameObject.SetActive(v && curHead != null); hoselT.gameObject.SetActive(v && curHead != null); foreach (var k in kit) if (k.t) k.t.gameObject.SetActive(v); }

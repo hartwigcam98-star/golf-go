@@ -348,6 +348,12 @@ public partial class HoleTest : MonoBehaviour
                 DropStart(new GolfGo.Sim.Round.Relief { k = "lat", name = "Lateral drop", x = C0[0] + 1.5, y = C0[1] - .5, L = SH.Lie(C0[0] + 1.5, C0[1] - .5), C = C0, d = 300 });
                 yield return Snap("drop.png", 2.5f); DropEnd();
             }
+            foreach (var cid in new[] { "1W", "7I", "SW", "PT" })   // the Blender club heads close up: from the target, and from the player's eyes
+            {
+                int k = Clubs.FindIndex(c => c.id == cid); if (k < 0) continue; ci = k; PrepareShot(false);
+                for (int v = 1; v <= 2; v++) { clubShot = v; yield return Snap("club_" + cid + "_" + v + ".png", .5f); }
+                clubShot = 0;
+            }
             hud.HidePaper(); hud.HideChoice(); st = S.Aim; Menu(); yield return Snap("pause.png", .8f); Settings(); yield return Snap("settings.png", .8f); hud.HidePaper();
             ShowHome();
         }
