@@ -17,7 +17,7 @@ public class Golfer
 {
     public readonly string id;
     readonly Transform root; readonly Transform[] bones; readonly SkinnedMeshRenderer smr;
-    readonly Transform shaft, grip, head; readonly Material clubMat, headMat; Material bodyMat; Color clubC0, headC0; bool shadeInit;
+    readonly Transform shaft, grip, head, hoselT, headM; readonly Material clubMat, headMat; readonly MeshRenderer headMR; ClubMeshes.Head curHead; Vector3 headScl = Vector3.one; float lieTh = .8f; Material bodyMat; Color clubC0, headC0; bool shadeInit;
     // the clouds' shadow on him (the web dims the sun's light on every material under a cloud): his colours scaled by k (1 in the sun)
     public void Shade(float k)
     {
@@ -89,6 +89,10 @@ public class Golfer
         clubMat = new Material(Shader.Find("Standard")) { color = new Color(.79f, .83f, .85f) }; headMat = new Material(Shader.Find("Standard")) { color = new Color(.14f, .16f, .18f) };
         Transform Part(string nm, PrimitiveType pt, Material m) { var o = new GameObject(nm); o.AddComponent<MeshFilter>().sharedMesh = Prims.Get(pt); o.AddComponent<MeshRenderer>().sharedMaterial = m; o.transform.SetParent(root.parent, false); return o.transform; }
         shaft = Part("Shaft", PrimitiveType.Cylinder, clubMat); grip = Part("Grip", PrimitiveType.Cylinder, new Material(Shader.Find("Standard")) { color = new Color(.11f, .12f, .13f) }); head = Part("Head", PrimitiveType.Cube, headMat);
+        // the Blender heads (ClubMeshes): a tapered shaft and grip, a hosel, and the head itself
+        shaft.GetComponent<MeshFilter>().sharedMesh = ClubMeshes.Taper(.6f); grip.GetComponent<MeshFilter>().sharedMesh = ClubMeshes.Taper(.8f);
+        hoselT = Part("Hosel", PrimitiveType.Cylinder, clubMat); hoselT.GetComponent<MeshFilter>().sharedMesh = ClubMeshes.Taper(.83f); hoselT.gameObject.SetActive(false);
+        { var o = new GameObject("Club head"); o.AddComponent<MeshFilter>(); headMR = o.AddComponent<MeshRenderer>(); o.transform.SetParent(root.parent, false); headM = o.transform; o.SetActive(false); }
 
         // the swing
         var J = (Dictionary<string, object>)GolfGo.Sim.MiniJson.Parse(Resources.Load<TextAsset>("golfers/" + id + "_swing").text);
@@ -128,8 +132,8 @@ public class Golfer
     // ---------- driving it ----------
     Rig rig; Swing swing; string clubId, stype = "full"; bool putter; float spX, spV;   // the backswing spring (x and velocity)
     Vector3 o, fU, uU;                // the ball frame in Unity's world: origin, f (away from the target line side), u (the aim)
-    public void Destroy() { foreach (var t in new[] { root, shaft, grip, head }) if (t) UnityEngine.Object.Destroy(t.gameObject); foreach (var k in kit) if (k.t) UnityEngine.Object.Destroy(k.t.gameObject); }
-    public void SetVisible(bool v) { root.gameObject.SetActive(v); shaft.gameObject.SetActive(v); grip.gameObject.SetActive(v); head.gameObject.SetActive(v && kit.Count == 0); foreach (var k in kit) if (k.t) k.t.gameObject.SetActive(v); }
+    public void Destroy() { foreach (var t in new[] { root, shaft, grip, head, hoselT, headM }) if (t) UnityEngine.Object.Destroy(t.gameObject); foreach (var k in kit) if (k.t) UnityEngine.Object.Destroy(k.t.gameObject); }
+    public void SetVisible(bool v) { root.gameObject.SetActive(v); shaft.gameObject.SetActive(v); grip.gameObject.SetActive(v); head.gameObject.SetActive(v && kit.Count == 0 && curHead == null); headM.gameObject.SetActive(v && curHead != null); hoselT.gameObject.SetActive(v && curHead != null); foreach (var k in kit) if (k.t) k.t.gameObject.SetActive(v); }
 
     /* the club head by club and bag model (feel.js drawClubHead): a wood's round head with its face, crown stripe and the model's
        sole plate; the hybrid; wedges by bounce; the driving iron; irons by model (cavity back with its badge, forged, blade); putters
@@ -146,8 +150,9 @@ public class Golfer
     }
     void KitBuild()
     {
-        string key = clubId + "|" + clubKind + "|" + gDrv + gIrn + gWdg + gPtr; if (key == kitKey) return; kitKey = key;
+        string key = clubId + "|" + clubKind + "|" + gDrv + gIrn + gWdg + gPtr + "|" + putter; if (key == kitKey) return; kitKey = key;
         foreach (var k in kit) if (k.t) UnityEngine.Object.Destroy(k.t.gameObject); kit.Clear();
+        if (HeadBuild()) return;
         void Box(float a, float b, float c, float x, float y, float z, string col) => kit.Add(new KitPart { at = new Vector3(a, b, c), half = new Vector3(x, y, z), m = KitMat(col) });
         void Sph(float a, float b, float c, float x, float y, float z, string col) => kit.Add(new KitPart { sph = true, at = new Vector3(a, b, c), half = new Vector3(x, y, z), m = KitMat(col) });
         if (putter)
@@ -186,6 +191,61 @@ public class Golfer
         }
         head.gameObject.SetActive(kit.Count == 0 && root.gameObject.activeSelf);
     }
+    // the Blender head for this club and bag (ClubMeshes), coloured by the model; false: none, the old parts are drawn
+    static readonly Dictionary<string, Material> slotMats = new Dictionary<string, Material>();
+    static Material SlotMat(string hex, float metal, float gloss)
+    {
+        string k = hex + metal + gloss; if (slotMats.TryGetValue(k, out var m) && m) return m;
+        ColorUtility.TryParseHtmlString(hex, out var c); m = new Material(Shader.Find("Standard")) { color = c }; m.SetFloat("_Metallic", metal); m.SetFloat("_Glossiness", gloss); slotMats[k] = m; return m;
+    }
+    bool HeadBuild()
+    {
+        string id = clubId ?? "", nm; bool wood = clubKind == "wood", hyb = clubKind == "hybrid";
+        string I(string g, params string[] ok) => Array.IndexOf(ok, g) >= 0 ? g : "std";
+        if (putter) nm = "p_" + I(gPtr, "blade", "mallet");
+        else if (wood) nm = "w_" + id;
+        else if (hyb) nm = "h_" + id;
+        else if (id == "DI") nm = "i_di";
+        else if (clubKind == "wedge" && id != "PW") nm = "g_" + I(gWdg, "high", "low", "milled") + "_" + id;
+        else nm = "i_" + I(gIrn, "cav", "forged", "blade") + "_" + id;
+        var h = ClubMeshes.Get(nm);
+        if (h == null) h = ClubMeshes.Get(putter ? "p_std" : wood ? "w_3W" : hyb ? "h_4H" : clubKind == "wedge" && id != "PW" ? "g_" + I(gWdg, "high", "low", "milled") + "_SW" : "i_" + I(gIrn, "cav", "forged", "blade") + "_7I");
+        curHead = h; bool vis = root.gameObject.activeSelf;
+        if (h == null) { headM.gameObject.SetActive(false); hoselT.gameObject.SetActive(false); return false; }
+        // colours by slot: paint for the woods' crowns, steel for irons, the bag model's finish
+        var cols = new Dictionary<string, Material>(); headScl = Vector3.one; string steel = "#c4ccd2", shaftC = "#c9d3da";
+        Material Paint(string x) => SlotMat(x, .15f, .78f); Material Metal(string x, float gl = .72f) => SlotMat(x, .55f, gl);
+        if (wood || hyb)
+        {
+            string col = hyb ? "#2c3135" : "#23292e", acc = null;
+            if (wood && gDrv == "bomb") { headScl = new Vector3(1.08f, 1.12f, 1.15f); col = "#141618"; acc = "#e0482f"; }
+            else if (wood && gDrv == "max") { headScl = new Vector3(1.12f, .86f, 1.16f); col = "#22344a"; acc = "#7fc4ff"; }
+            else if (wood && gDrv == "shape") { headScl = new Vector3(.9f, 1.06f, .86f); col = "#4a3a2c"; acc = "#d8b46a"; }
+            cols["crown"] = Paint(col); cols["body"] = Paint(col); cols["face"] = Metal("#454b52", .5f); cols["sole"] = acc != null ? Paint(acc) : Metal("#9aa5ad");
+            cols["accent"] = Paint(acc ?? "#9aa5ad"); shaftC = "#2c3036";
+        }
+        else if (putter)
+        {
+            string b = gPtr == "blade" ? "#b9c3c9" : gPtr == "mallet" ? "#2a2e33" : "#23292e";
+            cols["body"] = gPtr == "blade" ? Metal(b) : Paint(b); cols["face"] = Metal(gPtr == "blade" ? "#a7b1b7" : "#3a3f45", .5f); cols["accent"] = Metal("#3a3f45", .5f); cols["line"] = SlotMat("#ffffff", 0, .6f);
+        }
+        else
+        {
+            if (clubKind == "wedge" && id != "PW") steel = gWdg == "high" ? "#202326" : gWdg == "low" ? "#8d969c" : gWdg == "milled" ? "#9a6a48" : "#c3cbd0";
+            else if (id == "DI") steel = "#4a5157";
+            else steel = gIrn == "cav" ? "#b8c0c6" : gIrn == "forged" ? "#959ea4" : gIrn == "blade" ? "#e6edf1" : "#c4ccd2";
+            ColorUtility.TryParseHtmlString(steel, out var sc); var fc = "#" + ColorUtility.ToHtmlStringRGB(sc * .9f);
+            cols["body"] = Metal(steel); cols["face"] = Metal(fc, .45f); cols["accent"] = Paint("#3f6f9a");
+        }
+        if (!cols.ContainsKey("groove")) cols["groove"] = SlotMat("#3a3f45", .3f, .4f);
+        var mats = new Material[h.slots.Length];
+        for (int i = 0; i < mats.Length; i++) mats[i] = cols.TryGetValue(h.slots[i], out var m) ? m : cols["body"];
+        headM.GetComponent<MeshFilter>().sharedMesh = h.mesh; headMR.sharedMaterials = mats;
+        headM.gameObject.SetActive(vis); hoselT.gameObject.SetActive(vis); head.gameObject.SetActive(false);
+        hoselT.GetComponent<MeshRenderer>().sharedMaterial = wood || hyb ? SlotMat("#1d2024", .3f, .7f) : putter && gPtr != "blade" ? cols["body"] : Metal(steel);
+        ColorUtility.TryParseHtmlString(shaftC, out var shc); if (!shadeInit) headC0 = headMat.color; clubC0 = shc; shadeInit = true; if (!clubMat.color.Equals(shc)) clubMat.color = shc;
+        return true;
+    }
     void KitPose(Vector3 hd, Vector3 cd, Vector3 fd, Vector3 toe)
     {
         if (kit.Count == 0) return; var rot = Quaternion.LookRotation(fd, cd); var tx = rot * Vector3.right;   // (the part's own x: toe or heel, whichever way the mirror left it)
@@ -197,6 +257,8 @@ public class Golfer
         putter = isPutter; clubId = club; stype = isPutter ? "putt" : shotType;
         string ck = isPutter ? "putt" : BackEnd.TryGetValue(shotType, out var be) ? (be[0] == 0 ? "drive" : "chip") : "drive";
         if (!rigs.TryGetValue(ck + "|" + club, out rig)) { foreach (var kv in rigs) if (kv.Value.ck == ck) { rig = kv.Value; break; } }
+        // this club's lie at address: the turn (in the plane of toe and shaft) that puts the toe line level (the Blender heads)
+        if (rig != null && rig.back != null && rig.back.Length > 0) { var f0 = rig.back[0]; lieTh = Mathf.Atan2(f0.toe.y, -f0.cd.y); }
         swing = null; if (rig != null) foreach (var s in rig.swings) if (s.type == stype || s.also.Contains(stype)) { swing = s; break; }
         if (swing == null && rig != null && rig.swings.Count > 0) swing = rig.swings[0];
     }
@@ -260,7 +322,19 @@ public class Golfer
         bones[0].localPosition = Vector3.Lerp(a.hip, b.hip, w);
         // the club, from the recorded grip and head (the shaft runs from 4 cm above the grip to the head)
         Vector3 g = W(Vector3.Lerp(a.grip, b.grip, w)), hd = W(Vector3.Lerp(a.head, b.head, w)), cd = Wd(Vector3.Slerp(a.cd, b.cd, w)), fd = Wd(Vector3.Slerp(a.fd, b.fd, w)), toe = Wd(Vector3.Slerp(a.toe, b.toe, w));
-        Rod(shaft, g - cd * .04f, hd, .011f); Rod(grip, g - cd * .045f, g + cd * .2f, .015f);
+        KitBuild();
+        Rod(grip, g - cd * .045f, g + cd * .2f, .0122f);
+        if (curHead != null)
+        {
+            // the Blender head, sole flat at address: its toe line is turned from the swing data's toe by this club's lie (lieTh)
+            float lc = Mathf.Cos(lieTh), ls = Mathf.Sin(lieTh); Vector3 xs = (lc * toe + ls * cd).normalized, yu = (ls * toe - lc * cd).normalized;
+            var rot = Quaternion.LookRotation(fd, yu); float sx = Vector3.Dot(rot * Vector3.right, xs) < 0 ? -1 : 1;
+            headM.position = hd; headM.rotation = rot; headM.localScale = new Vector3(sx * headScl.x, headScl.y, headScl.z);
+            var H = curHead.hosel; Vector3 hw = hd + xs * (H.x * headScl.x) + yu * (H.y * headScl.y) + fd * (H.z * headScl.z), ht = hw - cd * (putter ? .07f : .05f);
+            Rod(hoselT, hw, ht, .0076f); Rod(shaft, g - cd * .04f, ht, .0078f);
+            return;
+        }
+        Rod(shaft, g - cd * .04f, hd, .0085f);
         // the head: a wood's round head, an iron's blade, a putter's flat blade (toe, along the shaft, through the face)
         bool wood = clubId != null && (clubId.EndsWith("W") && clubId != "PW" && clubId != "GW" && clubId != "SW" && clubId != "LW" || clubId.EndsWith("H"));
         Vector3 size = putter ? new Vector3(.1f, .024f, .016f) : wood ? new Vector3(.11f, .045f, .1f) : new Vector3(.075f, .045f, .012f);
