@@ -101,9 +101,12 @@ public partial class Hud
             foreach (var r in d.rounds)
             {
                 var row = Box(ct, "Round", 14, A(PInk, .06f), 2, A(PInk, .18f)); At(row.rectTransform, px, y, iw, 50); Tap(row, "resume:" + r.id);
-                var n = Txt(row.transform, "N", fBody, 17, PInk); At(n.rectTransform, 14, 5, iw - 150, 24); n.text = r.name; FitText(n, iw - 150);
-                var l = Txt(row.transform, "L", fBody, 12, PMuted); At(l.rectTransform, 14, 27, iw - 150, 16); l.text = r.line;
-                var go = Txt(row.transform, "G", fBold, 14, PInk, TextAnchor.MiddleRight); At(go.rectTransform, iw - 140, 0, 126, 50); go.text = "Continue ›";
+                var n = Txt(row.transform, "N", fBody, 17, PInk); At(n.rectTransform, 14, 5, iw - 200, 24); n.text = r.name; FitText(n, iw - 200);
+                var l = Txt(row.transform, "L", fBody, 12, PMuted); At(l.rectTransform, 14, 27, iw - 200, 16); l.text = r.line;
+                var go = Txt(row.transform, "G", fBold, 14, PInk, TextAnchor.MiddleRight); At(go.rectTransform, iw - 112, 0, 98, 50); go.text = "Continue ›";
+                // End: the round goes (asked first)
+                var end = Box(row.transform, "End", 10, A(PCoral, .1f), 1.5f, A(PCoral, .45f)); At(end.rectTransform, iw - 176, 11, 56, 28); Tap(end, "endround:" + r.id);
+                var et = Txt(end.transform, "T", fBold, 13, PCoral, TextAnchor.MiddleCenter); At(et.rectTransform, 0, 0, 56, 28); et.text = "End";
                 y += 50 + 8;
             }
             y += 6;

@@ -81,6 +81,17 @@ public partial class HoleTest
         else if (e == "holes") homeHoles = true;
         else if (e == "holes-back") homeHoles = false;
         else if (e.StartsWith("hole:")) { PlayHole(int.Parse(e.Substring(5))); return; }
+        else if (e.StartsWith("endround:"))
+        {   // a round in progress, ended from the list: asked first, then its save goes
+            string id = e.Substring(9); var sv = LoadSave(id); string nm = CourseOf(id)?.name ?? id;
+            var opts = new List<(string, string, bool)> { ("End round", "It can't be continued after this", false), ("Keep playing it later", "", true) };
+            hud.ShowChoice("Round in progress", nm, sv != null ? "Hole " + (sv.hi + 1) + ". End this round?" : "End this round?", opts, k =>
+            {
+                if (k == 0) { ClearSave(id); hud.Toast("ROUND ENDED", nm, Hud.Coral); }
+                RefreshHome(true);
+            });
+            return;
+        }
         else if (e.StartsWith("resume:"))
         {   // a round at another course: that course, then carry on there
             string id = e.Substring(7); if (!CourseStore.Ready(id)) { AskDownload(id, () => HomeEvent(e)); return; }
