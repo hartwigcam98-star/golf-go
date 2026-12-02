@@ -210,6 +210,9 @@ public static class GolfGoBuild
             PlayerSettings.iOS.appleEnableAutomaticSigning = false;
             var team = Environment.GetEnvironmentVariable("TEAM"); if (!string.IsNullOrEmpty(team)) PlayerSettings.iOS.appleDeveloperTeamID = team;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            // the swing buttons sit near the bottom edge: iOS holds back touches there while it checks for the home swipe, so a quick tap could
+            // come late or not at all. The game gets the first touch at the edges (a swipe from the bottom needs a second swipe to go home).
+            PlayerSettings.iOS.deferSystemGesturesMode = UnityEngine.iOS.SystemGestureDeferMode.All;
             PlayerSettings.SplashScreen.show = false;
             // the app icon (the same gold flag as the web app); App Store Connect refuses a build without the 1024 one
             AssetDatabase.ImportAsset("Assets/Icon.png");

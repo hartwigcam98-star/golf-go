@@ -744,7 +744,7 @@ public partial class HoleTest : MonoBehaviour
     void BuildHud()
     {
         hud = new Hud(IMPACT);
-        hud.onSwing = Swing; hud.onMeter = () => { if (st == S.Power || st == S.Acc) Swing(); };
+        hud.onSwing = () => { if (TouchSwing && (st == S.Power || st == S.Acc)) return; Swing(); }; hud.onMeter = () => { if ((st == S.Power || st == S.Acc) && !TouchSwing) Swing(); };   // (on a phone the swing's taps are read straight from the touches: SwingTouches)
         hud.onClub = d => { if (st != S.Aim || Lie0 == "green") return; SFX?.Tick(); ci = Mathf.Clamp(ci + d, 0, Clubs.Count - 1);
             if (C.id == "1W" && Lie0 != "tee") { hud.Toast("NO DRIVER", "Driver is off the tee only", Hud.Cream); ci = Mathf.Min(1, Clubs.Count - 1); }   // (pickClub: driverOK)
             if (C.putter) pshot = false; else if (!SG.ShotOK(stype, ci)) stype = "full"; PrepareShot(false); };
@@ -880,6 +880,7 @@ public partial class HoleTest : MonoBehaviour
     // on the way back down strikes it: how far from the white line that tap lands decides perfect, nice, hook or slice
     void Swing()
     {
+        swingFrame = Time.frameCount;
         if (pendRes) return;   // (a swing from before the app closed is about to be played)
         if (Reacting && LifeTap()) return;   // (a tap ends a reaction)
         if (Routining) LifeEnd();   // (Swing during his walk-up or read cuts it short and starts the swing: the one tap counts)
@@ -887,6 +888,24 @@ public partial class HoleTest : MonoBehaviour
         if (st == S.Aim) { SFX?.Tick(); st = S.Power; mpos = IMPACT; mdir = 1; mapView = false; tapMark = -1; hud.SetSwing("POWER", 1, true); hud.SetHint("Tap to set power"); RefreshHud(); return; }
         if (st == S.Power) { SFX?.Tick(); mPower = (mpos - IMPACT) / (1 - IMPACT); st = S.Acc; hud.SetSwing("IMPACT!", 2, true); hud.SetHint("Tap on the white line"); return; }
         if (st == S.Acc) StrikeNow(Mathf.Clamp(mpos - IMPACT, -.12f, .4f));
+    }
+    // the swing's taps on a phone (Dec 2 2026, Cam: taps on Swing sometimes not counted, a mishit): once the meter is running, any new
+    // finger on the screen (below the top bar) is the tap, read from the touches themselves, before the needle moves that frame. The UI's
+    // own events came a frame later at best, only on the button's exact rectangle, and a quick tap at a slow frame could reach the
+    // touch list already ended (no Began) and be missed: a finger first seen in any phase counts too.
+    readonly HashSet<int> swSeen = new HashSet<int>(); int swingFrame = -1;
+    bool TouchSwing => Input.touchSupported && Application.isMobilePlatform;
+    void SwingTouches()
+    {
+        if (!TouchSwing) return; bool fire = false;
+        for (int n = 0; n < Input.touchCount; n++)
+        {
+            var t = Input.GetTouch(n); bool fresh = t.phase == TouchPhase.Began || !swSeen.Contains(t.fingerId);
+            if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) swSeen.Remove(t.fingerId); else swSeen.Add(t.fingerId);
+            if (fresh && t.phase != TouchPhase.Canceled && t.position.y < Screen.height * .86f) fire = true;
+        }
+        if (Input.touchCount == 0) swSeen.Clear();
+        if (fire && (st == S.Power || st == S.Acc) && swingFrame != Time.frameCount && !hud.ChoiceOpen && !spec && !homeUp) Swing();
     }
     // meterSpeed (loop.js): the putter and the short game run slower
     float SpeedP => C.putter ? .7f : Short ? .85f : 1f;
@@ -989,6 +1008,7 @@ public partial class HoleTest : MonoBehaviour
     {
         float dt = Mathf.Min(Time.unscaledDeltaTime, .05f);
         Fps(Time.unscaledDeltaTime);
+        SwingTouches();   // (before the needle moves: a tap counts where the needle was on the screen)
         if (CourseStore.Busy != null && hud.LoadOpen) { long sz = CourseStore.Size(CourseStore.Busy); hud.SetLoad(CourseStore.Progress, CourseStore.MB((long)(sz * CourseStore.Progress)) + " of " + CourseStore.MB(sz)); }
         if (hud.ImpOpen && (st != S.Aim || C.putter)) hud.ShowImp(false);   // (open while scouting too, as on the web: draw, fade and height can be set from the look camera)
         if (st == S.Aim && !hud.ChoiceOpen) { HandleTouches(); ShortFlag(); DrawAim(); } else hud.AimHide();
