@@ -154,7 +154,7 @@ def wood(name, A, Bd, H, loft, hybrid=False):
             p = cr(P0[max(0, i - 1)], P0[i], P0[i + 1], P0[min(len(P0) - 1, i + 2)], t)
             if i == 0 and t == 0: continue
             prof.append(p)
-    zf0 = .008; zc = zf0 - Bd * .86; yc = H * (.46 if not hybrid else .44)
+    zf0 = .008; zc = zf0 - Bd * .78; yc = H * (.46 if not hybrid else .44)
     n = 2.5 if not hybrid else 2.9
     bm = bmesh.new(); rings = []; faceV = set(); clampXY = []
     for (r, yn) in prof:
@@ -186,21 +186,13 @@ def wood(name, A, Bd, H, loft, hybrid=False):
         elif nY > .3: f.material_index = SI["crown"]
         elif nY < -.55: f.material_index = SI["sole"]
         else: f.material_index = SI["body"]
-    # the face: a plate on the flat of the face, its outline from the flattened part's own reach in each direction (smoothed)
-    NA = 72; rad = []
-    for i in range(NA):
-        al = 2 * math.pi * i / NA; best = 0
-        for (x, y) in clampXY:
-            dx, dy = x, y - yc; r = math.hypot(dx, dy)
-            if r < 1e-6: continue
-            d = abs((math.atan2(dy, dx) - al + math.pi) % (2 * math.pi) - math.pi)
-            if d < .09: best = max(best, r)
-        rad.append(best)
-    for _ in range(4): rad = [(rad[i - 1] + 2 * rad[i] + rad[(i + 1) % NA]) / 4 for i in range(NA)]
+    # the face: a rounded plate on the flat of the face (the flattened part reaches past it all round)
+    NA = 72; aw, ah = A * (.64 if not hybrid else .7), H * .35
     def zfa(x, y): return zf0 - (y - yc) * math.tan(L) - .006 * (x / A) ** 2 - .003 * ((y - yc) / H) ** 2 + .00035
     cv = bm.verts.new(B(0, yc, zfa(0, yc))); ring = []
     for i in range(NA):
-        al = 2 * math.pi * i / NA; r = max(0.0, rad[i] * .95 - .0012); x, y = r * math.cos(al), yc + r * math.sin(al) * .96
+        al = 2 * math.pi * i / NA; c, sn = math.cos(al), math.sin(al)
+        x = aw * math.copysign(abs(c) ** (2 / 3.2), c); y = yc + ah * math.copysign(abs(sn) ** (2 / 3.2), sn) * (1 + .12 * x / aw)
         ring.append(bm.verts.new(B(x, y, zfa(x, y))))
     for i in range(NA):
         f = bm.faces.new((cv, ring[i], ring[(i + 1) % NA])); f.material_index = SI["face"]; f.normal_update()
