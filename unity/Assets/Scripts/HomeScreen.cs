@@ -13,7 +13,7 @@ public partial class Hud
 {
     public class HomeData
     {
-        public string golferName, golferSub; public Texture golferPic;
+        public string golferName, golferSub; public Texture golferPic; public string bagLine;
         public Texture hero; public string heroLine, heroName;
         public string curState;                 // the current course's state (coral on the map)
         public string state;                    // the state whose courses are shown (null: the map)
@@ -93,7 +93,15 @@ public partial class Hud
             var nm = Txt(row.transform, "Name", fBody, 19, PInk); At(nm.rectTransform, 64, 9, iw - 100, 24); nm.text = d.golferName;
             var sb = Txt(row.transform, "Sub", fBody, 13, PMuted); At(sb.rectTransform, 64, 33, iw - 100, 18); sb.text = d.golferSub;
             var ch2 = Txt(row.transform, "Chev", fBody, 26, PMuted, TextAnchor.MiddleCenter); At(ch2.rectTransform, iw - 34, 0, 26, 62); ch2.text = "›";
-            y += 62 + 12;
+            y += 62 + 8;
+        }
+        if (d.bagLine != null)
+        {   // the bag row: the 14 clubs and the models (picked here only, not mid-round)
+            var row = Box(ct, "Bag", 14, PaperC, 2, A(PInk, .5f)); At(row.rectTransform, px, y, iw, 48); Tap(row, "bag");
+            var nm = Txt(row.transform, "Name", fBold, 15, PInk); At(nm.rectTransform, 14, 6, iw - 60, 20); nm.text = "Your bag";
+            var sb = Txt(row.transform, "Sub", fBody, 12, PMuted); At(sb.rectTransform, 14, 26, iw - 60, 16); sb.text = d.bagLine; FitText(sb, iw - 60);
+            var ch2 = Txt(row.transform, "Chev", fBody, 24, PMuted, TextAnchor.MiddleCenter); At(ch2.rectTransform, iw - 34, 0, 26, 48); ch2.text = "›";
+            y += 48 + 12;
         }
         if (d.tab != "daily" && d.holePars == null && d.rounds != null && d.rounds.Count > 0)
         {   // Rounds in progress (at other courses): tap one to carry on there

@@ -14,7 +14,14 @@ namespace GolfGo.Sim
         public Round(Strike s, SimHole h, Course c, Short sg, Putt pt) { S = s; H = h; C = c; SG = sg; PT = pt; clubs = s.T.Clubs(); }
         public int Putter => clubs.FindIndex(k => k.putter);
         // CI: a club by its id, or by the slot it fills (a swapped-in club)
-        public int Index(string id) { int i = clubs.FindIndex(k => k.id == id); return i >= 0 ? i : clubs.FindIndex(k => k.slot == id); }
+        public int Index(string id)
+        {
+            int i = clubs.FindIndex(k => k.id == id); if (i >= 0) return i; i = clubs.FindIndex(k => k.slot == id); if (i >= 0) return i;
+            // a bag of any 14 (Dec 2026): the club nearest that stock club's loft
+            double want = id == "5I" ? 26 : id == "PW" ? 45 : id == "SW" ? 56 : id == "LW" ? 60 : id == "GW" ? 50 : id == "9I" ? 41 : id == "7I" ? 33 : 30; double bd = 1e9;
+            for (int k = 0; k < clubs.Count; k++) if (!clubs[k].putter && Math.Abs(clubs[k].deg - want) < bd) { bd = Math.Abs(clubs[k].deg - want); i = k; }
+            return Math.Max(0, i);
+        }
         public void SetClubs(List<Club> set) { clubs = set; SG.Slot = id => { int i = Index(id); return i >= 0 ? clubs[i].id : id; }; }   // the player's set (club swaps)
 
         // shotLie: the turf, the cart path where it shows, and the teeing area within 5 yd of the tee spot
@@ -51,7 +58,7 @@ namespace GolfGo.Sim
             if (TeeDriver(x, y, aim, lie)) return 0;
             double Mul(Club c) => S.LieMul(c, lie, "full", onTee);
             if (lie == "sand") { for (int i = PUTTER - 1; i >= Index("5I"); i--) { var c = clubs[i]; if (c.carry * S.Cm.Carry(c) * Mul(c) >= d * .97) return i; } return Index("5I"); }
-            int lo = onTee ? 0 : 1;
+            int lo = onTee || clubs[0].id != "1W" ? 0 : 1;
             for (int i = PUTTER - 1; i >= lo; i--) { var c = clubs[i]; if (c.carry * S.Cm.Carry(c) * Mul(c) >= d * (lie == "fescue" ? .93 : .97) && S.LieErr(c, lie) < 2.4) return i; }
             if (lie == "rough" || lie == "fescue") { int bi = lo; double bs = -1; for (int i = lo; i < PUTTER; i++) { var c = clubs[i]; double sc = c.carry * S.Cm.Carry(c) * Mul(c) / (1 + (S.LieErr(c, lie) - 1) * .5); if (sc > bs) { bs = sc; bi = i; } } return bi; }
             return lo;

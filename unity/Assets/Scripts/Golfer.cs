@@ -253,11 +253,17 @@ public class Golfer
         foreach (var k in kit) { if (!k.t) continue; k.t.position = hd + toe * k.at.x + cd * k.at.y + fd * k.at.z; k.t.rotation = rot; k.t.localScale = k.half * 2; }
     }
     // the club and shot about to be played (prepareShot / a club or shot change)
-    public void Setup(string club, bool isPutter, string shotType)
+    static readonly string[] RigOrder = { "1W", "3W", "5W", "4H", "5I", "6I", "7I", "8I", "9I", "PW", "GW", "SW", "LW" };
+    public void Setup(string club, bool isPutter, string shotType, string alt = null)
     {
         putter = isPutter; clubId = club; stype = isPutter ? "putt" : shotType;
         string ck = isPutter ? "putt" : BackEnd.TryGetValue(shotType, out var be) ? (be[0] == 0 ? "drive" : "chip") : "drive";
-        if (!rigs.TryGetValue(ck + "|" + club, out rig)) { foreach (var kv in rigs) if (kv.Value.ck == ck) { rig = kv.Value; break; } }
+        if (!rigs.TryGetValue(ck + "|" + club, out rig) && !(alt != null && rigs.TryGetValue(ck + "|" + alt, out rig)))
+        {   // a club with no swing of its own (the bag of any 14): the nearest club in the set that has one
+            rig = null; int at = Array.IndexOf(RigOrder, alt ?? club);
+            if (at >= 0) for (int d = 1; d < RigOrder.Length && rig == null; d++) foreach (int j in new[] { at - d, at + d }) if (j >= 0 && j < RigOrder.Length && rigs.TryGetValue(ck + "|" + RigOrder[j], out var r2)) { rig = r2; break; }
+            if (rig == null) foreach (var kv in rigs) if (kv.Value.ck == ck) { rig = kv.Value; break; }
+        }
         // this club's lie at address: the turn (in the plane of toe and shaft) that puts the toe line level (the Blender heads)
         if (rig != null && rig.back != null && rig.back.Length > 0) { var f0 = rig.back[0]; lieTh = Mathf.Atan2(f0.toe.y, -f0.cd.y); }
         swing = null; if (rig != null) foreach (var s in rig.swings) if (s.type == stype || s.also.Contains(stype)) { swing = s; break; }

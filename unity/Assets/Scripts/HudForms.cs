@@ -295,18 +295,19 @@ public partial class Hud
     /* the bag (#bagM, openBag): tap the club's name for every club at once, grouped (woods and hybrid, irons, wedges, putter), each
        with its carry from this lie; the one in hand filled, the suggested one outlined in gold, the ones you can't hit dimmed */
     public class BagItem { public string label, sub; public bool on, rec, off; public int idx; }
-    public void ShowBag(string lieLine, List<(string head, List<BagItem> items)> groups, Action<int> pick)
+    public void ShowBag(string lieLine, List<(string head, List<BagItem> items)> groups, Action<int> pick, string note = null, string doneLabel = null, Action done = null, Action closed = null, bool instant = false)
     {
         HideChoice(); HidePaper();
         var dim = Box(root, "Modal", 0, new Color(6 / 255f, 18 / 255f, 28 / 255f, .5f)); paper = At(dim.rectTransform, 0, 0, W, Hh); dim.raycastTarget = true;
-        Press(dim, () => HidePaper());   // (a tap outside closes it, as #bagM)
+        Press(dim, () => { HidePaper(); closed?.Invoke(); });   // (a tap outside closes it, as #bagM)
         float cw = Mathf.Min(W - 24, 420), px = 16, iw = cw - px * 2; int cols = 4; float gap = 8, bw = (iw - gap * (cols - 1)) / cols, bh = 52;
         paperCard = RT("Holder", paper); var card = Box(paperCard, "Card", 22, PaperC); var ct = card.transform; card.raycastTarget = true;
         paperCG = paper.gameObject.AddComponent<CanvasGroup>();
         float y = 16;
         var eb = Txt(ct, "Eb", fBold, 12, PCoral); eb.text = lieLine.ToUpperInvariant(); At(eb.rectTransform, px, y, iw - 40, 16);
         var x = Box(ct, "Close", 14, Color.clear); At(x.rectTransform, cw - 46, 6, 40, 36); var xt = Txt(x.transform, "T", fBody, 26, PInk, TextAnchor.MiddleCenter); At(xt.rectTransform, 0, 0, 40, 36); xt.text = "×";
-        Press(x, () => HidePaper()); y += 24;
+        Press(x, () => { HidePaper(); closed?.Invoke(); }); y += 24;
+        if (note != null) { var nt = Txt(ct, "Note", fBody, 13, PMuted); nt.text = note; At(nt.rectTransform, px, y, iw, 18); FitText(nt, iw); y += 24; }
         foreach (var g in groups)
         {
             var h = Txt(ct, "Kind", fBold, 11, PCoral); h.text = g.head.ToUpperInvariant(); At(h.rectTransform, px, y, iw, 14); y += 18;
@@ -321,9 +322,14 @@ public partial class Hud
             }
             y += bh + 12;
         }
+        if (doneLabel != null)
+        {
+            var db = Box(ct, "Done", 14, PInk); At(db.rectTransform, px, y, iw, 48); var dt = Txt(db.transform, "T", fDisp, 20, Sun, TextAnchor.MiddleCenter); At(dt.rectTransform, 0, 0, iw, 48); dt.text = doneLabel;
+            Press(db, () => done?.Invoke()); y += 48 + 12;
+        }
         float ch = y + 4, cy = Mathf.Max(STop + 12, Hh - BotH - ch + 40);
         At(paperCard, (W - cw) / 2, Mathf.Min(cy, Hh - ch - 12), cw, ch); At(card.rectTransform, 0, 0, cw, ch); Drop(paperCard, card.rectTransform, 22, 8, new Color(0, 0, 0, .28f));
-        paperY = paperCard.anchoredPosition.y; paperT = 0; PaperTick(0);
+        paperY = paperCard.anchoredPosition.y; paperT = 0; PaperTick(instant ? 1 : 0);
     }
 }
 

@@ -78,34 +78,63 @@ public partial class HoleTest : MonoBehaviour
     static string ClubLabel(GolfGo.Sim.Club c) => c.id == "1W" ? "Driver" : c.id == "MD" ? "Mini driver" : c.id == "DI" ? "Driving iron" : c.name;
     void ApplyClubs()
     {
-        string cur = C.id; Clubs = TU.ClubSet(Swaps()); RD?.SetClubs(Clubs);
+        string cur = C.id; Clubs = BagClubs(); RD?.SetClubs(Clubs);
         int k = Clubs.FindIndex(c => c.id == cur); if (k >= 0) ci = k; ci = Mathf.Clamp(ci, 0, Clubs.Count - 1);
         if (st == S.Aim) PrepareShot(false);
     }
-    // the yardage table's swaps (renderBag): each swappable slot, what's in it, and its carry for this golfer with this bag
-    void ClubsMenu()
+    /* the bag (Dec 2 2026, Cam: "the entire bag can be adjusted and just need to be 14 clubs total"): any 13 clubs from the whole
+       set (stock and the old swaps' clubs) and the putter, saved as "bag14" (ids); picked from the home screen only. The clubs run
+       longest first, the putter last (the shot types' club lists go by that order). The old per-slot swaps carry over once. */
+    List<GolfGo.Sim.Club> AllClubs()
     {
-        var sw = Swaps(); var opts = new List<(string, string, bool)>(); var stock = TU.Clubs();
-        foreach (var sl in SwapSlots)
-        {
-            var c = sw.TryGetValue(sl, out var id) ? System.Array.Find(GolfGo.Sim.Tuning.ALT[sl], q => q.id == id) : stock.Find(q => q.id == sl);
-            var stk = stock.Find(q => q.id == sl);
-            opts.Add(("\u21c4 " + stk.name + " slot", ClubLabel(c) + " \u00b7 " + Mathf.RoundToInt((float)(c.carry * SK.Cm.Carry(c))) + "y carry", false));
-        }
-        opts.Add(("Done", "", true));
-        hud.ShowChoice("Your bag", "Club swaps", "Each slot can take a different club.", opts, k => { hud.HideChoice(); if (k < SwapSlots.Length) SwapMenu(SwapSlots[k]); else BagMenu(); });
+        var l = TU.Clubs(); foreach (var kv in GolfGo.Sim.Tuning.ALT) foreach (var c in kv.Value) if (!l.Exists(q => q.id == c.id)) l.Add(c);
+        return l;
     }
-    void SwapMenu(string sl)
+    List<string> BagIds()
     {
-        var sw = Swaps(); var stock = TU.Clubs().Find(q => q.id == sl); var all = new List<GolfGo.Sim.Club> { stock }; all.AddRange(GolfGo.Sim.Tuning.ALT[sl]);
-        string cur = sw.TryGetValue(sl, out var id) ? id : sl; var opts = new List<(string, string, bool)>();
-        foreach (var c in all) opts.Add((ClubLabel(c), c.deg + "\u00b0 \u00b7 " + Mathf.RoundToInt((float)(c.carry * SK.Cm.Carry(c))) + "y carry", c.id == cur));
-        hud.ShowChoice("Your bag", stock.name + " slot", null, opts, k =>
+        var all = AllClubs(); var ids = new List<string>();
+        foreach (var id in PlayerPrefs.GetString("bag14", "").Split(',')) if (id.Length > 0 && !ids.Contains(id) && all.Exists(c => c.id == id)) ids.Add(id);
+        if (ids.Count != 14 || !ids.Exists(id => all.Find(c => c.id == id).putter)) { ids.Clear(); foreach (var c in TU.ClubSet(Swaps())) ids.Add(c.id); }
+        return ids;
+    }
+    List<GolfGo.Sim.Club> BagClubs()
+    {
+        var ids = BagIds(); var l = AllClubs().FindAll(c => ids.Contains(c.id));
+        l.Sort((a, b) => a.putter != b.putter ? (a.putter ? 1 : -1) : b.carry != a.carry ? b.carry.CompareTo(a.carry) : a.deg.CompareTo(b.deg));
+        return l;
+    }
+    static string ClubShort(GolfGo.Sim.Club c) => c.id == "1W" ? "DR" : c.putter ? "PT" : char.IsDigit(c.id[0]) && c.id.Length == 2 && c.kind == "wedge" ? c.id + "\u00b0" : c.id;
+    // the bag editor: every club as a chip, the 14 in the bag dark; tap to put one in or take it out; Save at 14
+    List<string> bagEdit;
+    void BagClubsMenu(bool instant = false)
+    {
+        if (bagEdit == null) bagEdit = BagIds();
+        var all = AllClubs(); all.Sort((a, b) => a.deg.CompareTo(b.deg));
+        var heads = new[] { ("Woods", "wood"), ("Hybrids", "hybrid"), ("Irons", "iron"), ("Wedges", "wedge") };
+        var groups = new List<(string, List<Hud.BagItem>)>();
+        foreach (var (h, k) in heads)
         {
-            var c = all[k]; if (c.id == sl) sw.Remove(sl); else sw[sl] = c.id;   // (bagSwap)
-            var parts = new List<string>(); foreach (var kv in sw) parts.Add(kv.Key + ":" + kv.Value); PlayerPrefs.SetString("swaps", string.Join(";", parts));
-            ApplyClubs(); hud.HideChoice(); ClubsMenu();
-        });
+            var items = new List<Hud.BagItem>();
+            for (int i = 0; i < all.Count; i++)
+            {
+                var c = all[i]; if (c.putter || (c.kind == "wedge" ? "wedge" : c.kind) != k) continue;
+                items.Add(new Hud.BagItem { label = ClubShort(c), sub = Mathf.RoundToInt((float)(c.carry * (SK != null ? SK.Cm.Carry(c) : 1))) + "y", on = bagEdit.Contains(c.id), idx = i });
+            }
+            if (items.Count > 0) groups.Add((h, items));
+        }
+        int n = bagEdit.Count; string note = n == 14 ? "14 clubs with the putter: tap one to swap it out" : n < 14 ? "Pick " + (14 - n) + " more (" + n + " of 14 with the putter)" : "Take out " + (n - 14) + " (" + n + " of 14 with the putter)";
+        hud.ShowBag("Your bag \u00b7 " + n + " of 14 clubs", groups, k =>
+        {
+            var c = all[k]; SFX?.Tick();
+            if (bagEdit.Contains(c.id)) bagEdit.Remove(c.id);
+            else if (bagEdit.Count >= 14) hud.Toast("BAG IS FULL", "Take a club out first: 14 is the limit", Hud.Cream);
+            else bagEdit.Add(c.id);
+            BagClubsMenu(true);
+        }, note, n == 14 ? "Save bag" : "Needs 14 clubs", () =>
+        {
+            if (bagEdit.Count != 14) { hud.Toast("14 CLUBS", "Pick exactly 14 with the putter", Hud.Cream); return; }
+            PlayerPrefs.SetString("bag14", string.Join(",", bagEdit)); PlayerPrefs.Save(); bagEdit = null; ApplyClubs(); hud.HidePaper(); BagMenu();
+        }, () => { bagEdit = null; BagMenu(); }, instant);
     }
     // openBag / pickClub: every club with its carry from this lie; tap one to play it
     void OpenBag()
@@ -136,13 +165,13 @@ public partial class HoleTest : MonoBehaviour
     {
         var q = BagNow(); var opts = new List<(string, string, bool)>();
         for (int i = 0; i < 5; i++) { var Sl = BAG_SLOTS[i]; var cur = System.Array.Find(Sl.m, m => m.id == q[i]); if (cur.name == null) cur = Sl.m[0]; opts.Add((Sl.name + " \u00b7 " + cur.name, GearLine(cur), false)); }
-        opts.Add(("Club swaps", SwapSummary(), false));
+        opts.Add(("Your 14 clubs", BagClubsLine(), false));
         opts.Add(("Clubs & yardages", "Carry, total and the gaps through your bag", false));
         opts.Add(("Done", "", true));
-        hud.ShowChoice("Your bag", "Build your bag", "Every model trades a strength for a weakness.", opts, k => { hud.HideChoice(); if (k < 5) SlotMenu(k); else if (k == 5) ClubsMenu(); else if (k == 6) Yardages(); else Menu(); });
+        hud.ShowChoice("Your bag", "Build your bag", "Every model trades a strength for a weakness.", opts, k => { hud.HideChoice(); if (k < 5) SlotMenu(k); else if (k == 5) BagClubsMenu(); else if (k == 6) Yardages(BagMenu); else { if (homeUp) RefreshHome(true); } });
     }
     // bagYardages / renderBag's table: each club with this golfer and bag, full swing, no wind, on the fairway: loft, carry, total, gap
-    void Yardages()
+    void Yardages(System.Action back = null)
     {
         double sf = SH != null && SH.SURF.TryGetValue("fairway", out var fv) ? fv : .7;
         var Y = new List<(GolfGo.Sim.Club c, double carry, double total)>();
@@ -154,9 +183,10 @@ public partial class HoleTest : MonoBehaviour
             var y = Y[i]; int gap = i + 1 < Y.Count ? Mathf.RoundToInt((float)(y.carry - Y[i + 1].carry)) : -1;
             bd.rows.Add((y.c.deg + "°", ClubLabel(y.c) + (gap >= 0 ? "  (" + gap + (gap >= 20 ? " !" : "") + ")" : ""), Mathf.RoundToInt((float)y.carry).ToString(), Mathf.RoundToInt((float)y.total).ToString(), false, false));
         }
-        hud.ShowBoard(bd, ev => { SFX?.Tick(); hud.HidePaper(); BagMenu(); });
+        hud.ShowBoard(bd, ev => { SFX?.Tick(); hud.HidePaper(); (back ?? BagMenu)(); });
     }
-    string SwapSummary() { var sw = Swaps(); if (sw.Count == 0) return "Stock set"; var n = new List<string>(); foreach (var kv in sw) { var c = System.Array.Find(GolfGo.Sim.Tuning.ALT[kv.Key], q => q.id == kv.Value); if (c != null) n.Add(ClubLabel(c)); } return string.Join(" \u00b7 ", n); }
+    string BagClubsLine() { var l = BagClubs(); var n = new List<string>(); foreach (var c in l) if (!c.putter) n.Add(ClubShort(c)); return string.Join(" ", n) + " PT"; }
+    string BagRowLine() { var b = BagSummary(); return "14 clubs" + (b == "Standard bag" ? "" : " \u00b7 " + b) + " \u00b7 " + BagClubsLine(); }
     void SlotMenu(int i)
     {
         var Sl = BAG_SLOTS[i]; var q = BagNow(); var opts = new List<(string, string, bool)>();
@@ -220,7 +250,7 @@ public partial class HoleTest : MonoBehaviour
         QualitySettings.shadowDistance = 160; QualitySettings.shadows = ShadowQuality.All; QualitySettings.shadowResolution = ShadowResolution.High;
         QualitySettings.shadowProjection = ShadowProjection.StableFit; ApplyGfx(PlayerPrefs.GetInt("gfx", 1) == 1);
         // the game's own mechanics (GolfGo.Sim, checked shot for shot against the web game) and its numbers
-        TU = new GolfGo.Sim.Tuning(Resources.Load<TextAsset>("tuning").text); Clubs = TU.ClubSet(Swaps());
+        TU = new GolfGo.Sim.Tuning(Resources.Load<TextAsset>("tuning").text); Clubs = BagClubs();
         SetCourse(PlayerPrefs.GetString("course", "troy"));
         BuildWorld(); BuildHud();
         golferId = PlayerPrefs.GetString("golfer", "ch06"); LoadGolfer(golferId); BallColour();
@@ -332,6 +362,7 @@ public partial class HoleTest : MonoBehaviour
             hud.HidePaper(); SetCourse("troy"); ShowHome(); OpenNews(false, 0); yield return Snap("news.png", .6f);
             hud.HidePaper(); PickTees(() => { }); yield return Snap("tees.png", .6f);
             hud.HideChoice(); Yardages(); yield return Snap("yardages.png", .6f);
+            hud.HidePaper(); BagClubsMenu(); yield return Snap("bag14.png", .6f); bagEdit = null;
             hud.HidePaper(); OpenHl(); yield return Snap("saved.png", .6f);
             hud.HidePaper(); HideHome(); practice = false; daily = false; roundSeed = 1234; RangeGo(); camPos = Vector3.zero; yield return Snap("range_tee.png", 3);
             if (rg?.targets != null && rg.targets.Length > 2)
@@ -874,7 +905,7 @@ public partial class HoleTest : MonoBehaviour
         if (GF != null)
         {   // the recorded golfer at the ball: the club and shot's own swing, at address
             if (Reacting) lifeC = null;   // (the next shot: his reaction is over)
-            GearOn(C.kind); GF.Setup(C.id, C.putter, stype); GF.Place(b.x, b.y, D.H(b.x, b.y), aim); if (st == S.Aim) GF.Backswing(0, 0, true); swingClock = -1; return;
+            GearOn(C.kind); GF.Setup(C.id, C.putter, stype, C.tid); GF.Place(b.x, b.y, D.H(b.x, b.y), aim); if (st == S.Aim) GF.Backswing(0, 0, true); swingClock = -1; return;
         }
         var d = Dir(aim); var right = new Vector2(-d.y, d.x) * -1;
         var gp = b - right * (C.putter ? .55f : .75f);
@@ -1505,7 +1536,7 @@ public partial class HoleTest : MonoBehaviour
         rpPrev = st; rpDone = done; ff = 1; fc = null; mapView = false;
         rpT = -.55f; rpDur = last.rec[last.rec.Count - 1].x; rp0 = last.at; rpAim = last.aim; rpLaunch = last.launchAt; rpBack = last.back;
         if (RpMeter(out float pS, out _, out _)) rpT = pS - .35f;   // (the meter runs first, from the swing's start)
-        if (GF != null) { GearOn(Clubs.Find(q => q.id == last.club)?.kind ?? ""); GF.Setup(last.club, last.putt, last.stype); if (last.meter != null) GF.Backswing(0, 0, true); }
+        if (GF != null) { GearOn(Clubs.Find(q => q.id == last.club)?.kind ?? ""); GF.Setup(last.club, last.putt, last.stype, Clubs.Find(q => q.id == last.club)?.tid); if (last.meter != null) GF.Backswing(0, 0, true); }
         st = S.Replay; hud.SetSwing("SWING", 0, false); hud.SetHint(""); hud.AimHide();
         NormalTarget(out camPos, out camLook);   // (the camera cuts to the replay's first view)
     }
@@ -1861,7 +1892,7 @@ public partial class HoleTest : MonoBehaviour
                 ("card", "Scorecard", practice ? "No round in practice" : "Every hole so far"),
                 ("settings", "Settings", "Sound, swing, cameras"),
                 ("golfer", "Golfer", gName),
-                ("bag", "Your bag", BagSummary()),
+                ("yards", "Yardages", "Your bag's carries"),
                 ("help", "Help & FAQ", "How things work"),
                 ("feedback", "Feedback", "A bug or an idea") },
             links = practice && !rangeOn ? new[] { ("restart", "Restart hole") } : null,
@@ -1875,7 +1906,7 @@ public partial class HoleTest : MonoBehaviour
                 case "resume": hud.HidePaper(); if (cardUp && st == S.Holed) HoleDone(); break;
                 case "card": if (practice) return; hud.HidePaper(); ShowCard(false); break;
                 case "golfer": hud.HidePaper(); PickGolfer(); break;
-                case "bag": hud.HidePaper(); BagMenu(); break;
+                case "yards": hud.HidePaper(); Yardages(() => Menu()); break;
                 case "settings": Settings(); break;
                 case "feedback": hud.HidePaper(); FeedbackForm(menuShot, () => Menu()); break;
                 case "help": hud.HidePaper(); OpenFaq(-1, () => Menu()); break;

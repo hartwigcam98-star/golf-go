@@ -16,7 +16,7 @@ public partial class HoleTest
         var ci = CourseOf(CourseId); var T = Tips; var sv = LoadSave(CourseId); var all = AllSaves();
         var d = new Hud.HomeData
         {
-            golferName = gName, golferSub = TraitShort(golferId) + " · change golfer", golferPic = Resources.Load<Texture2D>("golfers/" + golferId + "_pic"),
+            golferName = gName, golferSub = TraitShort(golferId) + " · change golfer", bagLine = BagRowLine(), golferPic = Resources.Load<Texture2D>("golfers/" + golferId + "_pic"),
             hero = Resources.Load<Texture2D>(CourseId + "/hero"), heroLine = T?.line ?? ci?.name, heroName = ci?.name ?? CourseId,
             curState = ci?.state, hasSave = sv != null,
             saved = HlCount,
@@ -59,6 +59,7 @@ public partial class HoleTest
     {
         SFX?.Tick();
         if (e == "golfer") { PickGolfer(); return; }
+        if (e == "bag") { BagMenu(); return; }
         if (e.StartsWith("tab:")) { homeTab = e.Substring(4); homeHoles = false; newArmed = false; RefreshHome(false); return; }
         if (e == "daily") { DailyPlay(); return; }
         if (e == "daily-hold") { DailyReset(); return; }
