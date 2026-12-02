@@ -1,0 +1,190 @@
+Blender 4.2.23 LTS (hash d0cbe84903e8 built 2026-07-21 01:31:03)
+Fra:1 Mem:40.38M (Peak 40.38M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | w_1W
+Fra:1 Mem:41.40M (Peak 41.40M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | w_3W
+Fra:1 Mem:41.41M (Peak 41.41M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | p_mallet
+Fra:1 Mem:41.41M (Peak 41.41M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | h_4H
+Fra:1 Mem:43.49M (Peak 43.49M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | p_blade
+Fra:1 Mem:43.46M (Peak 43.49M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | i_std_4I
+Fra:1 Mem:43.45M (Peak 43.49M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | i_std_7I
+Fra:1 Mem:43.46M (Peak 43.49M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | i_std_PW
+Fra:1 Mem:44.00M (Peak 44.00M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | p_std
+Fra:1 Mem:44.18M (Peak 44.18M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | i_cav_7I
+Fra:1 Mem:44.18M (Peak 44.18M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | g_high_LW
+Fra:1 Mem:45.14M (Peak 45.14M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | g_std_SW
+Fra:1 Mem:45.27M (Peak 45.27M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | i_forged_7I
+Fra:1 Mem:45.56M (Peak 45.56M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | i_blade_7I
+Fra:1 Mem:45.35M (Peak 45.56M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | i_di
+Fra:1 Mem:45.26M (Peak 45.56M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:44.40M (Peak 45.56M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:44.40M (Peak 45.56M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:44.40M (Peak 45.56M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:44.40M (Peak 45.56M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:44.49M (Peak 45.56M) | Time:00:00.01 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:44.49M (Peak 45.56M) | Time:00:00.01 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:44.49M (Peak 45.56M) | Time:00:00.01 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:44.49M (Peak 45.56M) | Time:00:00.01 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:44.49M (Peak 45.56M) | Time:00:00.01 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:44.49M (Peak 45.56M) | Time:00:00.01 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:44.49M (Peak 45.56M) | Time:00:00.01 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:44.49M (Peak 45.56M) | Time:00:00.01 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:44.49M (Peak 45.56M) | Time:00:00.01 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:44.49M (Peak 45.56M) | Time:00:00.01 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:45.35M (Peak 45.56M) | Time:00:00.01 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:45.74M (Peak 45.74M) | Time:00:00.01 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:45.74M (Peak 45.74M) | Time:00:00.01 | Mem:0.39M, Peak:0.39M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:45.74M (Peak 45.74M) | Time:00:00.01 | Mem:0.39M, Peak:0.39M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:45.74M (Peak 45.74M) | Time:00:00.01 | Mem:2.11M, Peak:2.11M | Scene, ViewLayer | Updating Scene BVH | Building BVH 0%
+Fra:1 Mem:45.74M (Peak 45.74M) | Time:00:00.02 | Mem:3.99M, Peak:5.71M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:45.74M (Peak 45.74M) | Time:00:00.02 | Mem:3.99M, Peak:5.71M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.02 | Mem:3.99M, Peak:5.71M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.02 | Mem:6.08M, Peak:6.08M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.02 | Mem:6.08M, Peak:6.08M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.02 | Mem:6.08M, Peak:6.08M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.02 | Mem:6.08M, Peak:6.08M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.02 | Mem:6.08M, Peak:6.08M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.02 | Mem:6.16M, Peak:6.16M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.02 | Mem:6.16M, Peak:6.16M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.02 | Mem:6.16M, Peak:6.16M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.02 | Mem:6.16M, Peak:6.16M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.02 | Mem:6.08M, Peak:6.16M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.02 | Mem:6.17M, Peak:6.17M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.02 | Mem:6.17M, Peak:6.17M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.02 | Mem:6.17M, Peak:6.17M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.02 | Mem:6.17M, Peak:6.17M | Scene, ViewLayer | Sample 0/48
+Fra:1 Mem:191.36M (Peak 191.36M) | Time:00:00.25 | Remaining:00:10.61 | Mem:149.68M, Peak:149.68M | Scene, ViewLayer | Sample 1/48
+Fra:1 Mem:251.78M (Peak 342.42M) | Time:00:22.53 | Mem:149.68M, Peak:149.68M | Scene, ViewLayer | Sample 48/48
+Fra:1 Mem:251.78M (Peak 342.42M) | Time:00:22.53 | Mem:149.68M, Peak:149.68M | Scene, ViewLayer | Finished
+Saved: '/tmp/out/preview_front.png'
+Time: 00:22.87 (Saving: 00:00.34)
+
+Fra:1 Mem:42.82M (Peak 42.82M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | w_1W
+Fra:1 Mem:42.83M (Peak 42.83M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | h_4H
+Fra:1 Mem:42.86M (Peak 42.86M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | p_mallet
+Fra:1 Mem:43.99M (Peak 43.99M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | p_blade
+Fra:1 Mem:43.62M (Peak 43.99M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | i_std_4I
+Fra:1 Mem:43.87M (Peak 43.99M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | i_std_7I
+Fra:1 Mem:44.42M (Peak 44.42M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | i_std_PW
+Fra:1 Mem:44.19M (Peak 44.42M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | p_std
+Fra:1 Mem:44.60M (Peak 44.60M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | i_cav_7I
+Fra:1 Mem:44.54M (Peak 44.60M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | i_forged_7I
+Fra:1 Mem:44.76M (Peak 44.76M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | g_high_LW
+Fra:1 Mem:45.18M (Peak 45.18M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | i_blade_7I
+Fra:1 Mem:45.13M (Peak 45.18M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | i_di
+Fra:1 Mem:45.64M (Peak 45.64M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | g_std_SW
+Fra:1 Mem:45.26M (Peak 45.64M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:44.40M (Peak 45.64M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:44.40M (Peak 45.64M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:44.40M (Peak 45.64M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:44.40M (Peak 45.64M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:44.49M (Peak 45.64M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:44.49M (Peak 45.64M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:44.49M (Peak 45.64M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:44.49M (Peak 45.64M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:44.49M (Peak 45.64M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:44.49M (Peak 45.64M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:44.49M (Peak 45.64M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:44.49M (Peak 45.64M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:44.49M (Peak 45.64M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:44.49M (Peak 45.64M) | Time:00:00.00 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:45.35M (Peak 45.64M) | Time:00:00.01 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:45.74M (Peak 45.74M) | Time:00:00.01 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:45.74M (Peak 45.74M) | Time:00:00.01 | Mem:0.39M, Peak:0.39M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:45.74M (Peak 45.74M) | Time:00:00.01 | Mem:0.39M, Peak:0.39M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:45.74M (Peak 45.74M) | Time:00:00.01 | Mem:2.11M, Peak:2.11M | Scene, ViewLayer | Updating Scene BVH | Building BVH 0%
+Fra:1 Mem:45.74M (Peak 45.74M) | Time:00:00.01 | Mem:3.99M, Peak:5.71M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:45.74M (Peak 45.74M) | Time:00:00.01 | Mem:3.99M, Peak:5.71M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.01 | Mem:3.99M, Peak:5.71M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.01 | Mem:6.08M, Peak:6.08M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.01 | Mem:6.08M, Peak:6.08M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.01 | Mem:6.08M, Peak:6.08M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.01 | Mem:6.08M, Peak:6.08M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.01 | Mem:6.08M, Peak:6.08M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.01 | Mem:6.16M, Peak:6.16M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.01 | Mem:6.16M, Peak:6.16M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.01 | Mem:6.16M, Peak:6.16M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.01 | Mem:6.16M, Peak:6.16M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.01 | Mem:6.08M, Peak:6.16M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.01 | Mem:6.17M, Peak:6.17M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.01 | Mem:6.17M, Peak:6.17M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.01 | Mem:6.17M, Peak:6.17M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:47.83M (Peak 47.83M) | Time:00:00.01 | Mem:6.17M, Peak:6.17M | Scene, ViewLayer | Sample 0/48
+Fra:1 Mem:191.36M (Peak 191.36M) | Time:00:00.28 | Remaining:00:12.54 | Mem:149.68M, Peak:149.68M | Scene, ViewLayer | Sample 1/48
+Fra:1 Mem:251.78M (Peak 342.42M) | Time:00:23.28 | Mem:149.68M, Peak:149.68M | Scene, ViewLayer | Sample 48/48
+Fra:1 Mem:251.78M (Peak 342.42M) | Time:00:23.28 | Mem:149.68M, Peak:149.68M | Scene, ViewLayer | Finished
+Saved: '/tmp/out/preview_address.png'
+Time: 00:23.55 (Saving: 00:00.26)
+
+[clubs] w_1W           verts  2395 tris  4392  x -0.056..0.062 y -0.000..0.056 z -0.094..0.012
+[clubs] w_MD           verts  2395 tris  4392  x -0.051..0.057 y -0.000..0.047 z -0.085..0.013
+[clubs] w_3W           verts  2397 tris  4392  x -0.046..0.051 y -0.000..0.035 z -0.070..0.012
+[clubs] w_4W           verts  2397 tris  4392  x -0.045..0.050 y -0.000..0.035 z -0.069..0.012
+[clubs] w_5W           verts  2397 tris  4392  x -0.043..0.048 y -0.000..0.033 z -0.065..0.012
+[clubs] w_7W           verts  2403 tris  4392  x -0.041..0.046 y -0.000..0.032 z -0.061..0.013
+[clubs] h_3H           verts  2249 tris  4104  x -0.042..0.047 y -0.000..0.033 z -0.047..0.012
+[clubs] h_4H           verts  2264 tris  4104  x -0.042..0.047 y -0.000..0.033 z -0.047..0.013
+[clubs] h_5H           verts  2279 tris  4104  x -0.042..0.047 y -0.000..0.033 z -0.047..0.014
+[clubs] i_std_4I       verts  2184 tris  3676  x -0.033..0.043 y 0.001..0.043 z -0.027..-0.002
+[clubs] i_std_5I       verts  2230 tris  3676  x -0.033..0.043 y 0.001..0.042 z -0.029..-0.002
+[clubs] i_std_6I       verts  2235 tris  3676  x -0.033..0.043 y 0.001..0.041 z -0.030..-0.002
+[clubs] i_std_7I       verts  2254 tris  3676  x -0.033..0.043 y 0.001..0.039 z -0.032..-0.002
+[clubs] i_std_8I       verts  2258 tris  3676  x -0.033..0.043 y 0.001..0.037 z -0.034..-0.002
+[clubs] i_std_9I       verts  2266 tris  3676  x -0.033..0.043 y 0.001..0.035 z -0.036..-0.002
+[clubs] i_std_PW       verts  2277 tris  3676  x -0.033..0.043 y 0.001..0.033 z -0.038..-0.002
+[clubs] i_cav_4I       verts  2231 tris  3676  x -0.035..0.045 y 0.001..0.046 z -0.032..-0.002
+[clubs] i_cav_5I       verts  2252 tris  3676  x -0.035..0.045 y 0.001..0.044 z -0.033..-0.002
+[clubs] i_cav_6I       verts  2252 tris  3676  x -0.035..0.045 y 0.001..0.043 z -0.035..-0.002
+[clubs] i_cav_7I       verts  2283 tris  3676  x -0.035..0.045 y 0.001..0.041 z -0.037..-0.002
+[clubs] i_cav_8I       verts  2310 tris  3676  x -0.035..0.045 y 0.001..0.039 z -0.039..-0.002
+[clubs] i_cav_9I       verts  2310 tris  3676  x -0.035..0.045 y 0.001..0.037 z -0.041..-0.002
+[clubs] i_cav_PW       verts  2301 tris  3676  x -0.035..0.045 y 0.001..0.035 z -0.043..-0.002
+[clubs] i_forged_4I    verts  2158 tris  3676  x -0.033..0.042 y 0.001..0.042 z -0.028..-0.002
+[clubs] i_forged_5I    verts  2174 tris  3676  x -0.033..0.042 y 0.001..0.041 z -0.029..-0.002
+[clubs] i_forged_6I    verts  2173 tris  3676  x -0.033..0.042 y 0.001..0.040 z -0.031..-0.002
+[clubs] i_forged_7I    verts  2173 tris  3676  x -0.033..0.042 y 0.001..0.038 z -0.033..-0.002
+[clubs] i_forged_8I    verts  2174 tris  3676  x -0.033..0.042 y 0.001..0.036 z -0.035..-0.002
+[clubs] i_forged_9I    verts  2175 tris  3676  x -0.033..0.042 y 0.001..0.034 z -0.037..-0.002
+[clubs] i_forged_PW    verts  2197 tris  3676  x -0.033..0.042 y 0.001..0.032 z -0.039..-0.002
+[clubs] i_blade_4I     verts  2171 tris  3676  x -0.033..0.041 y 0.001..0.041 z -0.025..-0.001
+[clubs] i_blade_5I     verts  2174 tris  3676  x -0.033..0.041 y 0.001..0.040 z -0.027..-0.002
+[clubs] i_blade_6I     verts  2167 tris  3676  x -0.033..0.041 y 0.001..0.038 z -0.029..-0.002
+[clubs] i_blade_7I     verts  2163 tris  3676  x -0.033..0.041 y 0.001..0.037 z -0.031..-0.002
+[clubs] i_blade_8I     verts  2160 tris  3676  x -0.033..0.041 y 0.001..0.035 z -0.033..-0.002
+[clubs] i_blade_9I     verts  2166 tris  3676  x -0.033..0.041 y 0.001..0.033 z -0.035..-0.002
+[clubs] i_blade_PW     verts  2167 tris  3676  x -0.033..0.041 y 0.001..0.031 z -0.036..-0.002
+[clubs] i_di           verts  2191 tris  3676  x -0.034..0.044 y 0.001..0.044 z -0.040..-0.001
+[clubs] g_std_GW       verts  2178 tris  3680  x -0.033..0.041 y 0.001..0.036 z -0.046..-0.002
+[clubs] g_std_52       verts  2181 tris  3680  x -0.033..0.041 y 0.001..0.034 z -0.047..-0.002
+[clubs] g_std_54       verts  2186 tris  3680  x -0.033..0.041 y 0.001..0.033 z -0.048..-0.002
+[clubs] g_std_SW       verts  2193 tris  3680  x -0.033..0.041 y 0.001..0.031 z -0.049..-0.002
+[clubs] g_std_58       verts  2205 tris  3680  x -0.033..0.041 y 0.001..0.030 z -0.050..-0.002
+[clubs] g_std_LW       verts  2218 tris  3680  x -0.033..0.041 y 0.001..0.028 z -0.050..-0.002
+[clubs] g_std_64       verts  2222 tris  3680  x -0.033..0.041 y 0.001..0.025 z -0.051..-0.002
+[clubs] g_high_GW      verts  2183 tris  3680  x -0.033..0.041 y 0.002..0.037 z -0.046..-0.002
+[clubs] g_high_52      verts  2175 tris  3680  x -0.033..0.041 y 0.002..0.035 z -0.047..-0.002
+[clubs] g_high_54      verts  2179 tris  3680  x -0.033..0.041 y 0.002..0.034 z -0.048..-0.002
+[clubs] g_high_SW      verts  2181 tris  3680  x -0.033..0.041 y 0.002..0.032 z -0.049..-0.002
+[clubs] g_high_58      verts  2176 tris  3680  x -0.033..0.041 y 0.002..0.031 z -0.050..-0.002
+[clubs] g_high_LW      verts  2181 tris  3680  x -0.033..0.041 y 0.002..0.029 z -0.050..-0.002
+[clubs] g_high_64      verts  2207 tris  3680  x -0.033..0.041 y 0.002..0.026 z -0.052..-0.002
+[clubs] g_low_GW       verts  2213 tris  3680  x -0.033..0.041 y 0.001..0.034 z -0.046..-0.002
+[clubs] g_low_52       verts  2223 tris  3680  x -0.033..0.041 y 0.001..0.033 z -0.047..-0.002
+[clubs] g_low_54       verts  2223 tris  3680  x -0.033..0.041 y 0.001..0.031 z -0.048..-0.002
+[clubs] g_low_SW       verts  2220 tris  3680  x -0.033..0.041 y 0.001..0.030 z -0.049..-0.002
+[clubs] g_low_58       verts  2209 tris  3680  x -0.033..0.041 y 0.001..0.028 z -0.049..-0.002
+[clubs] g_low_LW       verts  2206 tris  3680  x -0.033..0.041 y 0.001..0.027 z -0.050..-0.002
+[clubs] g_low_64       verts  2200 tris  3680  x -0.033..0.041 y 0.001..0.024 z -0.051..-0.002
+[clubs] g_milled_GW    verts  2186 tris  3680  x -0.033..0.041 y 0.001..0.035 z -0.046..-0.002
+[clubs] g_milled_52    verts  2197 tris  3680  x -0.033..0.041 y 0.001..0.034 z -0.047..-0.002
+[clubs] g_milled_54    verts  2214 tris  3680  x -0.033..0.041 y 0.001..0.032 z -0.048..-0.002
+[clubs] g_milled_SW    verts  2223 tris  3680  x -0.033..0.041 y 0.001..0.031 z -0.049..-0.002
+[clubs] g_milled_58    verts  2236 tris  3680  x -0.033..0.041 y 0.001..0.029 z -0.050..-0.002
+[clubs] g_milled_LW    verts  2222 tris  3680  x -0.033..0.041 y 0.001..0.028 z -0.050..-0.002
+[clubs] g_milled_64    verts  2219 tris  3680  x -0.033..0.041 y 0.001..0.024 z -0.051..-0.002
+[clubs] p_std          verts  1999 tris  3420  x -0.050..0.050 y 0.000..0.025 z -0.052..-0.000
+[clubs] p_blade        verts  2222 tris  3648  x -0.050..0.052 y 0.000..0.021 z -0.046..-0.000
+[clubs] p_mallet       verts  2014 tris  3420  x -0.048..0.050 y 0.000..0.023 z -0.088..-0.000
+[clubs] rendered front
+[clubs] rendered address
+[clubs] done 69
+
+Blender quit
