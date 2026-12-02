@@ -1740,6 +1740,7 @@ public partial class HoleTest : MonoBehaviour
     void LoadHole(int i)
     {
         CancelInvoke(); pendRes = false; lifeC = null; routineKey = null; if (drop != null) DropEnd(); hud.HideChoice(); hud.HidePaper(); hud.HideStats(); fxR.Clear(); hopAir = false; cardUp = false; inCup = false; shotInfo = null; hi = i; canReplay = false; recOn = false; if (st == S.Replay) st = S.Aim;
+        PfHoleStart();   // (the performance report's line for this hole: PerfReport.cs)
         D = HoleData.Load(HolePath(""));
         CO = new GolfGo.Sim.Course(CourseStore.Load<TextAsset>(HolePath("")).text);
         { var bt = CourseStore.Load<TextAsset>(HolePath("_bk")); CO.bk = bt != null ? GolfGo.Sim.BkFaces.Parse(bt.text) : null; D.bk = CO.bk; }   // (built bunker faces: Bunkers.cs)
@@ -1969,7 +1970,7 @@ public partial class HoleTest : MonoBehaviour
     static bool Fps120 => PlayerPrefs.GetInt("fps120", 0) == 1;
     void Fps(float raw)
     {
-        PerfGuard(raw);
+        PerfGuard(raw); PfFrame(raw);
         fN++; fAcc += raw; fMax = Mathf.Max(fMax, raw);
         if (fAcc >= .5f)
         {
