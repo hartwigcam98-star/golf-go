@@ -49,7 +49,7 @@ public partial class HoleTest
             .N("mem", SystemInfo.systemMemorySize).S("course", hs[hs.Count - 1].c).S("mode", pfMode).N("secs", Mathf.Round(secs))
             .N("fps", Mathf.Round(10 * n / Mathf.Max(.01f, sum)) / 10f).N("slip", Mathf.Round(1000f * slip / n) / 10f).N("hitch", hitch).N("dyn", Mathf.Round(dyn * 100))
             .N("capped", Mathf.Round(cap)).N("thermal", pfThermal).B("lowpower", pfLow).N("loadms", ln > 0 ? lsum / ln : -1)
-            .S("gfx", (PlayerPrefs.GetInt("gfx", 1) == 1 ? "high" : "low") + (PlayerPrefs.GetInt("fps120", 0) == 1 ? " 120" : " 60"))
+            .S("gfx", (GfxLow ? "low" : GolfGoLook.Enhanced ? "enhanced" : "web") + (PlayerPrefs.GetInt("fps120", 0) == 1 ? " 120" : " 60"))
             .Raw("holes", arr.ToString()).Raw("errs", errJ.ToString()).ToString();
         pfHoles.Clear(); pfCur = null; pfThermal = 0; pfLow = false; pfSending = true;
         StartCoroutine(Online.Rest("POST", "perf", body, (code, txt) => { pfSending = false; if (code != 201 && code != 0) Debug.LogWarning("perf report " + code + " " + txt); }));

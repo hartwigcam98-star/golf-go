@@ -248,7 +248,7 @@ public partial class HoleTest : MonoBehaviour
         Application.logMessageReceived += OnLog;
         Application.targetFrameRate = Fps120 ? 120 : 60; QualitySettings.vSyncCount = 0;   // (60 by default since Dec: 120 doubled the work and warmed the phone until iOS held it at 30) Screen.sleepTimeout = SleepTimeout.NeverSleep;
         QualitySettings.shadowDistance = 160; QualitySettings.shadows = ShadowQuality.All; QualitySettings.shadowResolution = ShadowResolution.High;
-        QualitySettings.shadowProjection = ShadowProjection.StableFit; ApplyGfx(PlayerPrefs.GetInt("gfx", 1) == 1);
+        QualitySettings.shadowProjection = ShadowProjection.StableFit; ApplyGfx(PlayerPrefs.GetInt("gfx", 1));
         // the game's own mechanics (GolfGo.Sim, checked shot for shot against the web game) and its numbers
         TU = new GolfGo.Sim.Tuning(Resources.Load<TextAsset>("tuning").text); Clubs = BagClubs();
         SetCourse(PlayerPrefs.GetString("course", "troy"));
@@ -275,12 +275,21 @@ public partial class HoleTest : MonoBehaviour
     /* Graphics (the menu): Enhanced, more than the web runs on a phone: ambient occlusion and sun shafts (GolfGoLook), four shadow
        cascades on a 4096 map (crisp shadows near you), the web's High grass density; Web, the web's own phone level: two cascades
        (the near one over the first 30%: the golfer's shadow about as sharp as the web's, 2048 over 200 yd), grass .7 */
-    static void ApplyGfx(bool enh)
+    /* Low (Dec 3 2026, Cam: "an even lower graphic setting than web"): for older phones and battery: a third of the grass, one short
+       shadow cascade at medium size, no water mirror, no multisampling, simpler trees sooner (LOD bias), and the picture drawn at
+       85% (the dynamic resolution's ceiling). gfx: 1 Enhanced, 0 Web, 2 Low */
+    public static bool GfxLow;
+    static void ApplyGfx(bool enh) => ApplyGfx(enh ? 1 : 0);
+    static void ApplyGfx(int g)
     {
-        GolfGoLook.Enhanced = enh; Grass.K = enh ? 1 : .7f;
-        QualitySettings.shadowCascades = enh ? 4 : 2; QualitySettings.shadowCascade2Split = .3f;
+        bool enh = g == 1, low = g == 2; GfxLow = low;
+        GolfGoLook.Enhanced = enh; Grass.K = enh ? 1 : low ? .35f : .7f;
+        QualitySettings.shadowCascades = enh ? 4 : low ? 1 : 2; QualitySettings.shadowCascade2Split = .3f;
         QualitySettings.shadowCascade4Split = new Vector3(.067f, .2f, .467f);
-        QualitySettings.shadowResolution = ShadowResolution.High;   // (Enhanced keeps its four cascades; Very High maps cost more than they showed)
+        QualitySettings.shadowResolution = low ? ShadowResolution.Medium : ShadowResolution.High;   // (Enhanced keeps its four cascades; Very High maps cost more than they showed)
+        QualitySettings.shadowDistance = low ? 80 : 160; QualitySettings.lodBias = low ? .55f : 1;
+        DynMax = low ? .85f : 1;
+        var c = Camera.main; if (c) c.allowMSAA = !low;
     }
     // sunny (the web screenshots' weather), the tee view on four holes in the lower camera, then the higher one and the green from the look camera
     System.Collections.IEnumerator Shots(string dir)
@@ -737,7 +746,7 @@ public partial class HoleTest : MonoBehaviour
         RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = 250; RenderSettings.fogEndDistance = 900; RenderSettings.fogColor = new Color(.74f, .82f, .9f);
         cam = Camera.main; if (!cam) { cam = new GameObject("Camera").AddComponent<Camera>(); cam.tag = "MainCamera"; }
         if (CAMV < 0) CAMV = PlayerPrefs.GetInt("camv", 1);   // (Cam, Nov 25: the lower aiming view; the camera button cycles all three)
-        cam.fieldOfView = 50; cam.nearClipPlane = .3f; cam.farClipPlane = 5000; cam.allowMSAA = true;
+        cam.fieldOfView = 50; cam.nearClipPlane = .3f; cam.farClipPlane = 5000; cam.allowMSAA = !GfxLow;
         // the web game's sun, sky, clouds, weather and finish (GolfGoLook.cs); the old light and fog stay only if its shaders can't run
         Try("look", () => { gLook = cam.gameObject.AddComponent<GolfGoLook>(); gLook.sun = L; });
         SFX = new GameObject("Sound").AddComponent<SoundFX>();
@@ -1924,7 +1933,7 @@ public partial class HoleTest : MonoBehaviour
             new Hud.SetRow { label = "Swing", opts = new[] { "With meter", "After taps" }, on = SwAfterSet ? 1 : 0 },
             new Hud.SetRow { label = "Ball flight", opts = new[] { "Trail", "TV view" }, on = FlyTv ? 1 : 0 },
             new Hud.SetRow { label = "Flight zoom", opts = new[] { "Standard", "Closer", "Closest" }, on = z >= 1.5f ? 2 : z >= 1.3f ? 1 : 0 },
-            new Hud.SetRow { label = "Graphics", opts = new[] { "Enhanced", "Web" }, on = GolfGoLook.Enhanced ? 0 : 1 },
+            new Hud.SetRow { label = "Graphics", opts = new[] { "Enhanced", "Web", "Low" }, on = GfxLow ? 2 : GolfGoLook.Enhanced ? 0 : 1, note = GfxLow ? "Low: less grass, simpler shadows and trees, no water reflections. Easiest on older phones and battery" : null },
             new Hud.SetRow { label = "Grid lines", opts = new[] { "Standard", "Darker" }, on = dk ? 1 : 0 },
             new Hud.SetRow { label = "Frame rate", opts = new[] { "60", "120" }, on = Fps120 ? 1 : 0, note = "120 is smoother on ProMotion phones but warms the phone sooner" },
             new Hud.SetRow { label = "Show FPS", opts = new[] { "On", "Off" }, on = fps ? 0 : 1 } };
@@ -1937,7 +1946,7 @@ public partial class HoleTest : MonoBehaviour
                 case 1: PlayerPrefs.SetInt("swt", k); break;
                 case 2: FlyTv = k == 1; tvF = null; tvCut = false; break;
                 case 3: PlayerPrefs.SetFloat("trz", k == 2 ? 1.5f : k == 1 ? 1.3f : 1); break;
-                case 4: { bool e = k == 0; PlayerPrefs.SetInt("gfx", e ? 1 : 0); ApplyGfx(e); break; }
+                case 4: { int g = k == 0 ? 1 : k == 1 ? 0 : 2; PlayerPrefs.SetInt("gfx", g); ApplyGfx(g); break; }
                 case 5: PlayerPrefs.SetInt("grid", k); break;
                 case 6: PlayerPrefs.SetInt("fps120", k); Application.targetFrameRate = k == 1 ? 120 : 60; break;
                 case 7: PlayerPrefs.SetInt("fps2", k == 0 ? 1 : 0); hud.SetFps(""); break;

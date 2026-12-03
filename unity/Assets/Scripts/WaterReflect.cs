@@ -12,7 +12,7 @@ public class WaterReflect
     public void SetLevel(float y) => level = y;
     public void Render(Camera cam)
     {
-        if (!on || mat == null) { if (mat) mat.SetFloat("_ReflOn", 0); return; }
+        if (!on || HoleTest.GfxLow || mat == null) { if (mat) mat.SetFloat("_ReflOn", 0); return; }
         // (a quarter of the screen each way, and every other frame: it is blurred and rippled anyway; it was half, every frame)
         if (rt != null && (Time.frameCount & 1) == 1) return;
         int w = Mathf.Max(64, cam.pixelWidth / 4), h = Mathf.Max(64, cam.pixelHeight / 4);

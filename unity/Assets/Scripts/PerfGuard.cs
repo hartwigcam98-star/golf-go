@@ -18,7 +18,7 @@ public partial class HoleTest
     static bool GGLowPower() => false; static int GGThermal() => 0;
 #endif
     readonly List<float> pgW = new List<float>(); float pgDyn = 1, pgClean, pgT; bool pgCapped, pgTold;
-    public static float DynScale = 1;
+    public static float DynScale = 1, DynMax = 1;   // (DynMax: Low graphics draws at 85% at most)
     void PerfGuard(float raw)
     {
         if (cam == null) return;
@@ -40,8 +40,9 @@ public partial class HoleTest
             }
             return;
         }
+        if (pgDyn > DynMax) pgDyn = DynMax;
         if (slip > .125f && pgDyn > .63f) { pgDyn = Mathf.Max(.62f, pgDyn * .9f); pgClean = 0; }
-        else if (slip < .03f) { pgClean += w.Length * med; if (pgClean > 5 && pgDyn < 1) { pgDyn = Mathf.Min(1, pgDyn / .9f); pgClean = 0; } }
+        else if (slip < .03f) { pgClean += w.Length * med; if (pgClean > 5 && pgDyn < DynMax) { pgDyn = Mathf.Min(DynMax, pgDyn / .9f); pgClean = 0; } }
         else pgClean = 0;
         if (Mathf.Abs(DynScale - pgDyn) > .001f) { DynScale = pgDyn; ScalableBufferManager.ResizeBuffers(pgDyn, pgDyn); }
     }
