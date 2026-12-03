@@ -877,7 +877,7 @@ public partial class HoleTest : MonoBehaviour
     static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpper(s[0]) + s.Substring(1);
 
     // ---------- play ----------
-    GolfGo.Sim.Club C => Clubs[ci];
+    GolfGo.Sim.Club C => spec && specClub != null ? specClub : Clubs[ci];   // (watching a round: the club they hit)
     float PinDist => Vector2.Distance(b, new Vector2(D.pin[0], D.pin[1]));
     void AimAtPin() { var d = new Vector2(D.pin[0], D.pin[1]) - b; aim = Mathf.Atan2(d.x, -d.y); }
     Vector2 Dir(float a) => new Vector2(Mathf.Sin(a), -Mathf.Cos(a));
@@ -1553,7 +1553,7 @@ public partial class HoleTest : MonoBehaviour
         rpPrev = st; rpDone = done; ff = 1; fc = null; mapView = false;
         rpT = -.55f; rpDur = last.rec[last.rec.Count - 1].x; rp0 = last.at; rpAim = last.aim; rpLaunch = last.launchAt; rpBack = last.back;
         if (RpMeter(out float pS, out _, out _)) rpT = pS - .35f;   // (the meter runs first, from the swing's start)
-        if (GF != null) { GearOn(Clubs.Find(q => q.id == last.club)?.kind ?? ""); GF.Setup(last.club, last.putt, last.stype, Clubs.Find(q => q.id == last.club)?.tid); if (last.meter != null) GF.Backswing(0, 0, true); }
+        if (GF != null) { var lc = Clubs.Find(q => q.id == last.club) ?? AllClubs().Find(q => q.id == last.club); GearOn(lc?.kind ?? ""); GF.Setup(last.club, last.putt, last.stype, lc?.tid); if (last.meter != null) GF.Backswing(0, 0, true); }
         st = S.Replay; hud.SetSwing("SWING", 0, false); hud.SetHint(""); hud.AimHide();
         NormalTarget(out camPos, out camLook);   // (the camera cuts to the replay's first view)
     }

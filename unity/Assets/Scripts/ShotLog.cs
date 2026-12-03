@@ -37,7 +37,7 @@ public partial class HoleTest
             o0 = q0; o1 = q1; o2 = q2; o3 = q3;
         }
         bool putt = last.putt; bool red = FX != null && FX.flame == "red" && !putt;
-        return "{\"h\":" + hi + ",\"c\":" + ci + ",\"k\":" + Online.Q(putt ? "putt" : last.stype) + ",\"b\":" + N(last.back <= 0 ? 1 : last.back, "0.##") + ",\"l\":" + N(last.launchAt, "0.###") + ",\"a\":" + N(last.aim, "0.####")
+        return "{\"h\":" + hi + ",\"c\":" + ci + ",\"ci\":" + Online.Q(C.id) + ",\"k\":" + Online.Q(putt ? "putt" : last.stype) + ",\"b\":" + N(last.back <= 0 ? 1 : last.back, "0.##") + ",\"l\":" + N(last.launchAt, "0.###") + ",\"a\":" + N(last.aim, "0.####")
             + ",\"gx\":" + N(last.at.x, "0.#") + ",\"gy\":" + N(last.at.y, "0.#") + ",\"o\":" + (last.holed ? 1 : 0) + ",\"f\":" + (red ? 2 : 0)
             + (last.meter != null ? ",\"m\":[" + string.Join(",", System.Array.ConvertAll(last.meter, v => N(v, "0.####"))) + "]" : "") + ",\"p\":[" + sb + "]}";   // (m: the meter, for the app's replays; the web ignores it)
     }

@@ -268,7 +268,7 @@ public partial class Hud
         var bgC = new Color(9 / 255f, 24 / 255f, 36 / 255f, .94f);
         var bg = Pic(root, "BottomFade", Tex(4, 64, (x, y) => { float t = y / 64f; return A(bgC, t >= .62f ? 1 : t / .62f); }));   // (the texture's rows run bottom up: solid at the foot, clear at the top, as the web's)
         At(bg.rectTransform, 0, top, W, Hh - top); BottomFrac = (Hh - top) / Hh; BotH = Hh - yClub + 8;
-        var inner = At(RT("Inner", root), ix, 0, iw, Hh); ctlInner = inner;
+        var inner = At(RT("Inner", root), ix, 0, iw, Hh); ctlInner = inner; ctlRowY = yCtl; hintRowY = yHint;
 
         // club row: [‹ name ›] [lie / pin chips] [strike point]
         clubPanel = At(Box(inner, "Club", 14, Panel2).rectTransform, 0, yClub, 150, 48);
@@ -785,21 +785,25 @@ public partial class Hud
     public void SetReplayBtn(bool shown) { if (replayB.gameObject.activeSelf != shown) { replayB.gameObject.SetActive(shown); replayD.gameObject.SetActive(shown); } }
     int ffShown = -1;
     // the spectating bar (#specBar): who and which hole, Next hole, Exit; over the swing controls
-    RectTransform specBar, ctlInner; Text specT1, specT2;
+    RectTransform specBar, ctlInner; Text specT1, specT2; float ctlRowY, hintRowY;
+    /* Dec 3 2026 (Cam: the replays of others' rounds like your own, with the meter and the rest of the HUD): the club panel, shot
+       types, meter and its labels stay up (shown, not pressable), and the bar takes only the swing row: Next hole and Exit, with
+       who and which hole on the hint line under them */
     public void ShowSpecBar(Action next, Action end)
     {
-        HideSpecBar(); if (ctlInner) ctlInner.gameObject.SetActive(false);   // (the swing controls go while watching: they showed through the bar)
-        var bg = Box(root, "SpecBar", 0, new Color(9 / 255f, 24 / 255f, 36 / 255f, 1)); bg.raycastTarget = true; specBar = At(bg.rectTransform, 0, Hh - BotH, W, BotH + 400);   // (solid, over the whole control panel and past the bottom edge)
+        HideSpecBar();
+        if (ctlInner) { var cg = ctlInner.GetComponent<CanvasGroup>() ?? ctlInner.gameObject.AddComponent<CanvasGroup>(); cg.blocksRaycasts = false; cg.interactable = false; }
+        float top = ctlRowY - 6;
+        var bg = Box(root, "SpecBar", 0, new Color(9 / 255f, 24 / 255f, 36 / 255f, 1)); bg.raycastTarget = true; specBar = At(bg.rectTransform, 0, top, W, Hh - top + 400);   // (solid, over the swing row and past the bottom edge)
         { var cv = bg.gameObject.AddComponent<Canvas>(); cv.overrideSorting = true; cv.sortingOrder = 50; bg.gameObject.AddComponent<UnityEngine.UI.GraphicRaycaster>(); }   // (its own layer: the controls are redrawn later in the root and showed through)
-        float bw = Mathf.Min(W - 32, 420), x0 = (W - bw) / 2, y = 12;
-        specT1 = Txt(specBar, "T1", fBold, 12, Sun); At(specT1.rectTransform, x0, y, bw, 16); y += 18;
-        specT2 = Txt(specBar, "T2", fDisp, 26, Cream); At(specT2.rectTransform, x0, y, bw, 32); y += 40;
+        float bw = Mathf.Min(W - 24, 540), x0 = (W - bw) / 2, y = 6;
         float hw = (bw - 10) / 2;
+        specT1 = Txt(specBar, "T1", fBold, 12, Sun, TextAnchor.MiddleCenter); At(specT1.rectTransform, x0, hintRowY - top - 2, bw, 18); specT2 = null;
         var nb = Box(specBar, "Next", 16, Sun); At(nb.rectTransform, x0, y, hw, 54); var nt = Txt(nb.transform, "T", fDisp, 22, Ink, TextAnchor.MiddleCenter); At(nt.rectTransform, 0, 0, hw, 54); nt.text = "Next hole ›"; Press(nb, () => next?.Invoke());
         var eb = Box(specBar, "Exit", 16, Color.clear, 2, A(Cream, .7f)); At(eb.rectTransform, x0 + hw + 10, y, hw, 54); var et = Txt(eb.transform, "T", fDisp, 22, Cream, TextAnchor.MiddleCenter); At(et.rectTransform, 0, 0, hw, 54); et.text = "Exit"; Press(eb, () => end?.Invoke());
     }
-    public void SetSpecLine(string a, string b) { if (specT1) { specT1.text = (a ?? "").ToUpperInvariant(); specT2.text = b ?? ""; } }
-    public void HideSpecBar() { if (ctlInner) ctlInner.gameObject.SetActive(true); if (specBar) UnityEngine.Object.Destroy(specBar.gameObject); specBar = null; }
+    public void SetSpecLine(string a, string b) { if (specT1) specT1.text = ((a ?? "") + (string.IsNullOrEmpty(b) ? "" : " \u00b7 " + b)).ToUpperInvariant(); }
+    public void HideSpecBar() { if (ctlInner) { ctlInner.gameObject.SetActive(true); var cg = ctlInner.GetComponent<CanvasGroup>(); if (cg) { cg.blocksRaycasts = true; cg.interactable = true; } } if (specBar) UnityEngine.Object.Destroy(specBar.gameObject); specBar = null; }
     public bool SpecOn => specBar != null;
     // #dropBar: picking the drop spot (save-file.js dropStart): the help line, yards and lie, Other options / Drop here; the controls go
     RectTransform dropBar; Text dropInfoT;
