@@ -235,9 +235,10 @@ public partial class HoleTest : MonoBehaviour
         if (errs.Count < 6 && !errs.Contains(line)) errs.Add(line);
     }
     GUIStyle errStyle;
+    const bool ShowErrs = false;
     void OnGUI()
     {
-        if (errs.Count == 0 || PlayerPrefs.GetInt("fps2", 0) != 1) return;   // (only with Show FPS on in settings: players never see it)
+        if (errs.Count == 0 || !ShowErrs) return;   // (never on screen now, Dec 3 2026: errors go with feedback and the performance report)
         errStyle ??= new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.height / 70), wordWrap = true, normal = { textColor = new Color(1, .35f, .3f) } };
         GUI.Label(new Rect(10, Screen.height * .2f, Screen.width - 20, Screen.height * .5f), "Errors:\n" + string.Join("\n", errs), errStyle);
     }
@@ -1055,6 +1056,13 @@ public partial class HoleTest : MonoBehaviour
         float dt = Mathf.Min(Time.unscaledDeltaTime, .05f);
         Fps(Time.unscaledDeltaTime);
         SwingTouches();   // (before the needle moves: a tap counts where the needle was on the screen)
+        if (homeUp)
+        {   // the home screen covers the course: only the download bar and the HUD's own timers run (the round's steps below
+            // reached for things that belong to a hole, a course not yet on the phone, and threw every frame: Dec 3 2026)
+            if (CourseStore.Busy != null && hud.LoadOpen) { long sz0 = CourseStore.Size(CourseStore.Busy); hud.SetLoad(CourseStore.Progress, CourseStore.MB((long)(sz0 * CourseStore.Progress)) + " of " + CourseStore.MB(sz0)); }
+            hud.Tick(dt);
+            return;
+        }
         if (CourseStore.Busy != null && hud.LoadOpen) { long sz = CourseStore.Size(CourseStore.Busy); hud.SetLoad(CourseStore.Progress, CourseStore.MB((long)(sz * CourseStore.Progress)) + " of " + CourseStore.MB(sz)); }
         if (hud.ImpOpen && (st != S.Aim || C.putter)) hud.ShowImp(false);   // (open while scouting too, as on the web: draw, fade and height can be set from the look camera)
         if (st == S.Aim && !hud.ChoiceOpen) { HandleTouches(); ShortFlag(); DrawAim(); } else hud.AimHide();

@@ -176,7 +176,7 @@ public partial class Hud
         BuildLook();
         BuildImp();
         BuildTopPills();
-        fpsT = Txt(root, "Fps", fBold, 11, A(Mint, .9f)); At(fpsT.rectTransform, 14, sTop + 10 + 67 + 6, 360, 30); fpsT.horizontalOverflow = HorizontalWrapMode.Overflow;   // (two lines: the FPS, then what of the look is running)
+        fpsT = Txt(root, "Fps", fBold, 14, A(Mint, .95f)); At(fpsT.rectTransform, 14, sTop + 10 + 67 + 6, 400, 40); fpsT.horizontalOverflow = HorizontalWrapMode.Overflow;   // (two lines: the FPS, then what of the look is running)
     }
 
     // ---------- top hud: the hole plate (left), wind, menu, sound (right) ----------
