@@ -168,7 +168,7 @@ public partial class HoleTest
         if (putt && !club.putter) club = stock.Find(q => q.putter);
         specClub = club; stype = putt ? "full" : s.k; pshot = false;
         last = new LastShot { rec = rec, at = new Vector2(s.gx, s.gy), aim = s.a, launchAt = s.l > 0 ? s.l : putt ? .55f : .9f, back = s.b, holed = s.o, putt = putt, club = club.id, stype = putt ? "full" : s.k, meter = s.m };
-        Try("watch hud", RefreshHud);   // (their club, shot type, lie and the pin, and the meter's yards, as in your own replay)
+        int sk = strokes; strokes = S.k; Try("watch hud", RefreshHud); strokes = sk;   // (strokes so far: the tee shot reads "Off the tee")   // (their club, shot type, lie and the pin, and the meter's yards, as in your own replay)
         inCup = false;
         StartReplay(() =>
         {
