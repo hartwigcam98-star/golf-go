@@ -989,6 +989,7 @@ public partial class HoleTest : MonoBehaviour
     }
     void StrikeNow(float? e, int? seed0 = null)
     {
+        hud.HideShotCard();
         int seed = seed0 ?? Random.Range(1, int.MaxValue); var rs = new System.Random(seed);
         if (!practice) SaveRound(false, new Pend { on = true, s = strokes, bx = b.x, by = b.y, p = mPower, he = e.HasValue, e = e ?? 0, seed = seed, aim = aim, c = ci, st = stype, ix = imp.x, iy = imp.y, tr = traj, ps = pshot, fo = flagOut, bur = buried, wa = (float)windA, wm = (float)windMph });
         float win = Win; tapMark = e.HasValue ? IMPACT + e.Value : -1; tapGood = e.HasValue && Mathf.Abs(e.Value) <= win;
@@ -1000,13 +1001,14 @@ public partial class HoleTest : MonoBehaviour
         {
             // the web game's putter stroke (GolfGo.Sim.Putt): the window, a pull or push and a short miss, then the roll on the same ball
             var pst = PT.Hit(b.x, b.y, aim, Lie0, puttMax, mPower, e, false, rs.Next(1, int.MaxValue)); fPutt = true;
+            if (!rangeOn) { FbStrike(e, null, 0, true); if (fbNow != null) { fbNow.perfect = pst.perfect; fbNow.miss = pst.miss; } }
             { float qp = StrikeQ(e); SFX?.After(launchAt, () => SFX.PuttQ(qp)); }
             lastPerf = pst.perfect; lastMiss = pst.miss; twirlOK = false;
             if (pst.miss) hud.Toast("MISHIT!", "Timing missed the impact line", Hud.Coral); else if (pst.perfect == 2) hud.Toast("PURE STROKE", "", Hud.Hex("#ffe27a"));
             SB.flagOut = flagOut; SB.LaunchRoll(b.x, b.y, pst.vx, pst.vy, rs.Next(1, int.MaxValue)); simAcc = 0; evSeen = 0; st = S.Roll; return;
         }
         strokes--; var si = Si(e); strokes++;   // (onTeeBox: the stroke being played is the first)
-        FL = SK.Hit(si, rs.Next(1, int.MaxValue));
+        int hseed = rs.Next(1, int.MaxValue); FL = SK.Hit(si, hseed); if (!rangeOn) FbStrike(e, si, hseed, false);
         // the web game's strike toasts (save-file.js strikeShot)
         float ev = e ?? 0;
         lastPerf = FL.perfect; lastMiss = FL.miss; twirlOK = FL.perfect == 2 && !Short && !(fromLie == "tee" && D.par >= 4);   // (G.twirl: a pure approach can end in the club twirl)
@@ -1655,6 +1657,7 @@ public partial class HoleTest : MonoBehaviour
         // r3PostCutTime: once the ball is settled the camera cuts back to him for a reaction; the next shot waits for it
         string rk = spec ? null : ReactPick(); float rw = rk != null ? React(rk, rk == "tee" ? 0 : .35f) : 0;
         if (rw > 0) StartCoroutine(AfterReact(Mathf.Max(.9f, rw), () => { if (st == S.Holed && !cardUp) Next(); })); else Invoke(nameof(Next), .9f);
+        if (fbNow != null && !rangeOn) { int co = shotInfo.HasValue ? Mathf.RoundToInt(shotInfo.Value.z) : -1; if (FbShow(co)) shotInfo = null; else fbNow = null; }
         if (shotInfo.HasValue) { var I = shotInfo.Value; shotInfo = null; hud.ShotStats(Mathf.RoundToInt(I.z), Mathf.RoundToInt(Vector2.Distance(b, new Vector2(I.x, I.y))), Mathf.RoundToInt(I.w * 3)); }
     }
     Vector4? shotInfo;
@@ -1813,7 +1816,7 @@ public partial class HoleTest : MonoBehaviour
     }
     void LoadHole(int i)
     {
-        CancelInvoke(); pendRes = false; lifeC = null; routineKey = null; if (drop != null) DropEnd(); hud.HideChoice(); hud.HidePaper(); hud.HideStats(); fxR.Clear(); hopAir = false; cardUp = false; inCup = false; shotInfo = null; hi = i; canReplay = false; recOn = false; if (st == S.Replay) st = S.Aim;
+        CancelInvoke(); pendRes = false; lifeC = null; routineKey = null; if (drop != null) DropEnd(); hud.HideChoice(); hud.HidePaper(); hud.HideStats(); hud.HideShotCard(); fbNow = null; fxR.Clear(); hopAir = false; cardUp = false; inCup = false; shotInfo = null; hi = i; canReplay = false; recOn = false; if (st == S.Replay) st = S.Aim;
         PfHoleStart();   // (the performance report's line for this hole: PerfReport.cs)
         D = HoleData.Load(HolePath(""));
         CO = new GolfGo.Sim.Course(CourseStore.Load<TextAsset>(HolePath("")).text);
@@ -1944,7 +1947,8 @@ public partial class HoleTest : MonoBehaviour
             new Hud.SetRow { label = "Graphics", opts = new[] { "Enhanced", "Web", "Low" }, on = GfxLow ? 2 : GolfGoLook.Enhanced ? 0 : 1, note = GfxLow ? "Low: less grass, simpler shadows and trees, no water reflections. Easiest on older phones and battery" : null },
             new Hud.SetRow { label = "Grid lines", opts = new[] { "Standard", "Darker" }, on = dk ? 1 : 0 },
             new Hud.SetRow { label = "Frame rate", opts = new[] { "60", "120" }, on = Fps120 ? 1 : 0, note = "120 is smoother on ProMotion phones but warms the phone sooner" },
-            new Hud.SetRow { label = "Show FPS", opts = new[] { "On", "Off" }, on = fps ? 0 : 1 } };
+            new Hud.SetRow { label = "Show FPS", opts = new[] { "On", "Off" }, on = fps ? 0 : 1 },
+            new Hud.SetRow { label = "Shot feedback", opts = new[] { "On", "Off" }, on = ShotFbOn ? 0 : 1, note = "After each shot: power, timing, and what the lie, wind, slope and strike did" } };
         hud.ShowSettings(fromHome ? "HOME" : "PAUSED", rows, (r, k) =>
         {
             SFX?.Tick();
@@ -1958,6 +1962,7 @@ public partial class HoleTest : MonoBehaviour
                 case 5: PlayerPrefs.SetInt("grid", k); break;
                 case 6: PlayerPrefs.SetInt("fps120", k); Application.targetFrameRate = k == 1 ? 120 : 60; break;
                 case 7: PlayerPrefs.SetInt("fps2", k == 0 ? 1 : 0); hud.SetFps(""); break;
+                case 8: PlayerPrefs.SetInt("shotfb", k == 0 ? 1 : 0); break;
             }
             PlayerPrefs.Save(); Settings(fromHome);
         }, () => { SFX?.Tick(); hud.HidePaper(); if (!fromHome) Menu(); else if (homeUp) RefreshHome(true); });

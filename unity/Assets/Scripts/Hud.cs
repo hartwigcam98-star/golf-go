@@ -656,6 +656,23 @@ public partial class Hud
     float statsT2 = -1;
     void StatsTick(float dt) { if (statsT2 < 0 || statsRT == null) return; statsT2 += dt; if (statsT2 > 3.6f) { statsRT.gameObject.SetActive(false); statsT2 = -1; } }
     public void HideStats() { if (statsRT) statsRT.gameObject.SetActive(false); statsT2 = -1; }
+    // the shot feedback card (HoleTest ShotCard.cs): three lines under the top plate, until the next swing; a tap puts it away
+    RectTransform cardFbRT; Text[] cardFbT;
+    public void ShotCard(string a, string b, string c)
+    {
+        if (cardFbRT == null)
+        {
+            var bg = Box(root, "ShotCard", 14, new Color(12 / 255f, 30 / 255f, 46 / 255f, .9f)); bg.raycastTarget = true; cardFbRT = bg.rectTransform; Press(bg, HideShotCard);
+            cardFbT = new Text[3];
+            for (int i = 0; i < 3; i++) { var t = Txt(bg.transform, "T" + i, i == 0 ? fBold : fBody, i == 2 ? 13 : 14, i == 2 ? A(Cream, .9f) : Cream, TextAnchor.MiddleCenter); t.supportRichText = true; t.resizeTextForBestFit = true; t.resizeTextMinSize = 9; t.resizeTextMaxSize = i == 2 ? 13 : 14; cardFbT[i] = t; }
+        }
+        HideStats();
+        float w = Mathf.Min(W - 20, 520), y = 8; int n = c != null ? 3 : 2;
+        string[] L = { a, b, c };
+        for (int i = 0; i < 3; i++) { cardFbT[i].gameObject.SetActive(i < n); if (i < n) { cardFbT[i].text = L[i]; At(cardFbT[i].rectTransform, 10, y, w - 20, 19); y += 21; } }
+        At(cardFbRT, (W - w) / 2, STop + 124, w, y + 6); cardFbRT.gameObject.SetActive(true);
+    }
+    public void HideShotCard() { if (cardFbRT) cardFbRT.gameObject.SetActive(false); }
 
     // ---------- icons (the web game's inline SVGs, drawn the same) ----------
     readonly Dictionary<string, Texture2D> icons = new Dictionary<string, Texture2D>();
