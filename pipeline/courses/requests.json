@@ -46,5 +46,11 @@
   "key": "albatros",
   "date": "2026-11-25",
   "why": "Requested by OgTwig ('Le Golf National — France'). First skipped (outside the lower 48), then built the same night at Cam's request with new France data sources (IGN: BD ORTHO photo, LiDAR HD terrain model and classified points, LiDAR HD for the clubhouse and measured trees). Built L'Albatros (the Ryder Cup / Olympic course; L'Aigle and L'Oiselet can be requested). OSM outline way/290619725 'Golf National' holds all three courses; Albatros's 18 holes picked by id. Card: GolfPass Black 7272 par 72 (club card: 18 is par 5; tour events play it as a par 4, par 71); built 7156 yd, 14 is 553 (card 595, the mapped back tee matches the Olympic 552). Sets White and Yellow. Lidar IGN LiDAR HD Feb 2022 (10-17 ground pts/m2), greens unsoftened, all medians <= 3.2%, pins <= 2.2%. RGE ALTI 1 m was tried first and predates the 2016-17 rebuild (bunkers ~7 cm deep), so the terrain is the LiDAR HD MNT (bunkers -64 cm). Range mapped in OSM. Clubhouse (the golfnational/ffgolf building next to the Novotel) measured from lidar, 2 blocks, median 0.07 yd; look from photos; timber bulkheads and grey timber bridges. Game map: FR badge in the Atlantic (home-screen.js)."
+ },
+ "00028": {
+  "status": "failed",
+  "key": "whispering",
+  "date": "2026-12-05",
+  "why": "Requested by Pappa ('whispering pines — annandale, mn'; asks for the pines on 1, willows on 2, the par-4 3rd, the clubhouse and its volleyball court). Public, 18 holes, Joel Goldstrand 1986; card GolfPass/opengolfapi Blue 6421 par 71 (sets White 6134, Gold 5325). OSM outline way/1387572439 'Whispering Pines Golf Course' maps only 8 of 18 holes (1, 9, 10, 11, 12, 16, 17, 18, all in the north half) with their 8 greens; holes 2-8 and 13-15 (the whole south half) have no hole lines, greens or tees, and OSM's 18 is tagged par 4 where the card has a par-3 216. No routing map could be reached (club site whisperingpinesgolf.com, BlueGolf and GolfTraxx layouts blocked), so the 10 missing holes would be guessed. Data is ready once the course is mapped: fetch box [45.22,-94.102,45.28,-94.042], lidar MN_CentralMissRiver_3_B22 (2022 QL1, 6-8 ground pts/m2)."
  }
 }
