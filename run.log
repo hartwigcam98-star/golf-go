@@ -1,0 +1,80 @@
+07:20:00   err HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpreter (Caused by ConnectTimeoutError(<HTTPSConnection(host='overpass-api.de', port=443) at 0x727d14047690>, 'Connection to overpass-api.de timed out. (connect timeout=300)'))
+07:24:38   err HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpreter (Caused by ConnectTimeoutError(<HTTPSConnection(host='overpass-api.de', port=443) at 0x727d10bf4910>, 'Connection to overpass-api.de timed out. (connect timeout=300)'))
+07:24:54   overpass mirror failed https://overpass-api.de/api/interpreter failed https://overpass-api.de/api/interpreter
+07:24:56   overpass mirror failed https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
+07:24:58 golf courses: [('Whispering Pines Golf Course', 'way/1387572439', [-94.0772802, 45.2463564, -94.0663252, 45.2535866])]
+07:29:29   err HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpreter (Caused by ConnectTimeoutError(<HTTPSConnection(host='overpass-api.de', port=443) at 0x727d0dc811d0>, 'Connection to overpass-api.de timed out. (connect timeout=300)'))
+07:34:08   err HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpreter (Caused by ConnectTimeoutError(<HTTPSConnection(host='overpass-api.de', port=443) at 0x727d0dc821d0>, 'Connection to overpass-api.de timed out. (connect timeout=300)'))
+07:34:24   overpass mirror failed https://overpass-api.de/api/interpreter failed https://overpass-api.de/api/interpreter
+07:34:24   overpass mirror failed https://overpass.private.coffee/api/interpreter Expecting value: line 1 column 1 (char 0)
+07:34:25   overpass mirror failed https://overpass.kumi.systems/api/interpreter Expecting value: line 1 column 1 (char 0)
+07:34:33 osm features 1034
+07:34:51 whispering ned 22 x 32 wide 17
+07:34:52   err ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+07:35:00   err ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+07:35:16   err ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+07:35:40   err ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+07:36:12   err ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+07:36:52   naip source failed https://gis.apfo.usda.gov/arcgis/rest/services/NAIP/USDA_CONUS_PRIME/ImageServer/exportImage failed https://gis.apfo.usda.gov/arcgis/rest/services/NAIP/USDA_CONUS_PRIME/ImageServer/exportImage
+07:37:06 whispering naip [1630, 1532] 864 KB from https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage
+07:37:48 whispering dem lon/lat 1098 1039
+07:38:28   http 504 https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer <html>
+<head><title>504 Gateway Time-out</title></head>
+<body>
+<center><h1>504 Gateway Time-out</h1></center>
+</body>
+</html>
+
+07:38:36   http 504 https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer <html>
+<head><title>504 Gateway Time-out</title></head>
+<body>
+<center><h1>504 Gateway Time-out</h1></center>
+</body>
+</html>
+
+07:39:14   http 504 https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer <html>
+<head><title>504 Gateway Time-out</title></head>
+<body>
+<center><h1>504 Gateway Time-out</h1></center>
+</body>
+</html>
+
+07:39:22   http 504 https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer <html>
+<head><title>504 Gateway Time-out</title></head>
+<body>
+<center><h1>504 Gateway Time-out</h1></center>
+</body>
+</html>
+
+07:40:06   http 504 https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer <html>
+<head><title>504 Gateway Time-out</title></head>
+<body>
+<center><h1>504 Gateway Time-out</h1></center>
+</body>
+</html>
+
+07:40:14   http 504 https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer <html>
+<head><title>504 Gateway Time-out</title></head>
+<body>
+<center><h1>504 Gateway Time-out</h1></center>
+</body>
+</html>
+
+07:41:00 whispering dem utm 1115 x 1060
+(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory((PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directoryPDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory07:41:03 whispering 2 MN_FullState 3169 ground 0.55 /m2
+07:41:04 whispering 1 MN_FullState 2499 ground 0.5 /m2
+07:41:04 whispering 0 MN_FullState 2745 ground 0.51 /m2
+07:41:04 whispering 1 MN_CentralMissRiver_3_B22 32582 ground 6.45 /m2
+07:41:04 whispering 0 MN_CentralMissRiver_3_B22 40681 ground 7.57 /m2
+07:41:04 whispering 2 MN_CentralMissRiver_3_B22 40281 ground 6.94 /m2
+07:41:05 whispering 3 MN_CentralMissRiver_3_B22 44882 ground 7.35 /m2
+07:41:05 whispering 3 MN_FullState 4339 ground 0.72 /m2
+07:41:05 whispering 4 MN_FullState 2594 ground 0.56 /m2
+07:41:06 whispering 4 MN_CentralMissRiver_3_B22 37119 ground 7.9 /m2
+07:41:06 whispering 5 MN_FullState 3028 ground 0.55 /m2
+07:41:06 whispering 5 MN_CentralMissRiver_3_B22 43448 ground 7.91 /m2
+07:41:07 whispering 7 MN_FullState 2969 ground 0.58 /m2
+07:41:07 whispering 7 MN_CentralMissRiver_3_B22 37813 ground 7.39 /m2
+07:41:07 whispering 6 MN_FullState 6619 ground 1.26 /m2
+07:41:07 whispering 6 MN_CentralMissRiver_3_B22 31775 ground 6.05 /m2
+07:41:07 whispering points saved 1783 KB
