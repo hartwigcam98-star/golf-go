@@ -80,6 +80,23 @@ public partial class Hud
         for (int i = 1; i < st.Length; i++) if (t <= st[i].p) { float u = st[i].p > st[i - 1].p ? (t - st[i - 1].p) / (st[i].p - st[i - 1].p) : 1; return Color.Lerp(st[i - 1].c, st[i].c, u); }
         return st[st.Length - 1].c;
     }
+    // the normal distribution's CDF (Abramowitz & Stegun 7.1.26 for erf, error < 1.5e-7): a CSS box-shadow blur is a Gaussian
+    static float Phi(float z)
+    {
+        float x = Mathf.Abs(z) / 1.41421356f, t = 1 / (1 + .3275911f * x);
+        float e = 1 - (((((1.061405429f * t - 1.453152027f) * t) + 1.421413741f) * t - .284496736f) * t + .254829592f) * t * Mathf.Exp(-x * x);
+        return .5f * (1 + (z < 0 ? -e : e));
+    }
+    /* the alpha that makes Unity's blend (in linear colour) of src over bg land where the browser's blend (in screen colour) of
+       src at alpha a does: worked out on the channel where src and bg differ most */
+    static float LinA(Color src, float a, Color bg)
+    {
+        int k = 0; float best = -1;
+        for (int i = 0; i < 3; i++) { float df = Mathf.Abs(src[i] - bg[i]); if (df > best) { best = df; k = i; } }
+        float sb = bg[k], ss = src[k], den = Mathf.GammaToLinearSpace(ss) - Mathf.GammaToLinearSpace(sb);
+        if (Mathf.Abs(den) < 1e-5f || QualitySettings.activeColorSpace != ColorSpace.Linear) return a;
+        return Mathf.Clamp01((Mathf.GammaToLinearSpace(sb + a * (ss - sb)) - Mathf.GammaToLinearSpace(sb)) / den);
+    }
 
     readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
     // a white rounded box (optionally with a border) 9-sliced: tinted by the Image's colour, any size
@@ -343,7 +360,14 @@ public partial class Hud
         // .track: inset 4, radius 11, the five-stop gradient at opacity .5
         var stops = new (float, Color)[] { (0, Hex("#2a4d63")), (.12f, Hex("#2a4d63")), (.12f, Hex("#274d3a")), (.45f, Hex("#3d8b4a")), (.8f, Hex("#e0b53a")), (1, Hex("#ff6a48")) };
         float tw = pw - 8;
-        var track = Pic(pad, "Track", Tex(tw, 22, (x, yy) => A(Grad(stops, x / tw), .5f * Cov(SdBox(x, yy, tw / 2, 11, tw / 2, 11, 11)))));
+        /* Dec 5 2026 (Cam: the app's meter looked thicker than the web's): the project draws in linear colour, so a see-through
+           layer mixes with what's under it differently from the browser (which mixes in screen colour): the cursor's white glow came
+           out far stronger and wider, and the track and ticks a little brighter. Layers over the meter's own dark body are mixed
+           here as the browser does (the track is drawn already mixed, opaque), the others get the alpha that gives the browser's
+           result over that body (LinA), and the glow is the browser's box-shadow blur (a Gaussian, sigma = blur / 2). */
+        Color body = Hex("#081723");
+        Color TrackAt(float u) => Color.Lerp(body, Grad(stops, u), .5f);
+        var track = Pic(pad, "Track", Tex(tw, 22, (x, yy) => A(TrackAt(x / tw), Cov(SdBox(x, yy, tw / 2, 11, tw / 2, 11, 11)))));
         At(track.rectTransform, 4, 4, tw, 22);
         // .fill: from the impact line, gradient #7fe0a8 → #ffc93c 70% → #ff6a48 stretched over its own length, rounded right end (11)
         float fx = pw * impact; fillMax = pw * (1 - impact);
@@ -353,15 +377,18 @@ public partial class Hud
         var cap = Pic(pad, "FillCap", Tex(11, 22, (x, yy) => { var c = Hex("#ff6a48"); if (yy < 2) c = Color.Lerp(c, Color.white, .35f); return A(c, Cov(SdBox(x, yy, 0, 11, 11, 11, 11))); }));
         fillCap = At(cap.rectTransform, fx, 4, 11, 22);
         // .tick: 2 px, rgba(255,255,255,.28), top/bottom 6, at 34 / 56 / 78 % and 6 px from the end
-        foreach (float p in new[] { .34f, .56f, .78f })
-        { var t = Box(pad, "Tick", 0, new Color(1, 1, 1, .28f)); At(t.rectTransform, pw * p, 6, 2, 18); }
-        { var t = Box(pad, "Tick", 0, new Color(1, 1, 1, .28f)); At(t.rectTransform, pw - 6, 6, 2, 18); }
+        foreach (float tx in new[] { pw * .34f, pw * .56f, pw * .78f, pw - 6 })
+        {
+            float a = LinA(Color.white, .28f, TrackAt((tx + 1 - 4) / tw));
+            var t = Box(pad, "Tick", 0, new Color(1, 1, 1, a)); At(t.rectTransform, tx, 6, 2, 18);
+        }
         // .sweet: rgba(255,201,60,.45) over the perfect window, with a 2 px centre line rgba(255,236,160,.9)
-        sweetImg = Box(pad, "Sweet", 0, new Color(1, 201 / 255f, 60 / 255f, .45f)); sweet = At(sweetImg.rectTransform, fx, 0, 0, 30);
-        var sl = Box(sweet, "Line", 0, new Color(1, 236 / 255f, 160 / 255f, .9f)); sl.rectTransform.anchorMin = new Vector2(.5f, 0); sl.rectTransform.anchorMax = new Vector2(.5f, 1);
+        Color trkImp = TrackAt((fx - 4) / tw), swC = new Color(1, 201 / 255f, 60 / 255f), slC = new Color(1, 236 / 255f, 160 / 255f);
+        sweetImg = Box(pad, "Sweet", 0, A(swC, LinA(swC, .45f, trkImp))); sweet = At(sweetImg.rectTransform, fx, 0, 0, 30);
+        var sl = Box(sweet, "Line", 0, A(slC, LinA(slC, .9f, Color.Lerp(trkImp, swC, .45f)))); sl.rectTransform.anchorMin = new Vector2(.5f, 0); sl.rectTransform.anchorMax = new Vector2(.5f, 1);
         sl.rectTransform.pivot = new Vector2(.5f, .5f); sl.rectTransform.sizeDelta = new Vector2(2, -6); sl.rectTransform.anchoredPosition = Vector2.zero;
         // .impact: the white line, 3 px, top/bottom -4, radius 2, a 2 px rgba(15,34,51,.6) ring
-        var imp = Pic(pad, "Impact", Tex(7, 42, (x, yy) => { float d = SdBox(x, yy, 3.5f, 21, 1.5f, 19, 2); return Over(Over(Color.clear, A(Ink, .6f), Cov(d - 2)), Color.white, Cov(d)); }));
+        var imp = Pic(pad, "Impact", Tex(7, 42, (x, yy) => { float d = SdBox(x, yy, 3.5f, 21, 1.5f, 19, 2); return Over(Over(Color.clear, A(Ink, LinA(Ink, .6f, trkImp)), Cov(d - 2)), Color.white, Cov(d)); }));
         At(imp.rectTransform, fx - 3.5f, -6, 7, 42);
         // .lock: the power you set, a 6 px sun triangle pointing down from above the bar
         lockM = At(Pic(pad, "Lock", Tex(12, 6, (x, yy) => A(Sun, Cov(SdPoly(x, yy, new[] { new Vector2(0, 0), new Vector2(12, 0), new Vector2(6, 6) }))))).rectTransform, 0, -6, 12, 6);
@@ -369,13 +396,15 @@ public partial class Hud
         var tm = Pic(pad, "Tap", Tex(10, 7, (x, yy) => A(Color.white, Cov(SdPoly(x, yy, new[] { new Vector2(0, 0), new Vector2(10, 0), new Vector2(5, 5) })))));
         tapM = At(tm.rectTransform, 0, -8, 10, 7); tapRaw = tm;
         // .cursor: 6 px white bar, top/bottom -7 (44 high), radius 3, a 2 px ink ring and a 12 px white glow
-        var cur = Pic(pad, "Cursor", Tex(34, 72, (x, yy) =>
+        // (the glow: box-shadow 0 0 12px rgba(255,255,255,.7) is the 6 x 44 bar blurred with sigma 6, so it reaches ~18 px out)
+        var cur = Pic(pad, "Cursor", Tex(42, 80, (x, yy) =>
         {
-            float d = SdBox(x, yy, 17, 36, 3, 22, 3);
-            var c = A(Color.white, .7f * Mathf.Exp(-Mathf.Max(0, d - 2) / 4f) * Mathf.Clamp01(1 - Mathf.Max(0, d - 2) / 12f));
+            float d = SdBox(x, yy, 21, 40, 3, 22, 3), dx = x - 21, dy = yy - 40;
+            float g = .7f * (Phi((dx + 3) / 6f) - Phi((dx - 3) / 6f)) * (Phi((dy + 22) / 6f) - Phi((dy - 22) / 6f));
+            var c = A(Color.white, LinA(Color.white, g, body));
             c = Over(c, Ink, Cov(d - 2)); return Over(c, Color.white, Cov(d));
         }));
-        cursor = At(cur.rectTransform, 0, -21, 34, 72);
+        cursor = At(cur.rectTransform, 0, -25, 42, 80);
         // .pflag: the pin on the meter (short game and putts): a red pennant on a white pole above the bar, the pole down through it,
         // the distance beside it (amber when it's beyond the meter's reach)
         flagRT = RT("Flag", pad); At(flagRT, 0, -26, 2, 54);
@@ -464,7 +493,7 @@ public partial class Hud
     public void SetMeter(float impact, float pos, float fillTo, float lockAt, float win, float tap, bool tapGood)
     {
         float pw = meterW - 4;
-        cursor.anchoredPosition = new Vector2(pos * pw - 17, 21);
+        cursor.anchoredPosition = new Vector2(pos * pw - 21, 25);
         float w = Mathf.Max(0, (fillTo - impact) * pw); w = Mathf.Min(w, fillMax);
         bool small = w < 11;
         fillCap.gameObject.SetActive(w > .5f && !small);
