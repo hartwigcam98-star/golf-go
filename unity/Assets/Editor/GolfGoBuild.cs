@@ -136,7 +136,7 @@ public static class GolfGoBuild
                 UnityEditor.Rendering.EditorGraphicsSettings.SetTierSettings(grp, tier, ts);
             }
         Debug.Log("GolfGoBuild: colour space " + PlayerSettings.colorSpace + ", linear lights " + UnityEngine.Rendering.GraphicsSettings.lightsUseLinearIntensity);
-        foreach (var (sn, mn) in new[] { ("GolfGo/Sky", "GGSky"), ("GolfGo/Post", "GGPost"), ("GolfGo/CloudShadow", "GGCloudShadow"), ("GolfGo/Flame", "GGFlame") })
+        foreach (var (sn, mn) in new[] { ("GolfGo/Sky", "GGSky"), ("GolfGo/Post", "GGPost"), ("GolfGo/CloudShadow", "GGCloudShadow"), ("GolfGo/Flame", "GGFlame"), ("GolfGo/UI", "GGUI") })
         {
             AssetDatabase.ImportAsset("Assets/Shaders/" + sn.Replace("GolfGo/", "GolfGo") + ".shader", ImportAssetOptions.ForceUpdate);
             var sh = Shader.Find(sn); if (!sh) { Debug.LogError(sn + " shader didn't compile"); continue; }

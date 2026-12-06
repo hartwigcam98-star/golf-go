@@ -87,16 +87,6 @@ public partial class Hud
         float e = 1 - (((((1.061405429f * t - 1.453152027f) * t) + 1.421413741f) * t - .284496736f) * t + .254829592f) * t * Mathf.Exp(-x * x);
         return .5f * (1 + (z < 0 ? -e : e));
     }
-    /* the alpha that makes Unity's blend (in linear colour) of src over bg land where the browser's blend (in screen colour) of
-       src at alpha a does: worked out on the channel where src and bg differ most */
-    static float LinA(Color src, float a, Color bg)
-    {
-        int k = 0; float best = -1;
-        for (int i = 0; i < 3; i++) { float df = Mathf.Abs(src[i] - bg[i]); if (df > best) { best = df; k = i; } }
-        float sb = bg[k], ss = src[k], den = Mathf.GammaToLinearSpace(ss) - Mathf.GammaToLinearSpace(sb);
-        if (Mathf.Abs(den) < 1e-5f || QualitySettings.activeColorSpace != ColorSpace.Linear) return a;
-        return Mathf.Clamp01((Mathf.GammaToLinearSpace(sb + a * (ss - sb)) - Mathf.GammaToLinearSpace(sb)) / den);
-    }
 
     readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
     // a white rounded box (optionally with a border) 9-sliced: tinted by the Image's colour, any size
@@ -127,15 +117,19 @@ public partial class Hud
     Image Box(Transform p, string n, float r, Color c, float bw = 0, Color bc = default)
     {
         var im = RT(n, p).gameObject.AddComponent<Image>(); // a bordered box is drawn in its own colours (a tint would darken the border too); a plain one is white, tinted
-        im.sprite = bw > 0 ? Round(r, bw, bc, c) : Round(r, 0, default, Color.white); im.type = Image.Type.Sliced; im.pixelsPerUnitMultiplier = K; im.color = bw > 0 ? Color.white : c; im.raycastTarget = false; return im;
+        im.sprite = bw > 0 ? Round(r, bw, bc, c) : Round(r, 0, default, Color.white); im.type = Image.Type.Sliced; im.pixelsPerUnitMultiplier = K; im.color = bw > 0 ? Color.white : c; im.raycastTarget = false; im.material = UiMat; return im;
     }
+    /* every HUD picture, box and text draws with GolfGo/UI (Shaders/GolfGoUI.shader): see-through pixels mix with what's under
+       them the way the browser does, not in linear light (null: Unity's default UI material) */
+    static Material uiMat; static bool uiMatTried;
+    static Material UiMat { get { if (!uiMatTried) { uiMatTried = true; uiMat = Resources.Load<Material>("Mats/GGUI"); } return uiMat; } }
     RawImage Pic(Transform p, string n, Texture2D t)
     {
-        var im = RT(n, p).gameObject.AddComponent<RawImage>(); im.texture = t; im.raycastTarget = false; return im;
+        var im = RT(n, p).gameObject.AddComponent<RawImage>(); im.texture = t; im.raycastTarget = false; im.material = UiMat; return im;
     }
     Text Txt(Transform p, string n, Font f, float size, Color c, TextAnchor a = TextAnchor.MiddleLeft)
     {
-        var t = RT(n, p).gameObject.AddComponent<Text>(); t.font = f; t.fontSize = Mathf.RoundToInt(size); t.color = c; t.alignment = a; t.raycastTarget = false;
+        var t = RT(n, p).gameObject.AddComponent<Text>(); t.font = f; t.fontSize = Mathf.RoundToInt(size); t.color = c; t.alignment = a; t.raycastTarget = false; t.material = UiMat;
         t.horizontalOverflow = HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow; t.supportRichText = false; return t;
     }
     // a pressable area that reacts on touch-down (PressHandler), like the web game's pointerdown
@@ -360,11 +354,9 @@ public partial class Hud
         // .track: inset 4, radius 11, the five-stop gradient at opacity .5
         var stops = new (float, Color)[] { (0, Hex("#2a4d63")), (.12f, Hex("#2a4d63")), (.12f, Hex("#274d3a")), (.45f, Hex("#3d8b4a")), (.8f, Hex("#e0b53a")), (1, Hex("#ff6a48")) };
         float tw = pw - 8;
-        /* Dec 5 2026 (Cam: the app's meter looked thicker than the web's): the project draws in linear colour, so a see-through
-           layer mixes with what's under it differently from the browser (which mixes in screen colour): the cursor's white glow came
-           out far stronger and wider, and the track and ticks a little brighter. Layers over the meter's own dark body are mixed
-           here as the browser does (the track is drawn already mixed, opaque), the others get the alpha that gives the browser's
-           result over that body (LinA), and the glow is the browser's box-shadow blur (a Gaussian, sigma = blur / 2). */
+        /* Dec 5 2026 (Cam: the app's meter looked thicker than the web's): the cursor's glow is the browser's box-shadow blur (a
+           Gaussian, sigma = blur / 2), and the track is drawn already mixed over the meter's body, opaque, as the browser shows it.
+           (Every other see-through layer is mixed the browser's way by the HUD's shader, GolfGo/UI.) */
         Color body = Hex("#081723");
         Color TrackAt(float u) => Color.Lerp(body, Grad(stops, u), .5f);
         var track = Pic(pad, "Track", Tex(tw, 22, (x, yy) => A(TrackAt(x / tw), Cov(SdBox(x, yy, tw / 2, 11, tw / 2, 11, 11)))));
@@ -379,16 +371,14 @@ public partial class Hud
         // .tick: 2 px, rgba(255,255,255,.28), top/bottom 6, at 34 / 56 / 78 % and 6 px from the end
         foreach (float tx in new[] { pw * .34f, pw * .56f, pw * .78f, pw - 6 })
         {
-            float a = LinA(Color.white, .28f, TrackAt((tx + 1 - 4) / tw));
-            var t = Box(pad, "Tick", 0, new Color(1, 1, 1, a)); At(t.rectTransform, tx, 6, 2, 18);
+            var t = Box(pad, "Tick", 0, new Color(1, 1, 1, .28f)); At(t.rectTransform, tx, 6, 2, 18);
         }
         // .sweet: rgba(255,201,60,.45) over the perfect window, with a 2 px centre line rgba(255,236,160,.9)
-        Color trkImp = TrackAt((fx - 4) / tw), swC = new Color(1, 201 / 255f, 60 / 255f), slC = new Color(1, 236 / 255f, 160 / 255f);
-        sweetImg = Box(pad, "Sweet", 0, A(swC, LinA(swC, .45f, trkImp))); sweet = At(sweetImg.rectTransform, fx, 0, 0, 30);
-        var sl = Box(sweet, "Line", 0, A(slC, LinA(slC, .9f, Color.Lerp(trkImp, swC, .45f)))); sl.rectTransform.anchorMin = new Vector2(.5f, 0); sl.rectTransform.anchorMax = new Vector2(.5f, 1);
+        sweetImg = Box(pad, "Sweet", 0, new Color(1, 201 / 255f, 60 / 255f, .45f)); sweet = At(sweetImg.rectTransform, fx, 0, 0, 30);
+        var sl = Box(sweet, "Line", 0, new Color(1, 236 / 255f, 160 / 255f, .9f)); sl.rectTransform.anchorMin = new Vector2(.5f, 0); sl.rectTransform.anchorMax = new Vector2(.5f, 1);
         sl.rectTransform.pivot = new Vector2(.5f, .5f); sl.rectTransform.sizeDelta = new Vector2(2, -6); sl.rectTransform.anchoredPosition = Vector2.zero;
         // .impact: the white line, 3 px, top/bottom -4, radius 2, a 2 px rgba(15,34,51,.6) ring
-        var imp = Pic(pad, "Impact", Tex(7, 42, (x, yy) => { float d = SdBox(x, yy, 3.5f, 21, 1.5f, 19, 2); return Over(Over(Color.clear, A(Ink, LinA(Ink, .6f, trkImp)), Cov(d - 2)), Color.white, Cov(d)); }));
+        var imp = Pic(pad, "Impact", Tex(7, 42, (x, yy) => { float d = SdBox(x, yy, 3.5f, 21, 1.5f, 19, 2); return Over(Over(Color.clear, A(Ink, .6f), Cov(d - 2)), Color.white, Cov(d)); }));
         At(imp.rectTransform, fx - 3.5f, -6, 7, 42);
         // .lock: the power you set, a 6 px sun triangle pointing down from above the bar
         lockM = At(Pic(pad, "Lock", Tex(12, 6, (x, yy) => A(Sun, Cov(SdPoly(x, yy, new[] { new Vector2(0, 0), new Vector2(12, 0), new Vector2(6, 6) }))))).rectTransform, 0, -6, 12, 6);
@@ -401,7 +391,7 @@ public partial class Hud
         {
             float d = SdBox(x, yy, 21, 40, 3, 22, 3), dx = x - 21, dy = yy - 40;
             float g = .7f * (Phi((dx + 3) / 6f) - Phi((dx - 3) / 6f)) * (Phi((dy + 22) / 6f) - Phi((dy - 22) / 6f));
-            var c = A(Color.white, LinA(Color.white, g, body));
+            var c = A(Color.white, g);
             c = Over(c, Ink, Cov(d - 2)); return Over(c, Color.white, Cov(d));
         }));
         cursor = At(cur.rectTransform, 0, -25, 42, 80);
