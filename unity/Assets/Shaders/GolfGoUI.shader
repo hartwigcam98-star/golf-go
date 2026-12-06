@@ -95,8 +95,9 @@ Shader "GolfGo/UI"
                 {
                     float3 s = float3(LinearToGammaSpaceExact(c.r), LinearToGammaSpaceExact(c.g), LinearToGammaSpaceExact(c.b));
                     float lum = dot(s, float3(0.299, 0.587, 0.114));
-                    // light colours sit on the HUD's dark panels (#0a1824, the bottom fade / meter body); dark ones on the course
-                    float3 bg = lum > 0.2 ? float3(0.039, 0.094, 0.141) : float3(0.45, 0.52, 0.42);
+                    // light colours sit on the HUD's dark panels: between the meter's body (#081723) and the bottom fade over the grass
+                    // (~#29442b in build 72's pictures), so the faint 8% panels neither vanish nor glare; dark ones sit on the course
+                    float3 bg = lum > 0.2 ? float3(0.1, 0.17, 0.15) : float3(0.45, 0.52, 0.42);
                     c.a = BrowserAlpha(s, c.a, bg);
                 }
                 #endif
