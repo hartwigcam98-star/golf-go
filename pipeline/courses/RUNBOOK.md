@@ -200,6 +200,14 @@ Look at the hero picture.
    Lidar under 90% → step 5b, then re-run.
 7. Step 6b's renders look right (or the part that didn't was dropped). A clubhouse model or landmark that can't be made right
    never blocks a course: drop it from extras/<key>.json, re-apply, and ship the course without it.
+8. **Green check (since Dec 7 2026, after Whispering Pines shipped with misplaced greens).** Every green outline must sit on its
+   real green in at least two independent sources. Run the green-check data job (`qa/greencheck_job.py` as `lidar job.py` on
+   `autobuild`: MnGeo photos fsa2025/fsa2023/fsa2021 + smet10 for Minnesota, and the survey binned to 0.5 m: ground and
+   first-return intensity, canopy = top − ground), then `R0=40 python3 qa/greencheck2.py <key> run_<key> <job dir> sheet.jpg`
+   and look at every row. First-return intensity shows greens (bright, smooth, crisp edge), bunkers and paths (dark).
+   A traced green (not from OSM) that doesn't match the photos and the intensity must be moved before shipping. Also report any
+   green whose median slope is over 3.2% (soften or say why not). Leaf-off lidar can see through deciduous trees: a short-grass
+   reading under trees that every photo shows as canopy is not a green.
 
 ## 7. Ship (only after all gates pass)
 ```
