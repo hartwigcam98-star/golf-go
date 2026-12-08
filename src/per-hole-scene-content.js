@@ -117,7 +117,8 @@ const R3_FLAGS={
   genevapalmer:{bg:'#1f3550',fg:'#f3efe2',ac:'#c9a44a',m:'heron'},
   albatros:{bg:'#1c2b5a',fg:'#f4f1e8',ac:'#c8102e',m:'dove'},
   whispering:{bg:'#24412f',fg:'#f1eee3',ac:'#a8743a',m:'pines3'},
-  foxhollow:{bg:'#7a3b1d',fg:'#f4ead8',ac:'#d98a3d',m:'stream'}};
+  foxhollow:{bg:'#7a3b1d',fg:'#f4ead8',ac:'#d98a3d',m:'stream'},
+  greenhaven:{bg:'#1f5a3a',fg:'#f3f1e8',ac:'#c9a24a',m:'heron'}};
 function r3FlagStyle(id){return R3_FLAGS[id]||{bg:'#ff6a48',fg:'#ffffff',ac:'#ffd23c',m:''};}
 // emblems, drawn in a box about 100 units across centred on the origin
 const R3_EMB={
