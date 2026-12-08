@@ -15,7 +15,7 @@ const DAILY_N4=Math.round(Date.UTC(2026,9,5)/864e5),DAILY_POOL=[['greenhaven',20
 // one-off swaps of a day's course (Oct 4 2026 was Troy again, two days after Troy; it became Cambrian Ridge Sherling)
 // courses taken out of the daily rotation from a given day (past days keep them, so they never change)
 const DAILY_OFF={hazeltine:Math.round(Date.UTC(2026,9,14)/864e5),windsong:Math.round(Date.UTC(2026,9,14)/864e5)};
-const DAILY_FIX={[Math.round(Date.UTC(2026,9,4)/864e5)]:'crsc',[Math.round(Date.UTC(2026,9,14)/864e5)]:'dove',[Math.round(Date.UTC(2026,9,15)/864e5)]:'farmlinks'};   // Oct 14 2026: the user swapped Hazeltine for a course nobody had played
+const DAILY_FIX={[Math.round(Date.UTC(2026,9,4)/864e5)]:'crsc',[Math.round(Date.UTC(2026,9,14)/864e5)]:'dove',[Math.round(Date.UTC(2026,9,15)/864e5)]:'farmlinks',[Math.round(Date.UTC(2026,11,8)/864e5)]:'foxhollow'};   // Dec 8 2026: the user picked Fox Hollow (it had been Lawsonia, then Willinger's)   // Oct 14 2026: the user swapped Hazeltine for a course nobody had played
 function dailyCourseOld(n){if(DAILY_FIX[n])return DAILY_FIX[n];if(n>=DAILY_N3)return DAILY_ORDER3[(n-DAILY_N3)%DAILY_ORDER3.length];if(n>=DAILY_N2)return DAILY_ORDER2[(n-DAILY_N2)%DAILY_ORDER2.length];return DAILY.order[((n%DAILY.order.length)+DAILY.order.length)%DAILY.order.length];}
 const DAILY_LRU={last:null,list:[]};
 /* v99 shuffled daily rotation (from 2026-10-08): each day draws at random (seeded by the date, so everyone gets the same
@@ -29,7 +29,7 @@ function dailyRng(n){let s=(Math.imul(n,2654435761)^0x5bd1e995)>>>0;return()=>{s
 const DAILY_N6=Math.round(Date.UTC(2026,9,16)/864e5),DAILY_FR={list:[],used:null,recent:null};
 /* Dec 8 2026: a new cycle could hand back a course from the end of the last one after only 7 days (Lawsonia Nov 28, then Dec 8).
    From DAILY_N7 a course waits until half the pool has been played since its last daily; if every course left in the cycle is
-   that recent, the one played longest ago goes next. Days before DAILY_N7 are unchanged. Dec 8 itself was switched that morning, from Lawsonia to Willinger's. */
+   that recent, the one played longest ago goes next. Days before DAILY_N7 are unchanged. Dec 8 itself is Fox Hollow (DAILY_FIX). */
 const DAILY_N7=Math.round(Date.UTC(2026,11,8)/864e5);
 function dailyCourseFresh(n){const M=DAILY_FR;
   if(!M.used){M.used=new Set();M.recent=[];for(let k=dailyNum(DAILY_START);k<DAILY_N6;k++){const c=dailyCourse(new Date(k*864e5).toISOString().slice(0,10));M.used.add(c);M.recent.push(c);}}
