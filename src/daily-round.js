@@ -27,10 +27,10 @@ function dailyRng(n){let s=(Math.imul(n,2654435761)^0x5bd1e995)>>>0;return()=>{s
    already been a daily since DAILY_START, so the shuffle only draws from courses nobody has had yet; once all are used it starts a new cycle.
    Days before DAILY_N6 are unchanged. */
 const DAILY_N6=Math.round(Date.UTC(2026,9,16)/864e5),DAILY_FR={list:[],used:null,recent:null};
-/* Dec 9 2026: a new cycle could hand back a course from the end of the last one after only 7 days (Lawsonia Nov 28, then Dec 8).
+/* Dec 8 2026: a new cycle could hand back a course from the end of the last one after only 7 days (Lawsonia Nov 28, then Dec 8).
    From DAILY_N7 a course waits until half the pool has been played since its last daily; if every course left in the cycle is
-   that recent, the one played longest ago goes next. Days before DAILY_N7 are unchanged. */
-const DAILY_N7=Math.round(Date.UTC(2026,11,9)/864e5);
+   that recent, the one played longest ago goes next. Days before DAILY_N7 are unchanged. Dec 8 itself was switched that morning, from Lawsonia to Willinger's. */
+const DAILY_N7=Math.round(Date.UTC(2026,11,8)/864e5);
 function dailyCourseFresh(n){const M=DAILY_FR;
   if(!M.used){M.used=new Set();M.recent=[];for(let k=dailyNum(DAILY_START);k<DAILY_N6;k++){const c=dailyCourse(new Date(k*864e5).toISOString().slice(0,10));M.used.add(c);M.recent.push(c);}}
   while(DAILY_N6+M.list.length<=n){const k=DAILY_N6+M.list.length,pool=DAILY_POOL.filter(([id,from])=>from<=k&&COURSES[id]&&!(DAILY_OFF[id]&&k>=DAILY_OFF[id])).map(([id])=>id);
