@@ -64,9 +64,10 @@ public partial class HoleTest
             if (r.result != UnityWebRequest.Result.Success) yield break;
             var s = SchedParse(r.downloadHandler.text); var cur = Schedule;
             if (s == null || (cur != null && string.CompareOrdinal(s.made ?? "", cur.made ?? "") < 0)) yield break;
-            // past days never change: keep the copy we have if the new one disagrees about any day up to today
+            // past days never change: keep the copy we have if the new one disagrees about any day before today
+            // (today itself may change: Dec 8 2026 was switched to Fox Hollow that morning; a round already started on the old course starts over)
             int today = DailyNum(DailyDay()) - DailyNum(DailyStart);
-            if (cur != null) for (int k = 0; k <= today && k < cur.days.Length && k < s.days.Length; k++) if (cur.days[k] != s.days[k]) { Debug.Log("[daily] fetched schedule differs on day " + k + ": kept ours"); yield break; }
+            if (cur != null) for (int k = 0; k < today && k < cur.days.Length && k < s.days.Length; k++) if (cur.days[k] != s.days[k]) { Debug.Log("[daily] fetched schedule differs on day " + k + ": kept ours"); yield break; }
             try { System.IO.File.WriteAllText(SchedPath, r.downloadHandler.text); } catch { }
             sched = s; if (homeUp) RefreshHome(true);
         }
