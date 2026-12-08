@@ -805,7 +805,9 @@ const CFEEL2={sentryworld:{"flp":[{"p":[[-422.5,45.2],[-413.8,43.5],[-400.0,51.0
   slmh:{br:'grey'},slbm:{br:'grey'},legends:{br:'grey'},windsong:{br:'grey',farm:[['silo',-580,400]],spans:[[-375,513,-288,472,'grey',0]]},maddens:{br:'grey',cov:[121,-219],gz:'pavilion'},
   mystic:{wf:['auto',[-529,476]],wfS:1.3,sign:'Mystic Lake',gz:'gazebo',tw:40,twMax:15000,twBlock:1},wilderness:{tw:20,rock:'granite',snag:[561,-547],stone:1},quarry:{rock:'taconite',stone:1},
   troy:{pe:'ledge',barn:{c:'#3d3b38',at:[-542,-569],L:5,W:4.5,eh:3.2}},stoneridge:{barn:{c:'#f1efe8',at:[15,359],fit:1}},
-  legend:{flw:{tee:'#c8242c'}},pines:{flw:{green:'#d02a2e'}},farmlinks:{marble:5}};
+  legend:{flw:{tee:'#c8242c'}},pines:{flw:{green:'#d02a2e'}},farmlinks:{marble:5},
+  // Whispering Pines: the sand volleyball court west of the clubhouse (2021-2025 photos and the 2022 survey: about 22 x 19 yd)
+  whispering:{vb:[[-33,-404,22,19,0]]}};
 function lmAnchors(){if(CUR._lm&&CUR._lm.id===CUR.id)return CUR._lm;const F=CFEEL[CUR.id]||{},C=COURSE,A={id:CUR.id,list:[]};CUR._lm=A;if(!C||!C.holes)return A;
   const P=C.polys,W=(P.water||[]).map(p=>p._mw||(p._mw=mkPoly(p,'water'))),G=(P.green||[]).map(p=>p._mg||(p._mg=mkPoly(p,'green')));
   const wet=(x,y)=>W.some(w=>inPoly(w,x,y));
@@ -820,6 +822,7 @@ function lmAnchors(){if(CUR._lm&&CUR._lm.id===CUR.id)return CUR._lm;const F=CFEE
   // a gazebo or pavilion on the bank of a pond behind a green
   if(F.gz){let best=null;for(const w of W){if(w.area<800)continue;for(const g of G){const p=w.pts;for(let i=0;i<p.length;i+=3){const d=polyDist(g,p[i][0],p[i][1],60);if(d>10&&d<45&&!mown(p[i][0],p[i][1],6)&&(!best||w.area>best.w.area*1.2||(w.area>best.w.area*.8&&d<best.d)))best={d,w,x:p[i][0],y:p[i][1]};}}}
     if(best)A.list.push({k:F.gz,x:best.x,y:best.y,a:intoWater(best.x,best.y)});}
+  for(const[x,y,L,W,a]of F.vb||[])A.list.push({k:'vb',x,y,L,W,a:a||0});   // sand volleyball court: centre, length and width (yd), long-axis angle
   if(F.snag)A.list.push({k:'snag',x:F.snag[0],y:F.snag[1]});
   if(F.mill)A.list.push({k:'mill',x:F.mill[0],y:F.mill[1],a:F.mill[2]||0});
   if(F.cov)A.list.push({k:'cov',x:F.cov[0],y:F.cov[1]});
@@ -994,6 +997,12 @@ function courseFeel2(h,out){const F=CFEEL[CUR.id]||{},b=h.bounds,T0=h.T0,R=rng((
         for(const sg of[-1,1])rock(x+ux*(vv+.2)+px*sg*(1.5+sj*.4)*S,yy+.2,z+uz*(vv+.2)+pz*sg*(1.5+sj*.4)*S,.75*S,stc,true);}
       // the moving water (sheet and foam pool) is its own animated mesh: r3Waterfalls
       (h._wfs||(h._wfs=[])).push({x,z,ux,uz,top,bot,S});}
+    else if(o.k==='vb'){const ca=Math.cos(o.a),sa=Math.sin(o.a),L2=o.L/2,W2=o.W/2,P=(u,v)=>[x+u*ca-v*sa,z+u*sa+v*ca],sand=hexc('#d9c9a1'),n=6;
+      // the sand: tiles that follow the ground, a low timber border, then the posts and the net across the middle
+      for(let i=0;i<n;i++)for(let j=0;j<n;j++){const[px,pz]=P(-L2+o.L*(i+.5)/n,-W2+o.W*(j+.5)/n),gy=hAtH(h,px,pz);boxO(out,px,gy-.02,pz,o.L/n/2+.04,.2,o.W/n/2+.04,o.a,mul(sand,.96+((i+j)%2)*.04));}
+      const bc=hexc('#7a6247');for(const sg of[-1,1]){const[ax,az]=P(0,sg*W2),[bx,bz]=P(sg*L2,0);boxO(out,ax,hAtH(h,ax,az)+.05,az,L2,.1,.12,o.a,bc);boxO(out,bx,hAtH(h,bx,bz)+.05,bz,.12,.1,W2,o.a,bc);}
+      const nw=Math.min(W2-1,5.6),pc=hexc('#e6e4de'),nc=hexc('#2c2d30');let gy0=1e9;for(const sg of[-1,1]){const[qx,qz]=P(0,sg*(nw+.5)),gq=hAtH(h,qx,qz);gy0=Math.min(gy0,gq);boxO(out,qx,gq+1.45,qz,.06,1.45,.06,o.a,pc);}
+      const[ax,az]=P(0,-nw),[bx,bz]=P(0,nw),nn=[ca,0,sa];boxO(out,x,gy0+2.1,z,.03,.47,nw,o.a,nc);boxO(out,x,gy0+2.62,z,.04,.06,nw,o.a,pc);}
     else if(o.k==='gazebo'||o.k==='pavilion'){const wc=hexc(o.k==='gazebo'?'#efede6':'#7a5a3c'),rc=hexc(o.k==='gazebo'?'#3f5a4a':'#5b4636'),r=o.k==='gazebo'?3:3.6,n=o.k==='gazebo'?8:4,yb=g+.3;
       cyl(x,yb-.6,z,r+.3,.6,n,hexc('#8a6a4c'),true);for(let k=0;k<n;k++){const a=k/n*TAU+(n===4?Math.PI/4:0);boxO(out,x+Math.cos(a)*r,yb+1.4,z+Math.sin(a)*r,.12,1.4,.12,0,wc);}
       for(let k=0;k<n;k++){const a1=k/n*TAU+(n===4?Math.PI/4:0),a2=(k+1)/n*TAU+(n===4?Math.PI/4:0),A1=[x+Math.cos(a1)*(r+.6),yb+2.8,z+Math.sin(a1)*(r+.6)],A2=[x+Math.cos(a2)*(r+.6),yb+2.8,z+Math.sin(a2)*(r+.6)],T=[x,yb+4.6,z];let nn=nrm(cross(sub(A2,A1),sub(T,A1)));if(nn[1]<0)nn=mul(nn,-1);triO(out,A1,A2,T,rc,nn);triO(out,A1,A2,T,mul(wc,.7),mul(nn,-1));}}
