@@ -11,7 +11,8 @@ function r3NaipLoad(id){const lt=tlOn()&&R3NAIP[id]&&R3NAIP[id].L,ck=lt?id+'|L':
   return R3N[id]={n:D.n,xy,r,ext:D.ext};}
 /* trees the tee-shot corridor must keep: real gaps you hit through (course id -> circles [x,y,r] in course yards). Measured trees
    whose centre is inside one stay even in the line of play. Le Sueur 1: the creek-side gap ~100 yd off the back tee (aerial + lidar). */
-const TREE_KEEP={lesueur:[[-2,-240,28]]};
+const TREE_KEEP={lesueur:[[-2,-240,28]],
+  keller:[[-140.5,749.8,7]]};   // Keller 4: the big tree in the line of play ~37 yd short of the green on the first par 3 (Cam, Dec 2026)
 /* courses where every measured tree stays, even in the line of play or on mown grass (Cam, Dec 2026: Whispering Pines). Only a trunk
    standing on a tee, a green or in sand is left out. TREE_SP: trees given a species (circles [x,y,r,species], course yards), e.g. the
    willows round Whispering Pines' pond right of the 2nd (2023 photo, and a player who knows the course). */
