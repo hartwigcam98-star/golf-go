@@ -10,13 +10,20 @@ function r3NaipLoad(id){const lt=tlOn()&&R3NAIP[id]&&R3NAIP[id].L,ck=lt?id+'|L':
   const D=R3NAIP[id],xy=r3b64(D.xy,Int16Array),r=r3b64(D.r,Uint8Array);
   return R3N[id]={n:D.n,xy,r,ext:D.ext};}
 /* trees the tee-shot corridor must keep: real gaps you hit through (course id -> circles [x,y,r] in course yards). Measured trees
-   whose centre is inside one stay even in the line of play. Le Sueur 1: the creek-side gap ~100 yd off the back tee (aerial + lidar). */
+   whose centre is inside one stay even in the line of play; with a 4th value 1 also on mown grass (only a trunk on a tee, green or in
+   sand is left out). Le Sueur 1: the creek-side gap ~100 yd off the back tee (aerial + lidar). */
 const TREE_KEEP={lesueur:[[-2,-240,28]],
-  keller:[[-140.5,749.8,7]]};   // Keller 4: the big tree in the line of play ~37 yd short of the green on the first par 3 (Cam, Dec 2026)
+    // Keller 17: the tree in the middle of the fairway (golf.com, Jul 2020). (Keller 4's big oak is a TREE_ONE.)
+  keller:[[-155.4,484.2,6,1]]};
 /* courses where every measured tree stays, even in the line of play or on mown grass (Cam, Dec 2026: Whispering Pines). Only a trunk
    standing on a tee, a green or in sand is left out. TREE_SP: trees given a species (circles [x,y,r,species], course yards), e.g. the
    willows round Whispering Pines' pond right of the 2nd (2023 photo, and a player who knows the course). */
-const TREE_SP={whispering:[[95,99,12,'willow'],[132,48,8,'willow']]};
+const TREE_SP={whispering:[[95,99,12,'willow'],[132,48,8,'willow']],keller:[[-155.4,484.2,6,'maple']]};   // Keller 17's fairway tree: a broad round shade tree
+/* single landmark trees drawn from survey and photos rather than the crown finder (course yards): the measured crowns inside c yd
+   of [x,y] are replaced by one tree with crown radius r, height h and lowest branches cb (yds), species sp. Kept anywhere but on a
+   tee, a green or in sand. Keller 4: the big spreading oak in front of the green: the 2022 survey's canopy (one crown ~29 m across,
+   ~19 m tall, edges still 7-11 m up) and the tee photos (short clear trunk, broad flat dome); the crown finder had split it in two. */
+const TREE_ONE={keller:[{x:-139.5,y:751,c:9,r:18.5,h:20.8,cb:5.5,sp:'buroak',v:0.021}]};
 function r3NaipApply(h){const N=r3NaipLoad(CUR.data||CUR.id);if(!N)return false;const T0=h.T0,b=h.bounds,E=N.ext;
   const blds=(h.buildings||[]).filter(q=>q.pts&&q.pts.length>2),houses=h.houses||[];
   const onHouse=(x,y)=>blds.some(q=>x>q.bb[0]-2&&x<q.bb[2]+2&&y>q.bb[1]-2&&y<q.bb[3]+2&&inPoly(q,x,y))||houses.some(q=>hyp(q.x-x,q.y-y)<q.w*.6);
@@ -24,17 +31,22 @@ function r3NaipApply(h){const N=r3NaipLoad(CUR.data||CUR.id);if(!N)return false;
   const L=h.line||[[0,0]],seg=[];let acc=0;for(let k=1;k<L.length&&acc<240;k++){const a=L[k-1],c=L[k],l=hyp(c[0]-a[0],c[1]-a[1]);seg.push([a,c,l,acc]);acc+=l;}
   const inCorridor=(x,y,cr)=>{for(const[a,c,l,a0]of seg){const ux=(c[0]-a[0])/l,uy=(c[1]-a[1])/l,t=(x-a[0])*ux+(y-a[1])*uy;if(t<(a0>0?0:-30)||t>l||a0+t>240)continue;
       const d=Math.abs((x-a[0])*uy-(y-a[1])*ux),w=t<0?10:a0+t<40?8:12;if(d<cr+w)return true;}return false;};
-  const near=[],far=[];
+  const near=[],far=[],ONE=TREE_ONE[CUR.id]||[];
   for(let i=0;i<N.n;i++){const x=N.xy[i*2]/2-T0[0],y=N.xy[i*2+1]/2-T0[1],rb=N.r[i],cr=(rb&127)/10,con=rb>>7;
     const d=Math.max(b[0]-x,x-b[2],b[1]-y,y-b[3],0);if(d>400)continue;
-    const lie=lieCodeAt(h,x,y),all=!!CUR.treeAll;if(all?(lie>=3&&lie<=5):lie>=2)continue;if(onHouse(x,y))continue;if(!all&&reedAt(x+T0[0],y+T0[1]))continue;   // a cattail bed, not a tree
-    if(!all&&d<1&&inCorridor(x,y,cr)&&!(TREE_KEEP[CUR.id]||[]).some(k=>hyp(x+T0[0]-k[0],y+T0[1]-k[1])<k[2]))continue;
+    if(ONE.some(o=>hyp(x+T0[0]-o.x,y+T0[1]-o.y)<o.c))continue;   // replaced by its landmark tree
+    const lie=lieCodeAt(h,x,y),kq=(TREE_KEEP[CUR.id]||[]).find(k=>hyp(x+T0[0]-k[0],y+T0[1]-k[1])<k[2]),all=!!CUR.treeAll||!!(kq&&kq[3]);if(all?(lie>=3&&lie<=5):lie>=2)continue;if(onHouse(x,y))continue;if(!all&&reedAt(x+T0[0],y+T0[1]))continue;   // a cattail bed, not a tree
+    if(!all&&d<1&&!kq&&inCorridor(x,y,cr))continue;
     const sh=((Math.sin(i*12.9898)*43758.5453)%1+1)%1;
     const t={x,y,r:Math.max(3.2,cr/.9),con,shade:sh,naip:1,d};
     for(const q of TREE_SP[CUR.id]||[])if(hyp(x+T0[0]-q[0],y+T0[1]-q[1])<q[2])t.preset=q[3];
     if(N.L){t.r=Math.max(1.2,cr);t.mh=N.h[i]/4;t.mb=N.cb[i]/4;}   // measured: crown radius, height and lowest branches (yds)
     // courses whose photo crowns crowd the fairways (Pawleys Island): no canopy hanging over mown grass
     if(lie>=0&&CUR.treeClear&&h.lg.dmown){const L2=h.lg,i2=Math.floor(x-L2.x0+.5),j2=Math.floor(y-L2.y0+.5);if(L2.dmown[j2*L2.nx+i2]<t.r*CUR.treeClear)continue;}
+    if(lie>=0){const dp=dplayAt(h,x,y);t.gh=hAtH(h,x,y);if(dp<85&&d<1){t.dp=dp;near.push(t);continue;}}else t.gh=demRel(h,x,y)-.35;
+    far.push(t);}
+  for(const o of ONE){const x=o.x-T0[0],y=o.y-T0[1],d=Math.max(b[0]-x,x-b[2],b[1]-y,y-b[3],0);if(d>400)continue;const lie=lieCodeAt(h,x,y);if(lie>=3&&lie<=5)continue;
+    const t={x,y,r:o.r,con:0,shade:o.v!=null?o.v:.5,naip:1,d,mh:o.h,mb:o.cb,preset:o.sp};
     if(lie>=0){const dp=dplayAt(h,x,y);t.gh=hAtH(h,x,y);if(dp<85&&d<1){t.dp=dp;near.push(t);continue;}}else t.gh=demRel(h,x,y)-.35;
     far.push(t);}
   if(CUR.scen==='desert'&&h.lg){const L=h.lg,Rs=rng(((T0[0]*13)|0)^((T0[1]*7)|0)^4421),A=(b[2]-b[0])*(b[3]-b[1]);
