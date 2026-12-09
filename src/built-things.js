@@ -16,6 +16,7 @@ function boxO(out,cx,cy,cz,hx,hy,hz,rot,col,bottom){const c=Math.cos(rot),sn=Mat
    lo/lc a brick or stone ground storey (height, colour), r roof colour, v porch (wrap|front|none), c columns, po full-height portico, cu cupola, sh shutters,
    ch chimney colour, fl flat (pueblo) roof, tc tudor timber */
 const CLUBLOOK={
+  mendakota:{"w":"#3f464d","m":"siding","t":"#2d3136","s":"#a8957a","b":1.2,"r":"#4a4642","ch":"#a8957a","pt":"paver","um":"#d9c9a3,#a8442f","fp":1,"rw":1},
   somerby:{"w":"#ece6d8","m":"siding","t":"#f2efe8","s":"#c9b48f","b":1.0,"lo":3.0,"lc":"#c8b38e","r":"#4a4f55","ch":"#c9b48f","pt":"stone","ir":1,"um":""},
   clifton:{"w":"#ece5d3","m":"siding","t":"#f7f5ef","r":"#2f6a48","s":"#a99f8e","ch":"#a99f8e","c":"#ece5d3","pt":"stone"},
   whiteeagle:{"w":"#cdb894","m":"board","t":"#e9e2d2","r":"#5d5249","s":"#b39c78","ch":"#a8916c","c":"#cdb894","pt":"stone","rw":1},
