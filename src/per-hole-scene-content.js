@@ -122,7 +122,8 @@ const R3_FLAGS={
   keller:{bg:'#1f4a2c',fg:'#f3ecd8',ac:'#c9a24a',m:'laurel'},
   whiteeagle:{bg:'#1d3b5c',fg:'#f5f3ec',ac:'#c8a04a',m:'heron'},
   newrichmond:{bg:'#6b1f24',fg:'#f4ecd8',ac:'#d6b25e',m:'oak'},
-  clifton:{bg:'#24452f',fg:'#f2eedf',ac:'#b9893c',m:'peaks'}};
+  clifton:{bg:'#24452f',fg:'#f2eedf',ac:'#b9893c',m:'peaks'},
+  superior:{bg:'#1f4e6b',fg:'#ffffff',ac:'#c9a227',m:'peaks'}};
 function r3FlagStyle(id){return R3_FLAGS[id]||{bg:'#ff6a48',fg:'#ffffff',ac:'#ffd23c',m:''};}
 // emblems, drawn in a box about 100 units across centred on the origin
 const R3_EMB={
