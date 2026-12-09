@@ -1,0 +1,39 @@
+[bake] terrain 243 127 image 1932 1004 yd 483.0 251.0
+[bake] trees 112 protos 14
+[bake] far trees 63
+[bake] scenery tris 11103
+Blender 4.2.23 LTS (hash d0cbe84903e8 built 2026-07-21 01:31:03)
+Fra:1 Mem:156.50M (Peak 156.50M) | Time:499119:53:08.08 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | terrain
+Fra:1 Mem:156.50M (Peak 156.50M) | Time:499119:53:08.08 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t0.001
+Fra:1 Mem:157.24M (Peak 157.24M) | Time:499119:53:08.08 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t6
+Fra:1 Mem:159.28M (Peak 159.28M) | Time:499119:53:08.08 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t6.001
+Fra:1 Mem:159.35M (Peak 159.35M) | Time:499119:53:08.08 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t12
+Fra:1 Mem:159.47M (Peak 159.47M) | Time:499119:53:08.08 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t12.001
+Fra:1 Mem:159.51M (Peak 159.51M) | Time:499119:53:08.08 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t27
+Fra:1 Mem:159.57M (Peak 159.57M) | Time:499119:53:08.08 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t27.001
+Fra:1 Mem:159.66M (Peak 159.66M) | Time:499119:53:08.08 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t29
+Fra:1 Mem:159.77M (Peak 159.77M) | Time:499119:53:08.08 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t29.001
+Fra:1 Mem:160.21M (Peak 160.21M) | Time:499119:53:08.08 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t42
+Fra:1 Mem:160.45M (Peak 160.45M) | Time:499119:53:08.08 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | scenery
+Fra:1 Mem:160.56M (Peak 160.56M) | Time:499119:53:08.08 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t42.001
+Fra:1 Mem:163.40M (Peak 163.40M) | Time:499119:53:08.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t54
+Fra:1 Mem:164.21M (Peak 164.21M) | Time:499119:53:08.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t54.001
+Fra:1 Mem:164.35M (Peak 164.35M) | Time:499119:53:08.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ft
+Fra:1 Mem:164.35M (Peak 164.35M) | Time:499119:53:08.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fs
+Fra:1 Mem:164.36M (Peak 164.36M) | Time:499119:53:08.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t111.001
+Fra:1 Mem:164.47M (Peak 164.47M) | Time:499119:53:08.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t111
+Fra:1 Mem:164.79M (Peak 164.79M) | Time:499119:53:08.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t109.001
+Fra:1 Mem:164.84M (Peak 164.84M) | Time:499119:53:08.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t109
+Fra:1 Mem:164.91M (Peak 164.91M) | Time:499119:53:08.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t71
+Fra:1 Mem:165.09M (Peak 165.09M) | Time:499119:53:08.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t99.001
+Fra:1 Mem:165.31M (Peak 165.31M) | Time:499119:53:08.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t71.001
+Fra:1 Mem:165.45M (Peak 165.45M) | Time:499119:53:08.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t99
+Fra:1 Mem:166.14M (Peak 166.14M) | Time:499119:53:08.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t98.001
+Fra:1 Mem:166.30M (Peak 166.30M) | Time:499119:53:08.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t80
+Fra:1 Mem:166.45M (Peak 166.45M) | Time:499119:53:08.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t80.001
+Fra:1 Mem:166.47M (Peak 166.47M) | Time:499119:53:08.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t94
+Fra:1 Mem:166.99M (Peak 166.99M) | Time:499119:53:08.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t94.001
+Fra:1 Mem:167.16M (Peak 167.16M) | Time:499119:53:08.09 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:167.16M (Peak 167.16M) | Time:499119:53:08.09 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading bake
+Info: Baking map saved to internal image, save it externally or pack it
+[bake] sky bake 31 s mean 0.9493383169174194 p95 1.0
