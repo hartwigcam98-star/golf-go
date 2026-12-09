@@ -1,0 +1,23 @@
+resources 2285
+(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directorystcroixnat WI_StWide_4_StCroix_2021 131433 pts 5.1 /m2
+done stcroixnat {'epsg': 32615, 'cands': ['WI_StWide_4_StCroix_2021', 'USGS_LPC_MN_Phase4_Metro_F_2011_LAS_2016', 'MN_FullState'], 'src': 'WI_StWide_4_StCroix_2021', 'dens': 5.1341015625, 'gps': [301333952.3615511, 301334629.9715699], 'classes': {1: 52352, 2: 78965, 7: 59, 18: 57}, 'aerial': ['met25', 'naip']}
+all done
+bing http 200 294960
+stcroixnat_course St. Croix National Golf Club golf course pond fountain bing 14 ddg 0
+bing http 200 186139
+stcroixnat_club St. Croix National Golf Club Somerset WI golf clubhouse bing 14 ddg 0
+bing http 200 281096
+stcroixnat_course St. Croix National Golf Club golf course bridge bing 14 ddg 0
+bing http 200 187150
+stcroixnat_club St. Croix National Golf Club Somerset WI clubhouse bing 14 ddg 0
+bing http 200 280503
+stcroixnat_course St. Croix National Golf Club signature hole bing 14 ddg 0
+bing http 200 273317
+stcroixnat_club St. Croix National Golf Club clubhouse patio bing 14 ddg 0
+bing http 200 395977
+stcroixnat_course St. Croix National Golf Club golf course aerial bing 14 ddg 0
+stcroixnat_club search 42
+stcroixnat_course search 56
+stcroixnat_club 28
+stcroixnat_course 26
+extras job done 0
