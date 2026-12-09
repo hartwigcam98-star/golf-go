@@ -10,6 +10,8 @@ Reference: the notes per course in the Golf Game project doc claude/course-landm
 ## CFEEL (water and bridges): `"cfeel": {"fo":n, "pe":"...", "br":"..."}`
 - `fo`: number of spray fountains in ponds (0–3); fountains go into the largest ponds first. Only for fountains in ponds on
   the course (not a fountain in the entrance drive circle).
+  `foSkip: [[x, y], ...]` (course yards, one point inside each): water that never gets a fountain. Fountains go in each
+  hole's biggest water, so add a point in a lake or marsh that is bigger than the course's ponds (Mendakota: Rogers Lake).
 - `pe`: pond edge near greens and tees: `boulder` (rock rip-rap), `wall` (stacked stone or concrete walls), `timber`
   (wooden bulkheads). Omit for natural grass and reed banks (the default and the most common).
 - `br`: cart bridge style: `stone`, `white` (white-railed), `grey` (weathered grey boardwalk), `truss` (steel truss).
