@@ -1,0 +1,5 @@
+22:02:48 probe WI_StWide_4_StCroix_2021 79441 pts 52720 ground
+22:04:04 tiles with gaps 0
+22:04:04 points 22430367
+22:04:24 reg {'shift_m': [0.76, -1.0], 'depth_m': -0.218, 'depth0_m': -0.188, 'bunkers': 44}
+22:04:30 done {'key': 'stcroixnat', 'started': '2026-12-09 22:02:46', 'errors': [], 'probe': {'WI_StWide_4_StCroix_2021': [79441, 52720]}, 'scan': 'WI_StWide_4_StCroix_2021', 'tiles': 66, 'grid': [1500, 2750, 520596, 4994569], 'tiles_retried': 0, 'gap_tiles': 0, 'gap_fill': {}, 'gap_tiles_left': 0, 'points': 22430367, 'spikes': 170670, 'photo': 0.9616021818181818, 'reg': {'shift_m': [0.76, -1.0], 'depth_m': -0.218, 'depth0_m': -0.188, 'bunkers': 44}, 'crowns': 18815, 'kept': 18582, 'wet': 0, 'roofs': 202, 'clutter': 0, 'flat': 9, 'tiny': 26, 'h_yd': [7.4, 19.4, 25.9], 'cr_yd': [3.1, 4.9, 7.1], 'cb_yd': [2.2, 4.4, 9.8], 'conifer': 0.083, 'contrast': [-0.0, 0.0, 0.1], 'dark_drop': 0, 'bytes': 173518, 'finished': '2026-12-09 22:04:30'}
