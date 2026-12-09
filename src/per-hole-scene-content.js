@@ -125,7 +125,8 @@ const R3_FLAGS={
   clifton:{bg:'#24452f',fg:'#f2eedf',ac:'#b9893c',m:'peaks'},
   superior:{bg:'#1f4e6b',fg:'#ffffff',ac:'#c9a227',m:'peaks'},
   somerby:{bg:'#23324a',fg:'#f4efe2',ac:'#b8963e',m:'oak'},
-  mendakota:{bg:'#6b1f2a',fg:'#f3efe4',ac:'#c9a24a',m:'heron'}};
+  mendakota:{bg:'#6b1f2a',fg:'#f3efe4',ac:'#c9a24a',m:'heron'},
+  stcroixnat:{bg:'#1f4a3a',fg:'#f2efe2',ac:'#b9893c',m:'pine'}};
 function r3FlagStyle(id){return R3_FLAGS[id]||{bg:'#ff6a48',fg:'#ffffff',ac:'#ffd23c',m:''};}
 // emblems, drawn in a box about 100 units across centred on the origin
 const R3_EMB={
