@@ -1,0 +1,132 @@
+Mono path[0] = '/Users/runner/work/golf-go/golf-go/unity/build/mac/GolfGo.app/Contents/Resources/Data/Managed'
+Mono config path = '/Users/runner/work/golf-go/golf-go/unity/build/mac/GolfGo.app/Contents/MonoBleedingEdge/etc'
+CodeReloadManager initialized
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+ preferred device: Apple Paravirtual device (high power)
+Metal devices available: 1
+0: Apple Paravirtual device (high power)
+Using device Apple Paravirtual device (high power)
+Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+[EntityIdStore] init: VM path (explicit commit), pageSize=16384, blockCount=262144, entitiesPerBlock=1024, blocksPerSlotPage=0, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path /Users/runner/work/golf-go/golf-go/unity/build/mac/GolfGo.app/Contents/Resources/Data/UnitySubsystems
+GfxDevice: creating device client; kGfxThreadingModeThreaded
+Initializing Metal device caps: Apple Paravirtual device
+Mac GPU Family: 2
+Apple GPU Family: 5
+MSL Version: 3.0
+Has Float MSAA: 1
+Has Float Filtering: 1
+ReadWrite Texture Tier: 2
+Begin MonoManager ReloadAssembly
+- Finished resetting the current domain, in  0.029 seconds
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Metal RecreateSurface[0x6000029d8840]: surface size 300x650
+UnloadTime: 1.091375 ms
+Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 95 unused Assets to reduce memory usage. Loaded Objects now: 8076.
+Total: 4.919625 ms (FindLiveObjects: 0.448709 ms CreateObjectMapping: 0.028084 ms MarkObjects: 3.657000 ms  DeleteObjects: 0.394875 ms)
+
+GGSHOT h01_tee.png 300x650 · linear · finish on ARGBHalf · bake on · far 2923 · grass 94 · Metal · sh All/160
+GGSHOT h01_tee_high.png 300x650 · linear · finish on ARGBHalf · bake on · far 2923 · grass 92 · Metal · sh All/160
+GGSHOT h01_green.png 300x650 · linear · finish on ARGBHalf · bake on · far 2923 · grass 165 · Metal · sh All/160
+Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 17 unused Assets to reduce memory usage. Loaded Objects now: 3395.
+Total: 8.899583 ms (FindLiveObjects: 0.416083 ms CreateObjectMapping: 0.043375 ms MarkObjects: 7.823334 ms  DeleteObjects: 0.532459 ms)
+
+GGSHOT h05_tee.png 300x650 · linear · finish on ARGBHalf · bake on · far 2902 · grass 91 · Metal · sh All/160
+GGSHOT h05_tee_high.png 300x650 · linear · finish on ARGBHalf · bake on · far 2902 · grass 84 · Metal · sh All/160
+GGSHOT h05_green.png 300x650 · linear · finish on ARGBHalf · bake on · far 2902 · grass 177 · Metal · sh All/160
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 23 unused Assets to reduce memory usage. Loaded Objects now: 6404.
+Total: 6.036917 ms (FindLiveObjects: 0.325916 ms CreateObjectMapping: 0.027792 ms MarkObjects: 5.592709 ms  DeleteObjects: 0.035125 ms)
+
+GGSHOT h10_tee.png 300x650 · linear · finish on ARGBHalf · bake on · far 3101 · grass 85 · Metal · sh All/160
+GGSHOT h10_tee_high.png 300x650 · linear · finish on ARGBHalf · bake on · far 3101 · grass 80 · Metal · sh All/160
+GGSHOT h10_green.png 300x650 · linear · finish on ARGBHalf · bake on · far 3101 · grass 205 · Metal · sh All/160
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 55 unused Assets to reduce memory usage. Loaded Objects now: 11788.
+Total: 8.351667 ms (FindLiveObjects: 0.571708 ms CreateObjectMapping: 0.041708 ms MarkObjects: 7.498791 ms  DeleteObjects: 0.077458 ms)
+
+GGSHOT h14_tee.png 300x650 · linear · finish on ARGBHalf · bake on · far 4191 · grass 89 · Metal · sh All/160
+GGSHOT h14_tee_high.png 300x650 · linear · finish on ARGBHalf · bake on · far 4191 · grass 87 · Metal · sh All/160
+GGSHOT h14_green.png 300x650 · linear · finish on ARGBHalf · bake on · far 4191 · grass 193 · Metal · sh All/160
+Unloading 1 Unused Serialized files (Serialized files now loaded: 1)
+Unloading 33 unused Assets to reduce memory usage. Loaded Objects now: 11991.
+Total: 11.071042 ms (FindLiveObjects: 0.601250 ms CreateObjectMapping: 0.050875 ms MarkObjects: 10.267166 ms  DeleteObjects: 0.056667 ms)
+
+GGSHOT mendakota_h01_tee.png · linear · finish on ARGBHalf · bake on · far 2379 · grass 89 · Metal · sh All/160
+Unloading 1 Unused Serialized files (Serialized files now loaded: 1)
+Unloading 21 unused Assets to reduce memory usage. Loaded Objects now: 17344.
+Total: 11.768458 ms (FindLiveObjects: 2.723209 ms CreateObjectMapping: 0.085000 ms MarkObjects: 8.763292 ms  DeleteObjects: 0.082375 ms)
+
+GGSHOT mendakota_h10_tee.png · linear · finish on ARGBHalf · bake on · far 1934 · grass 76 · Metal · sh All/160
+GGSHOT home_daily.png
+GGSHOT daily_board.png
+GGSHOT daily_cal.png
+GGSHOT daily_alltime.png
+GGSHOT records.png
+GGSHOT spectate: Cam · 46 shots on holes 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 39 unused Assets to reduce memory usage. Loaded Objects now: 13883.
+Total: 7.953084 ms (FindLiveObjects: 0.817583 ms CreateObjectMapping: 0.052209 ms MarkObjects: 6.845292 ms  DeleteObjects: 0.135833 ms)
+
+GGSHOT spectate_1.png
+GGSHOT spectate_2.png
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 13 unused Assets to reduce memory usage. Loaded Objects now: 8305.
+Total: 22.257875 ms (FindLiveObjects: 1.247375 ms CreateObjectMapping: 0.089042 ms MarkObjects: 20.547083 ms  DeleteObjects: 0.094459 ms)
+
+GGSHOT life_tee1.png
+GGSHOT routine: tee
+GGSHOT life_tee2.png
+GGSHOT react samba: 3.8
+GGSHOT life_react.png
+GGSHOT news.png
+GGSHOT tees.png
+GGSHOT yardages.png
+GGSHOT bag14.png
+GGSHOT saved.png
+Unloading 2 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 20 unused Assets to reduce memory usage. Loaded Objects now: 11644.
+Total: 8.071167 ms (FindLiveObjects: 0.706666 ms CreateObjectMapping: 0.045750 ms MarkObjects: 7.171916 ms  DeleteObjects: 0.055084 ms)
+
+GGSHOT range_tee.png
+GGSHOT range_tm.png
+GGSHOT range_chart.png
+GGSHOT range_data.png
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 20 unused Assets to reduce memory usage. Loaded Objects now: 11766.
+Total: 10.396167 ms (FindLiveObjects: 0.801875 ms CreateObjectMapping: 0.238875 ms MarkObjects: 8.773000 ms  DeleteObjects: 0.451750 ms)
+
+GGSHOT drop.png
+GGSHOT club_1W_1.png
+GGSHOT club_1W_2.png
+GGSHOT club_7I_1.png
+GGSHOT club_7I_2.png
+GGSHOT club_SW_1.png
+GGSHOT club_SW_2.png
+GGSHOT club_PT_1.png
+GGSHOT club_PT_2.png
+GGSHOT pause.png
+GGSHOT settings.png
+GGSHOT golfers.png
+GGSHOT faq.png
+GGSHOT request.png
+GGSHOT feedback.png
+GGSHOT done
+Thread 0x16cb9b000 may have been prematurely finalized
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+Thread 0x16bbff000 may have been prematurely finalized
+Thread 0x16bc8b000 may have been prematurely finalized
+CodeReloadManager destroyed
