@@ -8,7 +8,11 @@ using UnityEngine;
      of clean frames. Unity's dynamic resolution (the camera's allowDynamicResolution, ScalableBufferManager) on Metal.
    - Being held at 30 by the phone itself (frames that come at 33 ms and almost none sooner): fewer pixels wouldn't help, so the
      resolution is left alone, and the reason is shown once a session: LIMITED TO 30 FPS, Low Power Mode is on, or the phone is
-     warm (iOS's own state, GGSys.mm). */
+     warm (iOS's own state, GGSys.mm).
+   - Heat step-down (Dec 11 2026, Cam: "Yes let's do it"): the Enhanced look on a hot phone (iOS thermal Serious or Critical) ran
+     44 fps with 42% slow frames and minutes at 30, against 59 fps when cool. So while the phone is that hot, Enhanced plays with the
+     Web look (not saved: the menu still says Enhanced), switched only while aiming, and comes back after 2 minutes at Fair or
+     cooler. Checked every 10 s. Web and Low are left alone. */
 public partial class HoleTest
 {
 #if UNITY_IOS && !UNITY_EDITOR
@@ -18,12 +22,37 @@ public partial class HoleTest
     static bool GGLowPower() => false; static int GGThermal() => 0;
 #endif
     readonly List<float> pgW = new List<float>(); float pgDyn = 1, pgClean, pgT; bool pgCapped, pgTold;
+    public static bool HeatDown, HeatDownSeen;   // (HeatDownSeen: stepped down since the last perf report)
+    float heatAt = -99, heatCool;
+    void HeatCheck()
+    {
+        float now = Time.unscaledTime; if (now - heatAt < 10) return;
+        float dt = heatAt < 0 ? 0 : now - heatAt; heatAt = now;
+        if (PlayerPrefs.GetInt("gfx", 1) != 1) { HeatDown = false; heatCool = 0; return; }   // (only the Enhanced choice)
+        int th = 0; try { th = GGThermal(); } catch { }
+        if (!HeatDown)
+        {
+            if (th >= 2 && st == S.Aim && !spec)
+            {
+                HeatDown = HeatDownSeen = true; heatCool = 0; ApplyGfx(0);
+                hud.Toast("PHONE IS WARM", "Lighter graphics until it cools", Hud.Hex("#ffd166"));
+            }
+            return;
+        }
+        heatCool = th <= 1 ? heatCool + dt : 0;
+        if (heatCool >= 120 && st == S.Aim && !spec)
+        {
+            HeatDown = false; heatCool = 0; ApplyGfx(1);
+            hud.Toast("ENHANCED GRAPHICS BACK", "The phone has cooled", Hud.Hex("#9be15d"));
+        }
+    }
     public static float DynScale = 1, DynMax = 1;   // (DynMax: Low graphics draws at 85% at most)
     void PerfGuard(float raw)
     {
         if (cam == null) return;
         if (!cam.allowDynamicResolution) cam.allowDynamicResolution = true;
         if (raw <= 0 || raw > .25f || hud == null || homeUp || hud.ChoiceOpen) return;   // (stalls from loading, and menus, don't count)
+        HeatCheck();
         pgW.Add(raw); if (pgW.Count < 40) return;
         var w = pgW.ToArray(); System.Array.Sort(w); pgW.Clear();
         float med = w[w.Length / 2], slip = 0, fast = 0; foreach (var v in w) { if (v > .0205f) slip++; if (v < .027f) fast++; }

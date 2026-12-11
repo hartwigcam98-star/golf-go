@@ -45,7 +45,7 @@ public partial class HoleTest
     {
         bool round = !homeUp && D != null;
         var o = new Online.Obj().S("course", CourseId).N("hole", round ? hi + 1 : 0).S("mode", homeUp ? "home" : daily ? "daily" : practice ? "practice" : "round")
-            .N("stroke", strokes + 1).S("state", st.ToString()).N("thru", holesDone).S("ver", Online.Ver).S("gfx", GfxLow ? "low" : GolfGoLook.Enhanced ? "enhanced" : "web")
+            .N("stroke", strokes + 1).S("state", st.ToString()).N("thru", holesDone).S("ver", Online.Ver).S("gfx", GfxLow ? "low" : GolfGoLook.Enhanced || HeatDown ? "enhanced" : "web")
             .S("screen", Screen.width + "x" + Screen.height).S("ua", "Unity " + Application.platform + " · " + SystemInfo.deviceModel + " · " + SystemInfo.operatingSystem).B("app", true);
         if (round) { try { o.S("lie", Lie0); } catch { } }
         if (holesDone > 0) o.N("toPar", roundDiff); else o.Raw("toPar", "null");

@@ -1944,7 +1944,7 @@ public partial class HoleTest : MonoBehaviour
             new Hud.SetRow { label = "Swing", opts = new[] { "With meter", "After taps" }, on = SwAfterSet ? 1 : 0 },
             new Hud.SetRow { label = "Ball flight", opts = new[] { "Trail", "TV view" }, on = FlyTv ? 1 : 0 },
             new Hud.SetRow { label = "Flight zoom", opts = new[] { "Standard", "Closer", "Closest" }, on = z >= 1.5f ? 2 : z >= 1.3f ? 1 : 0 },
-            new Hud.SetRow { label = "Graphics", opts = new[] { "Enhanced", "Web", "Low" }, on = GfxLow ? 2 : GolfGoLook.Enhanced ? 0 : 1, note = GfxLow ? "Low: less grass, simpler shadows and trees, no water reflections. Easiest on older phones and battery" : null },
+            new Hud.SetRow { label = "Graphics", opts = new[] { "Enhanced", "Web", "Low" }, on = GfxLow ? 2 : GolfGoLook.Enhanced || HeatDown ? 0 : 1, note = HeatDown ? "The phone is warm, so Enhanced is playing with the Web look until it cools" : GfxLow ? "Low: less grass, simpler shadows and trees, no water reflections. Easiest on older phones and battery" : null },
             new Hud.SetRow { label = "Grid lines", opts = new[] { "Standard", "Darker" }, on = dk ? 1 : 0 },
             new Hud.SetRow { label = "Frame rate", opts = new[] { "60", "120" }, on = Fps120 ? 1 : 0, note = "120 is smoother on ProMotion phones but warms the phone sooner" },
             new Hud.SetRow { label = "Show FPS", opts = new[] { "On", "Off" }, on = fps ? 0 : 1 },
@@ -1958,7 +1958,7 @@ public partial class HoleTest : MonoBehaviour
                 case 1: PlayerPrefs.SetInt("swt", k); break;
                 case 2: FlyTv = k == 1; tvF = null; tvCut = false; break;
                 case 3: PlayerPrefs.SetFloat("trz", k == 2 ? 1.5f : k == 1 ? 1.3f : 1); break;
-                case 4: { int g = k == 0 ? 1 : k == 1 ? 0 : 2; PlayerPrefs.SetInt("gfx", g); ApplyGfx(g); break; }
+                case 4: { int g = k == 0 ? 1 : k == 1 ? 0 : 2; PlayerPrefs.SetInt("gfx", g); HeatDown = false; ApplyGfx(g); break; }
                 case 5: PlayerPrefs.SetInt("grid", k); break;
                 case 6: PlayerPrefs.SetInt("fps120", k); Application.targetFrameRate = k == 1 ? 120 : 60; break;
                 case 7: PlayerPrefs.SetInt("fps2", k == 0 ? 1 : 0); hud.SetFps(""); break;
