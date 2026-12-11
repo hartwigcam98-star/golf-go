@@ -1,0 +1,91 @@
+15:40:58   http 502 https://overpass-api.de/api/interpreter # 502 Gateway Timeout
+
+This Overpass API server is currently at capacity. All query workers are busy
+and the request queue is full.
+
+## What to do
+
+Retry your request using exponential backoff: wait a
+15:41:55 golf courses: [('Clifton Hollow Golf Club', 'way/292637494', [-92.7508043, 44.8365887, -92.7367987, 44.8446073]), ('Clifton Highlands Short Course', 'way/306033189', [-92.7496845, 44.7880955, -92.7420672, 44.7909585]), ('Clifton Highlands Golf Club', 'relation/4082324', [-92.7651923, 44.7860699, -92.7409456, 44.7940572]), ('', 'relation/7774058', [-92.7973886, 44.8479626, -92.7819176, 44.8553898])]
+15:42:25 osm features 1103
+15:42:52 clifton ned 23 x 58 wide 17
+15:42:52   err ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+15:43:00   err ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+15:43:16   err ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+15:43:40   err ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+15:44:12   err ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+15:44:52   naip source failed https://gis.apfo.usda.gov/arcgis/rest/services/NAIP/USDA_CONUS_PRIME/ImageServer/exportImage failed https://gis.apfo.usda.gov/arcgis/rest/services/NAIP/USDA_CONUS_PRIME/ImageServer/exportImage
+15:45:37 clifton naip [3392, 1671] 1282 KB from https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage
+15:45:52 clifton dem lon/lat 2155 1123
+15:46:34 clifton dem utm 2162 x 1136
+(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory15:46:44 clifton 0 USGS_LPC_MN_Phase4_Metro_F_2011_LAS_2016 3994 ground 0.67 /m2
+15:46:44 clifton 0 WI_StWide_2_Pierce_2021 23573 ground 3.96 /m2
+15:46:44 clifton 1 USGS_LPC_MN_Phase4_Metro_F_2011_LAS_2016 6008 ground 1.05 /m2
+15:46:44 clifton 1 WI_StWide_2_Pierce_2021 25450 ground 4.42 /m2
+15:46:44 clifton 0 MN_FullState 3994 ground 0.67 /m2
+15:46:44 clifton 1 MN_FullState 6010 ground 1.05 /m2
+15:46:45 clifton 2 USGS_LPC_MN_Phase4_Metro_F_2011_LAS_2016 6311 ground 1.06 /m2
+15:46:45 clifton 2 WI_StWide_2_Pierce_2021 24981 ground 4.21 /m2
+15:46:45 clifton 3 MN_FullState 4671 ground 0.75 /m2
+15:46:45 clifton 3 USGS_LPC_MN_Phase4_Metro_F_2011_LAS_2016 4671 ground 0.75 /m2
+15:46:45 clifton 2 MN_FullState 6313 ground 1.06 /m2
+15:46:45 clifton 3 WI_StWide_2_Pierce_2021 24225 ground 3.9 /m2
+15:46:46 clifton 4 USGS_LPC_MN_Phase4_Metro_F_2011_LAS_2016 4229 ground 0.68 /m2
+15:46:46 clifton 4 WI_StWide_2_Pierce_2021 22440 ground 3.59 /m2
+15:46:46 clifton 4 MN_FullState 4230 ground 0.68 /m2
+15:46:46 clifton 5 USGS_LPC_MN_Phase4_Metro_F_2011_LAS_2016 3792 ground 0.63 /m2
+15:46:46 clifton 5 MN_FullState 3792 ground 0.63 /m2
+15:46:47 clifton 5 WI_StWide_2_Pierce_2021 21434 ground 3.53 /m2
+15:46:47 clifton 6 USGS_LPC_MN_Phase4_Metro_F_2011_LAS_2016 3800 ground 0.64 /m2
+15:46:47 clifton 6 WI_StWide_2_Pierce_2021 21205 ground 3.57 /m2
+15:46:47 clifton 6 MN_FullState 3802 ground 0.64 /m2
+15:46:47 clifton 7 USGS_LPC_MN_Phase4_Metro_F_2011_LAS_2016 4221 ground 0.63 /m2
+15:46:47 clifton 7 MN_FullState 4222 ground 0.63 /m2
+15:46:48 clifton 7 WI_StWide_2_Pierce_2021 18974 ground 2.83 /m2
+15:46:48 clifton 8 USGS_LPC_MN_Phase4_Metro_F_2011_LAS_2016 3198 ground 0.61 /m2
+15:46:48 clifton 8 MN_FullState 3199 ground 0.61 /m2
+15:46:48 clifton 8 WI_StWide_2_Pierce_2021 15878 ground 3.02 /m2
+15:46:48 clifton 9 WI_StWide_2_Pierce_2021 21305 ground 3.86 /m2
+15:46:49 clifton 9 MN_FullState 11111 ground 2.01 /m2
+15:46:49 clifton 10 MN_FullState None ground None /m2
+15:46:49 clifton 10 WI_StWide_2_Pierce_2021 16257 ground 2.65 /m2
+15:46:49 clifton 11 MN_FullState None ground None /m2
+15:46:50 clifton 12 WI_StWide_2_Pierce_2021 14602 ground 2.79 /m2
+15:46:50 clifton 11 WI_StWide_2_Pierce_2021 15342 ground 2.82 /m2
+15:46:50 clifton 12 MN_FullState None ground None /m2
+15:46:50 clifton 13 MN_FullState None ground None /m2
+15:46:50 clifton 13 WI_StWide_2_Pierce_2021 11786 ground 2.72 /m2
+15:46:50 clifton 14 USGS_LPC_MN_Phase4_Metro_F_2011_LAS_2016 3376 ground 0.64 /m2
+15:46:50 clifton 14 MN_FullState 3376 ground 0.64 /m2
+15:46:50 clifton 15 MN_CentralMissRiver_5_B22 None ground None /m2
+15:46:50 clifton 14 WI_StWide_2_Pierce_2021 12790 ground 2.44 /m2
+15:46:51 clifton 15 USGS_LPC_MN_Phase4_Metro_F_2011_LAS_2016 5528 ground 0.87 /m2
+15:46:51 clifton 16 MN_CentralMissRiver_5_B22 None ground None /m2
+15:46:51 clifton 15 WI_StWide_2_Pierce_2021 17441 ground 2.73 /m2
+15:46:52 clifton 16 USGS_LPC_MN_Phase4_Metro_F_2011_LAS_2016 3451 ground 0.68 /m2
+15:46:52 clifton 15 MN_FullState 5528 ground 0.87 /m2
+15:46:52 clifton 16 MN_FullState 3451 ground 0.68 /m2
+15:46:52 clifton 16 WI_StWide_2_Pierce_2021 13743 ground 2.7 /m2
+15:46:52 clifton 17 MN_CentralMissRiver_5_B22 None ground None /m2
+15:46:52 clifton 17 WI_StWide_2_Pierce_2021 14484 ground 2.65 /m2
+15:46:53 clifton 17 USGS_LPC_MN_Phase4_Metro_F_2011_LAS_2016 3701 ground 0.68 /m2
+15:46:53 clifton 17 MN_FullState 3702 ground 0.68 /m2
+15:46:53 clifton 18 WI_StWide_2_Pierce_2021 11784 ground 2.13 /m2
+15:46:53 clifton 18 MN_FullState None ground None /m2
+15:46:53 clifton 19 MN_FullState None ground None /m2
+15:46:54 clifton 19 WI_StWide_2_Pierce_2021 13325 ground 2.38 /m2
+15:46:54 clifton 20 WI_StWide_2_Pierce_2021 12437 ground 2.59 /m2
+15:46:54 clifton 20 MN_FullState None ground None /m2
+15:46:54 clifton 21 MN_FullState None ground None /m2
+15:46:54 clifton 21 WI_StWide_2_Pierce_2021 14295 ground 2.67 /m2
+15:46:54 clifton 22 MN_FullState None ground None /m2
+15:46:54 clifton 22 WI_StWide_2_Pierce_2021 14725 ground 2.7 /m2
+15:46:55 clifton 23 WI_StWide_2_Pierce_2021 12765 ground 2.33 /m2
+15:46:55 clifton 23 MN_FullState None ground None /m2
+15:46:55 clifton 24 WI_StWide_2_Pierce_2021 16786 ground 2.67 /m2
+15:46:55 clifton 24 MN_FullState None ground None /m2
+15:46:56 clifton 25 MN_FullState None ground None /m2
+15:46:56 clifton 25 WI_StWide_2_Pierce_2021 15621 ground 2.76 /m2
+15:46:56 clifton 26 MN_FullState None ground None /m2
+15:46:56 clifton 26 WI_StWide_2_Pierce_2021 15821 ground 2.89 /m2
+15:46:56 clifton points saved 3170 KB
