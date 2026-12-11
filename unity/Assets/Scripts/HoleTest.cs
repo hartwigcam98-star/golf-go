@@ -839,7 +839,7 @@ public partial class HoleTest : MonoBehaviour
         if (!(st == S.Aim || st == S.Power || st == S.Acc)) { hud.SetFlag(-1, "", false); return; }
         if (C.putter)
         {   // puttTargetPower: the flag where a stroke finishes just past the cup (none inside a foot)
-            var tp = PT.TargetPower(b.x, b.y, Lie0, puttMax);
+            var tp = PT.FlagPower(b.x, b.y, Lie0, puttMax);   // (about 7 in past the cup, Dec 11 2026)
             if (tp == null) { hud.SetFlag(-1, "", false); return; }
             bool po = tp.Value > 1; hud.SetFlag(IMPACT + Mathf.Min(1, (float)tp.Value) * (1 - IMPACT), po ? "Beyond max" : Mathf.RoundToInt(PinDist * 3) + " ft", po); return;
         }

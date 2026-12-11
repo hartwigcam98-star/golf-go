@@ -69,7 +69,7 @@ $('lieDot').style.background=LIE_COL[lie]||'#6db14a';
   const sweet=$('mSweet');sweet.style.left=((IMPACT-w)*100)+'%';sweet.style.width=(w*200)+'%';
   const tm=$('mTap');tm.hidden=G.tapMark==null||st==='power'||st==='acc';if(!tm.hidden){tm.style.left=(G.tapMark*100)+'%';tm.classList.toggle('good',Math.abs(G.tapMark-IMPACT)<=perfectWin());}
   const fl=$('mFlag'),shortF=!c.putter&&isShort()&&G.swMax>0,showF=(c.putter||shortF)&&(st==='aim'||st==='power'||st==='acc')&&!G.overview&&!G.aiTurn;fl.hidden=!showF;
-  if(showF){if(st==='aim'||G.flagP===undefined)G.flagP=shortF?(()=>{const P=shortPlan();return P.carry/(G.swMax*shotMods().carry);})():puttTargetPower();const tp=G.flagP;
+  if(showF){if(st==='aim'||G.flagP===undefined)G.flagP=shortF?(()=>{const P=shortPlan();return P.carry/(G.swMax*shotMods().carry);})():puttFlagPower();const tp=G.flagP;
     if(tp===null)fl.hidden=true;else{const over=tp>1;fl.classList.toggle('over',over);fl.style.left=((IMPACT+p2m(Math.min(1,tp))*(1-IMPACT))*100)+'%';setT('mFlagTxt',over?'Beyond max':shortF?(()=>{const d=pinDist(),pl=Math.round(d/Math.max(.5,1+windAlong(G.aim)));return Math.round(d)+' y'+(Math.abs(pl-d)>=2?' \u00b7 plays '+pl:'');})():Math.round(pinDist()*3)+' ft');fl.classList.toggle('flip',tp>.8);}}
 }
 

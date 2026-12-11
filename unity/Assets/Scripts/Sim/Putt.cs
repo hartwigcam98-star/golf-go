@@ -40,6 +40,9 @@ namespace GolfGo.Sim
         }
         // puttTargetPower: where the flag sits on the meter (null inside a foot)
         public double? TargetPower(double bx, double by, string lie, double puttMax) { var q = Need(bx, by, lie); if (q.d < .3) return null; return Math.Max(0, q.need / puttMax); }
+        // puttFlagPower (Dec 11 2026): the flag the player sees, for a stroke that finishes about 7 in past (0.2 yd) rather than
+        // TargetPower's 0.45 yd. The rival keeps TargetPower; the meter's length is unchanged.
+        public double? FlagPower(double bx, double by, string lie, double puttMax) { var q = Need(bx, by, lie); if (q.d < .3) return null; return Math.Max(0, (q.need - MuGreen * (.45 - .2) / Mu(lie)) / puttMax); }
         public static bool FlagOut(string lie, double pinDist) => lie == "green" && pinDist <= 5;
         // puttLineClean: off the green, a putt only when the whole line is mown grass
         public bool LineClean(double bx, double by)

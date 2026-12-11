@@ -241,6 +241,10 @@ function puttNeed(){const b=G.ball,p=G.hole.pin,d=hyp(p[0]-b.x,p[1]-b.y);
   const n=Math.max(4,Math.ceil(d/.5));let work=0;for(let i=0;i<n;i++){const t=(i+.5)/n,L=lieAt(b.x+(p[0]-b.x)*t,b.y+(p[1]-b.y)*t);work+=(MU[L]||MU.fairway)*d/n;}
   const mu0=MU[G.lie]||MU.fairway,dz=hAt(p[0],p[1])-hAt(b.x,b.y);return{d,need:(work+GACC*dz+MU_GREEN*.45)/mu0};}
 function puttTargetPower(){const q=puttNeed();if(q.d<.3)return null;return Math.max(0,q.need/G.puttMax);}
+// Dec 11 2026, Cam: "even when I don't have the power bar reach the flag it still gets there". The flag you see now marks a stroke that
+// finishes about 7 in past the cup (0.2 yd; puttTargetPower aims 0.45 yd, ~1.35 ft). The rival still aims with puttTargetPower and the
+// meter's length (calcPuttMax) is unchanged, so round fixtures stay valid.
+function puttFlagPower(){const q=puttNeed();if(q.d<.3)return null;const mu0=MU[G.lie]||MU.fairway;return Math.max(0,(q.need-MU_GREEN*(.45-.2)/mu0)/G.puttMax);}
 function roundDiff(){let d=0;G.scores.forEach((s,i)=>{if(s)d+=s-TB[i].par;});return d;}
 const fmtDiff=d=>d===0?'E':d>0?'+'+d:'−'+(-d);
 const aimingState=()=>G.state==='aim'||G.state==='power'||G.state==='acc';
