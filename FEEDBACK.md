@@ -1,0 +1,229 @@
+# Golf Go feedback
+
+Pulled 2026-12-12 07:13 UTC: 37 notes, newest first. Database: ok.
+
+## #37 · course · Pappa · 2026-12-09 00:07
+
+[Request] Superior National — Listen, mn
+all 3 9’s please
+
+_2026-12-08-6990_
+
+## #36 · course · Pappa · 2026-12-07 22:21
+
+[Request] Greenhaven — Anoka, MN
+Very fun vibe especially holes  around the giagantic white  clubhouse.  notable holes would be risk reward 4th and railroad tracks along the par5 13th
+
+_2026-12-06-e276_
+
+## #35 · bug · Pappa · 2026-12-07 21:50
+
+There is a volleyball court to the left of the clubhouse
+
+_whispering · hole 18 · daily · 2026-12-06-e276_ · [screenshot](00035/shot.jpg)
+
+## #34 · bug · Pappa · 2026-12-07 21:36
+
+The trees right at this corner are larger , 4 or so of them.  there is also a bunker right
+
+_whispering · hole 13 · daily · 2026-12-06-e276_ · [screenshot](00034/shot.jpg)
+
+## #33 · bug · Pappa · 2026-12-07 21:22
+
+it’s possible this hole changed, back when i played it was a 90 degree dogleg right  with forced carry over swamp and chance for big hitters to drive the geen
+
+_whispering · hole 8 · daily · 2026-12-06-e276_ · [screenshot](00033/shot.jpg)
+
+## #32 · bug · Pappa · 2026-12-07 21:03
+
+the district feature of 5 is the hourglass shape with large tree on left blocking some of the green.  There is a massive tower switch from one of the hourglass to the other
+
+_whispering · hole 5 · daily · 2026-12-06-e276_ · [screenshot](00032/shot.jpg)
+
+## #31 · bug · Pappa · 2026-12-07 17:28
+
+This group of trees too close to fairway
+
+_whispering · hole 3 · daily · 2026-12-06-e276_ · [screenshot](00031/shot.jpg)
+
+## #30 · bug · Pappa · 2026-12-07 17:25
+
+there should be a pond right with multiple willow trees
+
+_whispering · hole 2 · daily · 2026-12-06-e276_ · [screenshot](00030/shot.jpg)
+
+## #29 · bug · Pappa · 2026-12-07 17:25
+
+There should be a pond right with multiple willow trees.
+
+_whispering · hole 2 · daily · 2026-12-06-e276_ · [screenshot](00029/shot.jpg)
+
+## #28 · course · Pappa · 2026-12-04 22:39
+
+[Request] whispering pines — annandale, mn
+please try to get the mixture of trees. the pines on 1, the willows on 2, the beast that is the par4 third.  also, get the clubhouse along with volleyball court
+
+_2026-11-25-923a_
+
+## #27 · bug · OgTwig · 2026-12-02 00:35
+
+My score today is BS. Ill write a negative review if im not allowed another chance..
+
+_sandbox · home · unity 2.0_
+
+## #26 · bug · anon · 2026-12-01 01:52
+
+Error message in red text appears on all pages
+
+_stoneridge · hole 4 · round · unity 2.0_ · [screenshot](00026/shot.jpg)
+
+## #25 · course · OgTwig · 2026-11-24 20:35
+
+[Request] Le Golf National — France
+
+_2026-11-24-10a6_
+
+## #24 · course · Pappa · 2026-11-24 03:18
+
+[Request] geneva national — palmer, player and trevino nines
+
+_2026-11-21-84d3_
+
+## #23 · idea · Pappa · 2026-11-23 22:42
+
+The signature aspect of Tiburon is the sod faced green side bunkers, can we get those updated?
+
+_tiburon · hole 16 · daily · 2026-11-21-84d3_ · [screenshot](00023/shot.jpg)
+
+## #22 · bug · Pappa · 2026-11-23 17:28
+
+putting continually struggles with fps. It usually starts low and fluctuates to max and then back down
+
+_tiburon · hole 6 · daily · 2026-11-21-84d3_ · [screenshot](00022/shot.jpg)
+
+## #21 · course · OgTwig · 2026-11-20 23:59
+
+[Request] Le Sueur Country Club — Le Sueur
+
+_2026-11-19-22cc_
+
+## #20 · bug · Pappa · 2026-11-09 15:20
+
+i’ve had comsistently low fps times for at least the last 3 days
+
+_legislator · hole 1 · round · 2026-11-07-25de_ · [screenshot](00020/shot.jpg)
+
+## #19 · bug · Pappa · 2026-11-04 15:41
+
+these trees should not be so close to the fairway
+
+_prestwick · hole 4 · daily · 2026-10-28-drop_ · [screenshot](00019/shot.jpg)
+
+## #18 · bug · Pappa · 2026-10-23 16:35
+
+closing and relaunching resolved dark hole bug
+
+_wigwam · hole 7 · daily · 2026-10-23-waterfalls_ · [screenshot](00018/shot.jpg)
+
+## #17 · bug · Pappa · 2026-10-23 16:28
+
+sometimes i get holes that go dark
+
+_wigwam · hole 5 · daily · 2026-10-23-waterfalls_ · [screenshot](00017/shot.jpg)
+
+## #16 · bug · Pappa · 2026-10-23 15:41
+
+part 2 screenshot not seeing cup and line after selecting “eye”
+
+_edinburgh · hole 11 · round · 2026-10-23-waterfalls_ · [screenshot](00016/shot.jpg)
+
+## #15 · bug · Pappa · 2026-10-23 15:40
+
+here is situation where would be nice to see
+the hole without moving camera.  when clicking the “eye” the line goes way past the pin and can’t see hole.  will send that screenshot next
+
+_edinburgh · hole 11 · round · 2026-10-23-waterfalls_ · [screenshot](00015/shot.jpg)
+
+## #14 · bug · Pappa · 2026-10-23 15:33
+
+The pin position for #9 was on the practice putting green.  lol
+
+_edinburgh · hole 9 · round · 2026-10-23-waterfalls_ · [screenshot](00014/shot.jpg)
+
+## #13 · course · Pappa · 2026-10-23 15:30
+
+Ruttger’s Jacks 18 at Bay Lake Resort please
+
+_edinburgh · hole 8 · round · 2026-10-23-waterfalls_
+
+## #12 · idea · Pappa · 2026-10-23 15:26
+
+i’d like to be able to see the hole without having to move the swing meter or change view, be curious what other options would look like
+
+_edinburgh · hole 7 · round · 2026-10-23-waterfalls_
+
+## #11 · idea · Pappa · 2026-10-23 15:23
+
+Power shot swing meter non perfect shots should also lose distance, at least backing up to normal distance
+
+_edinburgh · hole 7 · round · 2026-10-23-waterfalls_ · [screenshot](00011/shot.jpg)
+
+## #10 · bug · Pappa · 2026-10-22 02:42
+
+The clubhouse at Edinburgh is unacceptable
+
+_edinburgh · hole 1 · round · 2026-10-22-range_ · [screenshot](00010/shot.jpg)
+
+## #9 · idea · Pappa · 2026-10-15 15:04
+
+Can we make the grid a deeper darker color after the aiming point?  Yellows in particular are very difficult to see. There may be potential to darken some of greens to help this effect
+
+_lehman · hole 5 · round · 2026-10-15-daily_ · [screenshot](00009/shot.jpg)
+
+## #8 · bug · Cam · 2026-10-10 02:31
+
+The green melts straight into the water
+
+_gnlake · hole 3 · round · 2026-10-09-lookmix_ · [screenshot](00008/shot.jpg)
+
+## #7 · bug · Cam · 2026-10-10 02:18
+
+What is my screen like this
+
+_gnlake · hole 2 · round · 2026-10-09-3152_ · [screenshot](00007/shot.jpg)
+
+## #6 · bug · anon · 2026-10-09 21:54
+
+Installed on a Windows laptop and really like the bigger picture.  THe swing meter however is fast and very jittery
+
+_troy · hole 1 · round · 2026-10-09-3152_ · [screenshot](00006/shot.jpg)
+
+## #5 · bug · Pappa · 2026-10-09 21:03
+
+please have a mode that lets audio from another application to override the Go golf game audio
+
+_lookout · hole 13 · round · 2026-10-09-3152_
+
+## #4 · bug · Pappa · 2026-10-09 21:01
+
+pinch to zoom should allow to get closer view than this.  this mode the camera very clunky when trying to view specific areas especially near the cup
+
+_lookout · hole 12 · round · 2026-10-09-3152_ · [screenshot](00004/shot.jpg)
+
+## #3 · bug · Cam · 2026-10-08 15:45
+
+Tee box on hole number 9 is elevated above the golfer
+
+_gnlake · hole 9 · round · 2026-10-08-courseqa_
+
+## #2 · bug · Dad · 2026-10-07 16:39
+
+The scorecard for all courses is not showing holes 9 or 18
+
+_wyboo · hole 10 · round · 2026-10-07-perfect_
+
+## #1 · bug · Dad · 2026-10-07 16:36
+
+Multiple holes have trees in the middle of the fairway at Wyboo.  This is not the case in real life. i tried pasting a screenshot but it did not paste.
+
+_wyboo · hole 9 · round · 2026-10-07-perfect_
