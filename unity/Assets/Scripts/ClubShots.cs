@@ -6,6 +6,7 @@ public partial class HoleTest
     int clubShot; float clubFov0 = -1;
     void LateUpdate()
     {
+        IdleStep();   // (IdleRate.cs: half-rate drawing while the picture is still)
         if (clubShot == 0 || GF == null || !cam) { if (clubFov0 > 0 && cam) { cam.fieldOfView = clubFov0; clubFov0 = -1; } return; }
         if (clubFov0 < 0) clubFov0 = cam.fieldOfView;
         Vector3 H = GF.HeadPos, F = GF.AwayDir, U = GF.AimDir;

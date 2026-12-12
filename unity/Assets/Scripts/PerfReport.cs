@@ -8,7 +8,7 @@ using UnityEngine;
    goes back to the home screen or the app goes to the background. Menus and the home screen don't count. */
 public partial class HoleTest
 {
-    class PfHole { public string c; public int h; public float secs, sum; public int n, slip, hitch; public float dyn = 1, cap; public int load = -1; }
+    class PfHole { public string c; public int h; public float secs, sum; public int n, slip, hitch; public float dyn = 1, cap, idle; public int load = -1; }
     readonly List<PfHole> pfHoles = new List<PfHole>();
     PfHole pfCur; float pfLoadAt = -1; int pfThermal; bool pfLow; string pfMode = "round"; bool pfSending;
 
@@ -27,7 +27,7 @@ public partial class HoleTest
         if (pfCur == null || homeUp || hud == null || hud.ChoiceOpen || raw <= 0 || raw > 1) return;
         pfCur.secs += raw; pfCur.sum += raw; pfCur.n++;
         if (raw > .0205f) pfCur.slip++; if (raw > .05f) pfCur.hitch++;
-        pfCur.dyn = Mathf.Min(pfCur.dyn, DynScale); if (pgCapped) pfCur.cap += raw;
+        pfCur.dyn = Mathf.Min(pfCur.dyn, DynScale); if (pgCapped) pfCur.cap += raw; if (IdleHalf) pfCur.idle += raw;
         if (pfCur.n % 600 == 0) { try { pfThermal = Mathf.Max(pfThermal, GGThermal()); pfLow |= GGLowPower(); } catch { } }
     }
     // home screen or background: what was played since the last report goes up as one row
@@ -41,7 +41,7 @@ public partial class HoleTest
             secs += x.secs; sum += x.sum; n += x.n; slip += x.slip; hitch += x.hitch; dyn = Mathf.Min(dyn, x.dyn); cap += x.cap; if (x.load >= 0) { ln++; lsum += x.load; }
             if (arr.Length > 1) arr.Append(',');
             arr.Append(new Online.Obj().S("c", x.c).N("h", x.h).N("s", Mathf.Round(x.secs)).N("fps", Mathf.Round(x.n / Mathf.Max(.01f, x.sum)))
-                .N("slip", Mathf.Round(100f * x.slip / x.n)).N("hitch", x.hitch).N("dyn", Mathf.Round(x.dyn * 100)).N("cap", Mathf.Round(x.cap)).N("load", x.load));
+                .N("slip", Mathf.Round(100f * x.slip / x.n)).N("hitch", x.hitch).N("dyn", Mathf.Round(x.dyn * 100)).N("cap", Mathf.Round(x.cap)).N("idle", Mathf.Round(x.idle)).N("load", x.load));
         }
         arr.Append(']');
         var errJ = new StringBuilder("["); for (int i = 0; i < errs.Count && i < 4; i++) { if (i > 0) errJ.Append(','); var e = errs[i]; errJ.Append(Online.Q(e.Length > 300 ? e.Substring(0, 300) : e)); } errJ.Append(']');
