@@ -381,8 +381,6 @@ const R3T_SP={
   magnolia:{kind:'broad',shape:'oval',trunkH:2.6,trunkR:.5,crownY:7,W:6.6,H:9,limbs:6,clusters:12,rc:[2.4,3.1],dens:30,cols:['#1c3520','#28472b','#3f6339'],bark:'#5a554d'},
   waxmyrtle:{kind:'broad',shape:'oval',trunkH:1.2,trunkR:.22,crownY:3.4,W:5,H:3.6,limbs:5,clusters:7,rc:[1.6,2.1],dens:26,cols:['#3b5530','#4f6b3a','#6a8648'],bark:'#6b6158',stems:3},
   lpine:{kind:'conifer',shape:'loblolly',Ht:21,base:4.6,cols:['#2c4a2a','#3b5e33','#557a44'],bark:'#5a4130'},
-  // Georgia Pines (Dec 2026): mature loblolly, 30-35 m, clear bole, open domed crown of needle tufts (Blender: pipeline/blender/pinegen.py)
-  gpine:{kind:'conifer',shape:'loblolly',Ht:30,base:6,cols:['#2b4524','#3f5f2c','#5d7d3a'],bark:'#6e4a36'},
   baldcypress:{kind:'conifer',shape:'spruce',Ht:15,base:4,cols:['#46663a','#5a7d44','#769855'],bark:'#7a5a44',airy:1},
   // central Alabama
   sweetgum:{kind:'broad',shape:'tall',trunkH:4.6,trunkR:.5,crownY:10,W:7,H:9,limbs:6,clusters:12,rc:[2.5,3.3],dens:26,cols:['#2f5a2a','#41733a','#5d9149'],bark:'#5a4a3c'},
@@ -396,7 +394,10 @@ const R3T_SP={
   ironwood:{kind:'broad',shape:'oval',trunkH:1.5,trunkR:.4,crownY:3.8,W:6.2,H:4.2,limbs:6,clusters:9,rc:[1.8,2.4],dens:20,cols:['#4a5640','#5e6a51','#768263'],bark:'#5b5048',stems:2},
   eucalyptus:{kind:'broad',shape:'tall',trunkH:6.5,trunkR:.6,crownY:13,W:7.2,H:10,limbs:6,clusters:12,rc:[2.4,3.2],dens:18,cols:['#53684e','#6a8063','#869a7c'],bark:'#d8cdb9'},
   fanpalm:{kind:'palm',Ht:17,cols:['#4a6634','#5f7c40','#7b9550'],bark:'#8a7c66'},
-  saguaro:{kind:'cactus',Ht:9.5,cols:['#4a663b','#4f6d3f','#5d7d4a'],bark:'#5a7a47'}};
+  saguaro:{kind:'cactus',Ht:9.5,cols:['#4a663b','#4f6d3f','#5d7d4a'],bark:'#5a7a47'},
+  // Georgia Pines (Dec 2026): mature loblolly, 30-35 m, clear bole, open domed crown of needle tufts (Blender: pipeline/blender/pinegen.py).
+  // Last in the list on purpose: r3tProtos seeds each species in order, so a species added earlier would reshape every one after it.
+  gpine:{kind:'conifer',shape:'loblolly',Ht:30,base:6,cols:['#2b4524','#3f5f2c','#5d7d3a'],bark:'#6e4a36'}};
 // each species' leaves come from its own cell of the leaf atlas (4x4): leaf shape, size and twig habit to match the tree
 const R3T_CELL={buroak:0,oak:1,maple:2,sweetgum:3,cottonwood:4,aspen:4,willow:5,magnolia:6,tulip:7,birch:8,liveoak:9,waxmyrtle:9,pine:10,lpine:10,gpine:10,spruce:11,redcedar:11,baldcypress:11,palmetto:12,dogwood:13,wateroak:15,mesquite:13,paloverde:13,ironwood:9,eucalyptus:5,fanpalm:12,saguaro:0};
 for(const k in R3T_SP)R3T_SP[k].cell=R3T_CELL[k];

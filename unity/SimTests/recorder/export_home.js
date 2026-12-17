@@ -13,7 +13,7 @@ const fs=require('fs'),path=require('path'),boot=require('./boot.js');
     const vb=vx0+' '+vy0+' '+(vx1-vx0)+' '+(vy1-vy0);let h='<svg viewBox="'+vb+'">';
     for(const k in M.st)h+='<path d="'+M.st[k]+'"'+(has[k]?' class="has" data-st="'+k+'"':'')+'/>';
     const seen={};for(const id in M.dots){if(!L.includes(id))continue;const[x,y]=M.dots[id],key=x+','+y;if(seen[key])continue;seen[key]=1;h+='<circle class="dot" cx="'+x+'" cy="'+y+'" r="9"/>';}
-    const BADGE={WI:[650,175],MN:[545,135],SC:[855,425],AL:[700,470],AZ:[198,470],FR:[912,498]};
+    const BADGE={WI:[650,175],MN:[545,135],SC:[855,425],AL:[700,470],GA:[824,476],AZ:[198,470],FR:[912,540]};
     for(const k in has){let b=BADGE[k];if(!b){const q=stBox(k);b=[(q[0]+q[2])/2,(q[1]+q[3])/2];}const t=k+' · '+has[k].length,w=t.length*14+22;h+='<g class="badge" data-st="'+k+'"><rect x="'+(b[0]-w/2)+'" y="'+(b[1]-20)+'" width="'+w+'" height="40" rx="20"/><text x="'+b[0]+'" y="'+b[1]+'">'+t+'</text></g>';}
     document.querySelectorAll('.modal,[id$="M"]').forEach(m=>m.hidden=true);$('menuM').hidden=false;try{setTab('courses');}catch(e){}$('mapView').hidden=false;$('stateView').hidden=true;
     $('usMap').innerHTML=h+'</svg>';

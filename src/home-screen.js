@@ -10,7 +10,7 @@ function buildMap(){const M=US_MAP,has={};for(const id in COURSES){const s=state
   const vb=vx0+' '+vy0+' '+(vx1-vx0)+' '+(vy1-vy0);let h='<svg viewBox="'+vb+'" role="img" aria-label="Map of the states with courses">';
   for(const k in M.st)h+='<path d="'+M.st[k]+'"'+(has[k]?' class="has" data-st="'+k+'" role="button" aria-label="'+(ST_NAME[k]||k)+', '+has[k].length+' courses"':'')+'/>';
   const seen={};for(const id in M.dots){if(!COURSES[id])continue;const[x,y]=M.dots[id],key=x+','+y;if(seen[key])continue;seen[key]=1;h+='<circle class="dot" cx="'+x+'" cy="'+y+'" r="9"/>';}
-  const BADGE={WI:[650,175],MN:[545,135],SC:[855,425],AL:[700,470],AZ:[198,470],FR:[912,498]};   // FR: courses abroad get a badge out in the Atlantic (no outline on the US map)
+  const BADGE={WI:[650,175],MN:[545,135],SC:[855,425],AL:[700,470],GA:[824,476],AZ:[198,470],FR:[912,540]};   // FR: courses abroad get a badge out in the Atlantic (no outline on the US map)
   for(const k in has){let b=BADGE[k];if(!b){const q=stBox(k);b=[(q[0]+q[2])/2,(q[1]+q[3])/2];}const t=k+' · '+has[k].length,w=t.length*14+22;h+='<g class="badge" data-st="'+k+'"><rect x="'+(b[0]-w/2)+'" y="'+(b[1]-20)+'" width="'+w+'" height="40" rx="20"/><text x="'+b[0]+'" y="'+b[1]+'">'+t+'</text></g>';}
   $('usMap').innerHTML=h+'</svg>';
   $('usMap').querySelectorAll('[data-st]').forEach(e=>e.addEventListener('click',()=>{A();sfx.tick();showState(e.dataset.st);}));}
