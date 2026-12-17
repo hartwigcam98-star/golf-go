@@ -1,0 +1,1413 @@
+Published files that differ from main's:
+- Files site-base/b10/bake.js and site-cand/b10/bake.js differ
+- Files site-base/b10/club_ver.json and site-cand/b10/club_ver.json differ
+- Files site-base/b10/light/georgiapines/h01.webp and site-cand/b10/light/georgiapines/h01.webp differ
+- Files site-base/b10/light/georgiapines/h02.webp and site-cand/b10/light/georgiapines/h02.webp differ
+- Files site-base/b10/light/georgiapines/h03.webp and site-cand/b10/light/georgiapines/h03.webp differ
+- Files site-base/b10/light/georgiapines/h04.webp and site-cand/b10/light/georgiapines/h04.webp differ
+- Files site-base/b10/light/georgiapines/h05.webp and site-cand/b10/light/georgiapines/h05.webp differ
+- Files site-base/b10/light/georgiapines/h06.webp and site-cand/b10/light/georgiapines/h06.webp differ
+- Files site-base/b10/light/georgiapines/h07.webp and site-cand/b10/light/georgiapines/h07.webp differ
+- Files site-base/b10/light/georgiapines/h08.webp and site-cand/b10/light/georgiapines/h08.webp differ
+- Files site-base/b10/light/georgiapines/h09.webp and site-cand/b10/light/georgiapines/h09.webp differ
+- Files site-base/b10/light/georgiapines/h10.webp and site-cand/b10/light/georgiapines/h10.webp differ
+- Files site-base/b10/light/georgiapines/h11.webp and site-cand/b10/light/georgiapines/h11.webp differ
+- Files site-base/b10/light/georgiapines/h12.webp and site-cand/b10/light/georgiapines/h12.webp differ
+- Files site-base/b10/light/georgiapines/h13.webp and site-cand/b10/light/georgiapines/h13.webp differ
+- Files site-base/b10/light/georgiapines/h14.webp and site-cand/b10/light/georgiapines/h14.webp differ
+- Files site-base/b10/light/georgiapines/h15.webp and site-cand/b10/light/georgiapines/h15.webp differ
+- Files site-base/b10/light/georgiapines/h16.webp and site-cand/b10/light/georgiapines/h16.webp differ
+- Files site-base/b10/light/georgiapines/h17.webp and site-cand/b10/light/georgiapines/h17.webp differ
+- Files site-base/b10/light/georgiapines/h18.webp and site-cand/b10/light/georgiapines/h18.webp differ
+- Files site-base/index.html and site-cand/index.html differ
+- Files site-base/sw.js and site-cand/sw.js differ
+- Files site-base/unity/Assets/Courses/georgiapines/h01_light.jpg and site-cand/unity/Assets/Courses/georgiapines/h01_light.jpg differ
+- Files site-base/unity/Assets/Courses/georgiapines/h01_sim.json and site-cand/unity/Assets/Courses/georgiapines/h01_sim.json differ
+- Files site-base/unity/Assets/Courses/georgiapines/h02_light.jpg and site-cand/unity/Assets/Courses/georgiapines/h02_light.jpg differ
+- Files site-base/unity/Assets/Courses/georgiapines/h02_sim.json and site-cand/unity/Assets/Courses/georgiapines/h02_sim.json differ
+- Files site-base/unity/Assets/Courses/georgiapines/h03_light.jpg and site-cand/unity/Assets/Courses/georgiapines/h03_light.jpg differ
+- Files site-base/unity/Assets/Courses/georgiapines/h03_sim.json and site-cand/unity/Assets/Courses/georgiapines/h03_sim.json differ
+- Files site-base/unity/Assets/Courses/georgiapines/h04_light.jpg and site-cand/unity/Assets/Courses/georgiapines/h04_light.jpg differ
+- Files site-base/unity/Assets/Courses/georgiapines/h04_sim.json and site-cand/unity/Assets/Courses/georgiapines/h04_sim.json differ
+- Files site-base/unity/Assets/Courses/georgiapines/h05_far.bytes and site-cand/unity/Assets/Courses/georgiapines/h05_far.bytes differ
+- Files site-base/unity/Assets/Courses/georgiapines/h05_light.jpg and site-cand/unity/Assets/Courses/georgiapines/h05_light.jpg differ
+- Files site-base/unity/Assets/Courses/georgiapines/h05_sim.json and site-cand/unity/Assets/Courses/georgiapines/h05_sim.json differ
+- Files site-base/unity/Assets/Courses/georgiapines/h06_light.jpg and site-cand/unity/Assets/Courses/georgiapines/h06_light.jpg differ
+- Files site-base/unity/Assets/Courses/georgiapines/h06_sim.json and site-cand/unity/Assets/Courses/georgiapines/h06_sim.json differ
+- Files site-base/unity/Assets/Courses/georgiapines/h07_light.jpg and site-cand/unity/Assets/Courses/georgiapines/h07_light.jpg differ
+- Files site-base/unity/Assets/Courses/georgiapines/h07_sim.json and site-cand/unity/Assets/Courses/georgiapines/h07_sim.json differ
+- Files site-base/unity/Assets/Courses/georgiapines/h08_light.jpg and site-cand/unity/Assets/Courses/georgiapines/h08_light.jpg differ
+- Files site-base/unity/Assets/Courses/georgiapines/h08_sim.json and site-cand/unity/Assets/Courses/georgiapines/h08_sim.json differ
+- Files site-base/unity/Assets/Courses/georgiapines/h09_light.jpg and site-cand/unity/Assets/Courses/georgiapines/h09_light.jpg differ
+- Files site-base/unity/Assets/Courses/georgiapines/h09_sim.json and site-cand/unity/Assets/Courses/georgiapines/h09_sim.json differ
+- Files site-base/unity/Assets/Courses/georgiapines/h10_far.bytes and site-cand/unity/Assets/Courses/georgiapines/h10_far.bytes differ
+- Files site-base/unity/Assets/Courses/georgiapines/h10_light.jpg and site-cand/unity/Assets/Courses/georgiapines/h10_light.jpg differ
+- Files site-base/unity/Assets/Courses/georgiapines/h10_sim.json and site-cand/unity/Assets/Courses/georgiapines/h10_sim.json differ
+- Files site-base/unity/Assets/Courses/georgiapines/h11_far.bytes and site-cand/unity/Assets/Courses/georgiapines/h11_far.bytes differ
+- Files site-base/unity/Assets/Courses/georgiapines/h11_light.jpg and site-cand/unity/Assets/Courses/georgiapines/h11_light.jpg differ
+- Files site-base/unity/Assets/Courses/georgiapines/h11_sim.json and site-cand/unity/Assets/Courses/georgiapines/h11_sim.json differ
+- Files site-base/unity/Assets/Courses/georgiapines/h12.json and site-cand/unity/Assets/Courses/georgiapines/h12.json differ
+- Files site-base/unity/Assets/Courses/georgiapines/h12_far.bytes and site-cand/unity/Assets/Courses/georgiapines/h12_far.bytes differ
+- Files site-base/unity/Assets/Courses/georgiapines/h12_ground.jpg and site-cand/unity/Assets/Courses/georgiapines/h12_ground.jpg differ
+- Files site-base/unity/Assets/Courses/georgiapines/h12_light.jpg and site-cand/unity/Assets/Courses/georgiapines/h12_light.jpg differ
+- Files site-base/unity/Assets/Courses/georgiapines/h12_sim.json and site-cand/unity/Assets/Courses/georgiapines/h12_sim.json differ
+- Files site-base/unity/Assets/Courses/georgiapines/h12_surf.png and site-cand/unity/Assets/Courses/georgiapines/h12_surf.png differ
+- Files site-base/unity/Assets/Courses/georgiapines/h12_trees.bytes and site-cand/unity/Assets/Courses/georgiapines/h12_trees.bytes differ
+- Files site-base/unity/Assets/Courses/georgiapines/h13_far.bytes and site-cand/unity/Assets/Courses/georgiapines/h13_far.bytes differ
+- Files site-base/unity/Assets/Courses/georgiapines/h13_ground.jpg and site-cand/unity/Assets/Courses/georgiapines/h13_ground.jpg differ
+- Files site-base/unity/Assets/Courses/georgiapines/h13_light.jpg and site-cand/unity/Assets/Courses/georgiapines/h13_light.jpg differ
+- Files site-base/unity/Assets/Courses/georgiapines/h13_sim.json and site-cand/unity/Assets/Courses/georgiapines/h13_sim.json differ
+- Files site-base/unity/Assets/Courses/georgiapines/h13_surf.png and site-cand/unity/Assets/Courses/georgiapines/h13_surf.png differ
+- Files site-base/unity/Assets/Courses/georgiapines/h13_trees.bytes and site-cand/unity/Assets/Courses/georgiapines/h13_trees.bytes differ
+
+Compared 7 data blocks, 9 courses, 162 holes, 656 scripted shots, 9 pictures.
+
+1348 difference(s):
+- trueblue hole 1: pin differs
+- trueblue hole 1: pinGood differs
+- trueblue hole 1: pinSet differs
+- trueblue hole 1: pinSlope differs
+- trueblue hole 1: pinTag differs
+- trueblue hole 1: pinVer differs
+- trueblue hole 1: pins differs
+- trueblue hole 1: shot 3 ["LW","pitch",0.7554,520.5125,141.2688,"green",3,"wait",1.2358,3] -> ["SW","chip",0.8683,515.8305,146.2645,"green",3,"wait",1.194,3]
+- trueblue hole 2: pin differs
+- trueblue hole 2: pinGood differs
+- trueblue hole 2: pinSet differs
+- trueblue hole 2: pinSlope differs
+- trueblue hole 2: pinTag differs
+- trueblue hole 2: pinVer differs
+- trueblue hole 2: pins differs
+- trueblue hole 2: shot 2 ["SW","full",1,341.4228,-51.7981,"green",2,"wait",2.008,5] -> ["GW","full",1,354.5652,-38.4394,"rough",2,"wait",2.0858,5]
+- trueblue hole 3: pinGood differs
+- trueblue hole 3: pinSet differs
+- trueblue hole 3: pinTag differs
+- trueblue hole 3: pinVer differs
+- trueblue hole 3: pins differs
+- trueblue hole 4: gg differs
+- trueblue hole 4: pin differs
+- trueblue hole 4: pinSet differs
+- trueblue hole 4: pinSlope differs
+- trueblue hole 4: pinTag differs
+- trueblue hole 4: pinVer differs
+- trueblue hole 4: pins differs
+- trueblue hole 4: shot 2 ["5W","full",1,-335.8531,160.0746,"fairway",2,"wait",-2.9216,2] -> ["3W","full",1,-327.0904,171.9672,"rough",2,"wait",-2.9717,2]
+- trueblue hole 5: pin differs
+- trueblue hole 5: pinGood differs
+- trueblue hole 5: pinIx differs
+- trueblue hole 5: pinSet differs
+- trueblue hole 5: pinSlope differs
+- trueblue hole 5: pinTag differs
+- trueblue hole 5: pinVer differs
+- trueblue hole 5: pins differs
+- trueblue hole 5: shot 2 ["PW","full",1,368.6753,185.5314,"green",2,"wait",1.639,3] -> ["9I","full",1,380.7625,182.8014,"cut",2,"wait",1.6313,3]
+- trueblue hole 6: pin differs
+- trueblue hole 6: pinGood differs
+- trueblue hole 6: pinIx differs
+- trueblue hole 6: pinSet differs
+- trueblue hole 6: pinSlope differs
+- trueblue hole 6: pinTag differs
+- trueblue hole 6: pinVer differs
+- trueblue hole 6: pins differs
+- trueblue hole 6: shot 2 ["SW","full",1,-343.3991,48.4551,"green",2,"wait",-0.9394,6] -> ["SW","full",1,-343.8826,49.17,"green",2,"wait",-0.9482,6]
+- trueblue hole 7: pin differs
+- trueblue hole 7: pinGood differs
+- trueblue hole 7: pinSet differs
+- trueblue hole 7: pinSlope differs
+- trueblue hole 7: pinTag differs
+- trueblue hole 7: pinVer differs
+- trueblue hole 7: pins differs
+- trueblue hole 7: shot 1 ["6I","full",1,-86.4874,-156.9965,"green",1,"wait",-0.5147,3] -> ["6I","full",1,-85.1026,-157.8539,"green",1,"wait",-0.4947,3]
+- trueblue hole 8: pin differs
+- trueblue hole 8: pinGood differs
+- trueblue hole 8: pinIx differs
+- trueblue hole 8: pinSet differs
+- trueblue hole 8: pinSlope differs
+- trueblue hole 8: pinTag differs
+- trueblue hole 8: pinVer differs
+- trueblue hole 8: pins differs
+- trueblue hole 8: shot 2 ["8I","full",1,-296.7763,-125.4689,"green",2,"wait",-0.2002,4] -> ["8I","full",1,-308.8673,-117.693,"green",2,"wait",-0.2815,4]
+- trueblue hole 9: pin differs
+- trueblue hole 9: pinGood differs
+- trueblue hole 9: pinSet differs
+- trueblue hole 9: pinSlope differs
+- trueblue hole 9: pinTag differs
+- trueblue hole 9: pinVer differs
+- trueblue hole 9: pins differs
+- trueblue hole 9: shot 2 ["5W","full",1,-116.0001,-471.8164,"sand",2,"wait",0.2146,3] -> ["5W","full",1,-115.7745,-471.7666,"sand",2,"wait",0.2156,3]
+- trueblue hole 10: pin differs
+- trueblue hole 10: pinGood differs
+- trueblue hole 10: pinIx differs
+- trueblue hole 10: pinSet differs
+- trueblue hole 10: pinSlope differs
+- trueblue hole 10: pinTag differs
+- trueblue hole 10: pinVer differs
+- trueblue hole 10: pins differs
+- trueblue hole 10: shot 2 ["3W","full",1,-128.69,-429.2102,"fescue",2,"wait",0.3764,4] -> ["3W","full",1,-132.3977,-434.1456,"sand",2,"wait",0.3548,4]
+- trueblue hole 11: pin differs
+- trueblue hole 11: pinGood differs
+- trueblue hole 11: pinSet differs
+- trueblue hole 11: pinSlope differs
+- trueblue hole 11: pinTag differs
+- trueblue hole 11: pinVer differs
+- trueblue hole 11: pins differs
+- trueblue hole 11: shot 1 ["4H","full",1,-188.5507,-86.018,"cut",1,"wait",-1.1489,5] -> ["5I","full",1,-169,-74,"green",1,"holed",-1.1581,5]
+- trueblue hole 12: pin differs
+- trueblue hole 12: pinGood differs
+- trueblue hole 12: pinSet differs
+- trueblue hole 12: pinSlope differs
+- trueblue hole 12: pinTag differs
+- trueblue hole 12: pinVer differs
+- trueblue hole 12: pins differs
+- trueblue hole 12: shot 2 ["GW","full",1,-199.4642,329.0936,"green",2,"wait",-2.1172,3] -> ["GW","full",1,-206.6768,321.6003,"rough",2,"wait",-2.0541,3]
+- trueblue hole 13: pin differs
+- trueblue hole 13: pinGood differs
+- trueblue hole 13: pinSet differs
+- trueblue hole 13: pinSlope differs
+- trueblue hole 13: pinTag differs
+- trueblue hole 13: pinVer differs
+- trueblue hole 13: pins differs
+- trueblue hole 13: shot 2 ["GW","full",1,369.5319,165.2029,"green",2,"wait",2.1174,4] -> ["GW","full",1,372.6259,160.5924,"green",2,"wait",2.0666,4]
+- trueblue hole 14: pin differs
+- trueblue hole 14: pinGood differs
+- trueblue hole 14: pinSet differs
+- trueblue hole 14: pinSlope differs
+- trueblue hole 14: pinTag differs
+- trueblue hole 14: pinVer differs
+- trueblue hole 14: pins differs
+- trueblue hole 14: shot 1 ["7I","full",1,-12.8693,165.9705,"green",1,"wait",-3.0463,5] -> ["8I","full",1,-24.8996,152.5654,"sand",1,"wait",-2.99,5]
+- trueblue hole 15: pin differs
+- trueblue hole 15: pinGood differs
+- trueblue hole 15: pinIx differs
+- trueblue hole 15: pinSet differs
+- trueblue hole 15: pinSlope differs
+- trueblue hole 15: pinTag differs
+- trueblue hole 15: pinVer differs
+- trueblue hole 15: pins differs
+- trueblue hole 15: shot 2 ["4H","full",1,-72.5704,-485.0246,"sand",2,"wait",-0.1395,7] -> ["4H","full",1,-77.8682,-484.5045,"sand",2,"wait",-0.1699,7]
+- trueblue hole 16: pin differs
+- trueblue hole 16: pinGood differs
+- trueblue hole 16: pinIx differs
+- trueblue hole 16: pinSet differs
+- trueblue hole 16: pinSlope differs
+- trueblue hole 16: pinTag differs
+- trueblue hole 16: pinVer differs
+- trueblue hole 16: pins differs
+- trueblue hole 16: shot 1 ["4H","full",1,120.394,-180.2068,"green",1,"wait",0.5923,5] -> ["4H","full",1,126.6946,-173.0914,"green",1,"wait",0.6375,5]
+- trueblue hole 17: pin differs
+- trueblue hole 17: pinGood differs
+- trueblue hole 17: pinIx differs
+- trueblue hole 17: pinSet differs
+- trueblue hole 17: pinSlope differs
+- trueblue hole 17: pinTag differs
+- trueblue hole 17: pinVer differs
+- trueblue hole 17: pins differs
+- trueblue hole 17: shot 2 ["9I","full",1,378.4758,193.7829,"green",2,"wait",2.368,6] -> ["9I","full",1,385.9925,195.9388,"cut",2,"wait",2.3627,6]
+- trueblue hole 18: pin differs
+- trueblue hole 18: pinGood differs
+- trueblue hole 18: pinSet differs
+- trueblue hole 18: pinSlope differs
+- trueblue hole 18: pinTag differs
+- trueblue hole 18: pinVer differs
+- trueblue hole 18: pins differs
+- trueblue hole 18: shot 2 ["9I","full",1,-162.9967,374.0874,"green",2,"wait",-3.057,6] -> ["8I","full",1,-161.4953,388.3446,"water",3,"wait",-3.0588,6]
+- sedge hole 1: pinGood differs
+- sedge hole 1: pinSet differs
+- sedge hole 1: pinTag differs
+- sedge hole 1: pinVer differs
+- sedge hole 1: pins differs
+- sedge hole 2: pin differs
+- sedge hole 2: pinGood differs
+- sedge hole 2: pinSet differs
+- sedge hole 2: pinSlope differs
+- sedge hole 2: pinTag differs
+- sedge hole 2: pinVer differs
+- sedge hole 2: pins differs
+- sedge hole 2: shot 2 ["SW","full",1,-376.9602,8.311,"green",2,"wait",-1.1928,5] -> ["SW","full",1,-376.8844,7.8054,"green",2,"wait",-1.1885,5]
+- sedge hole 3: pin differs
+- sedge hole 3: pinGood differs
+- sedge hole 3: pinSet differs
+- sedge hole 3: pinSlope differs
+- sedge hole 3: pinTag differs
+- sedge hole 3: pinVer differs
+- sedge hole 3: pins differs
+- sedge hole 3: shot 2 ["6I","full",1,-34.7244,447.6999,"green",3,"wait",2.9814,2] -> ["6I","full",1,-30.4806,447.1886,"green",2,"wait",2.9427,2]
+- sedge hole 4: pin differs
+- sedge hole 4: pinGood differs
+- sedge hole 4: pinSet differs
+- sedge hole 4: pinSlope differs
+- sedge hole 4: pinTag differs
+- sedge hole 4: pinVer differs
+- sedge hole 4: pins differs
+- sedge hole 4: shot 2 ["SW","pitch",0.8353,-309.666,-175.0826,"green",3,"wait",-0.9747,2] -> ["SW","pitch",0.8114,-307.8671,-174.6895,"green",3,"wait",-0.9555,2]
+- sedge hole 5: pin differs
+- sedge hole 5: pinGood differs
+- sedge hole 5: pinIx differs
+- sedge hole 5: pinSet differs
+- sedge hole 5: pinSlope differs
+- sedge hole 5: pinTag differs
+- sedge hole 5: pinVer differs
+- sedge hole 5: pins differs
+- sedge hole 5: shot 1 ["PW","full",1,116.5987,-54.9165,"green",1,"wait",1.1461,4] -> ["PW","full",1,109.1046,-68.3317,"green",1,"wait",1.0249,4]
+- sedge hole 6: pin differs
+- sedge hole 6: pinGood differs
+- sedge hole 6: pinSet differs
+- sedge hole 6: pinSlope differs
+- sedge hole 6: pinTag differs
+- sedge hole 6: pinVer differs
+- sedge hole 6: pins differs
+- sedge hole 6: shot 1 ["1W","full",1,-267.5207,0.4592,"sand",1,"wait",-1.5878,5] -> ["1W","full",1,-271.7333,-4.4704,"sand",1,"wait",-1.5742,5]
+- sedge hole 7: pin differs
+- sedge hole 7: pinGood differs
+- sedge hole 7: pinSet differs
+- sedge hole 7: pinSlope differs
+- sedge hole 7: pinTag differs
+- sedge hole 7: pinVer differs
+- sedge hole 7: pins differs
+- sedge hole 7: shot 1 ["9I","full",1,47.0036,132.2283,"green",1,"wait",2.8059,3] -> ["9I","full",1,46.7608,132.2639,"green",1,"wait",2.8083,3]
+- sedge hole 8: pin differs
+- sedge hole 8: pinGood differs
+- sedge hole 8: pinSet differs
+- sedge hole 8: pinSlope differs
+- sedge hole 8: pinTag differs
+- sedge hole 8: pinVer differs
+- sedge hole 8: pins differs
+- sedge hole 8: shot 1 ["3W","full",1,-78.4388,241.8804,"sand",1,"wait",-2.8238,4] -> ["5W","full",1,-76.8818,223.6782,"green",1,"wait",-2.7786,4]
+- sedge hole 9: pin differs
+- sedge hole 9: pinGood differs
+- sedge hole 9: pinIx differs
+- sedge hole 9: pinSet differs
+- sedge hole 9: pinSlope differs
+- sedge hole 9: pinTag differs
+- sedge hole 9: pinVer differs
+- sedge hole 9: pins differs
+- sedge hole 9: shot 2 ["PT","full",0.8225,-283.2936,101.0379,"green",2,"wait",1.8319,3] -> ["PT","full",0.8261,-284.4308,102.2478,"green",2,"wait",2.0173,3]
+- sedge hole 10: pin differs
+- sedge hole 10: pinGood differs
+- sedge hole 10: pinIx differs
+- sedge hole 10: pinSet differs
+- sedge hole 10: pinSlope differs
+- sedge hole 10: pinTag differs
+- sedge hole 10: pinVer differs
+- sedge hole 10: pins differs
+- sedge hole 10: shot 2 ["PW","full",1,385.2443,-152.7296,"green",2,"wait",1.0019,4] -> ["8I","full",1,409.4787,-166.2008,"rough",2,"wait",0.9915,4]
+- sedge hole 11: pin differs
+- sedge hole 11: pinGood differs
+- sedge hole 11: pinIx differs
+- sedge hole 11: pinSet differs
+- sedge hole 11: pinSlope differs
+- sedge hole 11: pinTag differs
+- sedge hole 11: pinVer differs
+- sedge hole 11: pins differs
+- sedge hole 11: shot 2 ["3W","full",1,77.9625,560.397,"cut",2,"wait",2.9836,5] -> ["3W","full",1,94.7208,564.2724,"fairway",2,"wait",2.959,5]
+- sedge hole 12: gg differs
+- sedge hole 12: pin differs
+- sedge hole 12: pinGood differs
+- sedge hole 12: pinSet differs
+- sedge hole 12: pinSlope differs
+- sedge hole 12: pinTag differs
+- sedge hole 12: pinVer differs
+- sedge hole 12: pins differs
+- sedge hole 12: shot 1 ["1W","full",1,146.0749,-241.9571,"cut",1,"wait",0.5574,3] -> ["1W","full",1,144.0896,-240.7566,"cut",1,"wait",0.5534,3]
+- sedge hole 13: pin differs
+- sedge hole 13: pinGood differs
+- sedge hole 13: pinSet differs
+- sedge hole 13: pinSlope differs
+- sedge hole 13: pinTag differs
+- sedge hole 13: pinVer differs
+- sedge hole 13: pins differs
+- sedge hole 13: shot 1 ["PW","full",1,-127.3424,-3.844,"green",1,"wait",-1.555,5] -> ["PW","full",1,-128.5821,-0.4558,"green",1,"wait",-1.5948,5]
+- sedge hole 14: pin differs
+- sedge hole 14: pinGood differs
+- sedge hole 14: pinSet differs
+- sedge hole 14: pinSlope differs
+- sedge hole 14: pinTag differs
+- sedge hole 14: pinVer differs
+- sedge hole 14: pins differs
+- sedge hole 14: shot 2 ["GW","full",1,111.5835,-384.3672,"green",2,"wait",0.4973,6] -> ["GW","full",1,110.383,-385.5038,"green",2,"wait",0.472,6]
+- sedge hole 15: pin differs
+- sedge hole 15: pinGood differs
+- sedge hole 15: pinIx differs
+- sedge hole 15: pinSet differs
+- sedge hole 15: pinSlope differs
+- sedge hole 15: pinTag differs
+- sedge hole 15: pinVer differs
+- sedge hole 15: pins differs
+- sedge hole 15: shot 1 ["7I","full",1,29.9746,-163.597,"green",1,"wait",0.1711,6] -> ["7I","full",1,29.6397,-163.671,"green",1,"wait",0.1691,6]
+- sedge hole 16: gg differs
+- sedge hole 16: pin differs
+- sedge hole 16: pinGood differs
+- sedge hole 16: pinIx differs
+- sedge hole 16: pinSet differs
+- sedge hole 16: pinSlope differs
+- sedge hole 16: pinTag differs
+- sedge hole 16: pinVer differs
+- sedge hole 16: pins differs
+- sedge hole 16: shot 2 ["9I","full",1,355.879,210.8007,"green",2,"wait",1.759,5] -> ["PW","full",1,343.4292,209.7453,"green",2,"wait",1.7756,5]
+- sedge hole 17: pin differs
+- sedge hole 17: pinGood differs
+- sedge hole 17: pinIx differs
+- sedge hole 17: pinSet differs
+- sedge hole 17: pinSlope differs
+- sedge hole 17: pinTag differs
+- sedge hole 17: pinVer differs
+- sedge hole 17: pins differs
+- sedge hole 17: shot 2 ["SW","splash",0.7761,-55.4006,-295.2336,"green",2,"wait",1.5819,6] -> ["SW","splash",0.523,-75.3528,-309.0586,"green",2,"wait",0.6618,6]
+- sedge hole 18: gg differs
+- sedge hole 18: pin differs
+- sedge hole 18: pinGood differs
+- sedge hole 18: pinSet differs
+- sedge hole 18: pinSlope differs
+- sedge hole 18: pinTag differs
+- sedge hole 18: pinVer differs
+- sedge hole 18: pins differs
+- sedge hole 18: shot 2 ["SW","splash",0.6102,228.4117,-193.8396,"green",2,"wait",1.7673,6] -> ["SW","splash",0.7377,230.4971,-201.2217,"green",2,"wait",1.3447,6]
+- deacon hole 1: gg differs
+- deacon hole 1: pin differs
+- deacon hole 1: pinSet differs
+- deacon hole 1: pinSlope differs
+- deacon hole 1: pinTag differs
+- deacon hole 1: pinVer differs
+- deacon hole 1: pins differs
+- deacon hole 1: shot 2 ["GW","full",1,110.4381,-356.8782,"rough",2,"wait",0.9635,5] -> ["GW","full",1,97.7819,-363.8798,"green",2,"wait",0.7964,5]
+- deacon hole 2: pin differs
+- deacon hole 2: pinGood differs
+- deacon hole 2: pinIx differs
+- deacon hole 2: pinSet differs
+- deacon hole 2: pinSlope differs
+- deacon hole 2: pinTag differs
+- deacon hole 2: pinVer differs
+- deacon hole 2: pins differs
+- deacon hole 2: shot 2 ["4H","full",1,-361.9144,-343.4865,"green",2,"wait",-0.5707,5] -> ["4H","full",1,-361.7411,-343.5641,"green",2,"wait",-0.5718,5]
+- deacon hole 3: pin differs
+- deacon hole 3: pinGood differs
+- deacon hole 3: pinSet differs
+- deacon hole 3: pinSlope differs
+- deacon hole 3: pinTag differs
+- deacon hole 3: pinVer differs
+- deacon hole 3: pins differs
+- deacon hole 3: shot 1 ["4H","full",1,31.1517,204.3949,"green",1,"wait",2.9949,3] -> ["4H","full",1,37.9048,202.1749,"green",1,"wait",2.9541,3]
+- deacon hole 4: pin differs
+- deacon hole 4: pinGood differs
+- deacon hole 4: pinSet differs
+- deacon hole 4: pinSlope differs
+- deacon hole 4: pinTag differs
+- deacon hole 4: pinVer differs
+- deacon hole 4: pins differs
+- deacon hole 4: shot 2 ["7I","chip",1,-88.1231,309.9951,"green",2,"wait",-2.5118,2] -> ["SW","pitch",0.6189,-95.2206,311.9986,"green",3,"wait",-2.4313,2]
+- deacon hole 5: pin differs
+- deacon hole 5: pinGood differs
+- deacon hole 5: pinIx differs
+- deacon hole 5: pinSet differs
+- deacon hole 5: pinSlope differs
+- deacon hole 5: pinTag differs
+- deacon hole 5: pinVer differs
+- deacon hole 5: pins differs
+- deacon hole 5: shot 2 ["9I","full",1,-332.7702,-221.1765,"green",2,"wait",-0.3376,3] -> ["9I","full",1,-333.134,-220.4525,"green",2,"wait",-0.3258,3]
+- deacon hole 6: pin differs
+- deacon hole 6: pinGood differs
+- deacon hole 6: pinSet differs
+- deacon hole 6: pinSlope differs
+- deacon hole 6: pinTag differs
+- deacon hole 6: pinVer differs
+- deacon hole 6: pins differs
+- deacon hole 6: shot 1 ["GW","full",1,57.551,92.5904,"green",1,"wait",2.6075,5] -> ["GW","full",1,52.3985,95.7391,"green",1,"wait",2.6736,5]
+- deacon hole 7: gg differs
+- deacon hole 7: pin differs
+- deacon hole 7: pinSet differs
+- deacon hole 7: pinSlope differs
+- deacon hole 7: pinTag differs
+- deacon hole 7: pinVer differs
+- deacon hole 7: pins differs
+- deacon hole 7: shot 2 ["SW","full",1,-265.6154,192.7554,"green",2,"wait",-1.5104,3] -> ["GW","full",1,-274.7773,191.1327,"green",2,"wait",-1.5158,3]
+- deacon hole 8: pin differs
+- deacon hole 8: pinGood differs
+- deacon hole 8: pinIx differs
+- deacon hole 8: pinSet differs
+- deacon hole 8: pinSlope differs
+- deacon hole 8: pinTag differs
+- deacon hole 8: pinVer differs
+- deacon hole 8: pins differs
+- deacon hole 8: shot 2 ["SW","full",1,378.1791,10.4256,"cut",2,"wait",2.0453,4] -> ["SW","full",1,378.4353,10.3627,"cut",2,"wait",2.0423,4]
+- deacon hole 9: pin differs
+- deacon hole 9: pinGood differs
+- deacon hole 9: pinIx differs
+- deacon hole 9: pinSet differs
+- deacon hole 9: pinSlope differs
+- deacon hole 9: pinTag differs
+- deacon hole 9: pinVer differs
+- deacon hole 9: pins differs
+- deacon hole 9: shot 2 ["4H","full",1,393.9079,-225.4717,"sand",2,"wait",0.7891,3] -> ["4H","full",1,404.8884,-235.6079,"sand",2,"wait",0.7828,3]
+- deacon hole 10: pin differs
+- deacon hole 10: pinGood differs
+- deacon hole 10: pinIx differs
+- deacon hole 10: pinSet differs
+- deacon hole 10: pinSlope differs
+- deacon hole 10: pinTag differs
+- deacon hole 10: pinVer differs
+- deacon hole 10: pins differs
+- deacon hole 10: shot 2 ["SW","full",1,153.4427,-284.2228,"green",2,"wait",-0.6168,4] -> ["SW","full",1,153.8321,-284.6099,"green",2,"wait",-0.6116,4]
+- deacon hole 11: pin differs
+- deacon hole 11: pinGood differs
+- deacon hole 11: pinSet differs
+- deacon hole 11: pinSlope differs
+- deacon hole 11: pinTag differs
+- deacon hole 11: pinVer differs
+- deacon hole 11: pins differs
+- deacon hole 11: shot 1 ["5I","full",1,-86.584,-166.4798,"green",1,"wait",-0.488,5] -> ["5I","full",1,-89.1444,-165.4231,"green",1,"wait",-0.5071,5]
+- deacon hole 12: gg differs
+- deacon hole 12: pin differs
+- deacon hole 12: pinSet differs
+- deacon hole 12: pinSlope differs
+- deacon hole 12: pinTag differs
+- deacon hole 12: pinVer differs
+- deacon hole 12: pins differs
+- deacon hole 12: shot 2 ["PW","pitch",0.622,211.9946,-187.9973,"fairway",2,"wait",-0.5098,3] -> ["LW","full",1,217.7795,-193.6407,"fairway",2,"wait",-0.496,3]
+- deacon hole 13: pin differs
+- deacon hole 13: pinGood differs
+- deacon hole 13: pinSet differs
+- deacon hole 13: pinSlope differs
+- deacon hole 13: pinTag differs
+- deacon hole 13: pinVer differs
+- deacon hole 13: pins differs
+- deacon hole 13: shot 2 ["9I","full",1,161.4112,-410.4288,"green",2,"wait",0.192,4] -> ["9I","full",1,156.7552,-411.9214,"green",2,"wait",0.1644,4]
+- deacon hole 14: gg differs
+- deacon hole 14: pin differs
+- deacon hole 14: pinGood differs
+- deacon hole 14: pinSet differs
+- deacon hole 14: pinSlope differs
+- deacon hole 14: pinTag differs
+- deacon hole 14: pinVer differs
+- deacon hole 14: pins differs
+- deacon hole 14: shot 2 ["3W","full",1,-162.4883,485.6185,"rough",2,"wait",-2.4526,6] -> ["3W","full",1,-177.44,493.3439,"green",2,"wait",-2.4492,6]
+- deacon hole 15: pin differs
+- deacon hole 15: pinGood differs
+- deacon hole 15: pinSet differs
+- deacon hole 15: pinSlope differs
+- deacon hole 15: pinTag differs
+- deacon hole 15: pinVer differs
+- deacon hole 15: pins differs
+- deacon hole 15: shot 2 ["PW","full",1,86.7289,402.1909,"green",2,"wait",2.5898,7] -> ["PW","full",1,89.5581,401.358,"green",2,"wait",2.5837,7]
+- deacon hole 16: pin differs
+- deacon hole 16: pinGood differs
+- deacon hole 16: pinIx differs
+- deacon hole 16: pinSet differs
+- deacon hole 16: pinSlope differs
+- deacon hole 16: pinTag differs
+- deacon hole 16: pinVer differs
+- deacon hole 16: pins differs
+- deacon hole 16: shot 2 ["SW","pitch",0.8229,-191.0055,-302.0468,"green",2,"wait",-1.1343,5] -> ["SW","pitch",0.8055,-184.8057,-299.8444,"green",2,"wait",-1.0857,5]
+- deacon hole 17: pin differs
+- deacon hole 17: pinGood differs
+- deacon hole 17: pinSet differs
+- deacon hole 17: pinSlope differs
+- deacon hole 17: pinTag differs
+- deacon hole 17: pinVer differs
+- deacon hole 17: pins differs
+- deacon hole 17: shot 1 ["5W","full",1,127.4906,196.1544,"rough",1,"wait",2.5766,5] -> ["4H","full",1,118.4299,175.9743,"green",1,"wait",2.5536,5]
+- deacon hole 18: pin differs
+- deacon hole 18: pinGood differs
+- deacon hole 18: pinIx differs
+- deacon hole 18: pinSet differs
+- deacon hole 18: pinSlope differs
+- deacon hole 18: pinTag differs
+- deacon hole 18: pinVer differs
+- deacon hole 18: pins differs
+- deacon hole 18: shot 2 ["3W","full",1,-377.3698,351.8308,"green",2,"wait",-2.3514,6] -> ["3W","full",1,-379.6857,348.3973,"green",2,"wait",-2.3364,6]
+- valley hole 1: pin differs
+- valley hole 1: pinGood differs
+- valley hole 1: pinSet differs
+- valley hole 1: pinSlope differs
+- valley hole 1: pinTag differs
+- valley hole 1: pinVer differs
+- valley hole 1: pins differs
+- valley hole 1: shot 2 ["4H","full",1,-197.4296,-367.3668,"green",2,"wait",-1.3908,5] -> ["4H","full",1,-184.3908,-356.088,"green",2,"wait",-1.4096,5]
+- valley hole 2: pinGood differs
+- valley hole 2: pinIx differs
+- valley hole 2: pinSet differs
+- valley hole 2: pinTag differs
+- valley hole 2: pinVer differs
+- valley hole 2: pins differs
+- valley hole 3: pin differs
+- valley hole 3: pinGood differs
+- valley hole 3: pinSet differs
+- valley hole 3: pinSlope differs
+- valley hole 3: pinTag differs
+- valley hole 3: pinVer differs
+- valley hole 3: pins differs
+- valley hole 3: shot 2 ["9I","full",1,-105.2903,412.1045,"green",3,"wait",-2.5922,2] -> ["8I","full",1,-118.2872,419.715,"green",2,"wait",-2.5556,2]
+- valley hole 4: pin differs
+- valley hole 4: pinGood differs
+- valley hole 4: pinSet differs
+- valley hole 4: pinSlope differs
+- valley hole 4: pinTag differs
+- valley hole 4: pinVer differs
+- valley hole 4: pins differs
+- valley hole 4: shot 1 ["4H","full",1,-125.4661,172.9693,"green",1,"wait",-2.5124,2] -> ["4H","full",1,-131.2294,168.7533,"green",1,"wait",-2.4595,2]
+- valley hole 5: pin differs
+- valley hole 5: pinGood differs
+- valley hole 5: pinIx differs
+- valley hole 5: pinSet differs
+- valley hole 5: pinSlope differs
+- valley hole 5: pinTag differs
+- valley hole 5: pinVer differs
+- valley hole 5: pins differs
+- valley hole 5: shot 2 ["9I","full",1,-164.1303,354.8437,"green",2,"wait",-2.2196,3] -> ["PW","full",1,-155.6908,346.2016,"green",2,"wait",-2.2134,3]
+- valley hole 6: pin differs
+- valley hole 6: pinGood differs
+- valley hole 6: pinIx differs
+- valley hole 6: pinSet differs
+- valley hole 6: pinSlope differs
+- valley hole 6: pinTag differs
+- valley hole 6: pinVer differs
+- valley hole 6: pins differs
+- valley hole 6: shot 2 ["PW","full",1,-375.4565,13.5471,"fescue",2,"wait",-0.8666,6] -> ["GW","full",1,-361.0048,21.0389,"rough",2,"wait",-0.8697,6]
+- valley hole 7: pin differs
+- valley hole 7: pinGood differs
+- valley hole 7: pinSet differs
+- valley hole 7: pinSlope differs
+- valley hole 7: pinTag differs
+- valley hole 7: pinVer differs
+- valley hole 7: pins differs
+- valley hole 7: shot 2 ["3W","full",1,-524.99,183.9245,"rough",2,"wait",-2.0039,2] -> ["3W","full",1,-521.9316,188.462,"rough",2,"wait",-2.0448,2]
+- valley hole 8: pin differs
+- valley hole 8: pinGood differs
+- valley hole 8: pinSet differs
+- valley hole 8: pinSlope differs
+- valley hole 8: pinTag differs
+- valley hole 8: pinVer differs
+- valley hole 8: pins differs
+- valley hole 8: shot 2 ["8I","full",1,436.658,-98.0216,"fairway",2,"wait",1.2842,4] -> ["8I","full",1,436.5043,-97.726,"fairway",2,"wait",1.2801,4]
+- valley hole 9: pinGood differs
+- valley hole 9: pinSet differs
+- valley hole 9: pinTag differs
+- valley hole 9: pinVer differs
+- valley hole 9: pins differs
+- valley hole 10: pin differs
+- valley hole 10: pinGood differs
+- valley hole 10: pinSet differs
+- valley hole 10: pinSlope differs
+- valley hole 10: pinTag differs
+- valley hole 10: pinVer differs
+- valley hole 10: pins differs
+- valley hole 10: shot 2 ["4H","full",1,84.2429,-459.2372,"green",2,"wait",0.6623,4] -> ["5W","full",1,105.9853,-475.5962,"rough",2,"wait",0.6888,4]
+- valley hole 11: pinGood differs
+- valley hole 11: pinIx differs
+- valley hole 11: pinSet differs
+- valley hole 11: pinTag differs
+- valley hole 11: pinVer differs
+- valley hole 11: pins differs
+- valley hole 12: pin differs
+- valley hole 12: pinGood differs
+- valley hole 12: pinIx differs
+- valley hole 12: pinSet differs
+- valley hole 12: pinSlope differs
+- valley hole 12: pinTag differs
+- valley hole 12: pinVer differs
+- valley hole 12: pins differs
+- valley hole 12: shot 2 ["4H","full",1,193.7987,-389.8733,"fairway",2,"wait",1.0453,3] -> ["4H","full",1,194.0191,-389.6732,"fairway",2,"wait",1.0482,3]
+- valley hole 13: pin differs
+- valley hole 13: pinGood differs
+- valley hole 13: pinSet differs
+- valley hole 13: pinSlope differs
+- valley hole 13: pinTag differs
+- valley hole 13: pinVer differs
+- valley hole 13: pins differs
+- valley hole 13: shot 1 ["5W","full",1,218.9164,93.267,"fescue",1,"wait",1.9932,5] -> ["5W","full",1,221.2399,89.4793,"fescue",1,"wait",1.9775,5]
+- valley hole 14: pin differs
+- valley hole 14: pinGood differs
+- valley hole 14: pinSet differs
+- valley hole 14: pinSlope differs
+- valley hole 14: pinTag differs
+- valley hole 14: pinVer differs
+- valley hole 14: pins differs
+- valley hole 14: shot 2 ["3W","full",1,201.9005,477.9768,"fescue",2,"wait",2.4243,6] -> ["3W","full",1,198.6402,484.814,"rough",2,"wait",2.455,6]
+- valley hole 15: gg differs
+- valley hole 15: pin differs
+- valley hole 15: pinGood differs
+- valley hole 15: pinSet differs
+- valley hole 15: pinSlope differs
+- valley hole 15: pinTag differs
+- valley hole 15: pinVer differs
+- valley hole 15: pins differs
+- valley hole 15: shot 2 ["GW","full",1,278.4906,-298.1267,"rough",2,"wait",0.3651,7] -> ["PW","full",1,299.822,-303.9292,"rough",2,"wait",0.5062,7]
+- valley hole 16: pin differs
+- valley hole 16: pinGood differs
+- valley hole 16: pinSet differs
+- valley hole 16: pinSlope differs
+- valley hole 16: pinTag differs
+- valley hole 16: pinVer differs
+- valley hole 16: pins differs
+- valley hole 16: shot 1 ["4H","full",1,199.6522,-80.5239,"rough",1,"wait",1.2092,5] -> ["4H","full",1,203.575,-76.3881,"rough",1,"wait",1.2459,5]
+- valley hole 17: pin differs
+- valley hole 17: pinGood differs
+- valley hole 17: pinSet differs
+- valley hole 17: pinSlope differs
+- valley hole 17: pinTag differs
+- valley hole 17: pinVer differs
+- valley hole 17: pins differs
+- valley hole 17: shot 2 ["9I","full",1,404.1795,-84.168,"rough",2,"wait",1.6785,6] -> ["PW","full",1,394.4317,-85.1159,"green",2,"wait",1.6633,6]
+- valley hole 18: pin differs
+- valley hole 18: pinGood differs
+- valley hole 18: pinSet differs
+- valley hole 18: pinSlope differs
+- valley hole 18: pinTag differs
+- valley hole 18: pinVer differs
+- valley hole 18: pins differs
+- valley hole 18: shot 2 ["8I","full",1,325.5432,-284.1389,"green",2,"wait",1.031,6] -> ["7I","full",1,336.1782,-294.1393,"green",2,"wait",1.0077,6]
+- windsong hole 1: pin differs
+- windsong hole 1: pinGood differs
+- windsong hole 1: pinSet differs
+- windsong hole 1: pinSlope differs
+- windsong hole 1: pinTag differs
+- windsong hole 1: pinVer differs
+- windsong hole 1: pins differs
+- windsong hole 1: shot 2 ["7I","full",1,-469.6345,-24.3468,"green",2,"wait",-1.4636,5] -> ["7I","full",1,-469.8833,-22.5723,"green",2,"wait",-1.4764,5]
+- windsong hole 2: pin differs
+- windsong hole 2: pinGood differs
+- windsong hole 2: pinIx differs
+- windsong hole 2: pinSet differs
+- windsong hole 2: pinSlope differs
+- windsong hole 2: pinTag differs
+- windsong hole 2: pinVer differs
+- windsong hole 2: pins differs
+- windsong hole 2: shot 2 ["7I","full",1,123.9789,453.9677,"green",2,"wait",2.9195,5] -> ["7I","full",1,124.0059,453.9609,"green",2,"wait",2.9193,5]
+- windsong hole 3: pin differs
+- windsong hole 3: pinGood differs
+- windsong hole 3: pinSet differs
+- windsong hole 3: pinSlope differs
+- windsong hole 3: pinTag differs
+- windsong hole 3: pinVer differs
+- windsong hole 3: pins differs
+- windsong hole 3: shot 2 ["LW","chip",0.9816,-312.5589,107.3301,"green",2,"wait",-1.7246,2] -> ["PW","pitch",0.523,-323.9085,117.6336,"green",2,"wait",-1.8828,2]
+- windsong hole 4: pin differs
+- windsong hole 4: pinGood differs
+- windsong hole 4: pinIx differs
+- windsong hole 4: pinSet differs
+- windsong hole 4: pinSlope differs
+- windsong hole 4: pinTag differs
+- windsong hole 4: pinVer differs
+- windsong hole 4: pins differs
+- windsong hole 4: shot 1 ["5W","full",1,22.6338,-228.4904,"green",1,"wait",0.0824,2] -> ["5W","full",1,22.1271,-228.3048,"green",1,"wait",0.0746,2]
+- windsong hole 5: pin differs
+- windsong hole 5: pinGood differs
+- windsong hole 5: pinIx differs
+- windsong hole 5: pinSet differs
+- windsong hole 5: pinSlope differs
+- windsong hole 5: pinTag differs
+- windsong hole 5: pinVer differs
+- windsong hole 5: pins differs
+- windsong hole 5: shot 2 ["9I","full",1,19.9299,-440.0412,"green",2,"wait",-0.0418,3] -> ["9I","full",1,19.8198,-440.0528,"green",2,"wait",-0.0424,3]
+- windsong hole 6: pin differs
+- windsong hole 6: pinGood differs
+- windsong hole 6: pinSet differs
+- windsong hole 6: pinSlope differs
+- windsong hole 6: pinTag differs
+- windsong hole 6: pinVer differs
+- windsong hole 6: pins differs
+- windsong hole 6: shot 2 ["4H","full",1,97.5145,454.2882,"fairway",2,"wait",2.6984,6] -> ["4H","full",1,87.7538,458.4347,"fairway",2,"wait",2.7653,6]
+- windsong hole 7: pin differs
+- windsong hole 7: pinGood differs
+- windsong hole 7: pinSet differs
+- windsong hole 7: pinSlope differs
+- windsong hole 7: pinTag differs
+- windsong hole 7: pinVer differs
+- windsong hole 7: pins differs
+- windsong hole 7: shot 1 ["6I","full",1,189.4542,19.2172,"green",1,"wait",1.6731,3] -> ["5I","full",1,198.1883,17.089,"fairway",1,"wait",1.6663,3]
+- windsong hole 8: pin differs
+- windsong hole 8: pinGood differs
+- windsong hole 8: pinSet differs
+- windsong hole 8: pinSlope differs
+- windsong hole 8: pinTag differs
+- windsong hole 8: pinVer differs
+- windsong hole 8: pins differs
+- windsong hole 8: shot 2 ["8I","full",1,-97.1257,-430.4443,"green",2,"wait",-0.2935,4] -> ["8I","full",1,-94.702,-431.2204,"green",2,"wait",-0.2768,4]
+- windsong hole 9: pin differs
+- windsong hole 9: pinGood differs
+- windsong hole 9: pinSet differs
+- windsong hole 9: pinSlope differs
+- windsong hole 9: pinTag differs
+- windsong hole 9: pinVer differs
+- windsong hole 9: pins differs
+- windsong hole 9: shot 3 ["SW","full",1,623.8586,46.4235,"green",3,"wait",1.9412,2] -> ["GW","full",1,634.295,62.2746,"green",3,"wait",2.0498,2]
+- windsong hole 10: pin differs
+- windsong hole 10: pinGood differs
+- windsong hole 10: pinIx differs
+- windsong hole 10: pinSet differs
+- windsong hole 10: pinSlope differs
+- windsong hole 10: pinTag differs
+- windsong hole 10: pinVer differs
+- windsong hole 10: pins differs
+- windsong hole 10: shot 1 ["5W","full",1,223.3345,-68.6812,"rough",1,"wait",1.2824,4] -> ["5W","full",1,223.344,-69.021,"rough",1,"wait",1.2811,4]
+- windsong hole 11: pinGood differs
+- windsong hole 11: pinSet differs
+- windsong hole 11: pinTag differs
+- windsong hole 11: pinVer differs
+- windsong hole 11: pins differs
+- windsong hole 12: pin differs
+- windsong hole 12: pinGood differs
+- windsong hole 12: pinSet differs
+- windsong hole 12: pinSlope differs
+- windsong hole 12: pinTag differs
+- windsong hole 12: pinVer differs
+- windsong hole 12: pins differs
+- windsong hole 12: shot 3 ["PW","chip",0.7473,-542.1816,238.1449,"green",4,"wait",-1.615,4] -> ["LW","chip",0.6987,-540.6552,235.3813,"green",4,"wait",-1.5414,4]
+- windsong hole 13: pin differs
+- windsong hole 13: pinGood differs
+- windsong hole 13: pinSet differs
+- windsong hole 13: pinSlope differs
+- windsong hole 13: pinTag differs
+- windsong hole 13: pinVer differs
+- windsong hole 13: pins differs
+- windsong hole 13: shot 2 ["SW","full",1,-377.0858,44.1265,"green",2,"wait",-1.8597,4] -> ["SW","full",1,-376.8657,46.4274,"green",2,"wait",-1.893,4]
+- windsong hole 14: pin differs
+- windsong hole 14: pinGood differs
+- windsong hole 14: pinIx differs
+- windsong hole 14: pinSet differs
+- windsong hole 14: pinSlope differs
+- windsong hole 14: pinTag differs
+- windsong hole 14: pinVer differs
+- windsong hole 14: pins differs
+- windsong hole 14: shot 2 ["4H","full",1,468.8674,-123.1776,"rough",2,"wait",0.9869,6] -> ["4H","full",1,471.0023,-118.0963,"rough",2,"wait",1.0058,6]
+- windsong hole 15: pin differs
+- windsong hole 15: pinGood differs
+- windsong hole 15: pinIx differs
+- windsong hole 15: pinSet differs
+- windsong hole 15: pinSlope differs
+- windsong hole 15: pinTag differs
+- windsong hole 15: pinVer differs
+- windsong hole 15: pins differs
+- windsong hole 15: shot 2 ["7I","full",1,394.8488,-168.6329,"green",2,"wait",1.7141,7] -> ["6I","full",1,407.0945,-170.3616,"fairway",2,"wait",1.6948,7]
+- windsong hole 16: pin differs
+- windsong hole 16: pinGood differs
+- windsong hole 16: pinIx differs
+- windsong hole 16: pinSet differs
+- windsong hole 16: pinSlope differs
+- windsong hole 16: pinTag differs
+- windsong hole 16: pinVer differs
+- windsong hole 16: pins differs
+- windsong hole 16: shot 1 ["5I","full",1,-55.8716,-189.388,"green",1,"wait",-0.292,5] -> ["5I","full",1,-50.2198,-190.7637,"green",1,"wait",-0.262,5]
+- windsong hole 17: pin differs
+- windsong hole 17: pinGood differs
+- windsong hole 17: pinIx differs
+- windsong hole 17: pinSet differs
+- windsong hole 17: pinSlope differs
+- windsong hole 17: pinTag differs
+- windsong hole 17: pinVer differs
+- windsong hole 17: pins differs
+- windsong hole 17: shot 2 ["6I","full",1,-248.337,392.5578,"green",2,"wait",-2.4286,6] -> ["5I","full",1,-259.3285,408.829,"fairway",2,"wait",-2.4438,6]
+- windsong hole 18: pin differs
+- windsong hole 18: pinGood differs
+- windsong hole 18: pinIx differs
+- windsong hole 18: pinSet differs
+- windsong hole 18: pinSlope differs
+- windsong hole 18: pinTag differs
+- windsong hole 18: pinVer differs
+- windsong hole 18: pins differs
+- windsong hole 18: shot 3 ["9I","chip",0.526,261.6914,-402.3971,"green",4,"wait",2.0508,7] -> ["GW","chip",0.535,263.6014,-403.1399,"green",4,"wait",1.9745,7]
+- royal hole 1: pinSet differs
+- royal hole 1: pinTag differs
+- royal hole 1: pinVer differs
+- royal hole 1: pins differs
+- royal hole 2: pin differs
+- royal hole 2: pinGood differs
+- royal hole 2: pinSet differs
+- royal hole 2: pinSlope differs
+- royal hole 2: pinTag differs
+- royal hole 2: pinVer differs
+- royal hole 2: pins differs
+- royal hole 2: shot 2 ["5I","full",1,-349.3856,311.4297,"green",2,"wait",-2.1315,5] -> ["4H","full",1,-365.4403,315.6025,"green",2,"wait",-2.0839,5]
+- royal hole 3: pin differs
+- royal hole 3: pinGood differs
+- royal hole 3: pinSet differs
+- royal hole 3: pinSlope differs
+- royal hole 3: pinTag differs
+- royal hole 3: pinVer differs
+- royal hole 3: pins differs
+- royal hole 3: shot 2 ["GW","chip",0.6625,229.8832,209.153,"green",3,"wait",2.4565,2] -> ["GW","chip",0.6573,231.5955,210.582,"green",3,"wait",2.4703,2]
+- royal hole 4: gg differs
+- royal hole 4: pin differs
+- royal hole 4: pinSet differs
+- royal hole 4: pinSlope differs
+- royal hole 4: pinTag differs
+- royal hole 4: pinVer differs
+- royal hole 4: pins differs
+- royal hole 4: shot 1 ["9I","full",1,135.3559,33.2831,"green",2,"wait",1.8105,2] -> ["8I","full",1,151.8741,20.1892,"green",1,"wait",1.7184,2]
+- royal hole 5: gg differs
+- royal hole 5: pin differs
+- royal hole 5: pinIx differs
+- royal hole 5: pinSet differs
+- royal hole 5: pinSlope differs
+- royal hole 5: pinTag differs
+- royal hole 5: pinVer differs
+- royal hole 5: pins differs
+- royal hole 5: shot 2 ["GW","pitch",0.7446,-224.4917,-268.6189,"water",3,"wait",-0.1104,3] -> ["SW","pitch",0.9038,-220.4804,-276.4087,"water",3,"wait",-0.0798,3]
+- royal hole 6: gg differs
+- royal hole 6: pin differs
+- royal hole 6: pinIx differs
+- royal hole 6: pinSet differs
+- royal hole 6: pinSlope differs
+- royal hole 6: pinTag differs
+- royal hole 6: pinVer differs
+- royal hole 6: pins differs
+- royal hole 6: shot 2 ["7I","full",1,409.2239,-0.8411,"green",2,"wait",2.0627,6] -> ["6I","full",1,403.7375,13.3815,"green",2,"wait",2.1115,6]
+- royal hole 7: gg differs
+- royal hole 7: pin differs
+- royal hole 7: pinSet differs
+- royal hole 7: pinSlope differs
+- royal hole 7: pinTag differs
+- royal hole 7: pinVer differs
+- royal hole 7: pins differs
+- royal hole 7: shot 1 ["4H","full",1,-153.7106,-156.7134,"green",1,"wait",-0.8291,3] -> ["4H","full",1,-154.9088,-162.5603,"fairway",1,"wait",-0.7821,3]
+- royal hole 8: pin differs
+- royal hole 8: pinSet differs
+- royal hole 8: pinSlope differs
+- royal hole 8: pinTag differs
+- royal hole 8: pinVer differs
+- royal hole 8: pins differs
+- royal hole 8: shot 2 ["9I","full",1,132.9952,376.7734,"green",3,"wait",-2.9993,4] -> ["9I","full",1,131.4144,376.3952,"green",2,"wait",-2.9886,4]
+- royal hole 9: pin differs
+- royal hole 9: pinSet differs
+- royal hole 9: pinSlope differs
+- royal hole 9: pinTag differs
+- royal hole 9: pinVer differs
+- royal hole 9: pins differs
+- royal hole 9: shot 2 ["3W","full",1,-58.2455,-543.6482,"rough",2,"wait",0.0919,3] -> ["3W","full",1,-35.4008,-543.4902,"rough",2,"wait",0.1349,3]
+- royal hole 10: pin differs
+- royal hole 10: pinGood differs
+- royal hole 10: pinSet differs
+- royal hole 10: pinSlope differs
+- royal hole 10: pinTag differs
+- royal hole 10: pinVer differs
+- royal hole 10: pins differs
+- royal hole 10: shot 2 ["PW","pitch",0.6359,13.5616,343.4202,"green",2,"wait",2.7955,4] -> ["PW","pitch",0.634,14.8633,342.0499,"green",2,"wait",2.7905,4]
+- royal hole 11: gg differs
+- royal hole 11: pin differs
+- royal hole 11: pinGood differs
+- royal hole 11: pinIx differs
+- royal hole 11: pinSet differs
+- royal hole 11: pinSlope differs
+- royal hole 11: pinTag differs
+- royal hole 11: pinVer differs
+- royal hole 11: pins differs
+- royal hole 11: shot 2 ["7I","full",1,139.1226,429.4058,"green",2,"wait",2.9084,5] -> ["7I","full",1,138.4711,429.7437,"green",2,"wait",2.9147,5]
+- royal hole 12: pin differs
+- royal hole 12: pinGood differs
+- royal hole 12: pinIx differs
+- royal hole 12: pinSet differs
+- royal hole 12: pinSlope differs
+- royal hole 12: pinTag differs
+- royal hole 12: pinVer differs
+- royal hole 12: pins differs
+- royal hole 12: shot 1 ["8I","full",1,-45.3317,-139.2431,"green",1,"wait",-0.3218,3] -> ["7I","full",1,-44.002,-157.64,"green",1,"wait",-0.2939,3]
+- royal hole 13: pin differs
+- royal hole 13: pinGood differs
+- royal hole 13: pinSet differs
+- royal hole 13: pinSlope differs
+- royal hole 13: pinTag differs
+- royal hole 13: pinVer differs
+- royal hole 13: pins differs
+- royal hole 13: shot 2 ["9I","full",1,79.045,-455.0766,"fairway",2,"wait",0.2737,4] -> ["9I","full",1,78.4144,-454.7855,"fairway",2,"wait",0.2666,4]
+- royal hole 14: pin differs
+- royal hole 14: pinGood differs
+- royal hole 14: pinSet differs
+- royal hole 14: pinSlope differs
+- royal hole 14: pinTag differs
+- royal hole 14: pinVer differs
+- royal hole 14: pins differs
+- royal hole 14: shot 2 ["GW","full",1,-105.9808,-394.3867,"green",2,"wait",-0.2755,6] -> ["GW","full",1,-105.4421,-393.8764,"green",2,"wait",-0.2466,6]
+- royal hole 15: gg differs
+- royal hole 15: pin differs
+- royal hole 15: pinSet differs
+- royal hole 15: pinSlope differs
+- royal hole 15: pinTag differs
+- royal hole 15: pinVer differs
+- royal hole 15: pins differs
+- royal hole 16: pin differs
+- royal hole 16: pinGood differs
+- royal hole 16: pinSet differs
+- royal hole 16: pinSlope differs
+- royal hole 16: pinTag differs
+- royal hole 16: pinVer differs
+- royal hole 16: pins differs
+- royal hole 16: shot 1 ["6I","full",1,-165.3156,64.6377,"green",2,"wait",-1.9388,5] -> ["6I","full",1,-165.2336,64.7169,"green",2,"wait",-1.9408,5]
+- royal hole 17: pin differs
+- royal hole 17: pinGood differs
+- royal hole 17: pinIx differs
+- royal hole 17: pinSet differs
+- royal hole 17: pinSlope differs
+- royal hole 17: pinTag differs
+- royal hole 17: pinVer differs
+- royal hole 17: pins differs
+- royal hole 17: shot 2 ["3W","full",1,334.55,457.5251,"sand",2,"wait",2.5566,6] -> ["3W","full",1,334.8678,457.5922,"sand",2,"wait",2.5636,6]
+- royal hole 18: pin differs
+- royal hole 18: pinGood differs
+- royal hole 18: pinSet differs
+- royal hole 18: pinSlope differs
+- royal hole 18: pinTag differs
+- royal hole 18: pinVer differs
+- royal hole 18: pins differs
+- royal hole 18: shot 2 ["4H","full",1,-276.9229,-321.7171,"rough",2,"wait",-0.5084,6] -> ["4H","full",1,-277.6114,-320.3064,"rough",2,"wait",-0.5179,6]
+- jacks hole 1: pin differs
+- jacks hole 1: pinGood differs
+- jacks hole 1: pinSet differs
+- jacks hole 1: pinSlope differs
+- jacks hole 1: pinTag differs
+- jacks hole 1: pinVer differs
+- jacks hole 1: pins differs
+- jacks hole 1: shot 2 ["8I","full",1,81.4563,-445.6555,"green",2,"wait",0.3727,5] -> ["7I","full",1,84.447,-457.5499,"rough",2,"wait",0.379,5]
+- jacks hole 2: gg differs
+- jacks hole 2: pin differs
+- jacks hole 2: pinSet differs
+- jacks hole 2: pinSlope differs
+- jacks hole 2: pinTag differs
+- jacks hole 2: pinVer differs
+- jacks hole 2: pins differs
+- jacks hole 2: shot 2 ["3W","full",1,39.4879,-551.4186,"fescue",2,"wait",-0.2231,5] -> ["3W","full",1,38.8677,-530.2223,"fescue",2,"wait",-0.244,5]
+- jacks hole 3: gg differs
+- jacks hole 3: pin differs
+- jacks hole 3: pinSet differs
+- jacks hole 3: pinSlope differs
+- jacks hole 3: pinTag differs
+- jacks hole 3: pinVer differs
+- jacks hole 3: pins differs
+- jacks hole 3: shot 2 ["GW","full",1,104.4257,-329.1209,"green",2,"wait",1.224,2] -> ["PW","full",1,132.5835,-339.5108,"fescue",2,"wait",1.2608,2]
+- jacks hole 4: pin differs
+- jacks hole 4: pinGood differs
+- jacks hole 4: pinIx differs
+- jacks hole 4: pinSet differs
+- jacks hole 4: pinSlope differs
+- jacks hole 4: pinTag differs
+- jacks hole 4: pinVer differs
+- jacks hole 4: pins differs
+- jacks hole 4: shot 2 ["GW","full",1,-62.5057,414.39,"green",2,"wait",-2.6216,2] -> ["PW","full",1,-71.9977,425.876,"rough",2,"wait",-2.6001,2]
+- jacks hole 5: pin differs
+- jacks hole 5: pinGood differs
+- jacks hole 5: pinSet differs
+- jacks hole 5: pinSlope differs
+- jacks hole 5: pinTag differs
+- jacks hole 5: pinVer differs
+- jacks hole 5: pins differs
+- jacks hole 5: shot 2 ["4H","full",1,363.967,358.506,"green",2,"wait",2.6262,3] -> ["4H","full",1,359.9321,361.131,"green",2,"wait",2.645,3]
+- jacks hole 6: pinGood differs
+- jacks hole 6: pinIx differs
+- jacks hole 6: pinSet differs
+- jacks hole 6: pinTag differs
+- jacks hole 6: pinVer differs
+- jacks hole 6: pins differs
+- jacks hole 7: pin differs
+- jacks hole 7: pinGood differs
+- jacks hole 7: pinSet differs
+- jacks hole 7: pinSlope differs
+- jacks hole 7: pinTag differs
+- jacks hole 7: pinVer differs
+- jacks hole 7: pins differs
+- jacks hole 7: shot 1 ["3W","full",1,-156.1471,-188.7816,"rough",1,"wait",-0.6964,3] -> ["3W","full",1,-156.9475,-187.949,"rough",1,"wait",-0.7008,3]
+- jacks hole 8: pin differs
+- jacks hole 8: pinGood differs
+- jacks hole 8: pinSet differs
+- jacks hole 8: pinSlope differs
+- jacks hole 8: pinTag differs
+- jacks hole 8: pinVer differs
+- jacks hole 8: pins differs
+- jacks hole 8: shot 2 ["SW","full",1,-328.5091,184.604,"green",2,"wait",-2.2505,4] -> ["SW","full",1,-322.581,188.6726,"green",2,"wait",-2.3011,4]
+- jacks hole 9: gg differs
+- jacks hole 9: pinGood differs
+- jacks hole 9: pinIx differs
+- jacks hole 9: pinSet differs
+- jacks hole 9: pinTag differs
+- jacks hole 9: pinVer differs
+- jacks hole 9: pins differs
+- jacks hole 10: pin differs
+- jacks hole 10: pinGood differs
+- jacks hole 10: pinSet differs
+- jacks hole 10: pinSlope differs
+- jacks hole 10: pinTag differs
+- jacks hole 10: pinVer differs
+- jacks hole 10: pins differs
+- jacks hole 10: shot 3 ["SW","full",1,329.8559,-442.8785,"green",3,"wait",0.6919,5] -> ["GW","full",1,334.1184,-455.6948,"rough",3,"wait",0.6443,5]
+- jacks hole 11: pin differs
+- jacks hole 11: pinGood differs
+- jacks hole 11: pinIx differs
+- jacks hole 11: pinSet differs
+- jacks hole 11: pinSlope differs
+- jacks hole 11: pinTag differs
+- jacks hole 11: pinVer differs
+- jacks hole 11: pins differs
+- jacks hole 11: shot 1 ["4H","full",1,51.7417,199.1151,"green",1,"wait",2.9202,5] -> ["4H","full",1,47.9081,199.5531,"green",1,"wait",2.9391,5]
+- jacks hole 12: gg differs
+- jacks hole 12: pin differs
+- jacks hole 12: pinGood differs
+- jacks hole 12: pinIx differs
+- jacks hole 12: pinSet differs
+- jacks hole 12: pinSlope differs
+- jacks hole 12: pinTag differs
+- jacks hole 12: pinVer differs
+- jacks hole 12: pins differs
+- jacks hole 12: shot 2 ["9I","full",1,-193.0064,-342.3582,"green",2,"wait",-0.988,4] -> ["9I","full",1,-192.9429,-343.0128,"green",2,"wait",-0.9834,4]
+- jacks hole 13: pin differs
+- jacks hole 13: pinGood differs
+- jacks hole 13: pinSet differs
+- jacks hole 13: pinSlope differs
+- jacks hole 13: pinTag differs
+- jacks hole 13: pinVer differs
+- jacks hole 13: pins differs
+- jacks hole 13: shot 2 ["SW","pitch",0.7084,298.6875,113.3453,"fairway",2,"wait",2.905,4] -> ["LW","pitch",0.8738,299.3629,113.0464,"fairway",2,"wait",2.8998,4]
+- jacks hole 14: pin differs
+- jacks hole 14: pinGood differs
+- jacks hole 14: pinIx differs
+- jacks hole 14: pinSet differs
+- jacks hole 14: pinSlope differs
+- jacks hole 14: pinTag differs
+- jacks hole 14: pinVer differs
+- jacks hole 14: pins differs
+- jacks hole 14: shot 2 ["5W","full",1,-136.83,506.6541,"fairway",2,"wait",-2.6675,6] -> ["5W","full",1,-134.9658,507.2056,"fairway",2,"wait",-2.6777,6]
+- jacks hole 15: gg differs
+- jacks hole 15: pin differs
+- jacks hole 15: pinSet differs
+- jacks hole 15: pinSlope differs
+- jacks hole 15: pinTag differs
+- jacks hole 15: pinVer differs
+- jacks hole 15: pins differs
+- jacks hole 15: shot 1 ["7I","full",1,-81.8271,134.3825,"green",1,"wait",-2.6068,6] -> ["7I","full",1,-81.8206,134.3143,"green",1,"wait",-2.6076,6]
+- jacks hole 16: gg differs
+- jacks hole 16: pin differs
+- jacks hole 16: pinSet differs
+- jacks hole 16: pinSlope differs
+- jacks hole 16: pinTag differs
+- jacks hole 16: pinVer differs
+- jacks hole 16: pins differs
+- jacks hole 16: shot 2 ["4H","full",1,232.651,398.5989,"sand",2,"wait",2.6931,5] -> ["4H","full",1,233.0328,399.2506,"sand",2,"wait",2.6475,5]
+- jacks hole 17: pin differs
+- jacks hole 17: pinGood differs
+- jacks hole 17: pinSet differs
+- jacks hole 17: pinSlope differs
+- jacks hole 17: pinTag differs
+- jacks hole 17: pinVer differs
+- jacks hole 17: pins differs
+- jacks hole 17: shot 2 ["PW","full",1,-249.3605,-365.8771,"rough",2,"wait",-0.6468,4] -> ["PW","full",1,-253.7633,-361.9361,"rough",2,"wait",-0.6892,4]
+- jacks hole 18: pin differs
+- jacks hole 18: pinGood differs
+- jacks hole 18: pinIx differs
+- jacks hole 18: pinSet differs
+- jacks hole 18: pinSlope differs
+- jacks hole 18: pinTag differs
+- jacks hole 18: pinVer differs
+- jacks hole 18: pins differs
+- jacks hole 18: shot 1 ["3W","full",1,-234.996,-73.7403,"fescue",1,"wait",-1.2798,5] -> ["3W","full",1,-235.0484,-74.2252,"fescue",1,"wait",-1.2785,5]
+- tiburon hole 1: pin differs
+- tiburon hole 1: pinGood differs
+- tiburon hole 1: pinSet differs
+- tiburon hole 1: pinSlope differs
+- tiburon hole 1: pinTag differs
+- tiburon hole 1: pinVer differs
+- tiburon hole 1: pins differs
+- tiburon hole 1: shot 2 ["3W","full",1,551.2327,6.7111,"rough",2,"wait",1.6175,5] -> ["3W","full",1,546.2865,0.6335,"rough",2,"wait",1.5889,5]
+- tiburon hole 2: pin differs
+- tiburon hole 2: pinGood differs
+- tiburon hole 2: pinIx differs
+- tiburon hole 2: pinSet differs
+- tiburon hole 2: pinSlope differs
+- tiburon hole 2: pinTag differs
+- tiburon hole 2: pinVer differs
+- tiburon hole 2: pins differs
+- tiburon hole 2: shot 2 ["PW","full",1,170.8606,-374.4934,"green",2,"wait",0.0376,5] -> ["9I","full",1,170.327,-386.9681,"green",2,"wait",0.0207,5]
+- tiburon hole 3: pin differs
+- tiburon hole 3: pinGood differs
+- tiburon hole 3: pinSet differs
+- tiburon hole 3: pinSlope differs
+- tiburon hole 3: pinTag differs
+- tiburon hole 3: pinVer differs
+- tiburon hole 3: pins differs
+- tiburon hole 3: shot 2 ["7I","full",1,-1.7346,-464.3323,"green",2,"wait",-0.0012,2] -> ["6I","full",1,1.834,-476.8993,"fairway",2,"wait",0.0107,2]
+- tiburon hole 4: pin differs
+- tiburon hole 4: pinGood differs
+- tiburon hole 4: pinSet differs
+- tiburon hole 4: pinSlope differs
+- tiburon hole 4: pinTag differs
+- tiburon hole 4: pinVer differs
+- tiburon hole 4: pins differs
+- tiburon hole 4: shot 2 ["PW","full",1,-125.2241,-402.7761,"green",3,"wait",-0.5184,2] -> ["9I","full",1,-135.1269,-412.5999,"green",2,"wait",-0.5363,2]
+- tiburon hole 5: pin differs
+- tiburon hole 5: pinGood differs
+- tiburon hole 5: pinIx differs
+- tiburon hole 5: pinSet differs
+- tiburon hole 5: pinSlope differs
+- tiburon hole 5: pinTag differs
+- tiburon hole 5: pinVer differs
+- tiburon hole 5: pins differs
+- tiburon hole 5: shot 1 ["5W","full",1,94.9596,208.6313,"rough",1,"wait",2.7373,4] -> ["5W","full",1,93.5245,211.3693,"rough",1,"wait",2.7485,4]
+- tiburon hole 6: pin differs
+- tiburon hole 6: pinGood differs
+- tiburon hole 6: pinSet differs
+- tiburon hole 6: pinSlope differs
+- tiburon hole 6: pinTag differs
+- tiburon hole 6: pinVer differs
+- tiburon hole 6: pins differs
+- tiburon hole 6: shot 2 ["3W","full",1,42.7533,555.17,"fairway",2,"wait",3.1064,6] -> ["3W","full",1,37.4921,555.4081,"fairway",2,"wait",-3.1369,6]
+- tiburon hole 7: pin differs
+- tiburon hole 7: pinGood differs
+- tiburon hole 7: pinSet differs
+- tiburon hole 7: pinSlope differs
+- tiburon hole 7: pinTag differs
+- tiburon hole 7: pinVer differs
+- tiburon hole 7: pins differs
+- tiburon hole 7: shot 2 ["GW","full",1,-368.2007,174.1273,"fescue",2,"wait",-2.2427,2] -> ["GW","full",1,-368.796,173.0943,"fescue",2,"wait",-2.2354,2]
+- tiburon hole 8: pin differs
+- tiburon hole 8: pinGood differs
+- tiburon hole 8: pinIx differs
+- tiburon hole 8: pinSet differs
+- tiburon hole 8: pinSlope differs
+- tiburon hole 8: pinTag differs
+- tiburon hole 8: pinVer differs
+- tiburon hole 8: pins differs
+- tiburon hole 8: shot 1 ["7I","full",1,-24.7363,161.3562,"green",1,"wait",-2.9997,4] -> ["7I","full",1,-24.6215,161.3705,"green",1,"wait",-3.0006,4]
+- tiburon hole 9: pin differs
+- tiburon hole 9: pinGood differs
+- tiburon hole 9: pinIx differs
+- tiburon hole 9: pinSet differs
+- tiburon hole 9: pinSlope differs
+- tiburon hole 9: pinTag differs
+- tiburon hole 9: pinVer differs
+- tiburon hole 9: pins differs
+- tiburon hole 9: shot 2 ["7I","full",1,-165.3079,405.8178,"green",2,"wait",-3.0249,3] -> ["7I","full",1,-165.4895,405.8118,"green",2,"wait",-3.0241,3]
+- tiburon hole 10: pin differs
+- tiburon hole 10: pinGood differs
+- tiburon hole 10: pinIx differs
+- tiburon hole 10: pinSet differs
+- tiburon hole 10: pinSlope differs
+- tiburon hole 10: pinTag differs
+- tiburon hole 10: pinVer differs
+- tiburon hole 10: pins differs
+- tiburon hole 10: shot 2 ["LW","pitch",0.935,-289.4419,176.2259,"green",2,"wait",-1.7576,4] -> ["LW","full",1,-313.1078,178.5105,"green",2,"wait",-1.7581,4]
+- tiburon hole 11: pin differs
+- tiburon hole 11: pinGood differs
+- tiburon hole 11: pinIx differs
+- tiburon hole 11: pinSet differs
+- tiburon hole 11: pinSlope differs
+- tiburon hole 11: pinTag differs
+- tiburon hole 11: pinVer differs
+- tiburon hole 11: pins differs
+- tiburon hole 11: shot 2 ["PW","full",1,13.163,-429.9781,"green",2,"wait",0.0213,5] -> ["PW","full",1,17.3658,-429.821,"green",2,"wait",0.0551,5]
+- tiburon hole 12: pin differs
+- tiburon hole 12: pinGood differs
+- tiburon hole 12: pinIx differs
+- tiburon hole 12: pinSet differs
+- tiburon hole 12: pinSlope differs
+- tiburon hole 12: pinTag differs
+- tiburon hole 12: pinVer differs
+- tiburon hole 12: pins differs
+- tiburon hole 12: shot 1 ["4H","full",1,-2.3158,-209.1878,"fairway",1,"wait",-0.0353,3] -> ["4H","full",1,-7.9728,-206.9919,"green",1,"wait",-0.0794,3]
+- tiburon hole 13: pin differs
+- tiburon hole 13: pinGood differs
+- tiburon hole 13: pinSet differs
+- tiburon hole 13: pinSlope differs
+- tiburon hole 13: pinTag differs
+- tiburon hole 13: pinVer differs
+- tiburon hole 13: pins differs
+- tiburon hole 13: shot 2 ["SW","splash",0.8907,268.183,-138.3399,"green",2,"wait",1.7223,5] -> ["SW","splash",0.8848,264.8018,-140.802,"green",2,"wait",1.6387,5]
+- tiburon hole 14: pin differs
+- tiburon hole 14: pinGood differs
+- tiburon hole 14: pinIx differs
+- tiburon hole 14: pinSet differs
+- tiburon hole 14: pinSlope differs
+- tiburon hole 14: pinTag differs
+- tiburon hole 14: pinVer differs
+- tiburon hole 14: pins differs
+- tiburon hole 14: shot 2 ["3W","full",1,-304.9902,-364.005,"fescue",2,"wait",-0.1378,6] -> ["3W","full",1,-309.0964,-366.8929,"fescue",2,"wait",-0.1535,6]
+- tiburon hole 15: pin differs
+- tiburon hole 15: pinGood differs
+- tiburon hole 15: pinSet differs
+- tiburon hole 15: pinSlope differs
+- tiburon hole 15: pinTag differs
+- tiburon hole 15: pinVer differs
+- tiburon hole 15: pins differs
+- tiburon hole 15: shot 2 ["PW","full",1,428.6255,12.9701,"fairway",2,"wait",1.5419,7] -> ["GW","full",1,409.9049,24.4857,"green",2,"wait",1.6217,7]
+- tiburon hole 16: pin differs
+- tiburon hole 16: pinGood differs
+- tiburon hole 16: pinIx differs
+- tiburon hole 16: pinSet differs
+- tiburon hole 16: pinSlope differs
+- tiburon hole 16: pinTag differs
+- tiburon hole 16: pinVer differs
+- tiburon hole 16: pins differs
+- tiburon hole 16: shot 1 ["5I","full",1,141.4906,-136.0656,"green",1,"wait",0.8152,5] -> ["4H","full",1,157.8147,-143.6087,"green",1,"wait",0.8654,5]
+- tiburon hole 17: pin differs
+- tiburon hole 17: pinGood differs
+- tiburon hole 17: pinSet differs
+- tiburon hole 17: pinSlope differs
+- tiburon hole 17: pinTag differs
+- tiburon hole 17: pinVer differs
+- tiburon hole 17: pins differs
+- tiburon hole 17: shot 2 ["3W","full",1,-140.5719,507.5888,"rough",2,"wait",-2.9908,6] -> ["3W","full",1,-140.4025,506.7819,"rough",2,"wait",-2.9945,6]
+- tiburon hole 18: pin differs
+- tiburon hole 18: pinGood differs
+- tiburon hole 18: pinIx differs
+- tiburon hole 18: pinSet differs
+- tiburon hole 18: pinSlope differs
+- tiburon hole 18: pinTag differs
+- tiburon hole 18: pinVer differs
+- tiburon hole 18: pins differs
+- tiburon hole 18: shot 2 ["6I","full",1,-116.5111,443.6682,"green",2,"wait",-2.7678,6] -> ["6I","full",1,-117.0437,443.508,"green",2,"wait",-2.7643,6]
+- whiteeagle hole 1: pin differs
+- whiteeagle hole 1: pinGood differs
+- whiteeagle hole 1: pinSet differs
+- whiteeagle hole 1: pinSlope differs
+- whiteeagle hole 1: pinTag differs
+- whiteeagle hole 1: pinVer differs
+- whiteeagle hole 1: pins differs
+- whiteeagle hole 1: shot 2 ["SW","full",1,106.3905,-360.996,"green",2,"wait",0.9446,5] -> ["SW","full",1,105.6036,-362.1609,"green",2,"wait",0.9295,5]
+- whiteeagle hole 2: pin differs
+- whiteeagle hole 2: pinGood differs
+- whiteeagle hole 2: pinSet differs
+- whiteeagle hole 2: pinSlope differs
+- whiteeagle hole 2: pinTag differs
+- whiteeagle hole 2: pinVer differs
+- whiteeagle hole 2: pins differs
+- whiteeagle hole 2: shot 2 ["9I","full",1,290.094,-107.8936,"fairway",2,"wait",0.0285,5] -> ["PW","full",1,298.9404,-94.5856,"green",2,"wait",0.0908,5]
+- whiteeagle hole 3: pin differs
+- whiteeagle hole 3: pinGood differs
+- whiteeagle hole 3: pinSet differs
+- whiteeagle hole 3: pinSlope differs
+- whiteeagle hole 3: pinTag differs
+- whiteeagle hole 3: pinVer differs
+- whiteeagle hole 3: pins differs
+- whiteeagle hole 3: shot 1 ["6I","full",1,171.615,16.1472,"green",2,"wait",1.6636,3] -> ["6I","full",1,171.1355,20.546,"green",1,"wait",1.6802,3]
+- whiteeagle hole 4: pin differs
+- whiteeagle hole 4: pinGood differs
+- whiteeagle hole 4: pinIx differs
+- whiteeagle hole 4: pinSet differs
+- whiteeagle hole 4: pinSlope differs
+- whiteeagle hole 4: pinTag differs
+- whiteeagle hole 4: pinVer differs
+- whiteeagle hole 4: pins differs
+- whiteeagle hole 4: shot 3 ["PW","pitch",0.579,-12.7655,614.5806,"green",3,"wait",2.8443,3] -> ["PW","pitch",0.5788,-13.3236,615.0627,"green",3,"wait",2.8478,3]
+- whiteeagle hole 5: gg differs
+- whiteeagle hole 5: pin differs
+- whiteeagle hole 5: pinGood differs
+- whiteeagle hole 5: pinSet differs
+- whiteeagle hole 5: pinSlope differs
+- whiteeagle hole 5: pinTag differs
+- whiteeagle hole 5: pinVer differs
+- whiteeagle hole 5: pins differs
+- whiteeagle hole 5: shot 1 ["5W","full",1,-31.1478,244.8574,"rough",1,"wait",-3.0124,4] -> ["5W","full",1,-35.0215,246.4097,"fescue",1,"wait",-3.0076,4]
+- whiteeagle hole 6: pin differs
+- whiteeagle hole 6: pinGood differs
+- whiteeagle hole 6: pinIx differs
+- whiteeagle hole 6: pinSet differs
+- whiteeagle hole 6: pinSlope differs
+- whiteeagle hole 6: pinTag differs
+- whiteeagle hole 6: pinVer differs
+- whiteeagle hole 6: pins differs
+- whiteeagle hole 6: shot 2 ["4H","full",1,-274.1811,175.7941,"green",2,"wait",-0.9715,6] -> ["4H","full",1,-274.017,176.0472,"green",2,"wait",-0.9893,6]
+- whiteeagle hole 7: pin differs
+- whiteeagle hole 7: pinGood differs
+- whiteeagle hole 7: pinIx differs
+- whiteeagle hole 7: pinSet differs
+- whiteeagle hole 7: pinSlope differs
+- whiteeagle hole 7: pinTag differs
+- whiteeagle hole 7: pinVer differs
+- whiteeagle hole 7: pins differs
+- whiteeagle hole 7: shot 2 ["SW","full",1,-365.5928,-34.7823,"green",2,"wait",-1.9055,2] -> ["SW","full",1,-365.637,-34.9156,"green",2,"wait",-1.9036,2]
+- whiteeagle hole 8: gg differs
+- whiteeagle hole 8: pin differs
+- whiteeagle hole 8: pinIx differs
+- whiteeagle hole 8: pinSet differs
+- whiteeagle hole 8: pinSlope differs
+- whiteeagle hole 8: pinTag differs
+- whiteeagle hole 8: pinVer differs
+- whiteeagle hole 8: pins differs
+- whiteeagle hole 8: shot 2 ["9I","full",1,366.6532,46.3073,"green",2,"wait",1.0398,4] -> ["PW","full",1,359.609,49.0783,"green",2,"wait",1.0283,4]
+- whiteeagle hole 9: pinGood differs
+- whiteeagle hole 9: pinSet differs
+- whiteeagle hole 9: pinTag differs
+- whiteeagle hole 9: pinVer differs
+- whiteeagle hole 9: pins differs
+- whiteeagle hole 10: gg differs
+- whiteeagle hole 10: pin differs
+- whiteeagle hole 10: pinGood differs
+- whiteeagle hole 10: pinIx differs
+- whiteeagle hole 10: pinSet differs
+- whiteeagle hole 10: pinSlope differs
+- whiteeagle hole 10: pinTag differs
+- whiteeagle hole 10: pinVer differs
+- whiteeagle hole 10: pins differs
+- whiteeagle hole 10: shot 1 ["5W","full",1,166.4201,170.0148,"green",1,"wait",2.398,4] -> ["3W","full",1,170.3525,170.0546,"rough",1,"wait",2.3746,4]
+- whiteeagle hole 11: pin differs
+- whiteeagle hole 11: pinGood differs
+- whiteeagle hole 11: pinSet differs
+- whiteeagle hole 11: pinSlope differs
+- whiteeagle hole 11: pinTag differs
+- whiteeagle hole 11: pinVer differs
+- whiteeagle hole 11: pins differs
+- whiteeagle hole 11: shot 2 ["3W","full",1,-122.6645,-511.7903,"rough",2,"wait",-0.2013,5] -> ["3W","full",1,-122.6913,-511.2262,"rough",2,"wait",-0.1984,5]
+- whiteeagle hole 12: gg differs
+- whiteeagle hole 12: pin differs
+- whiteeagle hole 12: pinGood differs
+- whiteeagle hole 12: pinIx differs
+- whiteeagle hole 12: pinSet differs
+- whiteeagle hole 12: pinSlope differs
+- whiteeagle hole 12: pinTag differs
+- whiteeagle hole 12: pinVer differs
+- whiteeagle hole 12: pins differs
+- whiteeagle hole 12: shot 2 ["GW","pitch",0.8887,9.1666,362.534,"fairway",2,"wait",2.9061,3] -> ["LW","full",1,16.4505,370.4146,"green",3,"wait",2.8787,3]
+- whiteeagle hole 13: gg differs
+- whiteeagle hole 13: pin differs
+- whiteeagle hole 13: pinSet differs
+- whiteeagle hole 13: pinSlope differs
+- whiteeagle hole 13: pinTag differs
+- whiteeagle hole 13: pinVer differs
+- whiteeagle hole 13: pins differs
+- whiteeagle hole 13: shot 1 ["6I","full",1,-159.2662,-104.1829,"fairway",1,"wait",-1.0145,5] -> ["7I","full",1,-151.0871,-90.3807,"green",1,"wait",-1.0692,5]
+- whiteeagle hole 14: pin differs
+- whiteeagle hole 14: pinGood differs
+- whiteeagle hole 14: pinSet differs
+- whiteeagle hole 14: pinSlope differs
+- whiteeagle hole 14: pinTag differs
+- whiteeagle hole 14: pinVer differs
+- whiteeagle hole 14: pins differs
+- whiteeagle hole 14: shot 2 ["4H","full",1,348.3334,147.4408,"green",2,"wait",2.8035,6] -> ["4H","full",1,345.7754,148.3315,"green",2,"wait",2.8311,6]
+- whiteeagle hole 15: pin differs
+- whiteeagle hole 15: pinGood differs
+- whiteeagle hole 15: pinIx differs
+- whiteeagle hole 15: pinSet differs
+- whiteeagle hole 15: pinSlope differs
+- whiteeagle hole 15: pinTag differs
+- whiteeagle hole 15: pinVer differs
+- whiteeagle hole 15: pins differs
+- whiteeagle hole 15: shot 2 ["GW","full",1,401.766,-2.2345,"fairway",2,"wait",1.976,7] -> ["GW","full",1,401.0415,-0.4525,"green",2,"wait",1.995,7]
+- whiteeagle hole 16: pin differs
+- whiteeagle hole 16: pinGood differs
+- whiteeagle hole 16: pinSet differs
+- whiteeagle hole 16: pinSlope differs
+- whiteeagle hole 16: pinTag differs
+- whiteeagle hole 16: pinVer differs
+- whiteeagle hole 16: pins differs
+- whiteeagle hole 16: shot 2 ["5W","full",1,418.1103,-291.6762,"green",2,"wait",0.6184,5] -> ["3W","full",1,418.861,-312.7999,"rough",2,"wait",0.6072,5]
+- whiteeagle hole 17: pin differs
+- whiteeagle hole 17: pinGood differs
+- whiteeagle hole 17: pinSet differs
+- whiteeagle hole 17: pinSlope differs
+- whiteeagle hole 17: pinTag differs
+- whiteeagle hole 17: pinVer differs
+- whiteeagle hole 17: pins differs
+- whiteeagle hole 17: shot 2 ["5I","full",1,-258.6834,-397.7488,"green",2,"wait",-0.7417,6] -> ["5I","full",1,-259.878,-396.8268,"green",2,"wait",-0.7483,6]
+- whiteeagle hole 18: gg differs
+- whiteeagle hole 18: pin differs
+- whiteeagle hole 18: pinGood differs
+- whiteeagle hole 18: pinIx differs
+- whiteeagle hole 18: pinSet differs
+- whiteeagle hole 18: pinSlope differs
+- whiteeagle hole 18: pinTag differs
+- whiteeagle hole 18: pinVer differs
+- whiteeagle hole 18: pins differs
+- whiteeagle hole 18: shot 2 ["9I","full",1,-306.3833,-289.6437,"fescue",2,"wait",-1.1294,6] -> ["9I","full",1,-308.1783,-283.6468,"rough",2,"wait",-1.1424,6]
+- trueblue: picture differs (10.72% of pixels) -> diff/trueblue.png
+- sedge: picture differs (8.46% of pixels) -> diff/sedge.png
+- deacon: picture differs (13.30% of pixels) -> diff/deacon.png
+- valley: picture differs (5.83% of pixels) -> diff/valley.png
+- windsong: picture differs (13.41% of pixels) -> diff/windsong.png
+- royal: picture differs (6.00% of pixels) -> diff/royal.png
+- jacks: picture differs (6.64% of pixels) -> diff/jacks.png
+- tiburon: picture differs (72.77% of pixels) -> diff/tiburon.png
+- whiteeagle: picture differs (68.56% of pixels) -> diff/whiteeagle.png
