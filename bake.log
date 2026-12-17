@@ -1,0 +1,143 @@
+Blender 4.2.23 LTS (hash d0cbe84903e8 built 2026-07-21 01:31:03)
+Fra:1 Mem:14.90M (Peak 14.90M) | Time:499313:00:55.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground
+Fra:1 Mem:14.90M (Peak 14.90M) | Time:499313:00:55.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|0_leaf
+Fra:1 Mem:14.90M (Peak 14.90M) | Time:499313:00:55.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|0_bark
+Fra:1 Mem:15.15M (Peak 15.15M) | Time:499313:00:55.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|0_mass
+Fra:1 Mem:15.71M (Peak 15.71M) | Time:499313:00:55.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|0_mass
+Fra:1 Mem:15.92M (Peak 15.92M) | Time:499313:00:55.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|0_leaf
+Fra:1 Mem:16.05M (Peak 16.05M) | Time:499313:00:55.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|0_bark
+Fra:1 Mem:16.46M (Peak 16.46M) | Time:499313:00:55.04 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:15.30M (Peak 34.74M) | Time:499313:00:55.49 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground
+Fra:1 Mem:15.30M (Peak 34.74M) | Time:499313:00:55.49 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|0_leaf
+Fra:1 Mem:15.30M (Peak 34.74M) | Time:499313:00:55.49 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|0_leaf
+Fra:1 Mem:15.93M (Peak 34.74M) | Time:499313:00:55.49 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|0_bark
+Fra:1 Mem:16.37M (Peak 34.74M) | Time:499313:00:55.49 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|0_mass
+Fra:1 Mem:16.43M (Peak 34.74M) | Time:499313:00:55.49 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:15.40M (Peak 34.74M) | Time:499313:00:56.02 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground
+Fra:1 Mem:15.40M (Peak 34.74M) | Time:499313:00:56.02 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|0_leaf
+Fra:1 Mem:15.40M (Peak 34.74M) | Time:499313:00:56.02 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|0_leaf
+Fra:1 Mem:16.28M (Peak 34.74M) | Time:499313:00:56.02 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|0_bark
+Fra:1 Mem:16.23M (Peak 34.74M) | Time:499313:00:56.02 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|0_mass
+Fra:1 Mem:16.53M (Peak 34.74M) | Time:499313:00:56.02 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+[trees] gpine|0 bark light mean 0.33 p10 0.00 p90 0.63
+[trees] gpine|0 mass light mean 0.09 p10 0.00 p90 0.24
+[trees] gpine|0 leaf light mean 0.57 p10 0.10 p90 0.90
+[trees] gpine|0 baked 1.7 s
+Fra:1 Mem:17.05M (Peak 34.81M) | Time:499313:00:56.77 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground
+Fra:1 Mem:17.05M (Peak 34.81M) | Time:499313:00:56.77 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|1_mass
+Fra:1 Mem:17.06M (Peak 34.81M) | Time:499313:00:56.77 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|1_leaf
+Fra:1 Mem:18.02M (Peak 34.81M) | Time:499313:00:56.77 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|1_bark
+Fra:1 Mem:18.66M (Peak 34.81M) | Time:499313:00:56.77 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|1_mass
+Fra:1 Mem:18.88M (Peak 34.81M) | Time:499313:00:56.78 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:17.55M (Peak 37.35M) | Time:499313:00:57.25 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground
+Fra:1 Mem:17.55M (Peak 37.35M) | Time:499313:00:57.25 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|1_mass
+Fra:1 Mem:17.55M (Peak 37.35M) | Time:499313:00:57.25 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|1_leaf
+Fra:1 Mem:18.24M (Peak 37.35M) | Time:499313:00:57.25 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|1_bark
+Fra:1 Mem:18.23M (Peak 37.35M) | Time:499313:00:57.25 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|1_mass
+Fra:1 Mem:18.87M (Peak 37.35M) | Time:499313:00:57.25 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:17.65M (Peak 37.35M) | Time:499313:00:57.92 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground
+Fra:1 Mem:17.65M (Peak 37.35M) | Time:499313:00:57.92 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|1_mass
+Fra:1 Mem:17.65M (Peak 37.35M) | Time:499313:00:57.92 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|1_leaf
+Fra:1 Mem:18.76M (Peak 37.35M) | Time:499313:00:57.92 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|1_bark
+Fra:1 Mem:18.83M (Peak 37.35M) | Time:499313:00:57.92 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|1_mass
+Fra:1 Mem:18.97M (Peak 37.35M) | Time:499313:00:57.92 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+[trees] gpine|1 bark light mean 0.31 p10 0.00 p90 0.64
+[trees] gpine|1 mass light mean 0.08 p10 0.00 p90 0.22
+[trees] gpine|1 leaf light mean 0.55 p10 0.09 p90 0.90
+[trees] gpine|1 baked 2.0 s
+Fra:1 Mem:19.20M (Peak 37.45M) | Time:499313:00:58.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground
+Fra:1 Mem:19.20M (Peak 37.45M) | Time:499313:00:58.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|2_leaf
+Fra:1 Mem:19.20M (Peak 37.45M) | Time:499313:00:58.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|2_leaf
+Fra:1 Mem:20.23M (Peak 37.45M) | Time:499313:00:58.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|2_bark
+Fra:1 Mem:20.61M (Peak 37.45M) | Time:499313:00:58.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|2_mass
+Fra:1 Mem:20.96M (Peak 37.45M) | Time:499313:00:58.81 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:19.67M (Peak 39.38M) | Time:499313:00:59.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground
+Fra:1 Mem:19.67M (Peak 39.38M) | Time:499313:00:59.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|2_leaf
+Fra:1 Mem:19.68M (Peak 39.38M) | Time:499313:00:59.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|2_leaf
+Fra:1 Mem:20.75M (Peak 39.38M) | Time:499313:00:59.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|2_bark
+Fra:1 Mem:20.70M (Peak 39.38M) | Time:499313:00:59.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|2_mass
+Fra:1 Mem:20.94M (Peak 39.38M) | Time:499313:00:59.27 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:19.78M (Peak 39.38M) | Time:499313:00:59.92 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground
+Fra:1 Mem:19.78M (Peak 39.38M) | Time:499313:00:59.92 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|2_leaf
+Fra:1 Mem:19.78M (Peak 39.38M) | Time:499313:00:59.92 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|2_leaf
+Fra:1 Mem:20.57M (Peak 39.38M) | Time:499313:00:59.92 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|2_bark
+Fra:1 Mem:20.53M (Peak 39.38M) | Time:499313:00:59.92 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|2_mass
+Fra:1 Mem:21.05M (Peak 39.38M) | Time:499313:00:59.92 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+[trees] gpine|2 bark light mean 0.34 p10 0.00 p90 0.62
+[trees] gpine|2 mass light mean 0.09 p10 0.00 p90 0.23
+[trees] gpine|2 leaf light mean 0.58 p10 0.11 p90 0.89
+[trees] gpine|2 baked 2.0 s
+Fra:1 Mem:21.24M (Peak 39.48M) | Time:499313:01:00.86 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground
+Fra:1 Mem:21.24M (Peak 39.48M) | Time:499313:01:00.86 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|3_leaf
+Fra:1 Mem:21.24M (Peak 39.48M) | Time:499313:01:00.86 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|3_mass
+Fra:1 Mem:21.92M (Peak 39.48M) | Time:499313:01:00.86 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|3_leaf
+Fra:1 Mem:21.89M (Peak 39.48M) | Time:499313:01:00.86 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|3_mass
+Fra:1 Mem:22.06M (Peak 39.48M) | Time:499313:01:00.86 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|3_bark
+Fra:1 Mem:22.90M (Peak 39.48M) | Time:499313:01:00.86 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:21.68M (Peak 41.25M) | Time:499313:01:01.34 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground
+Fra:1 Mem:21.68M (Peak 41.25M) | Time:499313:01:01.34 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|3_mass
+Fra:1 Mem:21.69M (Peak 41.25M) | Time:499313:01:01.34 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|3_leaf
+Fra:1 Mem:22.64M (Peak 41.25M) | Time:499313:01:01.34 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|3_bark
+Fra:1 Mem:22.88M (Peak 41.25M) | Time:499313:01:01.34 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:21.78M (Peak 41.25M) | Time:499313:01:01.96 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground
+Fra:1 Mem:21.78M (Peak 41.25M) | Time:499313:01:01.96 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|3_leaf
+Fra:1 Mem:21.78M (Peak 41.25M) | Time:499313:01:01.96 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|3_leaf
+Fra:1 Mem:22.63M (Peak 41.25M) | Time:499313:01:01.96 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|3_bark
+Fra:1 Mem:22.63M (Peak 41.25M) | Time:499313:01:01.96 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|3_mass
+Fra:1 Mem:22.98M (Peak 41.25M) | Time:499313:01:01.96 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+[trees] gpine|3 bark light mean 0.31 p10 0.00 p90 0.64
+[trees] gpine|3 mass light mean 0.08 p10 0.00 p90 0.22
+[trees] gpine|3 leaf light mean 0.54 p10 0.06 p90 0.90
+[trees] gpine|3 baked 1.9 s
+Fra:1 Mem:22.61M (Peak 41.33M) | Time:499313:01:02.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground
+Fra:1 Mem:22.61M (Peak 41.33M) | Time:499313:01:02.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|4_mass
+Fra:1 Mem:22.61M (Peak 41.33M) | Time:499313:01:02.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|4_leaf
+Fra:1 Mem:22.66M (Peak 41.33M) | Time:499313:01:02.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|4_leaf
+Fra:1 Mem:23.38M (Peak 41.33M) | Time:499313:01:02.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|4_bark
+Fra:1 Mem:23.58M (Peak 41.33M) | Time:499313:01:02.82 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|4_mass
+Fra:1 Mem:23.62M (Peak 41.33M) | Time:499313:01:02.82 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:22.85M (Peak 41.48M) | Time:499313:01:03.14 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground
+Fra:1 Mem:22.85M (Peak 41.48M) | Time:499313:01:03.14 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|4_mass
+Fra:1 Mem:22.86M (Peak 41.48M) | Time:499313:01:03.14 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|4_leaf
+Fra:1 Mem:22.92M (Peak 41.48M) | Time:499313:01:03.14 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|4_leaf
+Fra:1 Mem:23.33M (Peak 41.48M) | Time:499313:01:03.14 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|4_bark
+Fra:1 Mem:23.52M (Peak 41.48M) | Time:499313:01:03.14 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|4_mass
+Fra:1 Mem:23.58M (Peak 41.48M) | Time:499313:01:03.14 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:22.92M (Peak 41.48M) | Time:499313:01:03.50 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground
+Fra:1 Mem:22.92M (Peak 41.48M) | Time:499313:01:03.50 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|4_mass
+Fra:1 Mem:22.92M (Peak 41.48M) | Time:499313:01:03.50 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|4_leaf
+Fra:1 Mem:23.21M (Peak 41.48M) | Time:499313:01:03.50 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|4_bark
+Fra:1 Mem:23.38M (Peak 41.48M) | Time:499313:01:03.50 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|4_mass
+Fra:1 Mem:23.65M (Peak 41.48M) | Time:499313:01:03.50 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+[trees] gpine|4 bark light mean 0.38 p10 0.00 p90 0.67
+[trees] gpine|4 mass light mean 0.11 p10 0.00 p90 0.27
+[trees] gpine|4 leaf light mean 0.60 p10 0.09 p90 0.93
+[trees] gpine|4 baked 1.1 s
+Fra:1 Mem:24.50M (Peak 41.51M) | Time:499313:01:04.00 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground
+Fra:1 Mem:24.50M (Peak 41.51M) | Time:499313:01:04.00 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|5_mass
+Fra:1 Mem:24.50M (Peak 41.51M) | Time:499313:01:04.00 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|5_leaf
+Fra:1 Mem:25.37M (Peak 41.51M) | Time:499313:01:04.00 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|5_mass
+Fra:1 Mem:25.34M (Peak 41.51M) | Time:499313:01:04.00 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|5_bark
+Fra:1 Mem:26.15M (Peak 41.51M) | Time:499313:01:04.00 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:24.94M (Peak 44.49M) | Time:499313:01:04.48 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground
+Fra:1 Mem:24.94M (Peak 44.49M) | Time:499313:01:04.48 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|5_bark
+Fra:1 Mem:24.94M (Peak 44.49M) | Time:499313:01:04.48 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|5_leaf
+Fra:1 Mem:25.30M (Peak 44.49M) | Time:499313:01:04.48 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|5_mass
+Fra:1 Mem:25.60M (Peak 44.49M) | Time:499313:01:04.48 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|5_leaf
+Fra:1 Mem:25.78M (Peak 44.49M) | Time:499313:01:04.48 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|5_bark
+Fra:1 Mem:25.71M (Peak 44.49M) | Time:499313:01:04.48 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|5_mass
+Fra:1 Mem:26.13M (Peak 44.49M) | Time:499313:01:04.48 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:25.05M (Peak 44.49M) | Time:499313:01:05.16 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground
+Fra:1 Mem:25.05M (Peak 44.49M) | Time:499313:01:05.16 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|5_leaf
+Fra:1 Mem:25.05M (Peak 44.49M) | Time:499313:01:05.16 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|5_mass
+Fra:1 Mem:25.75M (Peak 44.49M) | Time:499313:01:05.16 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | o_gpine|5_leaf
+Fra:1 Mem:25.89M (Peak 44.49M) | Time:499313:01:05.16 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|5_bark
+Fra:1 Mem:25.93M (Peak 44.49M) | Time:499313:01:05.16 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | r_gpine|5_mass
+Fra:1 Mem:26.24M (Peak 44.49M) | Time:499313:01:05.16 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+[trees] gpine|5 bark light mean 0.32 p10 0.00 p90 0.63
+[trees] gpine|5 mass light mean 0.09 p10 0.00 p90 0.24
+[trees] gpine|5 leaf light mean 0.58 p10 0.14 p90 0.90
+[trees] gpine|5 baked 2.1 s
+[trees] done 11 s
+
+Blender quit
