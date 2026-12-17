@@ -15,7 +15,7 @@ function boot(data){
   if(!ok){const d=document.createElement('div');d.className='nogl';d.textContent='This game needs WebGL, which this browser has turned off. Try another browser or device.';$('game').appendChild(d);return;}
   data=data||{};setCourse(bootCourse(data),!B10T);buildHoleGrid();
   if(Number.isInteger(data.hi)){G.mode=data.mode==='practice'?'practice':'round';if(Array.isArray(data.scores))G.scores=data.scores;startHole(clamp(data.hi,0,TB.length-1));}
-  else{const sv=loadSave();if(sv)teeUse(sv.tee);G.mode='round';G.pinSeed=sv&&sv.pin||0;G.scores=sv&&Array.isArray(sv.scores)?sv.scores:[];startHole(sv?sv.hi:0);$('introM').hidden=true;openMenu(false);G.paused=false;}
+  else{const sv=loadSave();if(sv)teeUse(sv.tee);G.mode='round';G.pinSeed=sv&&sv.pin||0;G.pinV=sv?(sv.pv||2):3;G.scores=sv&&Array.isArray(sv.scores)?sv.scores:[];startHole(sv?sv.hi:0);$('introM').hidden=true;openMenu(false);G.paused=false;}
   try{const nv=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];   // bs: scripts read and boot begun; sync: boot's own work; ff (on the 2nd frame): on screen, all from page open
     LDT.boot={bs:Math.round(b0),sync:Math.round(performance.now()-b0),html:nv?Math.round(nv.responseEnd):null,kb:nv?Math.round((nv.transferSize||0)/1024):null,sw:!!(navigator.serviceWorker&&navigator.serviceWorker.controller)};
     LDT.p={k:'boot',t0:b0,n:0};}catch(e){}

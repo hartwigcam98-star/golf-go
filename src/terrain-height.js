@@ -689,8 +689,15 @@ function placePinV1(h){const g=h.green,p0=h.pin0||(h.pin0=[h.pin[0],h.pin[1]]);
 // hole locations, v2 (Oct 28 2026): spots with gentle ground all round the cup. Daily rounds (and their replays) before
 // PIN_V2_DAY keep the v1 spots so a day's leaderboard stays fair.
 const PIN_V2_DAY=20755;
-function pinVer(){return((G.mode==='daily'||G.mode==='spectate')&&G.dailyDay&&dailyNum(G.dailyDay)<PIN_V2_DAY)?1:2;}
-function placePin(h){h.pinVer=pinVer();return(h.pinVer===1?placePinV1:placePinV2)(h);}
+// v3 (Dec 2026): up to six spots spread over the whole green (see placePinV3). Daily rounds before PIN_V3_DAY keep v2; a saved
+// round, a posted Quick play round and a saved shot keep the rules they were played with (pv; none = v2).
+const PIN_V3_DAY=Math.round(Date.UTC(2099,0,1)/864e5);   // TEST BRANCH: daily rounds stay on v2; set to the first v3 day when this ships
+function pinVer(){if(G.mode==='highlight')return G.hlPv||2;
+  if(G.mode==='spectate'&&typeof SPEC!=='undefined'&&SPEC.on&&SPEC.pinSeed)return SPEC.pv||2;
+  if((G.mode==='daily'||G.mode==='spectate')&&G.dailyDay){const n=dailyNum(G.dailyDay);return n<PIN_V2_DAY?1:n<PIN_V3_DAY?2:3;}
+  if(G.mode==='round')return G.pinV||3;
+  return 3;}
+function placePin(h){h.pinVer=pinVer();return(h.pinVer===1?placePinV1:h.pinVer===2?placePinV2:placePinV3)(h);}
 function placePinV2(h){const g=h.green,p0=h.pin0||(h.pin0=[h.pin[0],h.pin[1]]);
   let maxE=0;for(let x=g.bb[0];x<=g.bb[2];x+=1)for(let y=g.bb[1];y<=g.bb[3];y+=1){const e=-polyDist(g,x,y,40);if(e>maxE)maxE=e;}
   const E=Math.min(PIN_EDGE,maxE*.55),ok=(x,y)=>-polyDist(g,x,y,40)>=E;
@@ -730,6 +737,48 @@ function placePinV2(h){const g=h.green,p0=h.pin0||(h.pin0=[h.pin[0],h.pin[1]]);
   for(const q of [fr,mid,bk])if(q[2]>PIN_MAX_SLOPE){cupPad(h,q[0],q[1]);q[2]=cupSlope(h,q[0],q[1]);}
   h.pins=[fr,mid,bk].map(q=>[q[0],q[1]]);h.pinSet=[fr,mid,bk].map(q=>({s:q[2],z:q[3]}));h.pinTag=['front','middle','back'];
   h.pin=[...h.pins[1]];h.pinSlope=mid[2];}
+// hole locations, v3 (Dec 2026): v2's spots sat within a few yards of each other (median closest pair 5 yd, widest 12 yd), because
+// front and back were measured inside the flattest patch only and the pick leaned hard on flat ground. v3 rotates up to six spots
+// the way a superintendent does: the mapped (middle) spot, front-left, front-right, back-left, back-right, and a tucked spot as far
+// from the others as the green allows. Targets are spread over all the ground that holds a ball at the cup (2.8%, well in from the
+// edge), and the spots stay at least 8 yd apart (a quarter of the green on small greens), never under 4.
+function placePinV3(h){const g=h.green,p0=h.pin0||(h.pin0=[h.pin[0],h.pin[1]]);
+  let maxE=0;for(let x=g.bb[0];x<=g.bb[2];x+=1)for(let y=g.bb[1];y<=g.bb[3];y+=1){const e=-polyDist(g,x,y,40);if(e>maxE)maxE=e;}
+  const E=Math.min(PIN_EDGE,maxE*.55),ok=(x,y)=>-polyDist(g,x,y,40)>=E;
+  const S=new Map(),ALL=[];
+  for(let x=Math.ceil(g.bb[0]);x<=g.bb[2];x+=1)for(let y=Math.ceil(g.bb[1]);y<=g.bb[3];y+=1){if(-polyDist(g,x,y,40)<0)continue;const s=cupSlope(h,x,y);S.set(x+','+y,s);if(ok(x,y))ALL.push([x,y,s,0]);}
+  for(const q of ALL){let n=0,k=0;for(let dx=-3;dx<=3;dx++)for(let dy=-3;dy<=3;dy++){if(dx*dx+dy*dy>9)continue;const s=S.get((q[0]+dx)+','+(q[1]+dy));if(s===undefined)continue;n++;if(s<=PIN_MAX_SLOPE)k++;}q[3]=n?k/n:0;}
+  const s0=cupSlope(h,p0[0],p0[1]);
+  if(!ALL.length){h.pins=[[p0[0],p0[1]]];h.pinSet=[{s:s0}];h.pinTag=[''];h.pin=[...p0];h.pinSlope=s0;h.pinV=0;h.pinA=0;return;}
+  const V=ALL.filter(q=>q[2]<=PIN_MAX_SLOPE),G1=V.filter(q=>q[3]>=.4);h.pinV=V.length;h.pinA=ALL.length;h.pinGood=G1.length;
+  // the pool: ground with a gentle cup and some gentle ground round it; on severe greens, any gentle cup; then the gentlest 30%
+  let P=G1.length>=12?G1:V.length>=12?V:ALL.slice().sort((a,b)=>a[2]-b[2]).slice(0,Math.max(12,Math.ceil(ALL.length*.3)));
+  const L=h.line,a=L.length>1?L[L.length-2]:[p0[0]-1,p0[1]],dl=Math.hypot(p0[0]-a[0],p0[1]-a[1])||1,ux=(p0[0]-a[0])/dl,uy=(p0[1]-a[1])/dl,vx=-uy,vy=ux;
+  let cx=0,cy=0;P.forEach(q=>{cx+=q[0];cy+=q[1];});cx/=P.length;cy/=P.length;
+  let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;P.forEach(q=>{const al=(q[0]-cx)*ux+(q[1]-cy)*uy,pe=(q[0]-cx)*vx+(q[1]-cy)*vy;a0=Math.min(a0,al);a1=Math.max(a1,al);b0=Math.min(b0,pe);b1=Math.max(b1,pe);});
+  const at=(fa,fb)=>[cx+ux*(a0+(a1-a0)*fa)+vx*(b0+(b1-b0)*fb),cy+uy*(a0+(a1-a0)*fa)+vy*(b0+(b1-b0)*fb)];
+  // nearest spot to the target; flatter ground still wins a close call, but only by a yard or two
+  const sc=(q,t)=>Math.hypot(q[0]-t[0],q[1]-t[1])+4*(1-q[3])+100*q[2];
+  const pick=(t,others,D)=>{let best=null;for(const q of P){if(others.some(o=>Math.hypot(q[0]-o[0],q[1]-o[1])<D))continue;const v=sc(q,t);if(!best||v<best.v)best={q,v};}return best&&best.q;};
+  let mid=null;const p0q=P.find(q=>q[0]===Math.round(p0[0])&&q[1]===Math.round(p0[1]));
+  mid=p0q&&ok(p0[0],p0[1])?p0q:pick(p0,[],0);
+  const len=Math.max(a1-a0,b1-b0),Dfull=Math.min(12,Math.max(8,len*.25)),Ds=[Dfull,Dfull*.85,7].filter(d=>d<=Dfull);
+  const T=[['front-left',.1,.15],['front-right',.1,.85],['back-left',.9,.15],['back-right',.9,.85]];
+  const out=[['middle',mid]];
+  // the four corners, each with the widest gap the green allows; a corner that can't be 7 yd clear of the others is left out
+  // (fewer, distinct spots beat six crowded ones)
+  const corner=(Dl)=>{for(const [tag,fa,fb] of T){if(out.some(o=>o[0]===tag))continue;let q=null;for(const D of Dl){q=pick(at(fa,fb),out.map(o=>o[1]),D);if(q)break;}if(q)out.push([tag,q]);}};
+  corner(Ds);
+  // the tucked spot: the place farthest from all the others, only if it's clearly apart
+  {let best=null;for(const q of P){let m=1e9;for(const o of out)m=Math.min(m,Math.hypot(q[0]-o[1][0],q[1]-o[1][1]));const v=m-30*q[2];if(!best||v>best.v)best={q,v,m};}
+    if(best&&best.m>=7)out.push(['tucked',best.q]);}
+  // a small or severe green still gets three spots, as close as 4 yd if it must
+  if(out.length<3)corner([6,5,4]);
+  for(const o of out){const q=o[1];if(q[2]>PIN_MAX_SLOPE){cupPad(h,q[0],q[1]);q[2]=cupSlope(h,q[0],q[1]);}}
+  // order: front spots, middle, back spots, tucked (so the list reads front to back)
+  const ORD={'front-left':0,'front-right':1,middle:2,'back-left':3,'back-right':4,tucked:5};out.sort((x,y)=>ORD[x[0]]-ORD[y[0]]);
+  h.pins=out.map(o=>[o[1][0],o[1][1]]);h.pinSet=out.map(o=>({s:o[1][2],z:o[1][3]}));h.pinTag=out.map(o=>o[0]);
+  const mi=out.findIndex(o=>o[0]==='middle');h.pin=[...h.pins[mi]];h.pinSlope=h.pinSet[mi].s;}
 function cupPad(h,x,y){const q=h.gg;if(!q)return;const R=3,st=q.st,d=q.data,n=q.nx;let sx=0,sy=0,sz=0,sxx=0,syy=0,sxy=0,sxz=0,syz=0,c=0;
   const i0=Math.max(0,Math.floor((x-R-q.x0)/st)),i1=Math.min(q.nx-1,Math.ceil((x+R-q.x0)/st)),j0=Math.max(0,Math.floor((y-R-q.y0)/st)),j1=Math.min(q.ny-1,Math.ceil((y+R-q.y0)/st));
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const px=q.x0+i*st-x,py=q.y0+j*st-y;if(px*px+py*py>R*R)continue;const z=d[j*n+i];sx+=px;sy+=py;sz+=z;sxx+=px*px;syy+=py*py;sxy+=px*py;sxz+=px*z;syz+=py*z;c++;}
@@ -737,15 +786,15 @@ function cupPad(h,x,y){const q=h.gg;if(!q)return;const R=3,st=q.st,d=q.data,n=q.
   let ax=(cxz*cyy-cyz*cxy)/det,ay=(cyz*cxx-cxz*cxy)/det;const t=Math.hypot(ax,ay),cap=.02;if(t>cap){ax*=cap/t;ay*=cap/t;}const z0=mz-ax*mx-ay*my;
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const px=q.x0+i*st-x,py=q.y0+j*st-y,r=Math.hypot(px,py);if(r>R)continue;const w=r<=1.6?1:1-smooth(1.6,R,r);d[j*n+i]=d[j*n+i]*(1-w)+(z0+ax*px+ay*py)*w;}}
 // which of the three hole locations is in today: the same for everyone on the daily round and in a match; fixed for a saved round
-function pinIndex(i){let seed;if(G.mode==='highlight'&&G.hlPin!=null)return G.hlPin;
-  if(G.mode==='spectate'&&SPEC.on&&SPEC.pinSeed){seed=SPEC.pinSeed+i*7919;return Math.floor(rng(seed)()*3)%3;}   // a posted Quick play round: its own pins
+function pinIndex(i,n=3){let seed;if(G.mode==='highlight'&&G.hlPin!=null)return G.hlPin;
+  if(G.mode==='spectate'&&SPEC.on&&SPEC.pinSeed){seed=SPEC.pinSeed+i*7919;return Math.floor(rng(seed)()*n)%n;}   // a posted Quick play round: its own pins
   if(G.mode==='daily'||G.mode==='spectate'){if(G.dailyDay&&dailyNum(G.dailyDay)<DAILY_N3)return 1;seed=(G.dailySeed|0)*31+i*7919+17;}   // rounds before Oct 4 2026 keep the mapped pin
   else if(MATCH.on&&typeof CAR!=='undefined'&&CAR.match){if(!CAR.match.pseed){CAR.match.pseed=1+Math.floor(Math.random()*1e9);try{saveCareer();}catch(e){}}seed=CAR.match.pseed+i*7919;}
   else if(G.mode==='tourney'&&typeof CAR!=='undefined'&&CAR.tour){seed=CAR.tour.seed+i*7919;}
   else if(G.mode==='round'){if(!G.pinSeed)G.pinSeed=1+Math.floor(Math.random()*1e9);seed=G.pinSeed+i*7919;}
-  else return Math.floor(Math.random()*3);
-  return Math.floor(rng(seed)()*3)%3;}
-function setPinFor(h,i){if(!h.pins||h.range)return;const k=pinIndex(i);h.pinIx=k;h.pin=[...h.pins[k]];h.pinSlope=h.pinSet[k].s;}
+  else return Math.floor(Math.random()*n);
+  return Math.floor(rng(seed)()*n)%n;}
+function setPinFor(h,i){if(!h.pins||h.range)return;const k=Math.min(pinIndex(i,h.pins.length),h.pins.length-1);h.pinIx=k;h.pin=[...h.pins[k]];h.pinSlope=h.pinSet[k].s;}
 // A water body's level is the lowest ground on its shore. A long creek falls along its length, though, and one flat level at its lowest
 // (downstream) end cut it into a canyon upstream: Ross Bridge's creek ran 20 yd below its banks by the mill pond. A long, narrow water
 // body (150-1,500 yd end to end, under 30 yd wide on average) whose shore falls more than 3 yd now follows its shore: the level at each shore point is the lowest shore within 40 yd of it.

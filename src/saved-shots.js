@@ -9,7 +9,7 @@ function hlSave(){const L=G.lastShot;if(!L||!L.rec||L.saved||G.mode==='highlight
   const R=L.rec,a=R[0],e=R[R.length-1],d=hyp(e.x-a.x,e.y-a.y),c=CLUBS[L.club??G.swingClub]||curClub(),par=G.hole.par;
   const res=L.holed?(L.strokes===1?'Hole in one':scoreName(L.strokes||G.strokes,par).replace('!','').toLowerCase().replace(/^./,m=>m.toUpperCase())):'';
   const sub=(L.putt?Math.round(d*3)+' ft putt':c.name+' \u00b7 '+Math.round(d)+' yds')+(res?' \u00b7 '+res:L.holed?' \u00b7 in the hole':'');
-  const it={id:Date.now(),ts:Date.now(),cid:CUR.id,hi:G.hi,pin:G.hole.pinIx??1,ch:(typeof R3B!=='undefined'&&R3B.cid)||CHAR_ID,title:CUR.name+' \u00b7 hole '+(G.hi+1),sub,s:hlEnc(L)};
+  const it={id:Date.now(),ts:Date.now(),cid:CUR.id,hi:G.hi,pin:G.hole.pinIx??1,pv:G.hole.pinVer||2,ch:(typeof R3B!=='undefined'&&R3B.cid)||CHAR_ID,title:CUR.name+' \u00b7 hole '+(G.hi+1),sub,s:hlEnc(L)};
   const a2=hlList();a2.unshift(it);while(a2.length>HL_MAX)a2.pop();
   try{localStorage.setItem(HL_KEY,JSON.stringify(a2));L.saved=true;toast('SHOT SAVED','Find it under Saved shots in the menu','#8ee6a8');sfx.nice();}
   catch(err){toast('COULD NOT SAVE','This phone is out of space for saved shots','#ff9b6a');}}
@@ -26,7 +26,7 @@ const HL={on:false};
 function hlPlay(id,video){const e=hlList().find(x=>x.id===id);if(!e||!COURSES[e.cid])return;if(courseGate(e.cid,()=>hlPlay(id,video)))return;
   if(MATCH.on){toast('IN A MATCH','Finish or leave your match to watch saved shots','#fff6dc');return;}
   if(SPEC.on)specEnd(false);
-  Object.assign(HL,{on:true,e,video});G.mode='highlight';G.hlPin=e.pin;
+  Object.assign(HL,{on:true,e,video});G.mode='highlight';G.hlPin=e.pin;G.hlPv=e.pv||2;
   $('hlM').hidden=true;$('menuM').hidden=true;G.paused=false;$('game').classList.add('spec');resize();
   setCourse(e.cid,false);G.scores=[];b10Then(CUR.id,()=>{if(!HL.on||HL.e!==e)return;startHole(e.hi);$('introM').hidden=true;
   if(e.ch&&typeof r3GolferSet==='function'&&R3.on)try{r3GolferSet(e.ch);}catch(err){}

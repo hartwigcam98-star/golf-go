@@ -26,7 +26,7 @@ function specFFCycle(){SPEC.ff=SPEC.ff===1?2:SPEC.ff===2?4:1;try{localStorage.se
 var REC={on:false,blob:null};   // replay video recorder (see recStart)
 function specStart(hi){if(DCARD&&courseGate(DCARD.cid,()=>specStart(hi)))return;const S=DCARD.shots;if(!S)return;const holes=[...new Set(S.s.map(x=>x.h))].sort((a,b)=>a-b);if(!holes.length)return;A();
   const rec=DCARD.src==='rec',fromRec=rec||DCARD.src==='recd';
-  endMatchMode();Object.assign(SPEC,{on:true,S,holes,name:DCARD.r.name,sc:DCARD.sc,pinSeed:rec?(S.pin||0):0,back:{day:DCARD.day,pid:DCARD.r.player_id,rec:fromRec?DCARD.cid:null}});
+  endMatchMode();Object.assign(SPEC,{on:true,S,holes,name:DCARD.r.name,sc:DCARD.sc,pinSeed:rec?(S.pin||0):0,pv:rec?(S.pv||2):0,back:{day:DCARD.day,pid:DCARD.r.player_id,rec:fromRec?DCARD.cid:null}});
   G.mode='spectate';G.dailyDay=DCARD.day;G.dailySeed=rec?((S.pin||1)%1000003):dailyNum(DCARD.day)*7919;
   $('dailyM').hidden=true;$('recM').hidden=true;$('menuM').hidden=true;G.paused=false;$('game').classList.add('spec');$('specBar').hidden=false;resize();
   setCourse(DCARD.cid,false);if(rec&&S.wx!=null&&typeof R3!=='undefined'&&R3.on&&typeof r3ApplyWx==='function')r3ApplyWx(S.wx,true);else dailyWeather(DCARD.day);
