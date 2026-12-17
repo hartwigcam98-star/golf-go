@@ -236,7 +236,7 @@ const SAND_WIN=.0145,SAND_FAT=[.12,7,.5],DIRT_FAT=[.1,6,.45];   // dirt: caught 
 try{localStorage.removeItem('troyburne-tap-lag');}catch(e){}
 // putting: meter power that sends the ball just past the cup (friction along the line, plus the rise or fall)
 // how far this putt would roll on flat ground to finish just past the cup: friction along the line plus the rise or fall
-// (on stimp-11 greens every foot of rise costs about 5 yards of roll, so the rise matters as much as the distance)
+// (on stimp-9 greens every foot of rise costs about 4 yards of roll (5 at stimp 11), so the rise matters as much as the distance)
 function puttNeed(){const b=G.ball,p=G.hole.pin,d=hyp(p[0]-b.x,p[1]-b.y);
   const n=Math.max(4,Math.ceil(d/.5));let work=0;for(let i=0;i<n;i++){const t=(i+.5)/n,L=lieAt(b.x+(p[0]-b.x)*t,b.y+(p[1]-b.y)*t);work+=(MU[L]||MU.fairway)*d/n;}
   const mu0=MU[G.lie]||MU.fairway,dz=hAt(p[0],p[1])-hAt(b.x,b.y);return{d,need:(work+GACC*dz+MU_GREEN*.45)/mu0};}

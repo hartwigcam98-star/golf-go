@@ -12,6 +12,7 @@ static class Program
     {
         string dir = AppContext.BaseDirectory, root = FindUp(dir, "Assets");
         var T = new Tuning(File.ReadAllText(Path.Combine(root, "Assets/Resources/tuning.json")));
+        SimHole.UseTuning(T);   // green speed from tuning.json, as the game does
         var C = new Course(File.ReadAllText(Path.Combine(root, "Assets/Resources/troy/h01.json")));
         var S = new Strike(T, C);
         var cases = (List<object>)MiniJson.Parse(File.ReadAllText(Path.Combine(root, "SimTests/strike_cases.json")));

@@ -26,6 +26,10 @@ namespace GolfGo.Sim
         public double wx0, wy0, wst; public int wnx, wny; public double[] wide;   // heights beyond the hole's grid (see Course.SetOuter)
         static double D(object o) => Convert.ToDouble(o);
         static void Tab(Dictionary<string, object> o, Dictionary<string, double> into) { foreach (var kv in o) if (kv.Value is double d) into[kv.Key] = d; }
+        /* Dec 16 2026: the green speed comes from tuning.json (STIMP, MU_GREEN, CAPV), not from each hole's export, so a stimp change
+           reaches courses already downloaded without rebuilding their bundles. Set once from the game's Tuning (UseTuning). */
+        static double? greenMu, greenCapV;
+        public static void UseTuning(Tuning t) { greenMu = t.Num("MU_GREEN"); greenCapV = t.Num("CAPV"); }
         public SimHole(string json)
         {
             var o = (Dictionary<string, object>)MiniJson.Parse(json);
@@ -49,6 +53,8 @@ namespace GolfGo.Sim
             }
             Tab((Dictionary<string, object>)o["MU"], MU); Tab((Dictionary<string, object>)o["HOP_E"], HOP_E); Tab((Dictionary<string, object>)o["SURF"], SURF);
             MU_REST = D(o["MU_REST"]); MU_REST_FW = D(o["MU_REST_FW"]); CUP = D(o["CUP"]); CAPV = D(o["CAPV"]); GACC = D(o["GACC"]); GIMME_YD = D(o["GIMME_YD"]);
+            if (greenMu.HasValue) MU["green"] = greenMu.Value;
+            if (greenCapV.HasValue) CAPV = greenCapV.Value;
             PATH_HW = D(o["PATH_HW"]); bury = D(o["bury"]); if (o.TryGetValue("sandRel", out var sr) && sr is double srd) sandRel = srd;
             foreach (var kv in (Dictionary<string, object>)o["PATH_ON"]) PATH_ON.Add(kv.Key);
             if (o.TryGetValue("wide", out var wo) && wo is Dictionary<string, object> w)

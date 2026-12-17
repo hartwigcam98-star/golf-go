@@ -208,7 +208,7 @@ public partial class HoleTest : MonoBehaviour
     const float IMPACT = .12f; float mpos, mdir = 1, mPower; double windA, windMph;
     Vector2 imp; int traj;   // the strike point (x: draw − / fade +, y: topspin + / backspin −) and the shot height (−1 low, 0, 1 high)
     Hud hud; bool pshot, mapView; float tapMark = -1, aimHeld; bool tapGood;
-    static readonly Dictionary<string, float> Mu = new Dictionary<string, float> { { "green", .545f }, { "fairway", 1.2f }, { "tee", 1.2f }, { "cut", 2.4f }, { "rough", 11 }, { "sand", 28 }, { "fescue", 17 } };
+    static readonly Dictionary<string, float> Mu = new Dictionary<string, float> { { "green", .667f }, { "fairway", 1.2f }, { "tee", 1.2f }, { "cut", 2.4f }, { "rough", 11 }, { "sand", 28 }, { "fescue", 17 } };
     static readonly Dictionary<string, float> Surf = new Dictionary<string, float> { { "green", .9f }, { "fairway", 1.08f }, { "tee", 1.08f }, { "cut", .8f }, { "rough", .35f }, { "sand", .05f }, { "fescue", .15f } };
     const float GACC = 10.7f, CUP = .059f, DRAG = 1.1f;
     static readonly float DRAG_N = 1 - Mathf.Exp(-DRAG);
@@ -251,7 +251,7 @@ public partial class HoleTest : MonoBehaviour
         QualitySettings.shadowDistance = 160; QualitySettings.shadows = ShadowQuality.All; QualitySettings.shadowResolution = ShadowResolution.High;
         QualitySettings.shadowProjection = ShadowProjection.StableFit; ApplyGfx(PlayerPrefs.GetInt("gfx", 1));
         // the game's own mechanics (GolfGo.Sim, checked shot for shot against the web game) and its numbers
-        TU = new GolfGo.Sim.Tuning(Resources.Load<TextAsset>("tuning").text); Clubs = BagClubs();
+        TU = new GolfGo.Sim.Tuning(Resources.Load<TextAsset>("tuning").text); GolfGo.Sim.SimHole.UseTuning(TU); Clubs = BagClubs();
         SetCourse(PlayerPrefs.GetString("course", "troy"));
         BuildWorld(); BuildHud();
         golferId = PlayerPrefs.GetString("golfer", "ch06"); LoadGolfer(golferId); BallColour();
