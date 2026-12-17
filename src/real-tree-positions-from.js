@@ -14,7 +14,9 @@ function r3NaipLoad(id){const lt=tlOn()&&R3NAIP[id]&&R3NAIP[id].L,ck=lt?id+'|L':
    sand is left out). Le Sueur 1: the creek-side gap ~100 yd off the back tee (aerial + lidar). */
 const TREE_KEEP={lesueur:[[-2,-240,28]],
     // Keller 17: the tree in the middle of the fairway (golf.com, Jul 2020). (Keller 4's big oak is a TREE_ONE.)
-  keller:[[-155.4,484.2,6,1]]};
+  keller:[[-155.4,484.2,6,1]],
+    // Pursell Farms 18: the tree in the left side of the fairway ~350 yd out (lidar crown 7 yd across, ~60 ft tall, canopy in the photo; Cam, Dec 2026)
+  farmlinks:[[354.5,638.5,4,1]]};
 /* courses where every measured tree stays, even in the line of play or on mown grass (Cam, Dec 2026: Whispering Pines). Only a trunk
    standing on a tee, a green or in sand is left out. TREE_SP: trees given a species (circles [x,y,r,species], course yards), e.g. the
    willows round Whispering Pines' pond right of the 2nd (2023 photo, and a player who knows the course). */
