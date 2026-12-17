@@ -49,9 +49,9 @@ public partial class HoleTest
         f.s.Add(s); ShotStore(kind, f);
     }
     // the shots to post with a score (null: none kept for it)
-    static string ShotsBody(string kind, string key, string golfer, int pin = 0, int wx = -1)
+    static string ShotsBody(string kind, string key, string golfer, int pin = 0, int wx = -1, int pv = 0)
     {
         var f = ShotLoad(kind); if (f.key != key || f.s == null || f.s.Count == 0) return null;
-        return "{\"v\":1,\"ch\":" + Online.Q(golfer) + (pin != 0 ? ",\"pin\":" + pin : "") + (wx >= 0 ? ",\"wx\":" + wx : "") + ",\"s\":[" + string.Join(",", f.s) + "]}";
+        return "{\"v\":1,\"ch\":" + Online.Q(golfer) + (pin != 0 ? ",\"pin\":" + pin : "") + (pv > 0 ? ",\"pv\":" + pv : "") + (wx >= 0 ? ",\"wx\":" + wx : "") + ",\"s\":[" + string.Join(",", f.s) + "]}";
     }
 }

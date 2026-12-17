@@ -23,7 +23,7 @@ const SITE = process.argv[2], OUT = process.argv[3], CID = process.argv[4] || 't
     const r = JSON.parse(await g.ev(`(()=>{try{
       Math.random=rng(${hi}*7+3);G.mode='practice';G.pinSeed=424242;G.roundSeed=777;startHole(${hi});$('introM').hidden=true;try{R3R.on=false;}catch(e){}G.hole.pin=${JSON.stringify(pinOf(hi))};
       const W=holeWind(${hi}),rs=roundWindSeed();
-      const H={hole:${hi}+1,wind:W,roundSeed:rs,prep:[],water:[],pins:G.hole.pins.map(p=>[p[0],p[1]])};
+      const H={hole:${hi}+1,wind:W,roundSeed:rs,prep:[],water:[],pins:(G.hole.pinsV2||G.hole.pins).map(p=>[p[0],p[1]])};
       const prep=(x,y,strokes)=>{G.ball={x,y};G.prev={x,y};G.strokes=strokes;G.stype='full';G.buried=false;G.imp={x:0,y:0};G.traj=0;G.pshot=false;SJ.job=null;G.aiTurn=false;
         prepareShot();return{x,y,strokes,lie:G.lie,aim:G.aim,club:curClub().id,stype:G.stype,swMax:G.swMax,puttMax:G.puttMax,flagOut:G.flagOut,onTee:onTeeBox()};};
       const t=G.hole.line&&G.hole.line[0]||[0,0];H.prep.push(prep(G.ball.x,G.ball.y,0));

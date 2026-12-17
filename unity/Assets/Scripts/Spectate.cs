@@ -14,7 +14,7 @@ public partial class HoleTest
     bool spec; Spec specS;
     GolfGo.Sim.Club specClub;
     class SpecShot { public int h, c; public string k, ci; public float b, l, a, gx, gy; public bool o; public int f; public List<double> p; public float[] m; }
-    class Spec { public string cid, day, name; public int pin = 0, wx = -1, ff = 1; public int[] sc; public List<SpecShot> s = new List<SpecShot>(); public List<int> holes = new List<int>(); public int hi, k, tok; public Action back; }
+    class Spec { public string cid, day, name; public int pin = 0, pv = 2, wx = -1, ff = 1; public int[] sc; public List<SpecShot> s = new List<SpecShot>(); public List<int> holes = new List<int>(); public int hi, k, tok; public Action back; }
 
     static Spec SpecParse(string json)
     {
@@ -25,7 +25,7 @@ public partial class HoleTest
         if (r0.TryGetValue("shots", out var sh)) root = sh;   // (a row: {shots:{…}})
         if (!(root is Dictionary<string, object> S)) return null;
         double D(Dictionary<string, object> j, string k, double d = 0) => j.TryGetValue(k, out var v) && v != null ? Convert.ToDouble(v, System.Globalization.CultureInfo.InvariantCulture) : d;
-        var sp = new Spec { pin = (int)D(S, "pin"), wx = S.ContainsKey("wx") && S["wx"] != null ? (int)D(S, "wx") : -1 };
+        var sp = new Spec { pin = (int)D(S, "pin"), pv = (int)D(S, "pv", 2), wx = S.ContainsKey("wx") && S["wx"] != null ? (int)D(S, "wx") : -1 };
         if (!(S.TryGetValue("s", out var so) && so is List<object> sl)) return null;
         foreach (var o in sl)
         {
@@ -128,7 +128,7 @@ public partial class HoleTest
         S.cid = cid; S.day = day; S.name = name; S.sc = sc ?? new int[18]; S.back = back; S.ff = PlayerPrefs.GetInt("specff", 1);
         HideHome(); CancelInvoke(); hud.HideChoice(); hud.HidePaper(); cardUp = false;
         spec = true; specS = S; practice = false;
-        if (day == null) { daily = false; roundSeed = S.pin != 0 ? S.pin : 1; }   // (a posted Quick play round: its own pins)
+        if (day == null) { daily = false; roundSeed = S.pin != 0 ? S.pin : 1; pinV = S.pv > 0 ? S.pv : 2; }   // (a posted Quick play round: its own pins)
         else { daily = true; dailyDayCur = day; dailySeed = unchecked(DailyNum(day) * 7919); roundSeed = dailySeed; }
         SetCourse(cid);
         int wx = S.wx >= 0 ? S.wx : day != null ? (int)Math.Floor(new GolfGo.Sim.Rng(unchecked(DailyNum(day) * 31 + 7)).Next() * 4) % 4 : -1;

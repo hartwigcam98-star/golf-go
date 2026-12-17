@@ -130,7 +130,7 @@ public partial class HoleTest
     // Play a hole (the web's practice mode): one hole of the current course, a fresh seed and weather, no score kept
     void PlayHole(int i)
     {
-        HideHome(); practice = true; daily = false; roundSeed = Random.Range(1, 1000000000); roundDiff = 0; NewWeather();
+        HideHome(); practice = true; daily = false; roundSeed = Random.Range(1, 1000000000); pinV = 3; roundDiff = 0; NewWeather();
         LoadHole(Mathf.Clamp(i, 0, NH - 1));
     }
     void PracticeDone()

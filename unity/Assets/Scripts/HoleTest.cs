@@ -1716,10 +1716,26 @@ public partial class HoleTest : MonoBehaviour
         CancelInvoke(nameof(HoleDone)); Invoke(nameof(HoleDone), 1.6f);
     }
     // the saved round (saveGame / loadSave): after every shot and at each hole's end; Continue round on the next launch
-    [System.Serializable] class Save { public long t; public int v = 1, seed, hi, strokes, wx, tee; public int[] scores, pars; public float bx, by, px, py, windA, windMph; public bool mid, bur; public string course; public Pend pend; }
+    // pin rules for this round (v3 since Dec 2026; a save without pv is v2) and the app's v3 spots (Resources/pins_v3.json, export_pins3.js)
+    int pinV = 3;
+    static readonly int PIN_V3_DAY = DailyNum("2026-12-19");
+    static Dictionary<string, object> pins3;
+    static double[][] Pins3(string cid, int hole)
+    {
+        try
+        {
+            if (pins3 == null) { var ta = Resources.Load<TextAsset>("pins_v3"); pins3 = ta != null ? (Dictionary<string, object>)GolfGo.Sim.MiniJson.Parse(ta.text) : new Dictionary<string, object>(); }
+            if (cid == null || !pins3.TryGetValue(cid, out var co) || !(co is List<object> holes) || hole < 0 || hole >= holes.Count || !(holes[hole] is List<object> L) || L.Count == 0) return null;
+            var P = new double[L.Count][]; var ci = System.Globalization.CultureInfo.InvariantCulture;
+            for (int k = 0; k < L.Count; k++) { var q = (List<object>)L[k]; P[k] = new[] { System.Convert.ToDouble(q[0], ci), System.Convert.ToDouble(q[1], ci) }; }
+            return P;
+        }
+        catch { return null; }
+    }
+    [System.Serializable] class Save { public long t; public int v = 1, pv, seed, hi, strokes, wx, tee; public int[] scores, pars; public float bx, by, px, py, windA, windMph; public bool mid, bur; public string course; public Pend pend; }
     void SaveRound(bool holeDone, Pend pend = null)
     {
-        var sv = new Save { seed = roundSeed, hi = holeDone ? hi + 1 : hi, strokes = holeDone ? 0 : strokes, wx = gLook != null ? gLook.wx : 0, scores = (int[])scores.Clone(), pars = (int[])pars.Clone(),
+        var sv = new Save { pv = pinV, seed = roundSeed, hi = holeDone ? hi + 1 : hi, strokes = holeDone ? 0 : strokes, wx = gLook != null ? gLook.wx : 0, scores = (int[])scores.Clone(), pars = (int[])pars.Clone(),
             bx = b.x, by = b.y, px = prev.x, py = prev.y, windA = (float)windA, windMph = (float)windMph, mid = !holeDone && (strokes > 0 || pend != null), bur = !holeDone && buried, course = CourseId, pend = pend, tee = TEE, t = System.DateTime.UtcNow.Ticks };
         if (spec || rangeOn) return;   // (watching someone's round, or the range: nothing of it is saved)
         if (daily) { SaveDaily(holeDone, pend); return; }   // (the daily round is saved on its own)
@@ -1758,7 +1774,7 @@ public partial class HoleTest : MonoBehaviour
     }
     void ResumeRound(Save sv, bool live = true)   // live: on screen (not the hole loaded quietly behind the home screen), so a swing left mid-air is finished
     {
-        SetCourse(sv.course); practice = false; daily = false; TEE = Mathf.Clamp(sv.tee, 0, 2); CancelInvoke(); hud.HideChoice(); hud.HidePaper(); roundSeed = sv.seed; roundDiff = 0; holesDone = 0;
+        SetCourse(sv.course); practice = false; daily = false; TEE = Mathf.Clamp(sv.tee, 0, 2); CancelInvoke(); hud.HideChoice(); hud.HidePaper(); roundSeed = sv.seed; pinV = sv.pv > 0 ? sv.pv : 2; roundDiff = 0; holesDone = 0;
         for (int k = 0; k < 18; k++) { scores[k] = sv.scores[k]; pars[k] = sv.pars[k]; if (scores[k] > 0) { roundDiff += scores[k] - pars[k]; holesDone++; } }
         if (gLook != null && gLook.Ok) Try("weather", () => gLook.Weather(Mathf.Clamp(sv.wx, 0, GolfGoLook.WX.Length - 1)));
         resuming = true; LoadHole(sv.hi); resuming = false;
@@ -1810,7 +1826,7 @@ public partial class HoleTest : MonoBehaviour
     }
     void NewRound()
     {
-        CancelInvoke(); hud.HideChoice(); hud.HidePaper(); cardUp = false; practice = false; daily = false; roundSeed = Random.Range(1, 1000000000); roundDiff = 0; holesDone = 0; NewWeather();
+        CancelInvoke(); hud.HideChoice(); hud.HidePaper(); cardUp = false; practice = false; daily = false; roundSeed = Random.Range(1, 1000000000); pinV = 3; roundDiff = 0; holesDone = 0; NewWeather();
         for (int k = 0; k < 18; k++) { scores[k] = 0; pars[k] = 0; }
         LoadHole(0);
     }
@@ -1821,8 +1837,11 @@ public partial class HoleTest : MonoBehaviour
         D = HoleData.Load(HolePath(""));
         CO = new GolfGo.Sim.Course(CourseStore.Load<TextAsset>(HolePath("")).text);
         { var bt = CourseStore.Load<TextAsset>(HolePath("_bk")); CO.bk = bt != null ? GolfGo.Sim.BkFaces.Parse(bt.text) : null; D.bk = CO.bk; }   // (built bunker faces: Bunkers.cs)
-        // pinIndex (a Quick play round): one of the hole's three pin spots, from the round's seed
-        if (CO.pins != null && CO.pins.Length == 3) { int k = (int)System.Math.Floor(new GolfGo.Sim.Rng(daily ? DailyPinSeed(i) : roundSeed + i * 7919).Next() * 3) % 3; CO.pin = new[] { CO.pins[k][0], CO.pins[k][1] }; }
+        // pinIndex: one of the hole's pin spots, from the round's seed. v3 (Dec 2026): up to six spots from pins_v3.json; v2: the course
+        // file's three. Daily rounds before PIN_V3_DAY, older saved rounds, posted rounds and saved shots keep v2 (pinVer in terrain-height.js)
+        { int pv = daily && dailyDayCur != null ? (DailyNum(dailyDayCur) >= PIN_V3_DAY ? 3 : 2) : pinV; double[][] P = pv >= 3 ? Pins3(CourseId, i) : null;
+          if (P == null && CO.pins != null && CO.pins.Length == 3) P = CO.pins;
+          if (P != null && P.Length > 0) { int n = P.Length, k = (int)System.Math.Floor(new GolfGo.Sim.Rng(daily ? DailyPinSeed(i) : roundSeed + i * 7919).Next() * n) % n; CO.pin = new[] { P[k][0], P[k][1] }; } }
         D.pin = new[] { (float)CO.pin[0], (float)CO.pin[1] };
         TeeApply(i);
         SK = new GolfGo.Sim.Strike(TU, CO) { Cm = GolferMods(golferId) };   // the golfer's own game (charMods)

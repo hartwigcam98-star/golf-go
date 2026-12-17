@@ -691,7 +691,7 @@ function placePinV1(h){const g=h.green,p0=h.pin0||(h.pin0=[h.pin[0],h.pin[1]]);
 const PIN_V2_DAY=20755;
 // v3 (Dec 2026): up to six spots spread over the whole green (see placePinV3). Daily rounds before PIN_V3_DAY keep v2; a saved
 // round, a posted Quick play round and a saved shot keep the rules they were played with (pv; none = v2).
-const PIN_V3_DAY=Math.round(Date.UTC(2099,0,1)/864e5);   // TEST BRANCH: daily rounds stay on v2; set to the first v3 day when this ships
+const PIN_V3_DAY=Math.round(Date.UTC(2026,11,19)/864e5);   // the first daily round with v3 pins (Dec 19 2026: a day for the app build to reach phones)
 function pinVer(){if(G.mode==='highlight')return G.hlPv||2;
   if(G.mode==='spectate'&&typeof SPEC!=='undefined'&&SPEC.on&&SPEC.pinSeed)return SPEC.pv||2;
   if((G.mode==='daily'||G.mode==='spectate')&&G.dailyDay){const n=dailyNum(G.dailyDay);return n<PIN_V2_DAY?1:n<PIN_V3_DAY?2:3;}
@@ -742,17 +742,22 @@ function placePinV2(h){const g=h.green,p0=h.pin0||(h.pin0=[h.pin[0],h.pin[1]]);
 // the way a superintendent does: the mapped (middle) spot, front-left, front-right, back-left, back-right, and a tucked spot as far
 // from the others as the green allows. Targets are spread over all the ground that holds a ball at the cup (2.8%, well in from the
 // edge), and the spots stay at least 8 yd apart (a quarter of the green on small greens), never under 4.
-function placePinV3(h){const g=h.green,p0=h.pin0||(h.pin0=[h.pin[0],h.pin[1]]);
+function placePinV3(h){
+  // v2 first: its cups on steep greens were eased (cupPad), and the app's greens carry those eased cups, so v3 keeps them and
+  // eases no new ground itself (the app reads v3's spots from pins_v3.json and plays them on the same greens)
+  placePinV2(h);const v2={pins:h.pins,pinSet:h.pinSet,pinTag:h.pinTag,pin:h.pin,pinSlope:h.pinSlope};h.pinsV2=h.pins;h.pinV2=h.pin;   // (the app's course files keep v2's three and its middle: export_course.js)
+  const g=h.green,p0=h.pin0||(h.pin0=[h.pin[0],h.pin[1]]);
   let maxE=0;for(let x=g.bb[0];x<=g.bb[2];x+=1)for(let y=g.bb[1];y<=g.bb[3];y+=1){const e=-polyDist(g,x,y,40);if(e>maxE)maxE=e;}
   const E=Math.min(PIN_EDGE,maxE*.55),ok=(x,y)=>-polyDist(g,x,y,40)>=E;
   const S=new Map(),ALL=[];
   for(let x=Math.ceil(g.bb[0]);x<=g.bb[2];x+=1)for(let y=Math.ceil(g.bb[1]);y<=g.bb[3];y+=1){if(-polyDist(g,x,y,40)<0)continue;const s=cupSlope(h,x,y);S.set(x+','+y,s);if(ok(x,y))ALL.push([x,y,s,0]);}
   for(const q of ALL){let n=0,k=0;for(let dx=-3;dx<=3;dx++)for(let dy=-3;dy<=3;dy++){if(dx*dx+dy*dy>9)continue;const s=S.get((q[0]+dx)+','+(q[1]+dy));if(s===undefined)continue;n++;if(s<=PIN_MAX_SLOPE)k++;}q[3]=n?k/n:0;}
   const s0=cupSlope(h,p0[0],p0[1]);
-  if(!ALL.length){h.pins=[[p0[0],p0[1]]];h.pinSet=[{s:s0}];h.pinTag=[''];h.pin=[...p0];h.pinSlope=s0;h.pinV=0;h.pinA=0;return;}
-  const V=ALL.filter(q=>q[2]<=PIN_MAX_SLOPE),G1=V.filter(q=>q[3]>=.4);h.pinV=V.length;h.pinA=ALL.length;h.pinGood=G1.length;
-  // the pool: ground with a gentle cup and some gentle ground round it; on severe greens, any gentle cup; then the gentlest 30%
-  let P=G1.length>=12?G1:V.length>=12?V:ALL.slice().sort((a,b)=>a[2]-b[2]).slice(0,Math.max(12,Math.ceil(ALL.length*.3)));
+  const V=ALL.filter(q=>q[2]<=PIN_MAX_SLOPE),G1=V.filter(q=>q[3]>=.25);
+  // a green with almost no gentle ground keeps v2's three (eased) spots
+  if(V.length<12){Object.assign(h,v2);return;}
+  // the pool: every gentle cup with at least a little gentle ground round it (the score still prefers the gentler places)
+  const P=G1.length>=12?G1:V;
   const L=h.line,a=L.length>1?L[L.length-2]:[p0[0]-1,p0[1]],dl=Math.hypot(p0[0]-a[0],p0[1]-a[1])||1,ux=(p0[0]-a[0])/dl,uy=(p0[1]-a[1])/dl,vx=-uy,vy=ux;
   let cx=0,cy=0;P.forEach(q=>{cx+=q[0];cy+=q[1];});cx/=P.length;cy/=P.length;
   let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;P.forEach(q=>{const al=(q[0]-cx)*ux+(q[1]-cy)*uy,pe=(q[0]-cx)*vx+(q[1]-cy)*vy;a0=Math.min(a0,al);a1=Math.max(a1,al);b0=Math.min(b0,pe);b1=Math.max(b1,pe);});
@@ -772,9 +777,9 @@ function placePinV3(h){const g=h.green,p0=h.pin0||(h.pin0=[h.pin[0],h.pin[1]]);
   // the tucked spot: the place farthest from all the others, only if it's clearly apart
   {let best=null;for(const q of P){let m=1e9;for(const o of out)m=Math.min(m,Math.hypot(q[0]-o[1][0],q[1]-o[1][1]));const v=m-30*q[2];if(!best||v>best.v)best={q,v,m};}
     if(best&&best.m>=7)out.push(['tucked',best.q]);}
-  // a small or severe green still gets three spots, as close as 4 yd if it must
+  // a small or severe green still gets three spots, as close as 4 yd if it must; failing that, v2's three
   if(out.length<3)corner([6,5,4]);
-  for(const o of out){const q=o[1];if(q[2]>PIN_MAX_SLOPE){cupPad(h,q[0],q[1]);q[2]=cupSlope(h,q[0],q[1]);}}
+  if(out.length<3){Object.assign(h,v2);return;}
   // order: front spots, middle, back spots, tucked (so the list reads front to back)
   const ORD={'front-left':0,'front-right':1,middle:2,'back-left':3,'back-right':4,tucked:5};out.sort((x,y)=>ORD[x[0]]-ORD[y[0]]);
   h.pins=out.map(o=>[o[1][0],o[1][1]]);h.pinSet=out.map(o=>({s:o[1][2],z:o[1][3]}));h.pinTag=out.map(o=>o[0]);

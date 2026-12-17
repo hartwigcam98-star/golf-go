@@ -313,7 +313,7 @@ public partial class HoleTest
     int cardTok;
     void SpecFrom(Spec S, int h, string cid, string day, string name, int[] sc, Action back)
     {
-        var S2 = new Spec { pin = S.pin, wx = S.wx, s = S.s, holes = S.holes.FindAll(x => x >= h) };   // (watch from that hole on)
+        var S2 = new Spec { pin = S.pin, pv = S.pv, wx = S.wx, s = S.s, holes = S.holes.FindAll(x => x >= h) };   // (watch from that hole on)
         if (S2.holes.Count == 0) S2.holes = S.holes;
         SpecStart(S2, cid, day, name, sc, back);
     }

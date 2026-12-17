@@ -10,7 +10,7 @@ using UnityEngine;
 public partial class HoleTest
 {
     const int HL_MAX = 40;
-    [Serializable] class HlItem { public long id; public string cid, title, sub, day, ch, s; public int hi, seed; }
+    [Serializable] class HlItem { public long id; public string cid, title, sub, day, ch, s; public int hi, seed, pv; }
     [Serializable] class HlFile { public List<HlItem> a = new List<HlItem>(); }
     static string HlPath => Path.Combine(Application.persistentDataPath, "saved-shots.json");
     static HlFile HlLoad() { try { if (File.Exists(HlPath)) return JsonUtility.FromJson<HlFile>(File.ReadAllText(HlPath)) ?? new HlFile(); } catch { } return new HlFile(); }
@@ -32,7 +32,7 @@ public partial class HoleTest
     {
         if (!HlCanSave) return;
         var f = HlLoad();
-        f.a.Insert(0, new HlItem { id = DateTime.UtcNow.Ticks, cid = CourseId, hi = lastHi, seed = roundSeed, day = daily ? dailyDayCur : null, ch = golferId, title = CourseName + " · hole " + (lastHi + 1), sub = lastSub, s = lastPack });
+        f.a.Insert(0, new HlItem { id = DateTime.UtcNow.Ticks, cid = CourseId, hi = lastHi, seed = roundSeed, pv = pinV, day = daily ? dailyDayCur : null, ch = golferId, title = CourseName + " · hole " + (lastHi + 1), sub = lastSub, s = lastPack });
         while (f.a.Count > HL_MAX) f.a.RemoveAt(f.a.Count - 1);
         if (HlStore(f)) { lastSaved = true; SFX?.Tick(); hud.Toast("SHOT SAVED", "Find it under Saved shots on the home screen", Hud.Mint); }
         else hud.Toast("COULD NOT SAVE", "This phone is out of space for saved shots", Hud.Hex("#ff9b6a"));
@@ -67,7 +67,7 @@ public partial class HoleTest
     void HlPlay(HlItem x)
     {
         if (CourseOf(x.cid) == null) { hud.Toast("NOT IN THE APP", "That course isn’t in this version", Hud.Coral); return; }
-        var S = SpecParse("{\"pin\":" + x.seed + ",\"s\":[" + x.s + "]}"); if (S == null) { hud.Toast("CAN’T PLAY", "That saved shot couldn’t be read", Hud.Coral); return; }
+        var S = SpecParse("{\"pin\":" + x.seed + ",\"pv\":" + (x.pv > 0 ? x.pv : 2) + ",\"s\":[" + x.s + "]}"); if (S == null) { hud.Toast("CAN’T PLAY", "That saved shot couldn’t be read", Hud.Coral); return; }
         foreach (var q in S.s) q.h = x.hi; S.holes.Clear(); S.holes.Add(x.hi);
         hud.HidePaper(); SpecStart(S, x.cid, x.day, x.title, null, () => OpenHl());
     }
