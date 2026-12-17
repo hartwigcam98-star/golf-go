@@ -84,12 +84,13 @@ function b10K(){const c=b10On()&&typeof B10BAKE!=='undefined'&&B10BAKE.courses?B
   if(c&&typeof tlOn==='function'&&tlOn()!==!!c.mt)return null;   // light baked with other trees than the ones standing (measured vs photo): live shadows instead
   return c&&c.holes?c.holes[G.hi]||null:null;}   // this hole's baked light (b: bounds, png)
 function b10Hole(){return !!b10K();}
-function b10Load(done){const L=['b10/bake.js?v=69','b10/trees.js?v=3'];window.B10LEAF='b10/leaves.webp?v=1';let n=L.length;for(const s of L){const e=document.createElement('script');e.src=s;e.onload=e.onerror=()=>{if(--n===0)done();};document.head.appendChild(e);}}
+function b10Load(done){const L=['b10/bake.js?v=69','b10/trees.js?v=3','b10/pines.js?v=1'];window.B10LEAF='b10/leaves.webp?v=1';let n=L.length;for(const s of L){const e=document.createElement('script');e.src=s;e.onload=e.onerror=()=>{if(--n===0)done();};document.head.appendChild(e);}}
 function b10Trees(P){const dec=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer);};
   const arr=(r,st)=>{const Pp=dec(r.P,Int16Array),N=dec(r.N,Int8Array),C=dec(r.C,Uint8Array),U=r.U?dec(r.U,Int16Array):null,o=new Array(r.n*st);
     for(let i=0;i<r.n;i++){const k=i*st;o[k]=Pp[i*3]/1000;o[k+1]=Pp[i*3+1]/1000;o[k+2]=Pp[i*3+2]/1000;o[k+3]=N[i*3]/127;o[k+4]=N[i*3+1]/127;o[k+5]=N[i*3+2]/127;
       o[k+6]=C[i*3]/255;o[k+7]=C[i*3+1]/255;o[k+8]=C[i*3+2]/255;if(U){o[k+9]=U[i*2]/r.us;o[k+10]=U[i*2+1]/r.us;}}return o;};
-  const by={};for(const key in B10TREES){const[sp,v]=key.split('|'),e=B10TREES[key];(by[sp]=by[sp]||[])[+v]={bark:arr(e.bark,11),mass:arr(e.mass,9),leaf:arr(e.leaf,11),trunkN:e.trunkN,snag:e.snag};}
+  const BT=Object.assign({},B10TREES,window.B10PINES||{});   // b10/pines.js: Georgia Pines' loblollies (gpine), a file of their own so older copies of the game never see a species they don't know
+  const by={};for(const key in BT){const[sp,v]=key.split('|'),e=BT[key];(by[sp]=by[sp]||[])[+v]={bark:arr(e.bark,11),mass:arr(e.mass,9),leaf:arr(e.leaf,11),trunkN:e.trunkN,snag:e.snag};}
   // living versions three times over and each dead snag once, so snags stay rare (a tree's version is picked from its shade value)
   for(const sp in by){const L=by[sp].filter(Boolean),live=L.filter(g=>!g.snag),dead=L.filter(g=>g.snag);P[sp]=dead.length?[...live,...live,...live,...dead]:live;}}
 // Blender trial clubhouses: the game's own clubhouse (from CLUBLID + CLUBLOOK: porches, stairs, arches, plantings) run through

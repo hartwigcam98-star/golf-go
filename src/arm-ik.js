@@ -361,6 +361,10 @@ const R3T_NORTH={wilderness:1,quarry:1,legend:1,deacon:1,lehman:1,maddens:1,pine
 const R3T_BARRENS={sandvalley:1,mammoth:1,lido:1,sedge:1,sandbox:1};
 const R3T_AZ={wigwam:1};   // Phoenix parkland resorts (filled in with the courses)
 const R3T_SOUTH={rossbridge:1,senator:1,judge:1,legislator:1,crsc:1,crls:1,pawplant:1,orangeburg:1,santee:1,wyboo:1,valley:1,ridge:1,gnlinks:1,gnlake:1,slmh:1,slbm:1,farmlinks:1,kingsnorth:1,tiburon:1,georgiapines:1};
+// courses whose loblollies are the tall mature Blender pines (gpine) instead of the game's own lpine
+const R3T_GPINE={georgiapines:1};
+// and their hardwoods the Blender-grown broadleaf trees nearest in form (water oak -> oak, sweetgum -> maple, tulip poplar -> oak)
+const R3T_GSWAP={wateroak:'oak',sweetgum:'maple',tulip:'oak'};
 const R3T_SP={
   buroak:{kind:'broad',shape:'spread',trunkH:3.1,trunkR:.75,crownY:7.2,W:10.5,H:5.2,limbs:7,clusters:12,rc:[3.1,4.1],dens:24,cols:['#2c4a22','#3a5f2e','#53783a'],bark:'#4a3b2e'},
   oak:{kind:'broad',shape:'oval',trunkH:3.5,trunkR:.65,crownY:7.8,W:8.6,H:6.4,limbs:6,clusters:11,rc:[2.9,3.8],dens:24,cols:['#2f5428','#3f6c31','#5a8a40'],bark:'#4f3826'},
@@ -377,6 +381,8 @@ const R3T_SP={
   magnolia:{kind:'broad',shape:'oval',trunkH:2.6,trunkR:.5,crownY:7,W:6.6,H:9,limbs:6,clusters:12,rc:[2.4,3.1],dens:30,cols:['#1c3520','#28472b','#3f6339'],bark:'#5a554d'},
   waxmyrtle:{kind:'broad',shape:'oval',trunkH:1.2,trunkR:.22,crownY:3.4,W:5,H:3.6,limbs:5,clusters:7,rc:[1.6,2.1],dens:26,cols:['#3b5530','#4f6b3a','#6a8648'],bark:'#6b6158',stems:3},
   lpine:{kind:'conifer',shape:'loblolly',Ht:21,base:4.6,cols:['#2c4a2a','#3b5e33','#557a44'],bark:'#5a4130'},
+  // Georgia Pines (Dec 2026): mature loblolly, 30-35 m, clear bole, open domed crown of needle tufts (Blender: pipeline/blender/pinegen.py)
+  gpine:{kind:'conifer',shape:'loblolly',Ht:30,base:6,cols:['#2b4524','#3f5f2c','#5d7d3a'],bark:'#6e4a36'},
   baldcypress:{kind:'conifer',shape:'spruce',Ht:15,base:4,cols:['#46663a','#5a7d44','#769855'],bark:'#7a5a44',airy:1},
   // central Alabama
   sweetgum:{kind:'broad',shape:'tall',trunkH:4.6,trunkR:.5,crownY:10,W:7,H:9,limbs:6,clusters:12,rc:[2.5,3.3],dens:26,cols:['#2f5a2a','#41733a','#5d9149'],bark:'#5a4a3c'},
@@ -392,7 +398,7 @@ const R3T_SP={
   fanpalm:{kind:'palm',Ht:17,cols:['#4a6634','#5f7c40','#7b9550'],bark:'#8a7c66'},
   saguaro:{kind:'cactus',Ht:9.5,cols:['#4a663b','#4f6d3f','#5d7d4a'],bark:'#5a7a47'}};
 // each species' leaves come from its own cell of the leaf atlas (4x4): leaf shape, size and twig habit to match the tree
-const R3T_CELL={buroak:0,oak:1,maple:2,sweetgum:3,cottonwood:4,aspen:4,willow:5,magnolia:6,tulip:7,birch:8,liveoak:9,waxmyrtle:9,pine:10,lpine:10,spruce:11,redcedar:11,baldcypress:11,palmetto:12,dogwood:13,wateroak:15,mesquite:13,paloverde:13,ironwood:9,eucalyptus:5,fanpalm:12,saguaro:0};
+const R3T_CELL={buroak:0,oak:1,maple:2,sweetgum:3,cottonwood:4,aspen:4,willow:5,magnolia:6,tulip:7,birch:8,liveoak:9,waxmyrtle:9,pine:10,lpine:10,gpine:10,spruce:11,redcedar:11,baldcypress:11,palmetto:12,dogwood:13,wateroak:15,mesquite:13,paloverde:13,ironwood:9,eucalyptus:5,fanpalm:12,saguaro:0};
 for(const k in R3T_SP)R3T_SP[k].cell=R3T_CELL[k];
 const R3T_RECT=[];for(let i=0;i<16;i++){const c=i%4,r=i>>2;R3T_RECT.push([c/4+.003,r/4+.003,(c+1)/4-.003,(r+1)/4-.003]);}
 const R3T_MOSS=[.503,.753,.622,.997],R3T_WSTR=[.628,.753,.747,.997];
@@ -539,14 +545,14 @@ function r3TreeSpecies(h){R3T.use=R3.on&&!!R3T_COURSES[CUR.id];R3T.h=h;if(!R3T.u
     return links?(q<.35?'cottonwood':q<.65?'buroak':q<.82?'spruce':'redcedar'):(q<.62?'buroak':q<.74?'oak':q<.86?'redcedar':'cottonwood');};
   const ctxOf=(t,isFar)=>{if(nearW(t.x,t.y,isFar?14:22))return'water';if(nearH(t.x,t.y,isFar?28:34))return'yard';if(t.deco)return inWood(t.x,t.y)?'wood':'row';
     if(isFar&&t.k)return t.k==='wood'?'wood':t.k==='yard'?'yard':'open';return inWood(t.x,t.y)?'wood':'open';};
-  const CON={spruce:1,pine:1,redcedar:1,lpine:1,baldcypress:1};
+  const CON={spruce:1,pine:1,redcedar:1,lpine:1,gpine:1,baldcypress:1};
   const fit=(t,sp)=>{if(!t.naip||t.preset||desert||az)return(az&&t.con&&t.naip&&!t.preset)?(R()<.6?'pine':'eucalyptus'):sp;
     // the photo test misses most of the pines out here (they read as bright as the oaks), so trust the setting more
     if(north){if(t.con)return CON[sp]?sp:(t.r>6.2?'pine':'spruce');const q=R();return CON[sp]?(q<.4?'aspen':q<.75?'birch':'maple'):sp;}
     if(barrens){if(t.con)return CON[sp]?sp:(t.r<3.6?'redcedar':'pine');const q=R();return q<.55?'pine':CON[sp]?(q<.85?'oak':'buroak'):sp;}
     if(t.con){if(CON[sp])return sp;return low||south?(south&&t.r<3.8?'redcedar':'lpine'):(t.r>6.2?'pine':t.r<3.8?'redcedar':'spruce');}
     if(!CON[sp])return sp;const q=R();return south?(q<.4?'wateroak':q<.6?'sweetgum':q<.75?'tulip':q<.9?'oak':'dogwood'):low?(q<.55?'liveoak':q<.75?'oak':q<.9?'magnolia':'waxmyrtle'):(q<.35?'buroak':q<.6?'oak':q<.8?'maple':'cottonwood');};
-  for(const t of h.allTrees||[]){t.sp=fit(t,pick(t,ctxOf(t,false)));t.fall=t.sp==='maple'&&R()<.18;}
+  for(const t of h.allTrees||[]){t.sp=fit(t,pick(t,ctxOf(t,false)));if(R3T_GPINE[CUR.id])t.sp=t.sp==='lpine'?'gpine':R3T_GSWAP[t.sp]||t.sp;t.fall=t.sp==='maple'&&!R3T_GPINE[CUR.id]&&R()<.18;}
   for(const t of h.farTrees||[]){const c=ctxOf(t,true);t.sp=fit(t,pick(t,c));}}
 // buildTreeMesh hands its trees here instead of building them
 function r3TreeTake(t){if(!R3T.use||!R3T_SP[t.sp])return false;R3T.list.push(t);return true;}
