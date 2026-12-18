@@ -1,0 +1,41 @@
+resources 2287
+(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directorybunkerhills MN_CentralMissRiver_5_B22 519507 pts 14.4 /m2
+http 504 https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportIma
+http 504 https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportIma
+http 504 https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportIma
+http 504 https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportIma
+done bunkerhills {'epsg': 32615, 'cands': ['MN_CentralMissRiver_5_B22', 'USGS_LPC_MN_Phase4_Metro_F_2011_LAS_2016', 'MN_FullState'], 'src': 'MN_CentralMissRiver_5_B22', 'dens': 14.390775623268699, 'gps': [336841115.5580341, 336841120.2771439], 'classes': {1: 195847, 2: 323526, 7: 65, 18: 69}, 'aerial': ['met25']}
+all done
+bing http 200 147367
+bing http 200 147367
+bing Bunker Hills Golf Course golf course pond fountain kept 0
+bunkerhills_course Bunker Hills Golf Course golf course pond fountain bing 0 ddg 0
+bing http 200 146142
+bing http 200 168813
+bing Bunker Hills Golf Course golf course bridge kept 0
+bunkerhills_course Bunker Hills Golf Course golf course bridge bing 0 ddg 0
+bing http 200 145442
+bing http 200 170697
+bing Bunker Hills Golf Course signature hole kept 0
+bunkerhills_course Bunker Hills Golf Course signature hole bing 0 ddg 0
+bing http 200 148067
+bing http 200 148067
+bing Bunker Hills Golf Course Coon Rapids MN golf clubhouse kept 0
+bunkerhills_club Bunker Hills Golf Course Coon Rapids MN golf clubhouse bing 0 ddg 0
+bing http 200 146142
+bing http 200 168813
+bing Bunker Hills Golf Course golf course aerial kept 0
+bunkerhills_course Bunker Hills Golf Course golf course aerial bing 0 ddg 0
+bing http 200 147192
+bing http 200 147192
+bing Bunker Hills Golf Course Coon Rapids MN clubhouse kept 0
+bunkerhills_club Bunker Hills Golf Course Coon Rapids MN clubhouse bing 0 ddg 0
+bunkerhills_course search 0
+bing http 200 145617
+bing http 200 171372
+bing Bunker Hills Golf Course clubhouse patio kept 0
+bunkerhills_club Bunker Hills Golf Course clubhouse patio bing 0 ddg 0
+bunkerhills_club search 0
+bunkerhills_club 28
+bunkerhills_course 0
+extras job done 0

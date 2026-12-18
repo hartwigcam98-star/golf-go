@@ -1,0 +1,8 @@
+resources 2287
+bunkerhills MN_CentralMissRiver_5_B22 519507 pts 14.4 /m2
+http 504 https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportIma
+http 504 https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportIma
+http 504 https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportIma
+http 504 https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportIma
+done bunkerhills {'epsg': 32615, 'cands': ['MN_CentralMissRiver_5_B22', 'USGS_LPC_MN_Phase4_Metro_F_2011_LAS_2016', 'MN_FullState'], 'src': 'MN_CentralMissRiver_5_B22', 'dens': 14.390775623268699, 'gps': [336841115.5580341, 336841120.2771439], 'classes': {1: 195847, 2: 323526, 7: 65, 18: 69}, 'aerial': ['met25']}
+all done
