@@ -532,7 +532,7 @@ public partial class HoleTest : MonoBehaviour
         Try("bunker faces", () => BkWalls.Build(HolePath(""), HoleCid, holeRoot, holeAssets, gm));
         Try("scenery", () => Scenery.Build(HolePath(""), holeRoot, holeAssets, D.tee != null ? new Vector2(D.tee[0], D.tee[1]) : Vector2.zero, new Vector2(D.pin[0], D.pin[1])));   // waterfalls, signs, cattails (Scenery.cs)
         // the grass blades (Grass.cs), on this hole's ground textures
-        grass?.Dispose(); grass = null; far?.Dispose(); far = null; Try("far trees", () => far = new FarTrees(HolePath(""), holeRoot); LabTreesApply();   // (the far trees: FarTrees.cs)
+        grass?.Dispose(); grass = null; far?.Dispose(); far = null; Try("far trees", () => far = new FarTrees(HolePath(""), holeRoot)); LabTreesApply();   // (the far trees: FarTrees.cs)
         if (slopeMat != null && slopeMat.shader.name == "GolfGo/Ground")
             Try("grass", () => grass = new Grass(D, slopeMat.GetTexture("_Surf"), slopeMat.GetTexture("_MainTex"), slopeMat.GetVector("_GSB"), slopeMat.GetVector("_GB"), slopeMat.GetVector("_TK")));
         float ph = D.H(D.pin[0], D.pin[1]); flag = new GameObject("Flag").transform; flag.SetParent(holeRoot); flag.position = HoleData.U(D.pin[0], D.pin[1], ph);
