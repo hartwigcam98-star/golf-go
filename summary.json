@@ -1,0 +1,27 @@
+{
+ "log": [
+  "mngeo layers 120",
+  "picked ['fsa2025', 'fsa2023', 'fsa2021', 'smet10']",
+  "  got fsa2025 2025 color FSA 600806",
+  "  got fsa2023 2023 color FSA 746997",
+  "  got fsa2021 2021 color FSA 546758",
+  "  got smet10 2010 color north counties 80727",
+  "  tile 0 0 3197705",
+  "  tile 0 1 2641197",
+  "  tile 0 2 3763771",
+  "  tile 0 3 2521909",
+  "  tile 1 0 2537171",
+  "  tile 1 1 2360163",
+  "  tile 1 2 3613606",
+  "  tile 1 3 2629768",
+  "  tile 2 0 2877579",
+  "  tile 2 1 2403895",
+  "  tile 2 2 3833233",
+  "  tile 2 3 2563268",
+  "  tile 3 0 3269419",
+  "  tile 3 1 2863303",
+  "  tile 3 2 4755210",
+  "  tile 3 3 2749591",
+  "survey points 48580788 grid 2078 5102"
+ ]
+}
