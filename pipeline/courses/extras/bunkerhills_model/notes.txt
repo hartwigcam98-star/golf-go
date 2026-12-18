@@ -1,0 +1,14 @@
+Bunker Hills clubhouse (Coon Rapids MN), lidar MN_CentralMissRiver_5_B22 (2022, ~14 pts/m2), map clubhouse outline (OSM).
+1 F   flat-roofed core between the wings (rooftop HVAC units ignored)
+2 GV  west lodge wing, steep timber-truss gable ridge along v (~11 yd)
+3 GU  west cross gable
+4 GV  east gable wing (Kendall's entry side)
+5 GU  east cross gable
+6 SV  low shed roof between the wings on the south front
+7 F   low flat strip along the west wing
+8 F   low flat bump-out SE
+9 F   low flat lean-to east of the east cross gable
+10 SU lower roof at the east end of the north wing
+part (da -30) GU: north wing at 30 degrees, long gable ridge ~11.4 yd
+fit: median 0.05 yd, rms 1.75 (trees and rooftop units), residual patches <= 9 yd2 (small hipped ends on the west wing, a dormer on the north wing).
+Left out: the separate flat-roofed building to the north (only partly in the frame; not the lodge).

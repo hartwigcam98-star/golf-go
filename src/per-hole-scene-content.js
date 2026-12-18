@@ -127,7 +127,8 @@ const R3_FLAGS={
   somerby:{bg:'#23324a',fg:'#f4efe2',ac:'#b8963e',m:'oak'},
   mendakota:{bg:'#6b1f2a',fg:'#f3efe4',ac:'#c9a24a',m:'heron'},
   stcroixnat:{bg:'#1f4a3a',fg:'#f2efe2',ac:'#b9893c',m:'pine'},
-  georgiapines:{bg:'#24432f',fg:'#f1ead6',ac:'#b5653a',m:'loblolly'}};
+  georgiapines:{bg:'#24432f',fg:'#f1ead6',ac:'#b5653a',m:'loblolly'},
+  bunkerhills:{bg:'#2e4a2b',fg:'#f2ecd9',ac:'#c08a3e',m:'oak'}};
 function r3FlagStyle(id){return R3_FLAGS[id]||{bg:'#ff6a48',fg:'#ffffff',ac:'#ffd23c',m:''};}
 // emblems, drawn in a box about 100 units across centred on the origin
 const R3_EMB={
