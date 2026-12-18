@@ -1,0 +1,69 @@
+{
+ "key": "bunkerhills",
+ "started": "2026-12-18 07:58:17",
+ "errors": [],
+ "probe": {
+  "MN_CentralMissRiver_5_B22": [
+   295121,
+   101360
+  ]
+ },
+ "scan": "MN_CentralMissRiver_5_B22",
+ "tiles": 50,
+ "grid": [
+  1250,
+  2500,
+  476775,
+  5007439
+ ],
+ "tiles_retried": 0,
+ "gap_tiles": 2,
+ "gap_fill": {
+  "USGS_LPC_MN_Phase4_Metro_F_2011_LAS_2016": 2379,
+  "MN_FullState": 0
+ },
+ "gap_tiles_left": 2,
+ "points": 56449633,
+ "spikes": 11724,
+ "photo": 0.98692416,
+ "reg": {
+  "shift_m": [
+   1.4,
+   -1.4
+  ],
+  "depth_m": -0.164,
+  "depth0_m": -0.113,
+  "bunkers": 70
+ },
+ "crowns": 9901,
+ "kept": 9688,
+ "wet": 3,
+ "roofs": 187,
+ "clutter": 0,
+ "flat": 11,
+ "tiny": 22,
+ "h_yd": [
+  8.7,
+  15.5,
+  20.7
+ ],
+ "cr_yd": [
+  3.3,
+  4.9,
+  6.6
+ ],
+ "cb_yd": [
+  2.2,
+  4.4,
+  6.6
+ ],
+ "conifer": 0.548,
+ "contrast": [
+  -0.0,
+  0.0,
+  0.1
+ ],
+ "dark_drop": 0,
+ "bytes": 90518,
+ "finished": "2026-12-18 08:01:12"
+}
