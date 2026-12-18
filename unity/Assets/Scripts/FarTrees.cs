@@ -9,6 +9,7 @@ public class FarTrees
 {
     public string Why; public int N { get; private set; }   // (for the on-screen check)
     readonly GameObject go; readonly Mesh mesh;
+    public void Show(bool on) { if (go) go.SetActive(on); }   // (PerfLab's test switch)
     public FarTrees(string holePath, Transform parent)
     {
         var ta = CourseStore.Load<TextAsset>(holePath + "_far"); var bm = Resources.Load<Material>("Mats/Far");

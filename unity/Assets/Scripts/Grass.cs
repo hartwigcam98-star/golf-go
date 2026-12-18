@@ -14,7 +14,8 @@ public class Grass
     readonly List<Vector2>[] lists = new List<Vector2>[5];
     readonly HoleData D; readonly Texture2D ht; readonly Dictionary<long, bool> mask = new Dictionary<long, bool>();
     static readonly Bounds Big = new Bounds(Vector3.zero, Vector3.one * 1e5f);
-    public bool ok; public string Why; public int Drawn;   // (for the on-screen check: why not, and the tiles drawn last frame)
+    public bool ok; public string Why; public int Drawn; public static bool TestOff;   // (TestOff: PerfLab's switch)
+    static readonly Matrix4x4[] buf = new Matrix4x4[1023];   // (for the on-screen check: why not, and the tiles drawn last frame)
 
     static Mesh Geo(int cap, int seed)
     {   // r3GrassGeo: n blades in a tile, each a 5-point blade (3 for the sparsest level): x across, y up, z its rank; uv0 its spot, uv1 two randoms
@@ -76,7 +77,7 @@ public class Grass
     // r3GrassUpdate: which tiles, at which level, this frame; then draw them. c0: the ball or the look point (game x, y)
     public void Draw(Camera cam, Vector2 c0, Vector2 ball, float windA, float windMph, bool hide)
     {
-        Drawn = 0; if (!ok || hide) return;
+        Drawn = 0; if (!ok || hide || TestOff) return;
         Vector3 Ew = cam.transform.position, Fw = cam.transform.forward, Rw = cam.transform.right;
         float ex = Ew.x, ez = -Ew.z, eY = Ew.y, eh = eY - D.H(ex, ez);
         Vector3 F = new Vector3(Fw.x, Fw.y, -Fw.z), Rt = new Vector3(Rw.x, Rw.y, -Rw.z);
@@ -115,8 +116,10 @@ public class Grass
             m.SetVector("_GC0", gC0); m.SetVector("_GC1", gC1); m.SetVector("_GD", gD); m.SetVector("_WV", wV);
             for (int o = 0; o < n; o += 1023)
             {   // each tile: a translation to its corner (Unity's (x, 0, -y)); the shader builds the blades in world space from it
-                mx.Clear(); for (int q = o; q < Mathf.Min(n, o + 1023); q++) { var t = lists[k][q]; mx.Add(Matrix4x4.Translate(new Vector3(t.x, 0, -t.y))); }
-                Graphics.DrawMeshInstanced(meshes[k], 0, m, mx.ToArray(), mx.Count, null, UnityEngine.Rendering.ShadowCastingMode.Off, true);
+                // (Dec 18 2026: one array kept from frame to frame, not a new one each frame; and drawn for the main camera only, not the
+                // water's mirror, where blades at a quarter size, blurred and rippled, didn't show)
+                int cnt = 0; for (int q = o; q < Mathf.Min(n, o + 1023); q++) { var t = lists[k][q]; buf[cnt++] = Matrix4x4.Translate(new Vector3(t.x, 0, -t.y)); }
+                Graphics.DrawMeshInstanced(meshes[k], 0, m, buf, cnt, null, UnityEngine.Rendering.ShadowCastingMode.Off, true, 0, cam);
             }
         }
     }

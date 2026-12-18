@@ -7,14 +7,26 @@ using UnityEngine;
 public class WaterReflect
 {
     Camera rc; RenderTexture rt; readonly Material mat; float level; public bool on = true;
+    public static bool TestOff;   // (PerfLab's test switch)
+    Renderer water; readonly Plane[] planes = new Plane[6]; bool hid;
+    public void SetWater(Renderer r) => water = r;
     public const int WaterLayer = 4;   // Unity's built-in "Water" layer
     public WaterReflect(Material m) { mat = m; }
     public void SetLevel(float y) => level = y;
     public void Render(Camera cam)
     {
-        if (!on || HoleTest.GfxLow || mat == null) { if (mat) mat.SetFloat("_ReflOn", 0); return; }
+        if (!on || HoleTest.GfxLow || TestOff || mat == null) { if (mat) mat.SetFloat("_ReflOn", 0); return; }
+        // (Dec 18 2026) no mirror drawn while no water is in view: behind the camera, off to the side, or the camera below the water's
+        // level. The last mirror picture is kept for when the water comes back into view (it's redrawn on the next drawn frame anyway).
+        if (water != null)
+        {
+            if (cam.transform.position.y < level) { hid = true; return; }
+            GeometryUtility.CalculateFrustumPlanes(cam, planes);
+            if (!GeometryUtility.TestPlanesAABB(planes, water.bounds)) { hid = true; return; }
+        }
         // (a quarter of the screen each way, and every other frame: it is blurred and rippled anyway; it was half, every frame)
-        if (rt != null && (Time.frameCount & 1) == 1) return;
+        if (rt != null && !hid && (Time.frameCount & 1) == 1) return;
+        hid = false;   // (back in view: drawn at once, so an old picture never shows)
         int w = Mathf.Max(64, cam.pixelWidth / 4), h = Mathf.Max(64, cam.pixelHeight / 4);
         if (rt == null || rt.width != w || rt.height != h) { if (rt) Object.Destroy(rt); rt = new RenderTexture(w, h, 16) { name = "WaterRefl", hideFlags = HideFlags.DontSave }; }
         if (rc == null) { var go = new GameObject("Water reflection") { hideFlags = HideFlags.HideAndDontSave }; rc = go.AddComponent<Camera>(); rc.enabled = false; }

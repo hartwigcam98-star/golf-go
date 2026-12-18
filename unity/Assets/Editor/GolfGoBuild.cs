@@ -207,6 +207,7 @@ public static class GolfGoBuild
             PlayerSettings.bundleVersion = Environment.GetEnvironmentVariable("APP_VERSION") ?? "2.0";
             PlayerSettings.iOS.buildNumber = Environment.GetEnvironmentVariable("BUILD_NUMBER") ?? "1";
             PlayerSettings.iOS.targetOSVersionString = "15.0";
+            PlayerSettings.enableFrameTimingStats = true;   // (Dec 18 2026: the phone's GPU and main-thread times for the perf report and the FPS chip: PerfLab.cs)
             PlayerSettings.iOS.appleEnableAutomaticSigning = false;
             var team = Environment.GetEnvironmentVariable("TEAM"); if (!string.IsNullOrEmpty(team)) PlayerSettings.iOS.appleDeveloperTeamID = team;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;

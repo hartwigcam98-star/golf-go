@@ -28,8 +28,9 @@ public partial class HoleTest
     {
         float now = Time.unscaledTime; if (now - heatAt < 10) return;
         float dt = heatAt < 0 ? 0 : now - heatAt; heatAt = now;
-        if (PlayerPrefs.GetInt("gfx", 1) != 1) { HeatDown = false; heatCool = 0; return; }   // (only the Enhanced choice)
         int th = 0; try { th = GGThermal(); } catch { }
+        HeatFpsCheck(th, dt);
+        if (PlayerPrefs.GetInt("gfx", 1) != 1) { HeatDown = false; heatCool = 0; return; }   // (only the Enhanced choice)
         if (!HeatDown)
         {
             if (th >= 2 && st == S.Aim && !spec)
@@ -46,6 +47,21 @@ public partial class HoleTest
             hud.Toast("ENHANCED GRAPHICS BACK", "The phone has cooled", Hud.Hex("#9be15d"));
         }
     }
+    /* 40 FPS when hot (Dec 18 2026): on a ProMotion phone (120 Hz, which 40 divides evenly, so every frame is shown for the same
+       time) a phone at iOS thermal Serious or worse plays at a steady 40 instead of 60 (or 120): a third less work, so it can cool
+       before iOS itself holds it at 30. Any graphics choice. Back to the chosen rate after 2 minutes at Fair or cooler. Not saved. */
+    public static bool HeatFps; float heatFpsCool;
+    static bool ProMotion { get { try { return Screen.currentResolution.refreshRateRatio.value > 100; } catch { return false; } } }
+    void HeatFpsCheck(int th, float dt)
+    {
+        if (!HeatFps)
+        {
+            if (th >= 2 && ProMotion && st == S.Aim && !spec) { HeatFps = true; heatFpsCool = 0; Application.targetFrameRate = 40; pgW.Clear(); }
+            return;
+        }
+        heatFpsCool = th <= 1 ? heatFpsCool + dt : 0;
+        if (heatFpsCool >= 120 && st == S.Aim && !spec) { HeatFps = false; heatFpsCool = 0; Application.targetFrameRate = Fps120 ? 120 : 60; pgW.Clear(); }
+    }
     public static float DynScale = 1, DynMax = 1;   // (DynMax: Low graphics draws at 85% at most)
     void PerfGuard(float raw)
     {
@@ -55,7 +71,8 @@ public partial class HoleTest
         HeatCheck();
         pgW.Add(raw); if (pgW.Count < 40) return;
         var w = pgW.ToArray(); System.Array.Sort(w); pgW.Clear();
-        float med = w[w.Length / 2], slip = 0, fast = 0; foreach (var v in w) { if (v > .0205f) slip++; if (v < .027f) fast++; }
+        float med = w[w.Length / 2], slip = 0, fast = 0; float slipT = HeatFps ? .0305f : .0205f;   // (at 40 FPS every frame is 25 ms: only frames past 30 count as slipping)
+        foreach (var v in w) { if (v > slipT) slip++; if (v < .027f) fast++; }
         slip /= w.Length; fast /= w.Length;
         // held at 30 by the phone: nearly every frame at ~33 ms
         bool capped = pgCapped ? med > .027f : med > .0305f && med < .037f && fast < .08f;

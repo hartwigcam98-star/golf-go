@@ -74,14 +74,16 @@ public class GolfGoLook : MonoBehaviour
     // Enhanced graphics (the menu's Graphics: Enhanced / Web): ambient occlusion and sun shafts here; sharper shadows and denser
     // grass in HoleTest.ApplyGfx
     public static bool Enhanced = true;
-    public static bool Bloom = true, Glare = true; public string SrcFmt = "";   // (the picture's format: HDR is a float one)
+    public static bool Bloom = true, Glare = true, NoAO; public string SrcFmt = "";   // (the picture's format: HDR is a float one)
+    static void Rel(RenderTexture r) { if (r != null) RenderTexture.ReleaseTemporary(r); }
+    static int r111 = -1; static bool Rgb111110 { get { if (r111 < 0) r111 = SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RGB111110Float) ? 1 : 0; return r111 == 1; } }
     void OnRenderImage(RenderTexture src, RenderTexture dst)
     {
         Posts++; SrcFmt = src.format.ToString();
         if (post == null) { Graphics.Blit(src, dst); return; }
         var w = WX[wx]; post.SetFloat("_GGExpo", .97f * w.ex); post.SetFloat("_GGAsp", (float)cam.pixelWidth / cam.pixelHeight);
         post.SetMatrix("_GGInvProj", cam.projectionMatrix.inverse); post.SetMatrix("_GGCamToWorld", cam.cameraToWorldMatrix);
-        int W = src.width, H = src.height; var fmt = RenderTextureFormat.ARGBHalf;
+        int W = src.width, H = src.height; var fmt = Rgb111110 ? RenderTextureFormat.RGB111110Float : RenderTextureFormat.ARGBHalf;   // (Dec 18 2026: the glow and sun shafts in the lighter float format: same picture, half the memory traffic)
         RenderTexture T(int d, RenderTextureFormat f) { var r = RenderTexture.GetTemporary(Mathf.Max(1, W >> d), Mathf.Max(1, H >> d), 0, f); r.filterMode = FilterMode.Bilinear; r.wrapMode = TextureWrapMode.Clamp; return r; }
         void Blur(RenderTexture a, RenderTexture b, int pass)
         {
@@ -90,7 +92,7 @@ public class GolfGoLook : MonoBehaviour
         }
         // Enhanced: ambient occlusion at half size (the web's High setting), then sun shafts at a quarter
         RenderTexture ao = null, aoB = null, sh = null, shB = null;
-        if (Enhanced)
+        if (Enhanced && !NoAO)
         {
             var af = SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RGHalf) ? RenderTextureFormat.RGHalf : RenderTextureFormat.ARGBHalf;
             ao = T(1, af); aoB = T(1, af); var P = cam.projectionMatrix;
@@ -100,7 +102,7 @@ public class GolfGoLook : MonoBehaviour
         }
         else { post.SetTexture("_GGAO", Texture2D.whiteTexture); post.SetFloat("_GGAOOn", 0); }
         float shK = 0; var sv = cam.WorldToViewportPoint(cam.transform.position + SunUnity * 4000);
-        if (Enhanced && sv.z > 0)
+        if (Enhanced && !NoAO && sv.z > 0)
         {   // full strength with the sun on screen, fading out as it gets more than 60% of the screen beyond an edge
             float ox = Mathf.Max(0, Mathf.Max(-sv.x, sv.x - 1)), oy = Mathf.Max(0, Mathf.Max(-sv.y, sv.y - 1));
             shK = .35f * WX[wx].sun * Mathf.Clamp01(1 - Mathf.Max(ox, oy) / .6f);
@@ -133,6 +135,6 @@ public class GolfGoLook : MonoBehaviour
         post.SetVector("_GGSunP", sunP);
         Graphics.Blit(src, dst, post, 0);
         RenderTexture.active = dst; AfterPost?.Invoke();   // (what the web draws on its 2D overlay over the picture: the flames)
-        foreach (var r in new[] { b1, b1b, b2, b2b, b3, b3b, ao, aoB, sh, shB }) if (r != null) RenderTexture.ReleaseTemporary(r);
+        Rel(b1); Rel(b1b); Rel(b2); Rel(b2b); Rel(b3); Rel(b3b); Rel(ao); Rel(aoB); Rel(sh); Rel(shB);   // (no new array each frame)
     }
 }

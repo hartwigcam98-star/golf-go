@@ -532,7 +532,7 @@ public partial class HoleTest : MonoBehaviour
         Try("bunker faces", () => BkWalls.Build(HolePath(""), HoleCid, holeRoot, holeAssets, gm));
         Try("scenery", () => Scenery.Build(HolePath(""), holeRoot, holeAssets, D.tee != null ? new Vector2(D.tee[0], D.tee[1]) : Vector2.zero, new Vector2(D.pin[0], D.pin[1])));   // waterfalls, signs, cattails (Scenery.cs)
         // the grass blades (Grass.cs), on this hole's ground textures
-        grass?.Dispose(); grass = null; far?.Dispose(); far = null; Try("far trees", () => far = new FarTrees(HolePath(""), holeRoot));   // (the far trees: FarTrees.cs)
+        grass?.Dispose(); grass = null; far?.Dispose(); far = null; Try("far trees", () => far = new FarTrees(HolePath(""), holeRoot); LabTreesApply();   // (the far trees: FarTrees.cs)
         if (slopeMat != null && slopeMat.shader.name == "GolfGo/Ground")
             Try("grass", () => grass = new Grass(D, slopeMat.GetTexture("_Surf"), slopeMat.GetTexture("_MainTex"), slopeMat.GetVector("_GSB"), slopeMat.GetVector("_GB"), slopeMat.GetVector("_TK")));
         float ph = D.H(D.pin[0], D.pin[1]); flag = new GameObject("Flag").transform; flag.SetParent(holeRoot); flag.position = HoleData.U(D.pin[0], D.pin[1], ph);
@@ -723,7 +723,7 @@ public partial class HoleTest : MonoBehaviour
         if (waterMat == null) { var wm = M("Water"); if (wm != null) { waterMat = new Material(wm); WR = new WaterReflect(waterMat); } }
         if (waterMat == null) { Destroy(go); return; }
         mr.sharedMaterial = waterMat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false;
-        float lv = L.TryGetValue("level", out var lo) && lo is double ld ? (float)ld : v[0].y; WR.SetLevel(lv); WR.on = true;
+        float lv = L.TryGetValue("level", out var lo) && lo is double ld ? (float)ld : v[0].y; WR.SetLevel(lv); WR.SetWater(mr); WR.on = true;
     }
     void BuildWorld()
     {
@@ -1852,6 +1852,7 @@ public partial class HoleTest : MonoBehaviour
         FX = new Effects(D); fxQ = null;   // (a new hole: no divots, marks or bits from the last)
         strokes = 0; buried = false; b = new Vector2(D.tee[0], D.tee[1]); prev = b; bY = D.H(b.x, b.y); fromLie = "tee";
         PrepareShot(true);
+        Try("warm-up", WarmHole);   // (PerfLab.cs: the hole's shaders get ready behind the hole card, not on the first shot)
         if (!resuming) ShowIntro();
     }
     void HoleDone()
@@ -1968,6 +1969,7 @@ public partial class HoleTest : MonoBehaviour
             new Hud.SetRow { label = "Frame rate", opts = new[] { "60", "120" }, on = Fps120 ? 1 : 0, note = "120 is smoother on ProMotion phones but warms the phone sooner" },
             new Hud.SetRow { label = "Show FPS", opts = new[] { "On", "Off" }, on = fps ? 0 : 1 },
             new Hud.SetRow { label = "Shot feedback", opts = new[] { "On", "Off" }, on = ShotFbOn ? 0 : 1, note = "After each shot: power, timing, and what the lie, wind, slope and strike did" } };
+        if (fps) rows.Add(new Hud.SetRow { label = "Test switches", opts = new[] { "Open" }, on = -1, note = "Turn parts of the picture off to see what they cost (not saved)" });   // (PerfLab.cs: only with Show FPS on)
         hud.ShowSettings(fromHome ? "HOME" : "PAUSED", rows, (r, k) =>
         {
             SFX?.Tick();
@@ -1979,9 +1981,10 @@ public partial class HoleTest : MonoBehaviour
                 case 3: PlayerPrefs.SetFloat("trz", k == 2 ? 1.5f : k == 1 ? 1.3f : 1); break;
                 case 4: { int g = k == 0 ? 1 : k == 1 ? 0 : 2; PlayerPrefs.SetInt("gfx", g); HeatDown = false; ApplyGfx(g); break; }
                 case 5: PlayerPrefs.SetInt("grid", k); break;
-                case 6: PlayerPrefs.SetInt("fps120", k); Application.targetFrameRate = k == 1 ? 120 : 60; break;
+                case 6: PlayerPrefs.SetInt("fps120", k); HeatFps = false; Application.targetFrameRate = k == 1 ? 120 : 60; break;
                 case 7: PlayerPrefs.SetInt("fps2", k == 0 ? 1 : 0); hud.SetFps(""); break;
                 case 8: PlayerPrefs.SetInt("shotfb", k == 0 ? 1 : 0); break;
+                case 9: LabCard(fromHome); return;
             }
             PlayerPrefs.Save(); Settings(fromHome);
         }, () => { SFX?.Tick(); hud.HidePaper(); if (!fromHome) Menu(); else if (homeUp) RefreshHome(true); });
@@ -2070,10 +2073,11 @@ public partial class HoleTest : MonoBehaviour
     {
         PerfGuard(raw); PfFrame(raw);
         fN++; fAcc += raw; fMax = Mathf.Max(fMax, raw);
+        if (PfTiming(out var lg, out var lc)) { labG += lg; labC += lc; labN++; }
         if (fAcc >= .5f)
         {
             int f = Mathf.RoundToInt(fN / fAcc);
-            if (PlayerPrefs.GetInt("fps2", 0) == 1) hud.SetFps(f + " FPS" + (DynScale < .99f ? " · " + Mathf.RoundToInt(DynScale * 100) + "%" : "") + (pgCapped ? " · held" : ""));   // (a small chip, off by default; the long diagnostics line went with the testing builds)
+            if (PlayerPrefs.GetInt("fps2", 0) == 1) hud.SetFps(f + " FPS" + (DynScale < .99f ? " · " + Mathf.RoundToInt(DynScale * 100) + "%" : "") + (pgCapped ? " · held" : "") + (HeatFps ? " · 40 hot" : "") + LabMs());   // (a small chip, off by default; the long diagnostics line went with the testing builds)
             fN = 0; fAcc = 0; fMax = 0;
         }
     }

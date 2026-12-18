@@ -1,6 +1,16 @@
 {
 "news": [
 {
+"id": "perf-dec18",
+"date": "Dec 18, 2026",
+"title": "Runs lighter",
+"items": [
+"The water's reflection is only drawn when water is on screen, and grass no longer shows in it.",
+"Each hole gets its graphics ready behind the hole card, so the first shots don't stutter.",
+"On 120 Hz iPhones, a hot phone now plays at a steady 40 FPS until it cools, instead of iOS dropping it to 30."
+]
+},
+{
 "id": "stcroixnat-dec18",
 "date": "Dec 18, 2026",
 "title": "New course: St. Croix National",
