@@ -16,6 +16,7 @@ public partial class Hud
         public string golferName, golferSub; public Texture golferPic; public string bagLine;
         public Texture hero; public string heroLine, heroName;
         public string curState;                 // the current course's state (coral on the map)
+        public int dreamN;                      // how many Dream courses (state "DR", pipeline/dream): a card under the map
         public string state;                    // the state whose courses are shown (null: the map)
         public List<(string id, string name, string town, Texture pic, bool on, string tag)> courses;   // tag: a round in progress there ("Hole 14")
         public List<(string id, string name, string line)> rounds;   // rounds going at other courses (Rounds in progress)
@@ -201,6 +202,14 @@ public partial class Hud
                 }
                 y += mh + 4;
                 var cap = Txt(ct, "Cap", fBody, 13, PMuted, TextAnchor.MiddleCenter); At(cap.rectTransform, px, y, iw, 20); cap.text = "Tap a state to see its courses"; y += 20 + 4;
+                if (d.dreamN > 0)
+                {   // the Dream courses (state "DR"): holes from the other courses, played as one course
+                    var row = Box(ct, "Dream", 14, A(PInk, .06f), 2, A(PInk, .18f)); At(row.rectTransform, px, y, iw, 50); Tap(row, "state:DR");
+                    var n = Txt(row.transform, "N", fBody, 17, PInk); At(n.rectTransform, 14, 5, iw - 60, 24); n.text = "Dream courses · " + d.dreamN;
+                    var l = Txt(row.transform, "L", fBody, 12, PMuted); At(l.rectTransform, 14, 27, iw - 60, 16); l.text = "The best holes in the game, played as one course";
+                    var go = Txt(row.transform, "G", fBody, 24, PMuted, TextAnchor.MiddleCenter); At(go.rectTransform, iw - 34, 0, 26, 50); go.text = "›";
+                    y += 50 + 8;
+                }
                 Link("Don’t see your course? Request it", "request"); y += 8;
             }
             else

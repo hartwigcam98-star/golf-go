@@ -549,9 +549,10 @@ public partial class HoleTest : MonoBehaviour
         }
         if (flagMat == null)
         {
-            var ftex = CourseStore.Load<Texture2D>(CourseId + "/flag"); flagMat = new Material(Shader.Find("Standard")); flagMat.SetFloat("_Glossiness", .15f);
+            var ftex = CourseStore.Load<Texture2D>(CourseTexPath("flag")); flagMat = new Material(Shader.Find("Standard")); flagMat.SetFloat("_Glossiness", .15f);
             if (ftex) flagMat.mainTexture = ftex; else flagMat.color = new Color(.12f, .31f, .24f);
         }
+        else if (Mix) { var ftex = CourseStore.Load<Texture2D>(CourseTexPath("flag")); flagMat.mainTexture = ftex; flagMat.color = ftex ? Color.white : new Color(.12f, .31f, .24f); }   // (a Dream course: each hole's own course flag)
         var cloth = new GameObject("Cloth").transform; cloth.SetParent(flag, false); cloth.gameObject.AddComponent<MeshFilter>().sharedMesh = flagMesh;
         var clr = cloth.gameObject.AddComponent<MeshRenderer>(); clr.sharedMaterial = flagMat; clr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
         Make(flag, cyl, M("Dark"), flag.position + Vector3.up * .005f, new Vector3(CUP * 2, .01f, CUP * 2));
@@ -670,7 +671,7 @@ public partial class HoleTest : MonoBehaviour
         if (gg == null || gg.shader == null || !gg.shader.isSupported)
         { var std = new Material(M("Ground")); std.mainTexture = CourseStore.Load<Texture2D>(HolePath("_ground")); return std; }
         var gm = new Material(gg);
-        if (groundShared == null) groundShared = new[] { "det_short", "det_rough", "det_fescue", "det_sand", "turf_g", "turf_s", "surround", "turf_gn", "turf_sn" }.Select(n => CourseStore.Load<Texture2D>(CourseId + "/" + n)).ToArray();
+        if (groundShared == null || Mix) groundShared = new[] { "det_short", "det_rough", "det_fescue", "det_sand", "turf_g", "turf_s", "surround", "turf_gn", "turf_sn" }.Select(n => CourseStore.Load<Texture2D>(CourseTexPath(n))).ToArray();
         gm.SetTexture("_MainTex", CourseStore.Load<Texture2D>(HolePath("_ground"))); gm.SetTexture("_Surf", CourseStore.Load<Texture2D>(HolePath("_surf")));
         string[] slots = { "_DS", "_DR", "_DF", "_DD", "_PG", "_PS", "_Surround", "_PGN", "_PSN" }; for (int k = 0; k < slots.Length; k++) if (groundShared[k]) gm.SetTexture(slots[k], groundShared[k]);
         gm.SetVector("_GB", V4(look, "gB", new Vector4(D.tex.x0, D.tex.y0, D.tex.w, D.tex.h))); gm.SetVector("_GSB", V4(look, "gSB", new Vector4(D.lg.x0, D.lg.y0, D.lg.nx, D.lg.ny)));
@@ -783,8 +784,8 @@ public partial class HoleTest : MonoBehaviour
     string LieNm(string k, bool here = false)
     {
         if (k == "sand" && here && buried && st != S.Flight) return "Bunker · plugged";
-        var T = Tips; if (k == "fescue" && T != null && T.desert) return "Desert";
-        if (k == "dirt" && T != null && T.cover == 1) return "Pine straw"; if (k == "dirt" && T != null && T.cover == 4) return "Bare dirt";
+        if (k == "fescue" && HoleDesert) return "Desert";
+        if (k == "dirt" && HoleCover == 1) return "Pine straw"; if (k == "dirt" && HoleCover == 4) return "Bare dirt";
         return LieName.TryGetValue(k, out var ln) ? ln : Cap(k);
     }
     static readonly Dictionary<string, string> LieCol = new Dictionary<string, string> { { "tee", "#7cc257" }, { "fairway", "#6db14a" }, { "cut", "#5ea247" }, { "rough", "#3f7d35" }, { "sand", "#f4efe2" }, { "green", "#9ad873" }, { "fescue", "#c9b35f" }, { "dirt", "#9b7651" }, { "path", "#c9c4b8" } };
@@ -854,7 +855,7 @@ public partial class HoleTest : MonoBehaviour
     void RefreshHud()
     {
         string lie = Lie0; float pd = PinDist;
-        if (!rangeOn) hud.SetTop(D.course + " · " + (Tips?.town ?? CourseOf(CourseId)?.town ?? ""), D.hole, "Par " + D.par + " · " + D.len + " yds", "Stroke " + (strokes + 1) + (practice ? " · Practice" : " · Round " + DiffStr(roundDiff)));
+        if (!rangeOn) hud.SetTop(D.course + " · " + (HoleTown ?? CourseOf(CourseId)?.town ?? ""), D.hole, "Par " + D.par + " · " + D.len + " yds", "Stroke " + (strokes + 1) + (practice ? " · Practice" : " · Round " + DiffStr(roundDiff)));
         hud.SetClub(C.id == "1W" ? "Driver" : char.IsDigit(C.id[0]) && C.id.Length == 2 && C.kind == "wedge" ? C.id + "\u00b0" : C.id, C.putter ? "Putter · " + Mathf.RoundToInt(MaxDist * 3) + " ft" : (C.id == "1W" ? (strokes == 0 ? "Off the tee" : "Off the deck") : C.name) + " · " + Mathf.RoundToInt(MaxDist) + "y", ci > 0, ci < Clubs.Count - 1);
         hud.SetLie(LieNm(lie, true), Hud.Hex(LieCol.TryGetValue(lie, out var lc) ? lc : "#6db14a"), lie == "green" || pd < 20 ? "Cup " + Mathf.RoundToInt(pd * 3) + " ft" : "Pin " + Mathf.RoundToInt(pd) + " yds");
         hud.SetShot(stype, C.putter, st == S.Aim, pshot && !C.putter, ShotEnabled, GolfGo.Sim.Short.BunkerSide(lie, pd)); winC = Win;
@@ -1140,7 +1141,7 @@ public partial class HoleTest : MonoBehaviour
         hud.SetReplayBtn(st == S.Aim && canReplay && !mapView && fc == null && !hud.ChoiceOpen);
         hud.SetFF(FfActive, ff); FlyCamHud(); hud.SetHlSave(st == S.Replay && !spec && lastPack != null, lastSaved);
         CameraUpdate(fdt);
-        if (SFX != null) { SFX.ambWanted = !hud.ChoiceOpen && !mapView; SFX.reg = Tips?.amb ?? "north"; SFX.windMph = (float)windMph; SFX.water = WR != null && WR.on; SFX.wx = gLook != null ? gLook.wx : 0; }   // (ambTick: off on menus)
+        if (SFX != null) { SFX.ambWanted = !hud.ChoiceOpen && !mapView; SFX.reg = HoleAmb ?? "north"; SFX.windMph = (float)windMph; SFX.water = WR != null && WR.on; SFX.wx = gLook != null ? gLook.wx : 0; }   // (ambTick: off on menus)
         if (FX != null)
         {   // the bits that wait for the club to reach the ball (the divot, the tee peg, birds off a big drive), then everything moving
             bool launched = !(GF != null && swingClock >= 0 && swingClock < launchAt);
@@ -1610,7 +1611,7 @@ public partial class HoleTest : MonoBehaviour
             string L = o.lie, from = fromLie;
             if (L == "green" && from != "green") hud.Toast(strokes <= D.par - 2 ? "NICE ON!" : "ON THE GREEN", Mathf.RoundToInt(PinDist * 3) + " ft to the cup", Hud.Mint);
             else if (L == "sand" && from != "sand") hud.Toast("BUNKER", "", Hud.Hex("#f0e0ab"));
-            else if (L == "fescue" && from != "fescue") hud.Toast(Tips != null && Tips.desert ? "IN THE DESERT" : "IN THE FESCUE", "Tough lie", Hud.Hex("#e3cf7e"));
+            else if (L == "fescue" && from != "fescue") hud.Toast(HoleDesert ? "IN THE DESERT" : "IN THE FESCUE", "Tough lie", Hud.Hex("#e3cf7e"));
             else if (L == "dirt" && from != "dirt") hud.Toast("UNDER THE TREES", "Leaves and dirt · tough lie", Hud.Hex("#c9a27a"));
         }
         Stop();
@@ -1681,8 +1682,17 @@ public partial class HoleTest : MonoBehaviour
     }
     // ---------- the round's framing (save-file.js): the hole intro, the scorecard, the 10-stroke pick-up, the saved round ----------
     [System.Serializable] class TeeSet { public string n, c; public int y; public float[] h; }   // (export_tees.js: name, marker colour, course yards, per hole dx, dy, yards from the back tee)
-    [System.Serializable] class TipsData { public string line, name, fine, town, tees, amb; public string[] tips; public int[] par, yards; public int cover; public bool desert; public TeeSet[] teeSets; }   // (yards, amb, cover, desert: export_extras.js)
+    [System.Serializable] class TipsData { public string line, name, fine, town, tees, amb; public string[] tips; public int[] par, yards; public int cover; public bool desert; public TeeSet[] teeSets; public bool mix; public string rtown; public string[] towns, ambs; public int[] deserts, covers; }   // (yards, amb, cover, desert: export_extras.js; mix and the per hole lists: a Dream course, pipeline/dream)
     static TipsData tipsD; static TipsData Tips { get { if (tipsD == null) { var ta = CourseStore.Load<TextAsset>(CourseId + "/tips"); if (ta != null) tipsD = JsonUtility.FromJson<TipsData>(ta.text); } return tipsD; } }   // (null for a course not downloaded yet: the home screen can have one picked)
+    /* a Dream course (pipeline/dream, tips.json "mix"): its holes come from other courses, so each hole brings its own town, sound
+       region, desert and cover, ground textures and flag (hNN_turf_g etc.); every other course keeps the course's own */
+    static bool Mix => Tips != null && Tips.mix;
+    static T1 PerHole<T1>(T1[] a, int i, T1 d) => Mix && a != null && i >= 0 && i < a.Length ? a[i] : d;
+    string HoleTown => rangeOn ? (Mix ? Tips.rtown ?? Tips.town : Tips?.town) : PerHole(Tips?.towns, hi, Tips?.town);
+    string HoleAmb => PerHole(Tips?.ambs, rangeOn ? -1 : hi, Tips?.amb);
+    bool HoleDesert => Tips != null && (rangeOn || !Mix ? Tips.desert : PerHole(Tips.deserts, hi, 0) == 1);
+    int HoleCover => Tips == null ? 0 : rangeOn || !Mix ? Tips.cover : PerHole(Tips.covers, hi, Tips.cover);
+    string CourseTexPath(string n) => Mix ? HolePath("_" + n) : CourseId + "/" + n;
     static readonly string[] HOWTO = {
         "<color=#c0542f><b>Aim:</b></color> drag the screen left or right (or use the arrows) to turn. The ring and dotted arc show where a full-power shot lands.",
         "<color=#c0542f><b>Look:</b></color> tap the eye (or pinch the screen) to scout the hole. Drag to move, pinch to zoom, twist to turn, and tap Green to read the putting surface.",

@@ -27,6 +27,8 @@ const fs=require('fs'),path=require('path'),boot=require('./boot.js');
     await g.ev(`(()=>{document.querySelectorAll('#usMap path.has').forEach(p=>p.classList.toggle('cur',p.dataset.st==='${k}'));return 1;})()`);
     await el.screenshot({path:path.join(H,'map_'+k+'.png'),omitBackground:true});}
   fs.writeFileSync(path.join(H,'map.json'),JSON.stringify(out));
-  fs.writeFileSync(path.join(R,'courses.json'),JSON.stringify({courses:info.courses}));
+  // (the Dream courses, state "DR", aren't web courses: pipeline/dream/build.py adds them, and they stay at the end of the list)
+  let dream=[];try{dream=JSON.parse(fs.readFileSync(path.join(R,'courses.json'),'utf8')).courses.filter(c=>c.state==='DR'&&!info.courses.some(x=>x.id===c.id));}catch(e){}
+  fs.writeFileSync(path.join(R,'courses.json'),JSON.stringify({courses:info.courses.concat(dream)}));
   for(const id of GOL){const u=await g.ev(`CHAR_PIC['${id}']||''`);if(u)fs.writeFileSync(path.join(R,'golfers',id+'_pic.jpg'),Buffer.from(u.split(',')[1],'base64'));}
   console.log(JSON.stringify(out),info.courses.length,'courses');await g.close();})();

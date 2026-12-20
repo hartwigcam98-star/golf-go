@@ -62,7 +62,7 @@ public partial class HoleTest
     void RangeTick()
     {
         if (!rangeOn) return;
-        hud.SetTopS(D.course + " · " + (Tips?.town ?? ""), "R", "Driving range", "Ball " + (rangeN + 1));
+        hud.SetTopS(D.course + " · " + (HoleTown ?? ""), "R", "Driving range", "Ball " + (rangeN + 1));
         bool aimNow = st == S.Aim && !mapView && fc == null && !hud.ChoiceOpen;
         hud.SetRangeBar(aimNow, rgLog.Count > 0, tmHist.Count > 0);
         var L = new List<(Vector2, string, Color)>();

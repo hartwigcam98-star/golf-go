@@ -1,0 +1,57 @@
+{
+  "_": "Dream courses: holes from courses already in the Unity app, played as one course (see README.md). Each hole is [source course id, source hole number, why it's here].",
+  "courses": [
+    {
+      "id": "dream18",
+      "name": "Dream 18",
+      "town": "18 holes from 17 courses",
+      "range": "hazeltine",
+      "holes": [
+        ["judge", 1, "The Robert Trent Jones Trail's most famous opener: the tee sits some 180 feet above the fairway."],
+        ["trueblue", 4, "Pawleys Island's buttonhook par 5 around the lake, risk and reward on every swing."],
+        ["lawsonia", 7, "On GOLF's list of America's 100 best holes: a short par 3 to a green raised on a buried boxcar."],
+        ["quarry", 13, "Golf Digest's best 13th hole built since 2000: down to a tiered green above the quarry lake."],
+        ["crsc", 5, "Cambrian Ridge's signature risk-and-reward par 4 along the water (Sherling 5)."],
+        ["gnlake", 15, "Grand National's famous par 3 to an island green across the lake."],
+        ["sandvalley", 9, "The Fried Egg's pick for Sand Valley's best hole: a drivable par 4 down to a green set against a dune."],
+        ["stoneridge", 11, "The hole with the old farm barn in play: over it, around it, or through it."],
+        ["interlachen", 9, "Where Bobby Jones skipped his ball off the pond in 1930 on his way to the Grand Slam."],
+        ["lido", 15, "On GOLF's list of America's 100 best holes: Macdonald's lost Lido, rebuilt at Sand Valley."],
+        ["kingsnorth", 6, "\"The Gambler\": an island fairway to cut the corner, or the long way round."],
+        ["pawplant", 13, "Nicklaus's par 3 to a green in the tidal marsh, one of Myrtle Beach's most iconic holes."],
+        ["albatros", 15, "Le Golf National's Ryder Cup stretch: a short iron to a green almost surrounded by water."],
+        ["slmh", 18, "Heartbreaker 9 at Silver Lakes: a long par 4 to a green on a peninsula in Lee's Lake."],
+        ["windsong", 18, "Windsong Farm's closer, one of Minnesota's best par 5s."],
+        ["hazeltine", 16, "Hazeltine's most famous hole, all along Lake Hazeltine; Minnesota's best par 4 by Golf Course Gurus."],
+        ["sentryworld", 16, "The Flower Hole: a par 3 ringed by tens of thousands of flowers, played in the 2023 U.S. Senior Open."],
+        ["caledonia", 18, "Myrtle Beach's most famous approach: over the water to a green under the clubhouse veranda."]
+      ]
+    },
+    {
+      "id": "dreampar3",
+      "name": "Dream Par 3",
+      "town": "18 par 3s from 18 courses",
+      "range": "sandvalley",
+      "holes": [
+        ["rossbridge", 4, "Ross Bridge's par 3 to a green on a bank across the lake."],
+        ["lawsonia", 7, "On GOLF's list of America's 100 best holes: a green raised on a buried boxcar."],
+        ["heritage", 13, "A long carry over the water to a green some 60 yards deep."],
+        ["quarry", 7, "The tee sits about 30 feet above the green, across a chasm."],
+        ["sandbox", 13, "The Sandbox's \"Lion's Mouth\": 66 yards, a bunker cut into the front of the green."],
+        ["judge", 12, "Over a cypress swamp to a hard green, with a wooden bridge to walk across."],
+        ["troy", 13, "Troy Burne's par 3 between the lake on the left and a pond on the right."],
+        ["kingsnorth", 12, "A short iron over the water at King's North."],
+        ["farmlinks", 5, "FarmLinks' signature hole: from a hilltop by an old marble quarry, far down to the green."],
+        ["albatros", 16, "The Ryder Cup par 3 at Le Golf National, water all down the right."],
+        ["sandvalley", 17, "Sand Valley's long par 3 across the sand."],
+        ["pawplant", 13, "Nicklaus's green in the tidal marsh at Pawleys Plantation."],
+        ["wilderness", 12, "A par 3 over the water in the woods at Fortune Bay."],
+        ["superior", 8, "Superior National on Minnesota's North Shore: water down the right."],
+        ["legend", 2, "The Legend at Giants Ridge: a short iron with water right of the green."],
+        ["gnlake", 15, "Grand National's famous island-green par 3."],
+        ["hazeltine", 17, "Hazeltine's par 3 beside the water, late in the round where majors and a Ryder Cup were decided."],
+        ["sentryworld", 16, "The Flower Hole: tens of thousands of flowers round the green, Wisconsin's most famous par 3."]
+      ]
+    }
+  ]
+}

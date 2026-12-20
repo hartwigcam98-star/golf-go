@@ -18,7 +18,7 @@ public partial class HoleTest
         {
             golferName = gName, golferSub = TraitShort(golferId) + " · change golfer", bagLine = BagRowLine(), golferPic = Resources.Load<Texture2D>("golfers/" + golferId + "_pic"),
             hero = Resources.Load<Texture2D>(CourseId + "/hero"), heroLine = T?.line ?? ci?.name, heroName = ci?.name ?? CourseId,
-            curState = ci?.state, hasSave = sv != null,
+            curState = ci?.state, dreamN = System.Array.FindAll(Courses, c => c.state == "DR").Length, hasSave = sv != null,
             saved = HlCount,
             footer = "Golf Go · Unity · " + Courses.Length + (Courses.Length == 1 ? " course" : " courses")
         };
@@ -53,7 +53,7 @@ public partial class HoleTest
                    : "Hole " + (sv.hi + 1) + (thru > 0 ? " · " + DiffStr(diff) + " thru " + thru : "");
     }
     void HideHome() { homeUp = false; hud.HideHome(); if (cam) cam.enabled = true; }
-    static string StateName(string st) => st == "WI" ? "Wisconsin" : st == "MN" ? "Minnesota" : st == "SC" ? "South Carolina" : st == "AL" ? "Alabama" : st == "AZ" ? "Arizona" : st == "FL" ? "Florida" : st == "FR" ? "France" : st;
+    static string StateName(string st) => st == "WI" ? "Wisconsin" : st == "MN" ? "Minnesota" : st == "SC" ? "South Carolina" : st == "AL" ? "Alabama" : st == "AZ" ? "Arizona" : st == "FL" ? "Florida" : st == "FR" ? "France" : st == "DR" ? "Dream courses" : st;
     static string TraitShort(string id) => id == "ch06" ? "Pure striker" : id == "ch28" ? "Pro swing" : id == "ch42" ? "Range rat" : "Golfer";
     void HomeEvent(string e)
     {
