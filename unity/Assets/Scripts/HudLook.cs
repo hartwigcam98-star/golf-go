@@ -29,11 +29,11 @@ public partial class Hud
         });
         s = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(.5f, .5f), 100); lookSprites[key] = s; return s;
     }
-    readonly HashSet<int> restyled = new HashSet<int>();
+    readonly HashSet<Transform> restyled = new HashSet<Transform>();
     // restyles the buttons and cards under root once (a screen's root, built by one of the Show… calls)
     void Restyle(Transform root)
     {
-        if (root == null || restyled.Contains(root.GetInstanceID())) return; restyled.Add(root.GetInstanceID());
+        if (root == null || restyled.Contains(root)) return; restyled.Add(root);
         var imgs = root.GetComponentsInChildren<Image>(true);
         foreach (var im in imgs)
         {
@@ -71,7 +71,7 @@ public partial class Hud
     void LookTick()
     {
         if (paper) Restyle(paper); if (home) Restyle(home); if (load) Restyle(load); if (sheet) Restyle(sheet);
-        if (restyled.Count > 200) restyled.Clear();
+        if (restyled.Count > 200) restyled.RemoveWhere(t => t == null);
     }
 
     // ---------- the hole medallion (the hole intro) ----------
