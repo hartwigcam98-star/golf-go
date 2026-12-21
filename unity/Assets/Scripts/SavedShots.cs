@@ -55,9 +55,10 @@ public partial class HoleTest
     void HlCard(HlItem x)
     {
         bool armed = false;
-        void Show() => hud.ShowPaper(new Hud.Paper { eyebrow = "Saved shot", title = x.title, note = x.sub, buttons = new[] { "!Watch", armed ? "~Delete? Tap again" : "~Delete", "_Back" } }, k =>
+        void Show() => hud.ShowPaper(new Hud.Paper { eyebrow = "Saved shot", title = x.title, note = x.sub, buttons = VidCan ? new[] { "!Watch", "~Share video", armed ? "~Delete? Tap again" : "~Delete", "_Back" } : new[] { "!Watch", armed ? "~Delete? Tap again" : "~Delete", "_Back" } }, k =>
         {
             SFX?.Tick();
+            if (VidCan) { if (k == 1) { HlVideo(x); return; } if (k > 1) k--; }   // (ShotVideo.cs)
             if (k == 0) HlPlay(x);
             else if (k == 1) { if (!armed) { armed = true; Show(); return; } var f = HlLoad(); f.a.RemoveAll(q => q.id == x.id); HlStore(f); OpenHl(); }
             else OpenHl();

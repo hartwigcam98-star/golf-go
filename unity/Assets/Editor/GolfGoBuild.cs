@@ -267,7 +267,13 @@ public static class GolfGoBuild
         doc.root.SetBoolean("CADisableMinimumFrameDurationOnPhone", true);
         doc.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
         doc.root.SetString("CFBundleDisplayName", "Golf Go");
+        doc.root.SetString("NSPhotoLibraryAddUsageDescription", "Save your shot videos to Photos.");   // (Share video's \"Save Video\", Dec 21 2026)
         doc.WriteToFile(p);
+        // the shot video writer (Plugins/iOS/GGVideo.mm) needs these frameworks
+        var pp = UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(path); var proj = new UnityEditor.iOS.Xcode.PBXProject(); proj.ReadFromFile(pp);
+        var fw = proj.GetUnityFrameworkTargetGuid();
+        foreach (var f in new[] { "AVFoundation.framework", "CoreMedia.framework", "CoreVideo.framework" }) proj.AddFrameworkToProject(fw, f, false);
+        proj.WriteToFile(pp);
     }
 #endif
 }

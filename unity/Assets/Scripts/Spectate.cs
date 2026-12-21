@@ -152,6 +152,7 @@ public partial class HoleTest
         var list = S.s.FindAll(x => x.h == S.hi);
         if (S.k >= list.Count)
         {
+            if (VidFor(S) && vid.on) { VidEnd(); return; }   // (ShotVideo.cs: the video's shot is over)
             int v = S.hi < S.sc.Length ? S.sc[S.hi] : 0, par = ParsFull()[S.hi];
             hud.Toast("HOLE " + (S.hi + 1), S.name + (v > 0 ? " · " + v + " · " + Cap1(ScoreName(v, par).Replace("!", "").ToLowerInvariant()) : ""), Hud.Mint);
             int nx = S.holes.FindIndex(x => x > S.hi);
@@ -170,6 +171,7 @@ public partial class HoleTest
         last = new LastShot { rec = rec, at = new Vector2(s.gx, s.gy), aim = s.a, launchAt = s.l > 0 ? s.l : putt ? .55f : .9f, back = s.b, holed = s.o, putt = putt, club = club.id, stype = putt ? "full" : s.k, meter = s.m };
         int sk = strokes; strokes = S.k; Try("watch hud", RefreshHud); strokes = sk;   // (strokes so far: the tee shot reads "Off the tee")   // (their club, shot type, lie and the pin, and the meter's yards, as in your own replay)
         inCup = false;
+        if (VidFor(S)) VidBegin();   // (ShotVideo.cs: drawing the video from here)
         StartReplay(() =>
         {
             if (!spec || S.tok != tok) return; S.ff = ff; PlayerPrefs.SetInt("specff", ff);
