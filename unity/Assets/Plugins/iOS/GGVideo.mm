@@ -3,6 +3,7 @@
 // then opens the share sheet with the file so it can go to Messages, Photos, AirDrop and so on.
 #import <AVFoundation/AVFoundation.h>
 #import <UIKit/UIKit.h>
+#include <unistd.h>
 extern UIViewController* UnityGetGLViewController(void);
 
 static AVAssetWriter* gW; static AVAssetWriterInput* gIn; static AVAssetWriterInputPixelBufferAdaptor* gAd;
