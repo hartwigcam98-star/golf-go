@@ -23,8 +23,8 @@ public partial class HoleTest
     {
         var P = recPend; if (P == null) return;
         if (P.done) { OpenRecords(P.cid, true); return; }
-        if (Online.Name == "") { RecName(); return; }
-        hud.Toast("POSTING…", CourseName + " records", Hud.Cream);
+        if (Online.Name == "") { hud.PaperBtnDone(false, "Post to " + CourseName + " records", null); RecName(); return; }
+        if (!hud.PaperBtnBusy) hud.Toast("POSTING…", CourseName + " records", Hud.Cream);   // (from the round's card the button itself shows it: HudCraft 6)
         string Body(string shots) { var o = new Online.Obj().S("course", P.cid).S("player_id", Online.Pid).S("name", Online.Name).N("strokes", P.strokes).N("to_par", P.toPar).Ints("holes", P.holes); if (shots != null) o.Raw("shots", shots); return o.ToString(); }
         StartCoroutine(RecSend(P, Body));
     }
@@ -33,9 +33,16 @@ public partial class HoleTest
         long code = 0; string text = "";
         yield return Online.Rest("POST", "course_scores", Body(P.shots), (c, t) => { code = c; text = t; });
         if (P.shots != null && code != 0 && code != 404 && !(code >= 200 && code < 300)) yield return Online.Rest("POST", "course_scores", Body(null), (c, t) => { code = c; text = t; });   // (the shots turned down: the score alone)
-        if (code >= 200 && code < 300) { P.done = true; hud.Toast("POSTED", "as " + Online.Name, Hud.Mint); OpenRecords(P.cid, true); yield break; }
+        if (code >= 200 && code < 300)
+        {
+            P.done = true;
+            if (hud.PaperBtnBusy) hud.PaperBtnDone(true, "✓ Posted as " + Online.Name, () => OpenRecords(P.cid, true));
+            else { hud.Toast("POSTED", "as " + Online.Name, Hud.Mint); OpenRecords(P.cid, true); }
+            yield break;
+        }
         if (code != 0) Debug.Log("[records] post " + code + " " + text);
         string why = code == 404 ? "Course records aren’t switched on yet." : "Couldn’t post your score. Check your connection and try again.";
+        if (hud.PaperBtnBusy) { hud.PaperBtnDone(false, code == 404 ? "Records aren’t on yet" : "Couldn’t post · tap to try again", null); yield break; }
         hud.ShowPaper(new Hud.Paper { eyebrow = "Course records", title = "Not posted", note = why, buttons = new[] { "!Try again", "_Back" } }, k => { if (k == 0) RecPost(); else HoleDone(); });
     }
     // the name for the board (the card's #cardName when there's no name yet)

@@ -1882,7 +1882,7 @@ public partial class HoleTest : MonoBehaviour
                 endNote = TEE > 0 ? "Played from the " + TeeName(TEE) + ". Course records and personal bests count from the " + TeeName(0) + " only." : isBest ? (best > 0 ? "New personal best — beat your old " + best + "." : "First round in the books. Go again and beat it.") : "Personal best on this device: " + best + "."; endKey = ek;
             }
             c.eyebrow = "Round complete"; c.title = tot + " (" + DiffStr(roundDiff) + ")"; c.note = endNote;
-            RecOffer(tot); if (recPend != null) btn.Add(recPend.done ? "~See " + CourseName + " records" : "~Post to " + CourseName + " records");   // recCanPost: a full Quick play round
+            RecOffer(tot); if (recPend != null) btn.Add(recPend.done ? "~See " + CourseName + " records" : "%Post to " + CourseName + " records");   // (% : the button shows the post's progress, HudCraft 6)   // recCanPost: a full Quick play round
         }
         else
         {

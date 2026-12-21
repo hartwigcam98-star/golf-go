@@ -94,15 +94,8 @@ public partial class Hud
         {
             var R = rows[r]; int n = R.opts.Length; float sw = Mathf.Min(iw * .62f, n <= 2 ? 160 : 216), sx = px + iw - sw;
             var lb = PTxt(ct, fBold, 15, PInk, R.label, TextAnchor.MiddleLeft); At(lb.rectTransform, px, y, iw - sw - 8, 38);
-            var seg = Box(ct, "Seg", 10, Hex("#e3dccb")); At(seg.rectTransform, sx, y, sw, 38);
-            float bw = (sw - 6) / n;
-            for (int k = 0; k < n; k++)
-            {
-                bool on = k == R.on; int rr = r, kk = k;
-                var b = Box(seg.transform, "Opt", 8, on ? PInk : Color.clear); At(b.rectTransform, 3 + k * bw, 3, bw, 32);
-                var t = PTxt(b.transform, fBold, 13, on ? Sun : PInk, R.opts[k]); t.resizeTextForBestFit = true; t.resizeTextMinSize = 9; t.resizeTextMaxSize = 13; At(t.rectTransform, 3, 0, bw - 6, 32);
-                if (!on) Press(b, () => pick(rr, kk));
-            }
+            int rr = r;   // (HudCraft 1 + 4: the ink thumb glides and squashes to the tapped choice, then it counts)
+            SegGlide(ct, sx, y, sw, 38, R.opts, R.on, new SegStyle { pad = 3, radius = 8, size = 13, track = true }, kk => pick(rr, kk));
             y += 44;
             if (!string.IsNullOrEmpty(R.note)) { var nt = PTxt(ct, fBody, 12, PMuted, R.note, TextAnchor.UpperLeft); nt.horizontalOverflow = HorizontalWrapMode.Wrap; At(nt.rectTransform, px, y - 4, iw, 30); y += 26; }
         }

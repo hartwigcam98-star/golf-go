@@ -1,0 +1,50 @@
+using System;
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+/* Hold to confirm (Dec 2026, HudCraft.cs item 2): the button fills from the left while it's held; held to the end it pops and fires.
+   Let go early and the fill drains back (a quick tap calls onTap, which says to hold). Moving the finger more than ~6 mm cancels, so
+   the home screen still scrolls over it. Followed in Update like HoldPress, without taking drag events. */
+public class HoldFill : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
+{
+    public float secs = .9f, fullW; public RectTransform fill, target; public Action onDone, onTap;
+    float t = -1, prog, popT = -1; Vector2 p0; int fid = -1; bool fired;
+    static float Slop => (Screen.dpi > 0 ? Screen.dpi : 160) * .24f;
+    public void OnPointerDown(PointerEventData e) { if (fired) return; t = 0; p0 = e.position; fid = e.pointerId; Hud.NoteTap(e.position); }
+    public void OnPointerUp(PointerEventData e)
+    {
+        if (t >= 0 && !fired && t < .25f) onTap?.Invoke();
+        t = -1;
+    }
+    bool Where(out Vector2 p)
+    {
+        p = default;
+        for (int n = 0; n < Input.touchCount; n++)
+        {
+            var tc = Input.GetTouch(n); if (Input.touchCount > 1 && tc.fingerId != fid) continue;
+            if (tc.phase == TouchPhase.Ended || tc.phase == TouchPhase.Canceled) return false;
+            p = tc.position; return true;
+        }
+        if (Input.touchCount == 0 && Input.GetMouseButton(0)) { p = Input.mousePosition; return true; }
+        return false;
+    }
+    void Update()
+    {
+        float dt = Time.unscaledDeltaTime;
+        if (t >= 0)
+        {
+            if (!Where(out var p) || (p - p0).magnitude > Slop) t = -1;
+            else { t += dt; prog = Mathf.Clamp01(t / secs); if (prog >= 1 && !fired) { fired = true; t = -1; popT = 0; } }
+        }
+        else if (!fired && prog > 0) prog = Mathf.Max(0, prog - dt * 2.5f);
+        float e = 1 - Mathf.Pow(1 - prog, 2);
+        if (fill) fill.sizeDelta = new Vector2(fullW * e, fill.sizeDelta.y);
+        if (popT >= 0)
+        {
+            popT += dt; float u = Mathf.Clamp01(popT / .22f), s = 1 + .07f * Mathf.Sin(Mathf.PI * u);
+            if (target) target.localScale = new Vector3(s, s, 1);
+            if (u >= 1) { popT = -1; if (target) target.localScale = Vector3.one; onDone?.Invoke(); }
+        }
+    }
+    void OnDisable() { t = -1; }
+}

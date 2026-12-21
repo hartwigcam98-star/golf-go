@@ -305,6 +305,7 @@ public partial class Hud
 
         // shot types: panel2, radius 12, padding 3; six 1fr cells and a .7fr power cell, gap 4
         var shots = Box(inner, "Shots", 12, Panel2); At(shots.rectTransform, 0, yShots, iw, 36); shotsRT = shots.rectTransform; shotsIW = iw;
+        shotSel = Box(shots.transform, "Sel", 9, Sun); At(shotSel.rectTransform, 3, 3, 0, 30);   // (HudCraft 4: one pill that glides between shot types)
         float cw = (iw - 6 - 6 * 4) / 6.7f;
         for (int i = 0; i < ShotTypes.Length; i++)
         {
@@ -450,7 +451,7 @@ public partial class Hud
     // .shots: six 1fr cells and a .7fr power cell; .shots.bunker (in the sand by the green): Full, Splash, Pick, Blast and power
     void ShotRow(bool bunker)
     {
-        if (bunker == bunkerRow) return; bunkerRow = bunker;
+        if (bunker == bunkerRow) return; bunkerRow = bunker; shotSelX = -1;
         string[] row = bunker ? new[] { "full", "splash", "pick", "blast" } : new[] { "full", "punch", "pitch", "chip", "flop", "spin" };
         float n = row.Length, cw = (shotsIW - 6 - n * 4) / (n + .7f);
         foreach (var kv in shotBtns) kv.Value.bg.gameObject.SetActive(Array.IndexOf(row, kv.Key) >= 0);
@@ -460,11 +461,12 @@ public partial class Hud
     // enabled: which shot types this club and lie allow (hud.js greys the rest out)
     public void SetShot(string stype, bool putter, bool aiming, bool pshot, Func<string, bool> enabled = null, bool bunker = false)
     {
-        ShotRow(bunker);
+        ShotRow(bunker); shotSelTarget = null;
         foreach (var kv in shotBtns)
         {
             bool on = !putter && kv.Key == stype, en = aiming && !putter && (enabled == null || enabled(kv.Key));
-            kv.Value.bg.color = on ? Sun : Color.clear; kv.Value.t.color = on ? Ink : A(Cream, en ? .85f : .22f);
+            kv.Value.bg.color = Color.clear; shotOff[kv.Key] = A(Cream, en ? .85f : .22f);   // (the pill and the words: ShotSelTick)
+            if (on) shotSelTarget = kv.Value.bg.rectTransform;
         }
         powerOn.enabled = pshot; bolt.texture = Icon(pshot ? "boltW" : "bolt");
     }
@@ -500,7 +502,7 @@ public partial class Hud
     }
     public void Tick(float dt)
     {
-        PaperTick(dt); StatsTick(dt);
+        JuiceTick(dt); ShotSelTick(dt); PaperTick(dt); StatsTick(dt);
         if (toastT < 0) return;
         // @keyframes pop: 0 → scale .4 transparent; 12% → 1.08 opaque; 20% → 1; 78% hold; 100% → .96, 10 px up, transparent (1.6 s)
         toastT += dt; float u = toastT / 1.6f; float s, a, dy = 0;
@@ -544,7 +546,7 @@ public partial class Hud
     }
     public void ShowPaper(Paper c, Action<int> pick)
     {
-        HideChoice(); HidePaper();
+        HideChoice(); HidePaper(); pbtnOn = false;
         var dim = Box(root, "Modal", 0, new Color(6 / 255f, 18 / 255f, 28 / 255f, .42f)); paper = At(dim.rectTransform, 0, 0, W, Hh); dim.raycastTarget = true;
         float cw = Mathf.Min(W - 32, 420), px = 20, iw = cw - px * 2;
         paperCard = RT("Holder", paper); var card = Box(paperCard, "Card", 22, PaperC); var ct = card.transform;
@@ -588,6 +590,20 @@ public partial class Hud
                     var t = Txt(b.transform, "T", fDisp, 24, Sun, TextAnchor.MiddleCenter); At(t.rectTransform, 0, 0, iw, 54); t.text = label;
                     Press(b, () => { HidePaper(); pick?.Invoke(k); }); y += 54 + 10;
                 }
+                else if (kind == '%')
+                {   // (HudCraft 6) a ghost button that becomes its own progress bar: the game ends it with PaperBtnDone
+                    var b = Box(ct, "Ghost", 14, Color.clear, 2, PInk); At(b.rectTransform, px, y, iw, 46);
+                    var fill = Box(b.transform, "Fill", 14, A(PInk, .16f)); At(fill.rectTransform, 0, 0, 0, 46);
+                    var t = Txt(b.transform, "T", fDisp, 19, PInk, TextAnchor.MiddleCenter); At(t.rectTransform, 0, 0, iw, 46); t.text = label;
+                    var brt = b.rectTransform; var frt = fill.rectTransform; string busyL = label.StartsWith("Post") ? "Posting…" : "Working…";
+                    pbtnRetry = () => { pbtnOn = false; };
+                    Press(b, () => { if (PaperBtnBusy) return; ProgressStart(brt, frt, t, iw, busyL, true); pick?.Invoke(k); }); y += 46 + 10;
+                }
+                else if (kind == '#')
+                {   // (HudCraft 2) hold to confirm: the coral fill runs across while it's held
+                    float yy = y; HoldButton(ct, px, yy, iw, 46, label, fDisp, 19, PCoral, A(PCoral, .22f), 14, .9f, () => { HidePaper(); pick?.Invoke(k); }, () => Toast("HOLD TO CONFIRM", "Keep holding until it fills", Coral));
+                    y += 46 + 10;
+                }
                 else if (kind == '~')
                 {   // .ghost: 46 tall, 14 corners, a 2 px ink outline, 19 px Lilita
                     var b = Box(ct, "Ghost", 14, Color.clear, 2, PInk); At(b.rectTransform, px, y, iw, 46);
@@ -609,11 +625,26 @@ public partial class Hud
     void PaperTick(float dt)
     {
         if (paperT < 0 || paper == null) return;
-        paperT += dt; float u = Mathf.Clamp01(paperT / .35f), e = 1 - Mathf.Pow(1 - u, 3) * (1 - 1.6f * u * (1 - u));   // (cubic-bezier(.2,.9,.3,1.2): a little overshoot)
+        if (paperT == 0 && dt == 0)
+        {   // (HudCraft 7: a card opened by a tap grows out of where the finger was; one rebuilt in place just appears)
+            paperX = paperCard.anchoredPosition.x;
+            if (Time.unscaledTime < riseSkipUntil) { paperT = -1; paperFrom = null; paperCG.alpha = 1; paperCard.localScale = Vector3.one; paperCard.anchoredPosition = new Vector2(paperX, paperY); return; }
+            PaperOrigin();
+        }
+        paperT += dt;
+        if (paperFrom.HasValue)
+        {
+            float u2 = Mathf.Clamp01(paperT / .34f), s = Mathf.LerpUnclamped(.2f, 1, EBack(u2, 1.2f)); var P = paperFrom.Value;
+            paperCG.alpha = Mathf.Clamp01(u2 * 3); paperCard.localScale = new Vector3(s, s, 1);
+            paperCard.anchoredPosition = new Vector2(P.x + (paperX - P.x) * s, P.y + (paperY - P.y) * s);
+            if (u2 >= 1) { paperT = -1; paperFrom = null; paperCard.localScale = Vector3.one; paperCard.anchoredPosition = new Vector2(paperX, paperY); }
+            return;
+        }
+        float u = Mathf.Clamp01(paperT / .35f), e = 1 - Mathf.Pow(1 - u, 3) * (1 - 1.6f * u * (1 - u));   // (cubic-bezier(.2,.9,.3,1.2): a little overshoot)
         paperCG.alpha = Mathf.Clamp01(u * 2.2f); paperCard.localScale = Vector3.one * Mathf.LerpUnclamped(.96f, 1, e);
         paperCard.anchoredPosition = new Vector2(paperCard.anchoredPosition.x, paperY - 24 * (1 - e)); if (u >= 1) paperT = -1;
     }
-    float paperY;
+    float paperY, paperX;
     // #sc and #sc2: Hole / Par / You for each nine, an Out and an In total, the round's total on the second
     float ScoreTables(Transform ct, Paper c, float px, float y, float iw)
     {

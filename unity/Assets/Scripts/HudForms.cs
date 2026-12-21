@@ -127,13 +127,7 @@ public partial class Hud
     // .dtabs: a row of pills, the chosen one filled
     float Tabs(Transform ct, string[] tabs, int on, float px, float y, float iw, Action<string> ev)
     {
-        float tw = (iw - 6 * (tabs.Length - 1)) / tabs.Length;
-        for (int i = 0; i < tabs.Length; i++)
-        {
-            int k = i; bool o = i == on; var tb = Box(ct, "Tab", 12, o ? PInk : Color.clear, o ? 0 : 2, PInk); At(tb.rectTransform, px + i * (tw + 6), y, tw, 34);
-            var t = Txt(tb.transform, "T", fBold, 14, o ? Sun : PInk, TextAnchor.MiddleCenter); At(t.rectTransform, 0, 0, tw, 34); t.text = tabs[i];
-            if (!o) Press(tb, () => ev?.Invoke("tab:" + k));
-        }
+        SegGlide(ct, px, y, iw, 34, tabs, on, new SegStyle { pad = 0, gap = 6, radius = 12, size = 14, track = false, outline = true }, k => ev?.Invoke("tab:" + k));   // (HudCraft 4)
         return y + 34 + 10;
     }
     /* the daily calendar (#dCal, calDraw / calDetail): a month of days, each with its course's picture (a "?" for the days ahead) and
@@ -240,11 +234,15 @@ public partial class Hud
             var lc = RT("Rows", lw.transform); var sr = lw.gameObject.AddComponent<ScrollRect>(); sr.content = lc; sr.viewport = lw.rectTransform; sr.horizontal = false; sr.vertical = true;
             sr.movementType = ScrollRect.MovementType.Elastic; sr.scrollSensitivity = 20; sr.decelerationRate = .12f;
             float ry = 4, rh = 40, meY = -1;
-            if (d.rows.Count == 0) { var e = Txt(lc, "Empty", fBody, 15, PMuted, TextAnchor.MiddleCenter); e.horizontalOverflow = HorizontalWrapMode.Wrap; At(e.rectTransform, 12, 12, iw - 24, 60); e.text = d.empty ?? ""; ry = 84; }
+            // (HudCraft 5: while it loads, placeholder rows shimmer; the rows that replace them fade in)
+            bool skel = d.rows.Count == 0 && d.empty == "Loading…", handoff = !skel && boardSkel && Time.unscaledTime - boardSkelT < 20; boardSkel = false;
+            var rowRTs = new List<RectTransform>();
+            if (skel) { SkeletonRows(lc, iw, rh, 8); ry = 4 + 8 * rh; }
+            else if (d.rows.Count == 0) { var e = Txt(lc, "Empty", fBody, 15, PMuted, TextAnchor.MiddleCenter); e.horizontalOverflow = HorizontalWrapMode.Wrap; At(e.rectTransform, 12, 12, iw - 24, 60); e.text = d.empty ?? ""; ry = 84; if (handoff) rowRTs.Add(e.rectTransform); }
             for (int i = 0; i < d.rows.Count; i++)
             {
                 var r = d.rows[i]; int k = i;
-                var rb = Box(lc, "Row", 10, r.me ? PInk : (i % 2 == 0 ? Color.clear : A(PInk, .04f))); At(rb.rectTransform, 4, ry, iw - 8, rh - 2);
+                var rb = Box(lc, "Row", 10, r.me ? PInk : (i % 2 == 0 ? Color.clear : A(PInk, .04f))); At(rb.rectTransform, 4, ry, iw - 8, rh - 2); rowRTs.Add(rb.rectTransform);
                 Color fc = r.me ? Sun : PInk, mc = r.me ? A(Cream, .8f) : PMuted;
                 var rk = Txt(rb.transform, "Rk", fDisp, 18, mc, TextAnchor.MiddleCenter); At(rk.rectTransform, 2, 0, 34, rh - 2); rk.text = r.rank;
                 var nm = Txt(rb.transform, "Nm", fBody, 17, r.me ? Cream : PInk); At(nm.rectTransform, 40, 0, iw - 8 - 40 - 110, rh - 2); nm.text = r.name; FitText(nm, iw - 8 - 40 - 112);
@@ -259,6 +257,7 @@ public partial class Hud
                 ry += rh;
             }
             At(lc, 0, 0, iw, ry + 4);
+            if (handoff) { riseSkipUntil = Time.unscaledTime + .3f; RowsIn(rowRTs); }
             if (meY > listH * .6f) lc.anchoredPosition = new Vector2(0, Mathf.Min(meY - listH / 2 + rh / 2, ry + 4 - listH));
             y += listH + 6;
         }

@@ -9,7 +9,7 @@ public class PressHandler : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
 {
     public Action onPress, onRelease;
     bool down;
-    public void OnPointerDown(PointerEventData e) { down = true; onPress?.Invoke(); }
+    public void OnPointerDown(PointerEventData e) { down = true; Hud.NoteTap(e.position); onPress?.Invoke(); }
     public void OnPointerUp(PointerEventData e) { if (down) { down = false; onRelease?.Invoke(); } }
     public void OnPointerExit(PointerEventData e) { if (down) { down = false; onRelease?.Invoke(); } }
 }
