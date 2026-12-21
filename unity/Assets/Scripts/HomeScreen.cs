@@ -66,26 +66,22 @@ public partial class Hud
         HideChoice(); HidePaper(); HideHome(); LoadMap();
         var bg = Box(root, "Home", 0, Hex("#0b1b28")); home = At(bg.rectTransform, 0, 0, W, Hh); bg.raycastTarget = true;
         var sa = Screen.safeArea; float sBot = sa.yMin / K;
-        float cw = Mathf.Min(W - 24, 440), top = STop + 12, ch = Hh - top - sBot - 12;
-        var card = Box(home, "Card", 22, PaperC); At(card.rectTransform, (W - cw) / 2, top, cw, ch); card.raycastTarget = true;
+        // (HudLook: the header over the card, the tab bar under it: Play · Daily · Courses · Me)
+        float cw = Mathf.Min(W - 24, 440), hdrY = STop + 8, top = hdrY + 54, tabY = Hh - sBot - 12 - 72, ch = tabY - 14 - top;
+        HomeHeader(home, cw, hdrY, d); TabBar(home, cw, tabY, d.tab);
+        var card = Box(home, "Card", 24, PaperC); At(card.rectTransform, (W - cw) / 2, top, cw, ch); card.raycastTarget = true;
+        Drop(home, card.rectTransform, 24, 8, Hex("#050e16"));
         card.gameObject.AddComponent<RectMask2D>();
         // (Dec 2026: the round's buttons stay at the bottom of the card, so the course's options are never a scroll away)
-        bool bar = d.tab != "daily" && d.holePars == null; float barH = bar ? 12 + (string.IsNullOrEmpty(d.saveNote) ? 0 : 22) + 54 + (string.IsNullOrEmpty(d.warn) ? 0 : 22) + 14 : 0;
+        bool bar = d.tab == "play" && d.holePars == null; float barH = bar ? 12 + (string.IsNullOrEmpty(d.saveNote) ? 0 : 22) + 54 + (string.IsNullOrEmpty(d.warn) ? 0 : 22) + 14 : 0;
         var view = RT("View", card.transform); At(view, 0, 0, cw, ch - barH); view.gameObject.AddComponent<RectMask2D>();
         var ct = RT("Content", view); homeContent = ct;
         var sr = card.gameObject.AddComponent<ScrollRect>(); sr.content = ct; sr.viewport = view; sr.horizontal = false; sr.vertical = true;
         sr.movementType = ScrollRect.MovementType.Elastic; sr.scrollSensitivity = 20; sr.inertia = true; sr.decelerationRate = .12f;
         float px = 18, iw = cw - 36, y = 18;
 
-        // the title
-        var tt = Txt(ct, "Title", fDisp, 30, PInk); At(tt.rectTransform, px, y, iw, 36); tt.text = "Golf Go"; y += 36 + 10;
-        {   // the tabs (.mtabs): Courses · Daily round; the ink thumb glides across before the tab opens (HudCraft 4)
-            string[] tl = { "Courses", "Daily round" }, te = { "courses", "daily" };
-            SegGlide(ct, px, y, iw, 40, tl, d.tab == "daily" ? 1 : 0, new SegStyle { pad = 0, gap = 8, radius = 14, size = 18, track = false, outline = true, display = true, button = true }, k => onHome?.Invoke("tab:" + te[k]));
-            y += 40 + 12;
-        }
-
-        // the golfer row (#mGolfer)
+        // the golfer row (#mGolfer): on the Me tab
+        if (d.tab == "me")
         {
             var row = Box(ct, "Golfer", 14, PaperC, 2, PInk); At(row.rectTransform, px, y, iw, 62); Tap(row, "golfer");
             if (d.golferPic) { var pic = Pic(row.transform, "Pic", (Texture2D)d.golferPic); At(pic.rectTransform, 8, 8, 46, 46); }
@@ -94,7 +90,7 @@ public partial class Hud
             var ch2 = Txt(row.transform, "Chev", fBody, 26, PMuted, TextAnchor.MiddleCenter); At(ch2.rectTransform, iw - 34, 0, 26, 62); ch2.text = "›";
             y += 62 + 8;
         }
-        if (d.bagLine != null)
+        if (d.tab == "me" && d.bagLine != null)
         {   // the bag row: the 14 clubs and the models (picked here only, not mid-round)
             var row = Box(ct, "Bag", 14, PaperC, 2, A(PInk, .5f)); At(row.rectTransform, px, y, iw, 48); Tap(row, "bag");
             var nm = Txt(row.transform, "Name", fBold, 15, PInk); At(nm.rectTransform, 14, 6, iw - 60, 20); nm.text = "Your bag";
@@ -102,7 +98,7 @@ public partial class Hud
             var ch2 = Txt(row.transform, "Chev", fBody, 24, PMuted, TextAnchor.MiddleCenter); At(ch2.rectTransform, iw - 34, 0, 26, 48); ch2.text = "›";
             y += 48 + 12;
         }
-        if (d.tab != "daily" && d.holePars == null && d.rounds != null && d.rounds.Count > 0)
+        if (d.tab == "play" && d.holePars == null && d.rounds != null && d.rounds.Count > 0)
         {   // Rounds in progress (at other courses): tap one to carry on there
             var hd = Txt(ct, "RH", fBold, 12, PCoral); At(hd.rectTransform, px, y, iw, 16); hd.text = "ROUNDS IN PROGRESS"; y += 20;
             foreach (var r in d.rounds)
@@ -156,7 +152,7 @@ public partial class Hud
             if (!string.IsNullOrEmpty(d.dailyNote)) Sub(d.dailyNote, PMuted);
         }
         // the course's picture (#mHeroImg) with its line and name
-        if (d.tab != "daily")
+        if (d.tab == "play")
         {
             float hh = Mathf.Round(iw * .5625f);
             var hb = Box(ct, "Hero", 14, PInk); At(hb.rectTransform, px, y, iw, hh);
@@ -164,10 +160,70 @@ public partial class Hud
             if (heroShade == null) heroShade = Tex(4, 64, (x, yy) => new Color(0, 0, 0, Mathf.SmoothStep(0, .62f, (yy / 64f - .35f) / .65f)));
             var sh = Pic(hb.transform, "Shade", heroShade); At(sh.rectTransform, 0, 0, iw, hh);
             var eb = Txt(hb.transform, "Line", fBold, 12, Sun); At(eb.rectTransform, 14, hh - 58, iw - 28, 16); eb.text = (d.heroLine ?? "").ToUpperInvariant();
-            var nm = Txt(hb.transform, "Name", fBody, 30, Cream); At(nm.rectTransform, 14, hh - 42, iw - 28, 36); nm.text = d.heroName;
+            var nm = Txt(hb.transform, "Name", fDisp, 32, Cream); At(nm.rectTransform, 14, hh - 44, iw - 28, 38); nm.text = d.heroName; FitText(nm, iw - 28);
+            nm.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(0, -2.5f * K);
+            if (d.hasSave)
+            {   // (HudLook) a sticker on the picture: the round going here
+                var tg = Box(hb.transform, "Tag", 10, Coral, 2.5f, PInk); tg.sprite = Round(10, 2.5f, PInk, Coral); tg.color = Color.white;
+                var tt2 = Txt(tg.transform, "T", fBold, 13, Color.white, TextAnchor.MiddleCenter); tt2.text = "IN PROGRESS"; float tw2 = Mathf.Ceil(tt2.preferredWidth) + 20;
+                At(tg.rectTransform, 12, 12, tw2, 26); At(tt2.rectTransform, 0, 0, tw2, 26); tg.rectTransform.localEulerAngles = new Vector3(0, 0, 3);
+            }
             y += hh + 14;
         }
         if (d.tab == "daily") { }
+        else if (d.tab == "play" && d.holePars == null)
+        {   // (HudLook) Play: today's daily, the favourites, then this course's other options
+            {
+                var row = Box(ct, "Daily", 16, HowBg, 2.5f, PInk); row.sprite = Round(16, 2.5f, PInk, HowBg); row.color = Color.white; At(row.rectTransform, px, y, iw, 70); Tap(row, "tab:daily");
+                if (d.dailyHero) { var dp = Pic(row.transform, "Pic", (Texture2D)d.dailyHero); At(dp.rectTransform, 10, 10, 64, 50); }
+                var eb2 = Txt(row.transform, "E", fBold, 12, PMuted); At(eb2.rectTransform, 84, 10, iw - 130, 16); eb2.text = "TODAY’S DAILY";
+                var dn = Txt(row.transform, "N", fDisp, 21, PInk); At(dn.rectTransform, 84, 26, iw - 130, 26); dn.text = d.dailyName ?? ""; FitText(dn, iw - 130);
+                var ds = Txt(row.transform, "S", fBody, 12, PMuted); At(ds.rectTransform, 84, 50, iw - 130, 14); ds.text = d.dailySub ?? ""; FitText(ds, iw - 130);
+                var ch3 = Txt(row.transform, "C", fBody, 26, PInk, TextAnchor.MiddleCenter); At(ch3.rectTransform, iw - 36, 0, 26, 70); ch3.text = "›";
+                y += 70 + 16;
+            }
+            if (d.favRows != null && d.favRows.Count > 0)
+            {
+                var fh = Txt(ct, "FH", fBold, 12, PMuted); At(fh.rectTransform, px, y, iw - 100, 16); fh.text = "FAVOURITES";
+                var all = Box(ct, "All", 0, Color.clear); At(all.rectTransform, px + iw - 100, y - 6, 100, 28); Tap(all, "tab:courses");
+                var at = Txt(all.transform, "T", fBold, 14, PInk, TextAnchor.MiddleRight); At(at.rectTransform, 0, 0, 100, 28); at.text = "All courses ›";
+                y += 22;
+                int nf = Mathf.Min(3, d.favRows.Count); float fw = (iw - 20) / 3, fph = Mathf.Round(fw * .62f);
+                for (int i = 0; i < nf; i++)
+                {
+                    var f = d.favRows[i]; float fx = px + i * (fw + 10);
+                    var lp = Box(ct, "Lip", 16, PInk); At(lp.rectTransform, fx, y + 3, fw, fph + 34);
+                    var fc = Box(ct, "Fav", 16, Color.white, 2.5f, PInk); fc.sprite = Round(16, 2.5f, PInk, Color.white); At(fc.rectTransform, fx, y, fw, fph + 34); Tap(fc, "course:" + f.id);
+                    fc.gameObject.AddComponent<RectMask2D>();
+                    var tex = Resources.Load<Texture2D>(f.id + "/hero"); if (tex) { var fp = Pic(fc.transform, "Pic", tex); At(fp.rectTransform, 2.5f, 2.5f, fw - 5, fph); }
+                    var fn = Txt(fc.transform, "N", fDisp, 15, PInk); At(fn.rectTransform, 8, fph + 6, fw - 14, 22); fn.text = f.name; FitText(fn, fw - 14);
+                    Heart(fc.transform, fw - 34, 6, 28, f.id);
+                }
+                y += fph + 34 + 18;
+            }
+            Ghost("Play a hole", "holes");
+            Ghost("Course records", "records");
+            if (d.saved > 0) Ghost("Saved shots (" + d.saved + ")", "saved");
+        }
+        else if (d.tab == "me")
+        {   // (HudLook) Me: the golfer and the bag (above), then the rest as rows with badges
+            void Row(string id, string label, string sub, string ev)
+            {
+                var lp = Box(ct, "Lip", 16, PInk); At(lp.rectTransform, px, y + 3, iw, 58);
+                var r = Box(ct, "Row", 16, Color.white, 2.5f, PInk); r.sprite = Round(16, 2.5f, PInk, Color.white); At(r.rectTransform, px, y, iw, 58); Tap(r, ev);
+                Badge(r.transform, 10, 10, 38, id);
+                var n = Txt(r.transform, "N", fDisp, 19, PInk); At(n.rectTransform, 60, sub == null ? 0 : 8, iw - 100, sub == null ? 58 : 24); n.text = label;
+                if (sub != null) { var sb2 = Txt(r.transform, "S", fBody, 12, PMuted); At(sb2.rectTransform, 60, 32, iw - 100, 16); sb2.text = sub; }
+                var c2 = Txt(r.transform, "C", fBody, 26, PInk, TextAnchor.MiddleCenter); At(c2.rectTransform, iw - 36, 0, 26, 58); c2.text = "›";
+                y += 58 + 10;
+            }
+            Row("settings", "Settings", "Sound, swing, graphics", "settings");
+            if (d.saved > 0) Row("saved", "Saved shots", d.saved + (d.saved == 1 ? " shot" : " shots"), "saved");
+            Row("help", "Help & FAQ", "How to play", "help");
+            Row("news", "What’s new", null, "news");
+            Row("feedback", "Send feedback", null, "feedback");
+            y += 4;
+        }
         else if (d.holePars != null)
         {   // Play a hole (#mHoles): the 18 in a grid, each with its par
             var back = Box(ct, "Back", 16, PaperC, 2, PInk); At(back.rectTransform, px, y, 78, 32); Tap(back, "holes-back");
@@ -263,15 +319,11 @@ public partial class Hud
                 y += Mathf.Ceil(d.courses.Count / 2f) * (gh + 10) + 2;
                 Link("Request a course", "request"); y += 6;
             }
-            Ghost("Play a hole", "holes");
-            Ghost("Course records", "records");
-            if (d.saved > 0) Ghost("Saved shots (" + d.saved + ")", "saved");
         }
         bool srch = d.search && d.all != null && d.tab != "daily" && d.holePars == null;
         if (!srch)
         {
-            y += 6; Link("Settings", "settings"); Link("Help & FAQ", "help"); Link("What’s new", "news"); Link("Send feedback", "feedback");
-            if (!string.IsNullOrEmpty(d.footer)) { var ft = Txt(ct, "Foot", fBody, 12, PMuted, TextAnchor.MiddleCenter); At(ft.rectTransform, px, y + 4, iw, 18); ft.text = d.footer; y += 26; }
+            if (d.tab == "me" && !string.IsNullOrEmpty(d.footer)) { var ft = Txt(ct, "Foot", fBody, 12, PMuted, TextAnchor.MiddleCenter); At(ft.rectTransform, px, y + 4, iw, 18); ft.text = d.footer; y += 26; }
             At(ct, 0, 0, cw, y + 18);
         }
         if (keepY > 0) ct.anchoredPosition = new Vector2(0, Mathf.Min(keepY, Mathf.Max(0, y + 18 - (ch - barH))));

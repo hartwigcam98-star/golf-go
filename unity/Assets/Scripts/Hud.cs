@@ -502,7 +502,7 @@ public partial class Hud
     }
     public void Tick(float dt)
     {
-        JuiceTick(dt); ShotSelTick(dt); PaperTick(dt); StatsTick(dt);
+        JuiceTick(dt); ShotSelTick(dt); LookTick(); PaperTick(dt); StatsTick(dt);
         if (toastT < 0) return;
         // @keyframes pop: 0 → scale .4 transparent; 12% → 1.08 opaque; 20% → 1; 78% hold; 100% → .96, 10 px up, transparent (1.6 s)
         toastT += dt; float u = toastT / 1.6f; float s, a, dy = 0;
@@ -529,6 +529,8 @@ public partial class Hud
         public Action<int> onHole;   // the pause scorecard (pauseCardTable): a Yds row; the hole being played marked
         public int totalPar;
         public string[] buttons;              // "!Label" primary, "~Label" ghost, "_Label" text button
+        public int medal;                     // (HudLook) the hole intro: the hole's number in a medallion over the card's top edge
+        public (string v, string l, bool dark)[] stats;   // (HudLook) stat tiles in place of the meta pills
     }
     RectTransform paper, paperCard; float paperT = -1; CanvasGroup paperCG;
     public static readonly Color PaperC = Hex("#fff6dc"), PInk = Hex("#12283b"), PCoral = Hex("#c0542f"), PMuted = Hex("#6d7f8c"), HowBg = Hex("#f3e6c2");
@@ -551,9 +553,23 @@ public partial class Hud
         float cw = Mathf.Min(W - 32, 420), px = 20, iw = cw - px * 2;
         paperCard = RT("Holder", paper); var card = Box(paperCard, "Card", 22, PaperC); var ct = card.transform;
         paperCG = paper.gameObject.AddComponent<CanvasGroup>();
-        float y = 22;
-        if (!string.IsNullOrEmpty(c.eyebrow)) { var eb = Txt(ct, "Eb", fBold, 12, PCoral); eb.text = c.eyebrow.ToUpperInvariant(); At(eb.rectTransform, px, y, iw, 16); y += 16 + 4; }
-        if (!string.IsNullOrEmpty(c.title)) { var h1 = Txt(ct, "H1", fDisp, 44, PInk, TextAnchor.UpperLeft); h1.text = c.title; h1.horizontalOverflow = HorizontalWrapMode.Wrap; float hh = Mathf.Max(44, TextH(h1, iw)); At(h1.rectTransform, px, y, iw, hh); y += hh + 6; }
+        float y = 22; bool md = c.medal > 0;
+        if (md) { Medal(ct, cw / 2, 0, 92, c.medal); y = 58; }
+        if (!string.IsNullOrEmpty(c.eyebrow)) { var eb = Txt(ct, "Eb", fBold, 12, PCoral, md ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft); eb.text = c.eyebrow.ToUpperInvariant(); At(eb.rectTransform, px, y, iw, 16); FitText(eb, iw); y += 16 + 4; }
+        if (!string.IsNullOrEmpty(c.title)) { var h1 = Txt(ct, "H1", fDisp, md ? 34 : 44, PInk, md ? TextAnchor.UpperCenter : TextAnchor.UpperLeft); h1.text = c.title; h1.horizontalOverflow = HorizontalWrapMode.Wrap; float hh = Mathf.Max(md ? 34 : 44, TextH(h1, iw)); At(h1.rectTransform, px, y, iw, hh); y += hh + 6; }
+        if (c.stats != null && c.stats.Length > 0)
+        {   // (HudLook) stat tiles: white with a lip, the dark one for your score
+            y += 6; int n = c.stats.Length; float gap = 8, tw = (iw - gap * (n - 1)) / n;
+            for (int i = 0; i < n; i++)
+            {
+                var q = c.stats[i]; float tx = px + i * (tw + gap);
+                var lp = Box(ct, "Lip", 14, PInk); At(lp.rectTransform, tx, y + 3, tw, 58);
+                var tb = Box(ct, "Stat", 14, q.dark ? PInk : Color.white, 2.5f, PInk); tb.sprite = Round(14, 2.5f, PInk, q.dark ? PInk : Color.white); At(tb.rectTransform, tx, y, tw, 58);
+                var v = Txt(tb.transform, "V", fDisp, 26, q.dark ? Mint : PInk, TextAnchor.MiddleCenter); At(v.rectTransform, 0, 5, tw, 30); v.text = q.v; FitText(v, tw - 8);
+                var l = Txt(tb.transform, "L", fBold, 11, q.dark ? Cream : PMuted, TextAnchor.MiddleCenter); At(l.rectTransform, 0, 35, tw, 14); l.text = q.l.ToUpperInvariant(); FitText(l, tw - 6);
+            }
+            y += 58 + 14;
+        }
         if (c.meta != null && c.meta.Length > 0)
         {   // .meta span: ink pills, paper text 14 bold, 3 x 10 padding, 8 apart
             float mx = px;
@@ -565,7 +581,14 @@ public partial class Hud
             }
             y += 24 + 10;
         }
-        if (!string.IsNullOrEmpty(c.tip)) { y += 8; Para(ct, c.tip, fBody, 16, PInk, px, ref y, iw, 14); }
+        if (!string.IsNullOrEmpty(c.tip) && md)
+        {   // (HudLook) the hole's tip in a sand box with a flag
+            float y0 = y; var tbx = Box(ct, "Tip", 16, HowBg, 2, A(PInk, .15f)); tbx.sprite = Round(16, 2, A(PInk, .15f), HowBg);
+            var fl = Pic(ct, "Flag", FlagMark()); At(fl.rectTransform, px + 10, y + 10, 26, 26);
+            float ty = y + 12; Para(ct, c.tip, fBody, 16, PInk, px + 44, ref ty, iw - 56, 0);
+            At(tbx.rectTransform, px, y0, iw, ty - y0 + 12); tbx.rectTransform.SetSiblingIndex(fl.rectTransform.GetSiblingIndex()); y = ty + 12 + 14;
+        }
+        else if (!string.IsNullOrEmpty(c.tip)) { y += 8; Para(ct, c.tip, fBody, 16, PInk, px, ref y, iw, 14); }
         if (c.pars != null) y = ScoreTables(ct, c, px, y, iw);
         if (!string.IsNullOrEmpty(c.legend)) Para(ct, c.legend, fBody, 12, PMuted, px, ref y, iw, 14);
         if (!string.IsNullOrEmpty(c.note)) { y += 8; Para(ct, c.note, fBody, 16, PInk, px, ref y, iw, 14); }
@@ -618,7 +641,7 @@ public partial class Hud
                     Press(b, () => { HidePaper(); pick?.Invoke(k); }); y += 34;
                 }
             }
-        float ch = y + 20, cy = Mathf.Max(16 + STop, (Hh - ch) / 2);
+        float ch = y + 20, cy = Mathf.Max(16 + STop + (md ? 50 : 0), (Hh - ch) / 2);
         At(paperCard, (W - cw) / 2, cy, cw, ch); At(card.rectTransform, 0, 0, cw, ch); Drop(paperCard, card.rectTransform, 22, 8, new Color(0, 0, 0, .28f));
         paperY = paperCard.anchoredPosition.y; paperT = 0; PaperTick(0);
     }

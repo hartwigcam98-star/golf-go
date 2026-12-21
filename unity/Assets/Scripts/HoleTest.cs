@@ -1707,8 +1707,11 @@ public partial class HoleTest : MonoBehaviour
         var T = Tips; string tip = T != null && T.tips != null && hi < T.tips.Length ? T.tips[hi] : "";
         var c = new Hud.Paper
         {
-            eyebrow = (practice ? "Practice · " : daily ? "Daily round · " : "") + (T?.line ?? CourseName), title = "Hole " + (hi + 1),
-            meta = new[] { "Par " + D.par, D.len + " yds", windMph >= .5 ? "Wind " + Mathf.RoundToInt((float)windMph) + " mph" : "Calm" },
+            // (HudLook: the hole's number in the medallion; par, yards, wind and the round so far as stat tiles)
+            eyebrow = (practice ? "Practice · " : daily ? "Daily round · " : "") + (T?.line ?? CourseName), medal = hi + 1,
+            stats = holesDone > 0 && !practice
+                ? new[] { (D.par.ToString(), "Par", false), (D.len.ToString(), "Yards", false), (windMph >= .5 ? Mathf.RoundToInt((float)windMph) + "" : "0", "Wind mph", false), (DiffStr(roundDiff), "Thru " + holesDone, true) }
+                : new[] { (D.par.ToString(), "Par", false), (D.len.ToString(), "Yards", false), (windMph >= .5 ? Mathf.RoundToInt((float)windMph) + "" : "0", "Wind mph", false) },
             tip = tip, fine = hi == 0 ? T?.fine : null, howto = hi == 0 ? HOWTO : null, buttons = canRange ? new[] { "!Tee off", "~Hit the range", "_Menu" } : new[] { "!Tee off", "_Menu" }
         };
         hud.ShowPaper(c, k => { intro = false; mapView = false; if (canRange && k == 1) { RangeGo(); return; } if (k == (canRange ? 2 : 1)) Menu(); });

@@ -46,9 +46,10 @@ public partial class Hud
             float gap = 8, tw = (iw - gap * (d.stats.Length - 1)) / d.stats.Length;
             for (int i = 0; i < d.stats.Length; i++)
             {
-                var tb = Box(ct, "Stat", 14, HowBg); At(tb.rectTransform, px + i * (tw + gap), y, tw, 58);
-                var v = PTxt(tb.transform, fDisp, 24, PInk, d.stats[i].v); At(v.rectTransform, 0, 6, tw, 28);
-                var l = PTxt(tb.transform, fBold, 11, PMuted, d.stats[i].l.ToUpperInvariant()); At(l.rectTransform, 0, 35, tw, 14);
+                bool dk = d.stats[i].l == "Score";   // (HudLook: the score tile is the dark one)
+                var tb = Box(ct, "Stat", 14, dk ? PInk : HowBg, 2, dk ? PInk : A(PInk, .25f)); tb.sprite = Round(14, 2, dk ? PInk : A(PInk, .25f), dk ? PInk : HowBg); At(tb.rectTransform, px + i * (tw + gap), y, tw, 58);
+                var v = PTxt(tb.transform, fDisp, 24, dk ? Mint : PInk, d.stats[i].v); At(v.rectTransform, 0, 6, tw, 28);
+                var l = PTxt(tb.transform, fBold, 12, dk ? Cream : PMuted, d.stats[i].l.ToUpperInvariant()); At(l.rectTransform, 0, 35, tw, 14);
             }
             y += 70;
         }
@@ -59,9 +60,12 @@ public partial class Hud
             for (int i = 0; i < d.tiles.Length; i++)
             {
                 var q = d.tiles[i]; float tx = px + (i % 2) * (tw + gap), ty = y + (i / 2) * (th + gap);
-                var tb = Box(ct, "Tile", 14, new Color(1, 1, 1, .55f), 2, A(PInk, .16f)); At(tb.rectTransform, tx, ty, tw, th);
-                var t = PTxt(tb.transform, fDisp, 18, PInk, q.t, TextAnchor.MiddleLeft); At(t.rectTransform, 12, 9, tw - 24, 24);
-                var s = PTxt(tb.transform, fBody, 12, PMuted, q.s ?? "", TextAnchor.MiddleLeft); s.resizeTextForBestFit = true; s.resizeTextMinSize = 9; s.resizeTextMaxSize = 12; At(s.rectTransform, 12, 34, tw - 24, 16);
+                // (HudLook: white tiles with a lip and a coloured icon badge)
+                var lp = Box(ct, "Lip", 16, PInk); At(lp.rectTransform, tx, ty + 3, tw, th);
+                var tb = Box(ct, "Tile", 16, Color.white, 2.5f, PInk); tb.sprite = Round(16, 2.5f, PInk, Color.white); At(tb.rectTransform, tx, ty, tw, th);
+                Badge(tb.transform, 10, (th - 36) / 2, 36, q.id == "yards" ? "bag" : q.id);
+                var t = PTxt(tb.transform, fDisp, 18, PInk, q.t, TextAnchor.MiddleLeft); t.resizeTextForBestFit = true; t.resizeTextMinSize = 13; t.resizeTextMaxSize = 18; At(t.rectTransform, 54, 9, tw - 60, 24);
+                var s = PTxt(tb.transform, fBody, 12, PMuted, q.s ?? "", TextAnchor.MiddleLeft); s.resizeTextForBestFit = true; s.resizeTextMinSize = 9; s.resizeTextMaxSize = 12; At(s.rectTransform, 54, 34, tw - 60, 16);
                 string id = q.id; Press(tb, () => ev(id));
             }
             y += ((d.tiles.Length + 1) / 2) * (th + gap) + 4;
@@ -78,7 +82,7 @@ public partial class Hud
             y += 38;
         }
         {   // Quit to home
-            var gb = Box(ct, "Ghost", 14, Color.clear, 2, PInk); At(gb.rectTransform, px, y, iw, 46); var gt = PTxt(gb.transform, fDisp, 19, PInk, "Quit to home"); At(gt.rectTransform, 0, 0, iw, 46);
+            var gb = Box(ct, "Ghost", 14, Color.clear, 2, PInk); At(gb.rectTransform, px, y, iw, 46); var gt = PTxt(gb.transform, fDisp, 19, PCoral, "Quit to home"); At(gt.rectTransform, 0, 0, iw, 46);
             Press(gb, () => ev("home")); y += 52;
             if (!string.IsNullOrEmpty(d.quitNote)) { var n = PTxt(ct, fBody, 13, PMuted, d.quitNote); n.horizontalOverflow = HorizontalWrapMode.Wrap; At(n.rectTransform, px, y, iw, 34); y += 36; }
         }

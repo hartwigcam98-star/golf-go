@@ -139,7 +139,8 @@ public partial class Hud
     // ---------- 2: a button that has to be held ----------
     RectTransform HoldButton(Transform ct, float x, float y, float w, float h, string label, Font f, int size, Color ink, Color fillC, float radius, float secs, Action done, Action tap)
     {
-        var b = Box(ct, "Hold", radius, Color.clear, 2, ink); At(b.rectTransform, x, y, w, h); b.raycastTarget = true;
+        float lipH = h >= 40 ? 5 : 3; var lp = Box(ct, "HoldLip", radius, PInk); At(lp.rectTransform, x, y + lipH, w, h);   // (HudLook: a paper button with its lip)
+        var b = Box(ct, "Hold", radius, PaperC, 2.5f, ink == PCoral ? PInk : ink); b.sprite = Round(radius, 2.5f, PInk, PaperC); b.color = Color.white; At(b.rectTransform, x, y, w, h); b.raycastTarget = true;
         var fill = Box(b.transform, "Fill", radius, fillC); At(fill.rectTransform, 0, 0, 0, h);
         var t = PTxt(b.transform, f, size, ink, label); At(t.rectTransform, 4, 0, w - 8, h); t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.resizeTextMaxSize = size;
         var hf = b.gameObject.AddComponent<HoldFill>(); hf.secs = secs; hf.fill = fill.rectTransform; hf.fullW = w; hf.onDone = done; hf.onTap = tap; hf.target = b.rectTransform;

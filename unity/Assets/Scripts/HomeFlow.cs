@@ -6,7 +6,7 @@ using UnityEngine;
    (practice: no score kept, the saved round untouched). While it's up the 3D view stops drawing. */
 public partial class HoleTest
 {
-    bool practice, homeUp, newArmed; string homeState, homeTab = "courses"; bool homeHoles;
+    bool practice, homeUp, newArmed; string homeState, homeTab = "play"; bool homeHoles;
     void ShowHome() { PfSend(); if (drop != null) DropEnd(); if (rangeOn) { rangeOn = false; hud.SetTm(null, null); hud.SetRangeLabels(null); hud.SetRangeBar(false, false, false); } homeUp = true; newArmed = false; homeHoles = false; homeState = null; RefreshHome(false); NewsCheck(); }
     void RefreshHome(bool keep)
     {
@@ -30,7 +30,7 @@ public partial class HoleTest
         // rounds going at other courses: a row each to jump back in
         d.rounds = new List<(string, string, string)>();
         foreach (var o in all) if (o.course != CourseId) d.rounds.Add((o.course, CourseOf(o.course)?.name ?? o.course, SaveLine(o, false)));
-        d.tab = homeTab; if (homeTab == "daily") DailyHome(d);
+        d.tab = homeTab; DailyHome(d);   // (the Play tab shows today's daily too)
         {   // (HudCraft 8 + 10) every course for the search; the favourites
             hud.favs = Favs(); hud.onFav = (id, on) => { var f = Favs(); if (on) f.Add(id); else f.Remove(id); PlayerPrefs.SetString("favs", string.Join(",", f)); PlayerPrefs.Save(); };
             d.all = new List<Hud.SearchItem>(); d.favRows = new List<(string, string, string)>();
@@ -75,7 +75,7 @@ public partial class HoleTest
         if (e == "bag") { BagMenu(); return; }
         if (e.StartsWith("tab:")) { homeTab = e.Substring(4); homeHoles = false; newArmed = false; RefreshHome(false); return; }
         // (HudCraft) the search, the held buttons
-        if (e == "search:open") { homeSearch = true; homeSearchAnim = true; homeQuery = ""; RefreshHome(true); return; }
+        if (e == "search:open") { homeTab = "courses"; homeState = null; homeHoles = false; homeSearch = true; homeSearchAnim = true; homeQuery = ""; RefreshHome(false); return; }
         if (e == "search:close") { homeSearch = false; RefreshHome(true); return; }
         if (e.StartsWith("search-q:")) { homeQuery = e.Substring(9); return; }
         if (e.StartsWith("hold-hint:")) { hud.Toast("HOLD TO CONFIRM", "Hold " + e.Substring(10) + " until it fills", Hud.Coral); return; }
@@ -98,7 +98,7 @@ public partial class HoleTest
         else if (e == "map") homeState = null;
         else if (e.StartsWith("course:"))
         {
-            string id = e.Substring(7); homeSearch = false;
+            string id = e.Substring(7); homeSearch = false; homeTab = "play";
             if (!CourseStore.Ready(id)) { AskDownload(id, () => { SetCourse(id); newArmed = false; RefreshHome(true); }); return; }
             if (id != CourseId) { SetCourse(id); newArmed = false; }
         }
@@ -131,7 +131,7 @@ public partial class HoleTest
             if (LoadSave(CourseId) != null && !newArmed) { newArmed = true; RefreshHome(true); return; }
             PickTees(() => { ClearSave(CourseId); HideHome(); NewRound(); }); return;
         }
-        RefreshHome(e.StartsWith("course:") || e == "holes" || e == "holes-back");
+        RefreshHome(e == "holes" || e == "holes-back");
     }
     // a course not on the phone yet: its size, then the download with a bar (the web's courseGate / #cdlM)
     void AskDownload(string id, System.Action then, System.Action back = null)
