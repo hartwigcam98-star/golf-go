@@ -1983,12 +1983,9 @@ public partial class HoleTest : MonoBehaviour
             new Hud.SetRow { label = "Show FPS", opts = new[] { "On", "Off" }, on = fps ? 0 : 1 },
             new Hud.SetRow { label = "Shot feedback", opts = new[] { "On", "Off" }, on = ShotFbOn ? 0 : 1, note = "After each shot: power, timing, and what the lie, wind, slope and strike did" } };
         if (fps) rows.Add(new Hud.SetRow { label = "Test switches", opts = new[] { "Open" }, on = -1, note = "Turn parts of the picture off to see what they cost (not saved)" });   // (PerfLab.cs: only with Show FPS on)
-        int swingLabRow = rows.Count;   // (SwingLab.cs: the Motion swing test, Dec 2026)
-        rows.Add(new Hud.SetRow { label = "Swing lab (test)", opts = new[] { "Open" }, on = -1, note = "Swing the phone to test Motion swing; each swing's sensor readings are sent for measuring" });
         hud.ShowSettings(fromHome ? "HOME" : "PAUSED", rows, (r, k) =>
         {
             SFX?.Tick();
-            if (r == swingLabRow) { hud.HidePaper(); SwingLab.Open(this, () => Settings(fromHome)); return; }
             switch (r)
             {
                 case 0: AudioListener.volume = k == 0 ? 1 : 0; PlayerPrefs.SetInt("sound", k == 0 ? 1 : 0); hud.SoundChanged(); break;
