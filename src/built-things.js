@@ -16,6 +16,7 @@ function boxO(out,cx,cy,cz,hx,hy,hz,rot,col,bottom){const c=Math.cos(rot),sn=Mat
    lo/lc a brick or stone ground storey (height, colour), r roof colour, v porch (wrap|front|none), c columns, po full-height portico, cu cupola, sh shutters,
    ch chimney colour, fl flat (pueblo) roof, tc tudor timber */
 const CLUBLOOK={
+  majesticoaks:{"w":"#c9ccc7","m":"board","t":"#efede6","s":"#a9a49a","r":"#4c4f53","pt":"paver"},
   bunkerhills:{"w":"#7a5c44","m":"board","t":"#4a3527","s":"#b3a58e","b":1.0,"r":"#4e4945","c":"#b3a58e"},
   stcroixnat:{"w":"#3c4045","m":"board","t":"#a8784a","s":"#9e9584","b":1.0,"r":"#3a3d41","pt":"stone","um":"#3a3d41,#e8e2d4"},
   mendakota:{"w":"#3f464d","m":"siding","t":"#2d3136","s":"#a8957a","b":1.2,"r":"#4a4642","ch":"#a8957a","pt":"paver","um":"#d9c9a3,#a8442f","fp":1,"rw":1},
