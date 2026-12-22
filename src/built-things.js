@@ -1191,7 +1191,11 @@ function buildStructures(h,out){const ST=STYLE[CUR.scen]||STYLE.prairie,R=rng(42
   for(const S of h.teeSets||[]){const ux=Math.sin(S.a),uy=-Math.cos(S.a),px=Math.cos(S.a),py=Math.sin(S.a),tc=hexc(TEE_MK(S.t)),fx=S.x+ux*1.4,fy=S.y+uy*1.4;
     // markers 3.6 yd either side, brought in (both alike) if one would sit off the levelled tee, e.g. down a pond bank (v84)
     let mo=3.6;const lv=hAtH(h,fx,fy);while(mo>1.8&&[-1,1].some(sg=>Math.abs(hAtH(h,fx+px*mo*sg,fy+py*mo*sg)-lv)>.12))mo-=.3;
-    for(const sgn of[-1,1]){const x=fx+px*mo*sgn,y=fy+py*mo*sgn,g0=hAtH(h,x,y);ball(x,g0+.1,y,.17,tc);}}}   // about a foot across: oversized so they read from the tee camera
+    for(const sgn of[-1,1]){const x=fx+px*mo*sgn,y=fy+py*mo*sgn,g0=hAtH(h,x,y);ball(x,g0+.1,y,.17,tc);}}
+  // stakes (Dec 22 2026): red / yellow posts round the ponds, white on the out-of-bounds line (stakePosts, save-file.js). Not in the
+  // Unity export (GG_NOSTAKES: the app draws its own from the same grid, Stakes.cs)
+  if(!h.range&&!window.GG_NOSTAKES){const SC={red:hexc('#d62b24'),yellow:hexc('#f5c724'),white:hexc('#f2f2ee')};
+    for(const[x,y,k]of stakePosts(h)){const g0=hAtH(h,x,y);boxO(out,x,g0+.45,y,.06,.55,.06,0,SC[k]);}}}   // about a foot across: oversized so they read from the tee camera
 // a deck along a path: planks or a concrete slab, rails, and posts down to the ground
 // stone arch footbridge (CFEEL br 'arch'): a humped deck with a mown-turf walk, low stone parapets with a lighter cap, and stone
 // spandrel faces down to an arch opening over the water; abutments run down into the banks

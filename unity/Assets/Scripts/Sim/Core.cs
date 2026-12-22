@@ -165,6 +165,74 @@ namespace GolfGo.Sim
             return HAt(x, y);
         }
         public (double, double) Grad(double x, double y) => (HFine(x + .5, y) - HFine(x - .5, y), HFine(x, y + .5) - HFine(x, y - .5));
+        /* Stakes (stakeAreas / stakeAt in save-file.js, Dec 22 2026, Cam): every pond on the hole is a penalty area, red or yellow by how
+           the hole plays it. Water the hole's centreline crosses (a carry) is yellow: back on the line or stroke and distance. Water beside
+           the hole is red: lateral relief too. Ponds are the 4-connected water cells of the lie grid; StakeFix (a point in a pond and its
+           colour, hole yards, from stakes.json) overrides. Out of bounds (white) is the edge of the grid. */
+        public List<(double x, double y, string col)> StakeFix;
+        int[] stLab; List<string> stCol;
+        public int GridX0 => (int)Math.Round(lx0); public int GridY0 => (int)Math.Round(ly0); public int GridNX => lnx; public int GridNY => lny;
+        public int[] LieCodes => lie; public int WaterCode => Array.IndexOf(lieNames, "water");
+        public int[] StakeLabels { get { StakeAreas(); return stLab; } }
+        public List<string> StakeCols { get { StakeAreas(); return stCol; } }
+        int Cell(double x, double y) { int i = (int)Math.Floor(x - lx0 + .5), j = (int)Math.Floor(y - ly0 + .5); return i < 0 || j < 0 || i >= lnx || j >= lny ? -1 : j * lnx + i; }
+        void StakeAreas()
+        {
+            if (stLab != null) return;
+            int W = WaterCode, n = lnx * lny; stLab = new int[n]; stCol = new List<string>(); for (int k = 0; k < n; k++) stLab[k] = -1;
+            var q = new Queue<int>();
+            for (int k = 0; k < n; k++)
+            {
+                if (lie[k] != W || stLab[k] >= 0) continue; int a = stCol.Count; stCol.Add("red"); stLab[k] = a; q.Enqueue(k);
+                while (q.Count > 0)
+                {
+                    int c = q.Dequeue(), i = c % lnx, j = c / lnx;
+                    void Go(int ii, int jj) { if (ii < 0 || jj < 0 || ii >= lnx || jj >= lny) return; int m = jj * lnx + ii; if (lie[m] == W && stLab[m] < 0) { stLab[m] = a; q.Enqueue(m); } }
+                    Go(i + 1, j); Go(i - 1, j); Go(i, j + 1); Go(i, j - 1);
+                }
+            }
+            if (segs != null) foreach (var g in segs)
+                    for (double t = 0; t <= g[3]; t += .5) { int c = Cell(g[0] + Math.Sin(g[2]) * t, g[1] - Math.Cos(g[2]) * t); if (c >= 0 && stLab[c] >= 0) stCol[stLab[c]] = "yellow"; }
+            if (StakeFix != null) foreach (var f in StakeFix) { int c = Cell(f.x, f.y); if (c >= 0 && stLab[c] >= 0) stCol[stLab[c]] = f.col; }
+        }
+        // the colour of the pond at (or within 2 yd of) a point: where the ball crossed into it
+        public string StakeAt(double x, double y)
+        {
+            StakeAreas(); int best = -1; double bd = 1e9;
+            for (int dj = -2; dj <= 2; dj++) for (int di = -2; di <= 2; di++)
+                {
+                    int c = Cell(x + di, y + dj); if (c < 0 || stLab[c] < 0) continue;
+                    double cx = lx0 + c % lnx, cy = ly0 + c / lnx, d = (cx - x) * (cx - x) + (cy - y) * (cy - y); if (d < bd) { bd = d; best = c; }
+                }
+            return best >= 0 ? stCol[stLab[best]] : "red";
+        }
+        /* stakePosts (built-things.js): where the posts stand. Each pond of 12 cells or more: along its edge every ~10 yd (scan order,
+           the first edge cell 10 yd from every post already placed on that pond), 1.2 yd out from the water onto the dry side, never on a
+           green, tee or bunker. White: the grid's edge every 12 yd, half a yard outside the last cell, not beside water, green, tee or sand. */
+        public List<(double x, double y, string col)> StakePosts()
+        {
+            StakeAreas(); var o = new List<(double, double, string)>(); int W = WaterCode;
+            var cnt = new int[stCol.Count]; foreach (var l in stLab) if (l >= 0) cnt[l]++;
+            var placed = new List<(double x, double y)>[stCol.Count]; for (int a = 0; a < placed.Length; a++) placed[a] = new List<(double, double)>();
+            bool Bad(int c) => c < 0 || lie[c] == W || lieNames[lie[c]] == "green" || lieNames[lie[c]] == "tee" || lieNames[lie[c]] == "sand";
+            int[] DI = { 1, -1, 0, 0 }, DJ = { 0, 0, 1, -1 };
+            for (int j = 0; j < lny; j++) for (int i = 0; i < lnx; i++)
+                {
+                    int k = j * lnx + i, a = stLab[k]; if (a < 0 || cnt[a] < 12) continue;
+                    for (int e = 0; e < 4; e++)
+                    {
+                        int ii = i + DI[e], jj = j + DJ[e]; if (ii < 0 || jj < 0 || ii >= lnx || jj >= lny) continue; int m = jj * lnx + ii; if (Bad(m)) continue;
+                        double x = lx0 + i + DI[e] * 1.2, y = ly0 + j + DJ[e] * 1.2; bool far = true;
+                        foreach (var p in placed[a]) if ((p.x - x) * (p.x - x) + (p.y - y) * (p.y - y) < 100) { far = false; break; }
+                        if (far) { placed[a].Add((x, y)); o.Add((x, y, stCol[a])); }
+                        break;
+                    }
+                }
+            void Edge(int ci, int cj, double x, double y) { int c = cj * lnx + ci; if (lie[c] == W || Bad(c)) return; o.Add((x, y, "white")); }
+            for (int i = 6; i < lnx; i += 12) { Edge(i, 0, lx0 + i, ly0 - .5); Edge(i, lny - 1, lx0 + i, ly0 + lny - .5); }
+            for (int j = 6; j < lny; j += 12) { Edge(0, j, lx0 - .5, ly0 + j); Edge(lnx - 1, j, lx0 + lnx - .5, ly0 + j); }
+            return o;
+        }
         // lieCodeAt: the 1-yd surface grid (rounded to the nearest cell)
         public string Lie(double x, double y)
         {

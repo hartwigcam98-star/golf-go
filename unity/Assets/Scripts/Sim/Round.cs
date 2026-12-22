@@ -135,7 +135,8 @@ namespace GolfGo.Sim
         public List<Relief> ReliefOpts(double[] Cx, double[] prev)
         {
             var o = new List<Relief>(); var p = C.pin;
-            var lat = DropLateral(Cx); if (lat != null) { lat.name = "Lateral drop"; lat.C = Cx; o.Add(lat); }
+            // a red penalty area allows lateral relief; a yellow one (water the hole plays over) only back on the line or stroke and distance
+            var lat = C.StakeAt(Cx[0], Cx[1]) == "red" ? DropLateral(Cx) : null; if (lat != null) { lat.name = "Lateral drop"; lat.C = Cx; o.Add(lat); }
             var bk = DropBack(Cx); if (bk != null) { bk.name = "Back on the line"; bk.C = Cx; o.Add(bk); }
             o.Add(new Relief { k = "replay", name = "Replay from last spot", x = prev[0], y = prev[1], L = H.Lie(prev[0], prev[1]) });
             foreach (var q in o) q.d = M.Hypot(q.x - p[0], q.y - p[1]);

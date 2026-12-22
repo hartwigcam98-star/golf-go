@@ -529,6 +529,7 @@ public partial class HoleTest : MonoBehaviour
         // flag
         BuildWater(); BuildSkirt();
         Try("buildings", () => Built.Build(HolePath(""), holeRoot, holeAssets));   // the clubhouse, houses, structures, bridges and props (Built.cs)
+        Try("stakes", () => { if (!rangeOn) Stakes.Build(CO, D, holeRoot, holeAssets); });   // red / yellow posts round the ponds, white on the OB line (Stakes.cs)
         Try("bunker faces", () => BkWalls.Build(HolePath(""), HoleCid, holeRoot, holeAssets, gm));
         Try("scenery", () => Scenery.Build(HolePath(""), holeRoot, holeAssets, D.tee != null ? new Vector2(D.tee[0], D.tee[1]) : Vector2.zero, new Vector2(D.pin[0], D.pin[1])));   // waterfalls, signs, cattails (Scenery.cs)
         // the grass blades (Grass.cs), on this hole's ground textures
@@ -1068,7 +1069,10 @@ public partial class HoleTest : MonoBehaviour
         }
         if (CourseStore.Busy != null && hud.LoadOpen) { long sz = CourseStore.Size(CourseStore.Busy); hud.SetLoad(CourseStore.Progress, CourseStore.MB((long)(sz * CourseStore.Progress)) + " of " + CourseStore.MB(sz)); }
         if (hud.ImpOpen && (st != S.Aim || C.putter)) hud.ShowImp(false);   // (open while scouting too, as on the web: draw, fade and height can be set from the look camera)
-        if (st == S.Aim && !hud.ChoiceOpen) { HandleTouches(); ShortFlag(); DrawAim(); } else hud.AimHide();
+        // placing a drop (Drop.cs) comes after a penalty, while st is still Holed: the finger has to reach DropInput then too
+        // (it was only read while aiming, so the ball stayed on its first spot: Cam, Dec 22 2026)
+        if (drop != null) { if (!hud.ChoiceOpen) DropInput(); hud.AimHide(); }
+        else if (st == S.Aim && !hud.ChoiceOpen) { HandleTouches(); ShortFlag(); DrawAim(); } else hud.AimHide();
         LookStep(dt);
         bool aimingHud = st == S.Aim && !hud.ChoiceOpen, lkH = fc != null && aimingHud;
         hud.SetLook(aimingHud && !mapView, lkH);
@@ -1632,20 +1636,22 @@ public partial class HoleTest : MonoBehaviour
     void Penalty(string L)
     {
         strokes++; buried = false; st = S.Holed; hud.SetHint("");
-        if (L != "water") { SFX?.Miss(); hud.Toast("OUT OF BOUNDS", "+1 stroke · replay from last spot", Hud.Coral); b = prev; bY = D.H(b.x, b.y); Invoke(nameof(Next), 1.6f); return; }   // stroke and distance (Rule 18.2)
-        hud.Toast("SPLASH!", "Penalty area · +1 stroke", Hud.SkyC); FX?.Splash(b.x, b.y, fPutt); FxRingAdd(b.x, b.y, 0, 2);
+        if (L != "water") { SFX?.Miss(); hud.Toast("OUT OF BOUNDS", "White stakes · +1 stroke · replay from last spot", Hud.Coral); b = prev; bY = D.H(b.x, b.y); Invoke(nameof(Next), 1.6f); return; }   // stroke and distance (Rule 18.2)
+        var cx0 = RD.WaterCross(new double[] { prev.x, prev.y }, new List<double[]>(SB.rec) { new[] { (double)b.x, (double)b.y } }, new[] { (double)b.x, (double)b.y });
+        reliefStake = CO.StakeAt(cx0[0], cx0[1]);   // red or yellow (Sim/Core.cs StakeAt): yellow has no lateral drop
+        hud.Toast("SPLASH!", (reliefStake == "yellow" ? "Yellow" : "Red") + " penalty area · +1 stroke", Hud.SkyC); FX?.Splash(b.x, b.y, fPutt); FxRingAdd(b.x, b.y, 0, 2);
         if (SFX != null) { if (fPutt) SFX.Plop(true); else { SFX.Splash(); SFX.Plop(false); } }
         // Rule 17: where it last crossed into the water, then lateral, back on the line, or stroke and distance; the best is marked
         var at = new[] { (double)b.x, (double)b.y }; var rec = new List<double[]>(SB.rec) { at };
         var opts = RD.ReliefOpts(RD.WaterCross(new double[] { prev.x, prev.y }, rec, at), new double[] { prev.x, prev.y }); var best = GolfGo.Sim.Round.Best(opts);
         reliefOpts = opts; reliefBest = best; Invoke(nameof(AskRelief), 1.5f);
     }
-    List<GolfGo.Sim.Round.Relief> reliefOpts; GolfGo.Sim.Round.Relief reliefBest;
+    List<GolfGo.Sim.Round.Relief> reliefOpts; GolfGo.Sim.Round.Relief reliefBest; string reliefStake = "red";
     void AskRelief()
     {
         var L = new List<(string, string, bool)>();
         foreach (var q in reliefOpts) L.Add((q.name, Mathf.RoundToInt((float)q.d) + " yds to the pin · " + LieNm(q.L) + (q.k == "lat" ? " · within two club-lengths" : q.k == "line" ? " · back on the line" : " · stroke and distance"), q == reliefBest));
-        hud.ShowChoice("Penalty area · +1 stroke", "Take relief", null, L, k =>
+        hud.ShowChoice((reliefStake == "yellow" ? "Yellow stakes" : "Red stakes") + " · +1 stroke", "Take relief", reliefStake == "yellow" ? "No lateral drop from yellow stakes" : null, L, k =>
         {
             var q = reliefOpts[k]; if ((q.k == "lat" || q.k == "line") && q.C != null) { DropStart(q); return; }   // (the golfer places it: Drop.cs)
             b = new Vector2((float)q.x, (float)q.y); bY = D.H(b.x, b.y);
@@ -1731,6 +1737,20 @@ public partial class HoleTest : MonoBehaviour
     // the saved round (saveGame / loadSave): after every shot and at each hole's end; Continue round on the next launch
     // pin rules for this round (v3 since Dec 2026; a save without pv is v2) and the app's v3 spots (Resources/pins_v3.json, export_pins3.js)
     int pinV = 3;
+    // a pond's stake colour set by hand (Resources/stakes.json = the web's STAKE_FIX): {"<course>": {"<hole 1-18>": [[x, y, "red"|"yellow"], ...]}}
+    static Dictionary<string, object> stakes;
+    static List<(double x, double y, string col)> StakeFix(string cid, int hole)
+    {
+        try
+        {
+            if (stakes == null) { var ta = Resources.Load<TextAsset>("stakes"); stakes = ta != null ? (Dictionary<string, object>)GolfGo.Sim.MiniJson.Parse(ta.text) : new Dictionary<string, object>(); }
+            if (cid == null || !stakes.TryGetValue(cid, out var co) || !(co is Dictionary<string, object> H) || !H.TryGetValue((hole + 1).ToString(), out var lo) || !(lo is List<object> L)) return null;
+            var o = new List<(double, double, string)>(); var ci = System.Globalization.CultureInfo.InvariantCulture;
+            foreach (var e in L) { var q = (List<object>)e; o.Add((System.Convert.ToDouble(q[0], ci), System.Convert.ToDouble(q[1], ci), (string)q[2])); }
+            return o;
+        }
+        catch { return null; }
+    }
     static readonly int PIN_V3_DAY = DailyNum("2026-12-19");
     static Dictionary<string, object> pins3;
     static double[][] Pins3(string cid, int hole)
@@ -1850,6 +1870,7 @@ public partial class HoleTest : MonoBehaviour
         D = HoleData.Load(HolePath(""));
         CO = new GolfGo.Sim.Course(CourseStore.Load<TextAsset>(HolePath("")).text);
         { var bt = CourseStore.Load<TextAsset>(HolePath("_bk")); CO.bk = bt != null ? GolfGo.Sim.BkFaces.Parse(bt.text) : null; D.bk = CO.bk; }   // (built bunker faces: Bunkers.cs)
+        CO.StakeFix = StakeFix(CourseId, i);   // (a pond's stake colour set by hand: Resources/stakes.json, the web's STAKE_FIX)
         // pinIndex: one of the hole's pin spots, from the round's seed. v3 (Dec 2026): up to six spots from pins_v3.json; v2: the course
         // file's three. Daily rounds before PIN_V3_DAY, older saved rounds, posted rounds and saved shots keep v2 (pinVer in terrain-height.js)
         { int pv = daily && dailyDayCur != null ? (DailyNum(dailyDayCur) >= PIN_V3_DAY ? 3 : 2) : pinV; double[][] P = pv >= 3 ? Pins3(CourseId, i) : null;

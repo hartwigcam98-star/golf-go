@@ -521,12 +521,42 @@ const react=(k,delay)=>typeof r3React==='function'?r3React(k,delay):0;
 function penalty(kind,soft){
   if(G.hole&&G.hole.range){endRec(false);G.flight=null;G.roll=null;G.hop=null;G.state='wait';G.trail=[];if(kind==='water'){sfx.splash();toast('SPLASH!','','#6cc8ff');}else{sfx.miss();toast('OFF THE RANGE','','#ff6a48');}rangeNext();return;}
   endRec(false);G.flight=null;G.roll=null;G.hop=null;G.state='wait';G.trail=[];G.strokes++;
-  if(kind==='water'){G.fx.push({x:G.ball.x,y:G.ball.y,t:0,type:'splash'});if(soft)sfx.plop(true);else{sfx.splash();sfx.plop(false);}splashDrops(G.ball.x,G.ball.y,soft);toast('SPLASH!','Penalty area \u00b7 +1 stroke','#6cc8ff');
-    const opts=reliefOpts(waterCross());later(Math.max(1.5,react(penReact(),1.1)),()=>reliefAsk(opts));return;}
-  sfx.miss();toast('OUT OF BOUNDS','+1 stroke \u00b7 replay from last spot','#ff6a48');   // stroke and distance (Rule 18.2)
+  if(kind==='water'){G.fx.push({x:G.ball.x,y:G.ball.y,t:0,type:'splash'});if(soft)sfx.plop(true);else{sfx.splash();sfx.plop(false);}splashDrops(G.ball.x,G.ball.y,soft);toast('SPLASH!',(stakeAt(G.hole,...waterCross())==='yellow'?'Yellow':'Red')+' penalty area \u00b7 +1 stroke','#6cc8ff');
+    const C=waterCross(),opts=reliefOpts(C);later(Math.max(1.5,react(penReact(),1.1)),()=>reliefAsk(opts));return;}
+  sfx.miss();toast('OUT OF BOUNDS','White stakes \u00b7 +1 stroke \u00b7 replay from last spot','#ff6a48');   // stroke and distance (Rule 18.2)
   later(Math.max(1.6,react(penReact(),.8)),()=>{G.ball={...G.prev};afterShot();});
 }
-/* water is a red penalty area (Rule 17): one stroke, then the golfer picks the relief.
+/* Stakes (Dec 22 2026, Cam): every pond is a penalty area, red or yellow by how the hole plays it. Water the hole's centreline
+   crosses (a carry) is yellow: back on the line or stroke and distance. Water beside the hole is red: lateral relief too. Ponds are
+   the 4-connected water cells of the hole's lie grid (h.lg); STAKE_FIX overrides: {course: {hole 1-18: [[x, y, 'red'|'yellow'], ...]}}
+   (hole yards, a point in the pond; the app's Resources/stakes.json holds the same). Out of bounds (white) is the grid's edge.
+   The app does the same from the same grid (Sim/Core.cs StakeAreas / StakeAt / StakePosts): keep them alike for round parity. */
+const STAKE_FIX={};
+function stakeAreas(h){if(h._stk)return h._stk;const g=h.lg,nx=g.nx,ny=g.ny,c=g.code,W=LIE_CODES.indexOf('water'),lab=new Int32Array(nx*ny).fill(-1),col=[];
+  const cell=(x,y)=>{const i=Math.floor(x-g.x0+.5),j=Math.floor(y-g.y0+.5);return i<0||j<0||i>=nx||j>=ny?-1:j*nx+i;};
+  for(let k=0;k<nx*ny;k++){if(c[k]!==W||lab[k]>=0)continue;const a=col.length;col.push('red');lab[k]=a;const q=[k];
+    for(let qi=0;qi<q.length;qi++){const m0=q[qi],i=m0%nx,j=(m0-i)/nx;for(const[ii,jj]of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){if(ii<0||jj<0||ii>=nx||jj>=ny)continue;const m=jj*nx+ii;if(c[m]===W&&lab[m]<0){lab[m]=a;q.push(m);}}}}
+  for(const s of h.segs||[])for(let t=0;t<=s.L;t+=.5){const k=cell(s.x+Math.sin(s.a)*t,s.y-Math.cos(s.a)*t);if(k>=0&&lab[k]>=0)col[lab[k]]='yellow';}
+  const F=(STAKE_FIX[CUR.id]||{})[G.hi+1]||[];for(const[x,y,cl]of F){const k=cell(x,y);if(k>=0&&lab[k]>=0)col[lab[k]]=cl;}
+  return h._stk={lab,col,cell};}
+/* where the posts stand (Course.StakePosts in the app): each pond of 12 cells or more along its edge every ~10 yd (scan order, the
+   first edge cell 10 yd from every post already on that pond), 1.2 yd out onto the dry side, never on a green, tee or bunker;
+   white on the grid's edge every 12 yd, half a yard outside the last cell, not beside water, green, tee or sand */
+function stakePosts(h){const S=stakeAreas(h),g=h.lg,nx=g.nx,ny=g.ny,c=g.code,W=LIE_CODES.indexOf('water'),o=[],cnt=new Array(S.col.length).fill(0),placed=S.col.map(()=>[]);
+  for(const l of S.lab)if(l>=0)cnt[l]++;
+  const bad=k=>k<0||c[k]===W||LIE_CODES[c[k]]==='green'||LIE_CODES[c[k]]==='tee'||LIE_CODES[c[k]]==='sand',DI=[1,-1,0,0],DJ=[0,0,1,-1];
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,a=S.lab[k];if(a<0||cnt[a]<12)continue;
+    for(let e=0;e<4;e++){const ii=i+DI[e],jj=j+DJ[e];if(ii<0||jj<0||ii>=nx||jj>=ny)continue;const m=jj*nx+ii;if(bad(m))continue;
+      const x=g.x0+i+DI[e]*1.2,y=g.y0+j+DJ[e]*1.2;if(placed[a].every(p=>(p[0]-x)*(p[0]-x)+(p[1]-y)*(p[1]-y)>=100)){placed[a].push([x,y]);o.push([x,y,S.col[a]]);}break;}}
+  const edge=(ci,cj,x,y)=>{const k=cj*nx+ci;if(c[k]===W||bad(k))return;o.push([x,y,'white']);};
+  for(let i=6;i<nx;i+=12){edge(i,0,g.x0+i,g.y0-.5);edge(i,ny-1,g.x0+i,g.y0+ny-.5);}
+  for(let j=6;j<ny;j+=12){edge(0,j,g.x0-.5,g.y0+j);edge(nx-1,j,g.x0+nx-.5,g.y0+j);}
+  return o;}
+// the colour of the pond at (or within 2 yd of) a point: where the ball crossed into it
+function stakeAt(h,x,y){const S=stakeAreas(h),g=h.lg;let best=-1,bd=1e9;
+  for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++){const k=S.cell(x+di,y+dj);if(k<0||S.lab[k]<0)continue;const i=k%g.nx,cx=g.x0+i,cy=g.y0+(k-i)/g.nx,d=(cx-x)*(cx-x)+(cy-y)*(cy-y);if(d<bd){bd=d;best=k;}}
+  return best>=0?S.col[S.lab[best]]:'red';}
+/* water is a penalty area (Rule 17): one stroke, then the golfer picks the relief.
    The reference point is where the ball last crossed into the water (its path traced back from where it went in). */
 const flagPulled=()=>!!G.flagOut&&G.fromLie!==undefined&&(aimingState()||G.state==='roll'||G.state==='holed'||G.state==='wait')&&(G.lie==='green'||G.fromLie==='green');
 const isWet=(x,y)=>{const L=lieAt(x,y);return L==='water';};
@@ -552,7 +582,7 @@ function lineSpots(C){const p=G.hole.pin;let ux=C[0]-p[0],uy=C[1]-p[1];const l=h
   for(let t=.5;t<=320;t+=.5){const x=C[0]+ux*t,y=C[1]+uy*t,L=lieAt(x,y);if(L==='ob')break;if(L!=='water'&&lieAt(x+ux*.4,y+uy*.4)!=='water'&&lieAt(x-ux*.4,y-uy*.4)!=='water')ts.push(t);}
   return{u:[ux,uy],ts};}
 function reliefOpts(C){const o=[],p=G.hole.pin;
-  const lat=dropLateral(C);if(lat)o.push({k:'lat',pick:1,C,name:'Lateral drop',sub:'Pick a spot within two club-lengths of where it crossed, no nearer the hole',x:lat.x,y:lat.y,L:lat.L});
+  const lat=stakeAt(G.hole,C[0],C[1])==='red'?dropLateral(C):null;   /* (yellow stakes: no lateral drop) */if(lat)o.push({k:'lat',pick:1,C,name:'Lateral drop',sub:'Pick a spot within two club-lengths of where it crossed, no nearer the hole',x:lat.x,y:lat.y,L:lat.L});
   const bk=dropBack(C);if(bk){const ls=lineSpots(C);o.push({k:'line',pick:1,C,ls,name:'Back on the line',sub:'Go back as far as you like, keeping where it crossed between you and the pin',x:bk.x,y:bk.y,L:bk.L});}
   o.push({k:'replay',name:'Replay from last spot',sub:'Stroke and distance',x:G.prev.x,y:G.prev.y,L:lieAt(G.prev.x,G.prev.y)});
   for(const q of o)q.d=hyp(q.x-p[0],q.y-p[1]);return o;}
@@ -560,7 +590,7 @@ function reliefOpts(C){const o=[],p=G.hole.pin;
 function reliefBest(o){let b=o[0],bs=1e9;for(const q of o){const s=q.d+(RELIEF_LIE[q.L]??2)*6;if(s<bs){bs=s;b=q;}}return b;}
 function reliefApply(q){$('reliefM').hidden=true;G.ball={x:q.x,y:q.y};toast(q.k==='replay'?'REPLAY':'DROP',q.name+' \u00b7 '+Math.round(q.d)+' yds','#8ee6a8');afterShot();}
 function reliefAsk(o){if(G.aiTurn||G.aiSkip||o.length===1){reliefApply(reliefBest(o));return;}
-  const best=reliefBest(o),el=$('reliefOpts');el.innerHTML='';$('reliefEb').textContent='Penalty area \u00b7 +1 stroke';$('reliefH').textContent='Take relief';
+  const best=reliefBest(o),el=$('reliefOpts');el.innerHTML='';const yel=o[0]&&o[0].C&&stakeAt(G.hole,o[0].C[0],o[0].C[1])==='yellow';$('reliefEb').textContent=(yel?'Yellow':'Red')+' stakes \u00b7 +1 stroke';$('reliefH').textContent=yel?'Take relief (no lateral drop)':'Take relief';
   for(const q of o){const b=document.createElement('button');b.className='relopt'+(q===best?' best':'');
     b.innerHTML='<b>'+q.name+'</b><span>'+Math.round(q.d)+' yds to the pin \u00b7 '+(lieNm(q.L)||q.L)+' \u00b7 '+q.sub+'</span>';
     b.onclick=()=>{A();if(q.pick)dropStart(q,o);else reliefApply(q);};el.appendChild(b);}
