@@ -125,6 +125,7 @@ public partial class HoleTest
     {
         if (S == null || S.holes.Count == 0) return;
         if (!CourseStore.Ready(cid)) { AskDownload(cid, () => SpecStart(S, cid, day, name, sc, back)); return; }
+        if (string.IsNullOrEmpty(day)) day = null;   // (Dec 21 fix: saved shots from Quick play come back from the file with day "", which read as a daily and threw in DailyNum, so Watch and Share video stopped before the replay)
         S.cid = cid; S.day = day; S.name = name; S.sc = sc ?? new int[18]; S.back = back; S.ff = PlayerPrefs.GetInt("specff", 1);
         HideHome(); CancelInvoke(); hud.HideChoice(); hud.HidePaper(); cardUp = false;
         spec = true; specS = S; practice = false;

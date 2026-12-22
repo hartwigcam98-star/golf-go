@@ -305,7 +305,7 @@ public partial class Hud
 
         // shot types: panel2, radius 12, padding 3; six 1fr cells and a .7fr power cell, gap 4
         var shots = Box(inner, "Shots", 12, Panel2); At(shots.rectTransform, 0, yShots, iw, 36); shotsRT = shots.rectTransform; shotsIW = iw;
-        shotSel = Box(shots.transform, "Sel", 9, Sun); At(shotSel.rectTransform, 3, 3, 0, 30);   // (HudCraft 4: one pill that glides between shot types)
+        // (Dec 21: the gliding shot pill was taken out again: Cam wants the round HUD exactly as it was)
         float cw = (iw - 6 - 6 * 4) / 6.7f;
         for (int i = 0; i < ShotTypes.Length; i++)
         {
@@ -465,8 +465,7 @@ public partial class Hud
         foreach (var kv in shotBtns)
         {
             bool on = !putter && kv.Key == stype, en = aiming && !putter && (enabled == null || enabled(kv.Key));
-            kv.Value.bg.color = Color.clear; shotOff[kv.Key] = A(Cream, en ? .85f : .22f);   // (the pill and the words: ShotSelTick)
-            if (on) shotSelTarget = kv.Value.bg.rectTransform;
+            kv.Value.bg.color = on ? Sun : Color.clear; kv.Value.t.color = on ? Ink : A(Cream, en ? .85f : .22f);
         }
         powerOn.enabled = pshot; bolt.texture = Icon(pshot ? "boltW" : "bolt");
     }
