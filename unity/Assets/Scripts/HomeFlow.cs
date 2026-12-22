@@ -6,7 +6,7 @@ using UnityEngine;
    (practice: no score kept, the saved round untouched). While it's up the 3D view stops drawing. */
 public partial class HoleTest
 {
-    bool practice, homeUp, newArmed; string homeState, homeTab = "courses"; bool homeHoles;
+    bool practice, homeUp, newArmed; string homeState, homeTab = "play"; bool homeHoles;
     void ShowHome() { PfSend(); if (drop != null) DropEnd(); if (rangeOn) { rangeOn = false; hud.SetTm(null, null); hud.SetRangeLabels(null); hud.SetRangeBar(false, false, false); } homeUp = true; newArmed = false; homeHoles = false; homeState = null; RefreshHome(false); NewsCheck(); }
     void RefreshHome(bool keep)
     {
@@ -30,7 +30,18 @@ public partial class HoleTest
         // rounds going at other courses: a row each to jump back in
         d.rounds = new List<(string, string, string)>();
         foreach (var o in all) if (o.course != CourseId) d.rounds.Add((o.course, CourseOf(o.course)?.name ?? o.course, SaveLine(o, false)));
-        d.tab = homeTab; if (homeTab == "daily") DailyHome(d);
+        d.tab = homeTab; DailyHome(d);   // (the Play tab shows today's daily too)
+        {   // (HudCraft 8 + 10) every course for the search; the favourites
+            hud.favs = Favs(); hud.onFav = (id, on) => { var f = Favs(); if (on) f.Add(id); else f.Remove(id); PlayerPrefs.SetString("favs", string.Join(",", f)); PlayerPrefs.Save(); };
+            d.all = new List<Hud.SearchItem>(); d.favRows = new List<(string, string, string)>();
+            foreach (var c in Courses)
+            {
+                string town = c.town == null ? "" : c.town.Contains(",") ? c.town.Substring(0, c.town.LastIndexOf(',')) : c.town, line = (town.Length > 0 ? town + " · " : "") + StateName(c.state);
+                d.all.Add(new Hud.SearchItem { id = c.id, name = c.name, town = line, state = c.state });
+                if (hud.favs.Contains(c.id)) d.favRows.Add((c.id, c.name, line));
+            }
+            d.search = homeSearch && !homeHoles && homeState == null; d.searchAnim = homeSearchAnim; homeSearchAnim = false; d.query = homeQuery;
+        }
         if (homeHoles) { var pf = ParsFull(); d.holePars = new int[NH]; System.Array.Copy(pf, d.holePars, NH); d.holeYards = YardsNow(); }
         else if (homeState != null)
         {
@@ -45,6 +56,8 @@ public partial class HoleTest
         }
         hud.ShowHome(d, keep);
     }
+    bool homeSearch, homeSearchAnim; string homeQuery = "";
+    static HashSet<string> Favs() { var h = new HashSet<string>(); foreach (var x in PlayerPrefs.GetString("favs", "").Split(',')) if (x.Length > 0) h.Add(x); return h; }
     // a saved round in a line: "Hole 14 · +2 thru 13" (long: "Hole 14, stroke 2 · +2 through 13")
     static string SaveLine(Save sv, bool lng)
     {
@@ -61,6 +74,16 @@ public partial class HoleTest
         if (e == "golfer") { PickGolfer(); return; }
         if (e == "bag") { BagMenu(); return; }
         if (e.StartsWith("tab:")) { homeTab = e.Substring(4); homeHoles = false; newArmed = false; RefreshHome(false); return; }
+        // (HudCraft) the search, the held buttons
+        if (e == "search:open") { homeTab = "courses"; homeState = null; homeHoles = false; homeSearch = true; homeSearchAnim = true; homeQuery = ""; RefreshHome(false); return; }
+        if (e == "search:close") { homeSearch = false; RefreshHome(true); return; }
+        if (e.StartsWith("search-q:")) { homeQuery = e.Substring(9); return; }
+        if (e.StartsWith("hold-hint:")) { hud.Toast("HOLD TO CONFIRM", "Hold " + e.Substring(10) + " until it fills", Hud.Coral); return; }
+        if (e == "new!") { PickTees(() => { ClearSave(CourseId); HideHome(); NewRound(); }); return; }
+        if (e.StartsWith("endround!:"))
+        {
+            string id = e.Substring(10); string nm = CourseOf(id)?.name ?? id; ClearSave(id); hud.Toast("ROUND ENDED", nm, Hud.Coral); RefreshHome(true); return;
+        }
         if (e == "daily") { DailyPlay(); return; }
         if (e == "daily-hold") { DailyReset(); return; }
         if (e == "board") { OpenBoard(DailyDay()); return; }
@@ -75,7 +98,7 @@ public partial class HoleTest
         else if (e == "map") homeState = null;
         else if (e.StartsWith("course:"))
         {
-            string id = e.Substring(7);
+            string id = e.Substring(7); homeSearch = false; homeTab = "play";
             if (!CourseStore.Ready(id)) { AskDownload(id, () => { SetCourse(id); newArmed = false; RefreshHome(true); }); return; }
             if (id != CourseId) { SetCourse(id); newArmed = false; }
         }
@@ -108,24 +131,22 @@ public partial class HoleTest
             if (LoadSave(CourseId) != null && !newArmed) { newArmed = true; RefreshHome(true); return; }
             PickTees(() => { ClearSave(CourseId); HideHome(); NewRound(); }); return;
         }
-        RefreshHome(e.StartsWith("course:") || e == "holes" || e == "holes-back");
+        RefreshHome(e == "holes" || e == "holes-back");
     }
     // a course not on the phone yet: its size, then the download with a bar (the web's courseGate / #cdlM)
     void AskDownload(string id, System.Action then, System.Action back = null)
     {
         var ci = CourseOf(id); string nm = ci?.name ?? id;
         if (!CourseStore.Known(id)) { hud.Toast("COMING SOON", nm + " comes in a later build", Hud.Coral); return; }
-        var opts = new List<(string, string, bool)> { ("Download", CourseStore.MB(CourseStore.Size(id)) + " · kept on this phone after this", true), ("Not now", "", false) };
-        hud.ShowChoice("New course", nm, "First time on this course: download it to play.", opts, k =>
+        // (HudCraft 6: the Download button itself becomes the progress bar, then a check)
+        hud.ShowDownload(nm, "First time on this course: download it to play. It’s kept on this phone after this.", "Download · " + CourseStore.MB(CourseStore.Size(id)), () =>
         {
-            if (k != 0) { if (back != null) back(); else RefreshHome(true); return; }
-            hud.ShowLoad("Loading " + nm, "First time on this course: it’s saved on this phone after this.", () => CourseStore.Cancel());
             CourseStore.Download(id, (ok, err) =>
             {
-                hud.HideLoad();
-                if (ok) then(); else { hud.Toast("NOT DOWNLOADED", err ?? "Try again", Hud.Coral); if (back != null) back(); else RefreshHome(true); }
+                if (ok) hud.LoadDone(then);
+                else { hud.HideLoad(); hud.Toast("NOT DOWNLOADED", err ?? "Try again", Hud.Coral); if (back != null) back(); else RefreshHome(true); }
             });
-        });
+        }, () => { if (back != null) back(); else RefreshHome(true); }, () => CourseStore.Cancel());
     }
     // Play a hole (the web's practice mode): one hole of the current course, a fresh seed and weather, no score kept
     void PlayHole(int i)
