@@ -7,8 +7,9 @@ using UnityEngine;
 /* Feedback and course requests (pause-screen-and-feedback.js, course-requests.js): both go to the same Supabase table as the web's
    (feedback: player id, name, kind bug / idea / course / other, the note, what was going on, and a screenshot as a JPEG data URL).
      the screenshot   taken as the pause menu opens (pauseShot: the game as it was, at most 640 px), offered with an Attach box
-     a request        kind "course", the message "[Request] <course> — <town>" and the note; one waiting at a time (until the
-                      course is in the game, or 14 days); your requests are kept on the phone; a name that matches a course
+     a request        kind "course", the message "[Request] <course> — <town>" and the note; several can wait (the nightly build
+                      takes one of a player's at a time and saves the rest for later; up to 5 in line, the same course not twice);
+                      your requests are kept on the phone; a name that matches a course
                       already in the game offers it instead (reqMatch) */
 public partial class HoleTest
 {
@@ -107,21 +108,27 @@ public partial class HoleTest
         return null;
     }
     static long NowMs => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-    // one request at a time: one still waiting (not in the game, under 14 days old) blocks another
-    static Req ReqWaiting() { foreach (var r in Reqs().L) if (ReqMatch(r.course) == null && (r.t == 0 || NowMs - r.t < 14L * 864e5)) return r; return null; }
+    // requests queue (course-requests.js): several can wait, built one of yours at a time; up to ReqMax in line (requests older
+    // than 30 days that never got added don't count), and the same course isn't sent twice
+    const int ReqMax = 5;
+    static List<Req> ReqQueue() { var q = new List<Req>(); foreach (var r in Reqs().L) if (ReqMatch(r.course) == null && (r.t == 0 || NowMs - r.t < 30L * 864e5)) q.Add(r); return q; }
+    static Req ReqDup(string course) { var n = ReqNorm(course); if (n.Length < 3) return null; foreach (var r in ReqQueue()) if (ReqNorm(r.course) == n) return r; return null; }
+    static string ReqLine(int n) => n >= ReqMax ? "You have " + n + " requests in line. You can ask for more once one is added."
+        : "You have " + n + " request" + (n > 1 ? "s" : "") + " in line. Courses are built one of yours at a time, so new ones are saved for a later day.";
     static string ReqMine()
     {
         var L = Reqs().L; if (L.Count == 0) return null; var sb = new System.Text.StringBuilder("<b>Your requests</b>");
+        var q = ReqQueue(); var first = q.Count > 0 ? q[q.Count - 1] : null;
         for (int i = 0; i < L.Count && i < 8; i++)
         {
             var r = L[i]; string id = ReqMatch(r.course);
-            sb.Append("\n").Append(r.course).Append(string.IsNullOrEmpty(r.town) ? "" : " · " + r.town).Append("  <color=#6d7f8c>").Append(id != null ? "Added ✓" : "Requested " + r.date).Append("</color>");
+            sb.Append("\n").Append(r.course).Append(string.IsNullOrEmpty(r.town) ? "" : " · " + r.town).Append("  <color=#6d7f8c>").Append(id != null ? "Added ✓" : (first != null && r.t == first.t && r.course == first.course ? "Requested " : "In line · ") + r.date).Append("</color>");
         }
         return sb.ToString();
     }
     void RequestForm()
     {
-        var wait = ReqWaiting();
+        int waiting = ReqQueue().Count;
         Hud.FormView view = null;
         void Check(string s)
         {
@@ -149,10 +156,11 @@ public partial class HoleTest
         {
             if (k == 1) { if (busy) return; hud.HidePaper(); if (homeUp) RefreshHome(true); return; }
             if (busy) return;
-            var w = ReqWaiting(); if (w != null) { v.Status("You have a request waiting (" + w.course + "). You can ask for another once it’s added.", 0); return; }
+            int nq = ReqQueue().Count; if (nq >= ReqMax) { v.Status(ReqLine(nq), 0); return; }
             string course = v.Value(0).Trim(), town = v.Value(1).Trim(), note = v.Value(2).Trim();
             if (course.Length < 3) { v.Status("Add the course name.", -1); return; }
             if (town.Length < 2) { v.Status("Add the town and state so we find the right one.", -1); return; }
+            var dup = ReqDup(course); if (dup != null) { v.Status("You already asked for " + dup.course + ". It’s in line.", 0); return; }
             string msg = "[Request] " + course + " — " + town + (note != "" ? "\n" + note : ""); if (msg.Length > 2000) msg = msg.Substring(0, 2000);
             string ctx = new Online.Obj().Raw("request", new Online.Obj().S("course", course).S("town", town).S("note", note).ToString()).S("have", CourseId).S("ver", Online.Ver).B("app", true).ToString();
             busy = true; v.Busy(true); v.Status("Sending…");
@@ -162,10 +170,11 @@ public partial class HoleTest
                 if (!ok) { v.Status(err, -1); return; }
                 var L = Reqs(); L.L.Insert(0, new Req { course = course, town = town, t = NowMs, date = DateTime.Now.ToString("MMM d", System.Globalization.CultureInfo.InvariantCulture) });
                 if (L.L.Count > 20) L.L.RemoveRange(20, L.L.Count - 20); PlayerPrefs.SetString("requests", JsonUtility.ToJson(L)); PlayerPrefs.Save();
-                v.Status("Thanks! Your request is in.", 1); v.Clear(0); v.Clear(1); v.Clear(2);
+                int n = ReqQueue().Count;
+                v.Status(n > 1 ? "Thanks! It’s saved. You have " + n + " requests in line; we build one of yours at a time." : "Thanks! Your request is in.", 1); v.Clear(0); v.Clear(1); v.Clear(2);
             }));
         });
-        if (wait != null) view.Status("You have a request waiting (" + wait.course + "). You can ask for another once it’s added.", 0);
+        if (waiting > 0) view.Status(ReqLine(waiting), 0);
     }
 }
 

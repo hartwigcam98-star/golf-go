@@ -27,8 +27,9 @@ Run `auto/build_course.py` and `auto/consts.py` **inside /home/claude/golf/auto/
   (`{"<note id>": {"status": "built|skipped|failed|duplicate", "key":..., "why":..., "date":...}}`). Ignore notes already in it.
 - Order: the course asked for by the most players first (group requests that are clearly the same course), then oldest.
   One request per player at a time (player_id): only a player's oldest unhandled request is considered; their later
-  requests wait (don't record them) until that one is built, skipped or failed. The game also blocks a second request while
-  one is waiting (client-side, 14-day expiry), so this is the server-side backstop.
+  requests wait (don't record them) until that one is built, skipped or failed. Since Dec 22 2026 the game lets a player queue
+  several requests (up to 5 in line, the same course not twice): their later ones are saved here for later nights, built
+  oldest first, one per player per night.
 - **Skip** (record status `skipped` + why, no build): not a real golf course; outside the lower 48 US states; private club
   (say so, Cam decides later); fewer than 18 holes; (Cam can ask for a short course himself: since Nov 2026 the game plays any hole count; set `"short": true` in meta.json, see inject_auto.py, and the scorecard has that many rows); joke/abusive text. **Duplicate**: already in `COURSES` (check names/towns).
 - Take the top **two** buildable requests (from different players). If one can't be built (see 3), record `failed` with the reason

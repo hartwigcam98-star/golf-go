@@ -5,11 +5,17 @@ function reqMatch(name){const n=reqNorm(name);if(n.length<3)return null;
 function reqList(){try{return JSON.parse(localStorage.getItem('golf-requests')||'[]');}catch(e){return [];}}
 function reqShowMine(){const L=reqList(),el=$('reqMine');if(!L.length){el.hidden=true;return;}
   const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-  el.innerHTML='<b>Your requests</b>'+L.slice(0,8).map(r=>{const id=reqMatch(r.course);return '<div><span>'+esc(r.course)+(r.town?' · '+esc(r.town):'')+'</span>'+(id?'<em class="done">Added ✓</em>':'<em>Requested '+esc(r.date||'')+'</em>')+'</div>';}).join('');el.hidden=false;}
-// one request per player at a time: a request still waiting (not in the game yet, under 14 days old) blocks a new one
-function reqWaiting(){return reqList().find(r=>!reqMatch(r.course)&&(!r.t||Date.now()-r.t<14*864e5))||null;}
-function reqGate(){const w=reqWaiting(),st=$('reqStatus');$('reqSend').disabled=!!w;
-  if(w){st.textContent='You have a request waiting ('+w.course+'). You can ask for another once it\u2019s added.';st.className='';}return !!w;}
+  const first=reqQueue().pop();
+  el.innerHTML='<b>Your requests</b>'+L.slice(0,8).map(r=>{const id=reqMatch(r.course);return '<div><span>'+esc(r.course)+(r.town?' · '+esc(r.town):'')+'</span>'+(id?'<em class="done">Added ✓</em>':'<em>'+(first&&r.t===first.t&&r.course===first.course?'Requested ':'In line · ')+esc(r.date||'')+'</em>')+'</div>';}).join('');el.hidden=false;}
+// requests queue: a player can send several; the nightly build takes one of theirs at a time (oldest first), the rest wait for later nights.
+// Up to REQ_MAX can wait at once (requests older than 30 days that never got added don't count), and the same course isn't sent twice.
+const REQ_MAX=5;
+function reqQueue(){return reqList().filter(r=>!reqMatch(r.course)&&(!r.t||Date.now()-r.t<30*864e5));}
+function reqDup(course){const n=reqNorm(course);return n.length>=3?reqQueue().find(r=>reqNorm(r.course)===n)||null:null;}
+function reqGate(){const q=reqQueue(),st=$('reqStatus'),full=q.length>=REQ_MAX;$('reqSend').disabled=full;
+  if(full){st.textContent='You have '+q.length+' requests in line. You can ask for more once one is added.';st.className='';}
+  else if(q.length){st.textContent='You have '+q.length+' request'+(q.length>1?'s':'')+' in line. Courses are built one of yours at a time, so new ones are saved for a later day.';st.className='';}
+  return full;}
 function reqCheck(){const id=reqMatch($('reqName').value),el=$('reqHave');
   if(!id){el.hidden=true;return;}const C=COURSES[id];
   el.innerHTML='<b>'+C.name+'</b> ('+C.town+') is already in the game.<button class="ghost disp" id="reqPlay">Play it</button>';el.hidden=false;
@@ -19,13 +25,15 @@ async function sendReq(){const course=$('reqName').value.trim(),town=$('reqTown'
   if(reqGate())return;
   if(course.length<3){st.textContent='Add the course name.';st.className='err';$('reqName').focus();return;}
   if(town.length<2){st.textContent='Add the town and state so we find the right one.';st.className='err';$('reqTown').focus();return;}
+  if(reqDup(course)){st.textContent='You already asked for '+reqDup(course).course+'. It\u2019s in line.';st.className='';return;}
   if(!DAILY.url){st.textContent='Requests aren’t switched on yet.';st.className='err';return;}
   $('reqSend').disabled=true;st.textContent='Sending…';st.className='';
   const msg=('[Request] '+course+' — '+town+(note?'\n'+note:'')).slice(0,2000);
   try{const r=await fetch(DAILY.url+'/rest/v1/feedback',{method:'POST',headers:dailyHdr({'Content-Type':'application/json',Prefer:'return=minimal'}),
       body:JSON.stringify({player_id:dailyPid(),name:dailyName()||'',kind:'course',message:msg,ctx:{request:{course,town,note},have:CUR&&CUR.id,ver:window.GOLF_VER||''}})});
     if(r.ok){const L=reqList();L.unshift({course,town,t:Date.now(),date:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})});try{localStorage.setItem('golf-requests',JSON.stringify(L.slice(0,20)));}catch(e){}
-      st.textContent='Thanks! Your request is in.';st.className='ok';$('reqName').value='';$('reqTown').value='';$('reqNote').value='';$('reqHave').hidden=true;reqShowMine();$('reqSend').disabled=true;return;}
+      const n=reqQueue().length;
+      st.textContent=n>1?'Thanks! It\u2019s saved. You have '+n+' requests in line; we build one of yours at a time.':'Thanks! Your request is in.';st.className='ok';$('reqName').value='';$('reqTown').value='';$('reqNote').value='';$('reqHave').hidden=true;reqShowMine();$('reqSend').disabled=n>=REQ_MAX;return;}
     st.textContent='Couldn’t send it (error '+r.status+'). Try again in a bit.';st.className='err';}
   catch(e){st.textContent='Couldn’t send it. Check your connection and try again.';st.className='err';}
   $('reqSend').disabled=false;}
