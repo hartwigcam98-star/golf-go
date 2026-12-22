@@ -539,18 +539,20 @@ function stakeAreas(h){if(h._stk)return h._stk;const g=h.lg,nx=g.nx,ny=g.ny,c=g.
   for(const s of h.segs||[])for(let t=0;t<=s.L;t+=.5){const k=cell(s.x+Math.sin(s.a)*t,s.y-Math.cos(s.a)*t);if(k>=0&&lab[k]>=0)col[lab[k]]='yellow';}
   const F=(STAKE_FIX[CUR.id]||{})[G.hi+1]||[];for(const[x,y,cl]of F){const k=cell(x,y);if(k>=0&&lab[k]>=0)col[lab[k]]=cl;}
   return h._stk={lab,col,cell};}
-/* where the posts stand (Course.StakePosts in the app): each pond of 12 cells or more along its edge every ~10 yd (scan order, the
-   first edge cell 10 yd from every post already on that pond), 1.2 yd out onto the dry side, never on a green, tee or bunker;
-   white on the grid's edge every 12 yd, half a yard outside the last cell, not beside water, green, tee or sand */
+/* where the posts stand (Course.StakePosts in the app). Spacing (Cam, Dec 22 2026: the first cut, every 10-12 yd, was far too many):
+   real courses set stakes by sightline (USGA: close enough to see the base of the next one; lines painted where they can be), which on
+   open ground is about 30-40 yd; Cam chose 36 yd (three times the first cut). Each pond of 12 cells or more: along its edge every ~36 yd (scan order, the first edge cell 30 yd from
+   every post already on that pond), 1.2 yd out onto the dry side, never on a green, tee or bunker; white on the grid's edge every
+   36 yd, half a yard outside the last cell, not beside water, green, tee or sand */
 function stakePosts(h){const S=stakeAreas(h),g=h.lg,nx=g.nx,ny=g.ny,c=g.code,W=LIE_CODES.indexOf('water'),o=[],cnt=new Array(S.col.length).fill(0),placed=S.col.map(()=>[]);
   for(const l of S.lab)if(l>=0)cnt[l]++;
   const bad=k=>k<0||c[k]===W||LIE_CODES[c[k]]==='green'||LIE_CODES[c[k]]==='tee'||LIE_CODES[c[k]]==='sand',DI=[1,-1,0,0],DJ=[0,0,1,-1];
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,a=S.lab[k];if(a<0||cnt[a]<12)continue;
     for(let e=0;e<4;e++){const ii=i+DI[e],jj=j+DJ[e];if(ii<0||jj<0||ii>=nx||jj>=ny)continue;const m=jj*nx+ii;if(bad(m))continue;
-      const x=g.x0+i+DI[e]*1.2,y=g.y0+j+DJ[e]*1.2;if(placed[a].every(p=>(p[0]-x)*(p[0]-x)+(p[1]-y)*(p[1]-y)>=100)){placed[a].push([x,y]);o.push([x,y,S.col[a]]);}break;}}
+      const x=g.x0+i+DI[e]*1.2,y=g.y0+j+DJ[e]*1.2;if(placed[a].every(p=>(p[0]-x)*(p[0]-x)+(p[1]-y)*(p[1]-y)>=1296)){placed[a].push([x,y]);o.push([x,y,S.col[a]]);}break;}}
   const edge=(ci,cj,x,y)=>{const k=cj*nx+ci;if(c[k]===W||bad(k))return;o.push([x,y,'white']);};
-  for(let i=6;i<nx;i+=12){edge(i,0,g.x0+i,g.y0-.5);edge(i,ny-1,g.x0+i,g.y0+ny-.5);}
-  for(let j=6;j<ny;j+=12){edge(0,j,g.x0-.5,g.y0+j);edge(nx-1,j,g.x0+nx-.5,g.y0+j);}
+  for(let i=18;i<nx;i+=36){edge(i,0,g.x0+i,g.y0-.5);edge(i,ny-1,g.x0+i,g.y0+ny-.5);}
+  for(let j=18;j<ny;j+=36){edge(0,j,g.x0-.5,g.y0+j);edge(nx-1,j,g.x0+nx-.5,g.y0+j);}
   return o;}
 // the colour of the pond at (or within 2 yd of) a point: where the ball crossed into it
 function stakeAt(h,x,y){const S=stakeAreas(h),g=h.lg;let best=-1,bd=1e9;

@@ -206,9 +206,10 @@ namespace GolfGo.Sim
                 }
             return best >= 0 ? stCol[stLab[best]] : "red";
         }
-        /* stakePosts (built-things.js): where the posts stand. Each pond of 12 cells or more: along its edge every ~10 yd (scan order,
-           the first edge cell 10 yd from every post already placed on that pond), 1.2 yd out from the water onto the dry side, never on a
-           green, tee or bunker. White: the grid's edge every 12 yd, half a yard outside the last cell, not beside water, green, tee or sand. */
+        /* stakePosts (save-file.js): where the posts stand, 36 yd apart (Cam's call) (real courses stake by sightline; the first cut, every
+           10-12 yd, was far too many: Cam, Dec 22 2026). Each pond of 12 cells or more: along its edge every ~36 yd (scan order, the first
+           edge cell 30 yd from every post already placed on that pond), 1.2 yd out from the water onto the dry side, never on a green, tee
+           or bunker. White: the grid's edge every 36 yd, half a yard outside the last cell, not beside water, green, tee or sand. */
         public List<(double x, double y, string col)> StakePosts()
         {
             StakeAreas(); var o = new List<(double, double, string)>(); int W = WaterCode;
@@ -223,14 +224,14 @@ namespace GolfGo.Sim
                     {
                         int ii = i + DI[e], jj = j + DJ[e]; if (ii < 0 || jj < 0 || ii >= lnx || jj >= lny) continue; int m = jj * lnx + ii; if (Bad(m)) continue;
                         double x = lx0 + i + DI[e] * 1.2, y = ly0 + j + DJ[e] * 1.2; bool far = true;
-                        foreach (var p in placed[a]) if ((p.x - x) * (p.x - x) + (p.y - y) * (p.y - y) < 100) { far = false; break; }
+                        foreach (var p in placed[a]) if ((p.x - x) * (p.x - x) + (p.y - y) * (p.y - y) < 1296) { far = false; break; }
                         if (far) { placed[a].Add((x, y)); o.Add((x, y, stCol[a])); }
                         break;
                     }
                 }
             void Edge(int ci, int cj, double x, double y) { int c = cj * lnx + ci; if (lie[c] == W || Bad(c)) return; o.Add((x, y, "white")); }
-            for (int i = 6; i < lnx; i += 12) { Edge(i, 0, lx0 + i, ly0 - .5); Edge(i, lny - 1, lx0 + i, ly0 + lny - .5); }
-            for (int j = 6; j < lny; j += 12) { Edge(0, j, lx0 - .5, ly0 + j); Edge(lnx - 1, j, lx0 + lnx - .5, ly0 + j); }
+            for (int i = 18; i < lnx; i += 36) { Edge(i, 0, lx0 + i, ly0 - .5); Edge(i, lny - 1, lx0 + i, ly0 + lny - .5); }
+            for (int j = 18; j < lny; j += 36) { Edge(0, j, lx0 - .5, ly0 + j); Edge(lnx - 1, j, lx0 + lnx - .5, ly0 + j); }
             return o;
         }
         // lieCodeAt: the 1-yd surface grid (rounded to the nearest cell)
