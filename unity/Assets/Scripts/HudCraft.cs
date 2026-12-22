@@ -9,7 +9,8 @@ using UnityEngine.UI;
    1 Toggle squash + 4 Tap pill glide: every segmented choice (Settings rows, the home tabs, the leaderboard tabs) has one ink thumb
      that glides to the tapped option, stretching and squashing on the way, before the tap counts; the shot-type row's sun pill glides
      between shot types the same way.
-   2 Hold to confirm: New round over a saved round, End on a round in progress, Delete on a saved shot (HoldFill.cs).
+   2 Hold to confirm: New round over a saved round, End on a round in progress, Delete on a saved shot (HoldFill.cs); a progress bar
+     along the foot shows the hold running (Dec 22).
    5 Skeleton handoff: a loading leaderboard shows placeholder rows that shimmer; the real rows fade in over them.
    6 Button to progress: Download (a new course) and Post to records fill like a progress bar inside the button, then turn into a check.
    7 Origin-aware menus: a paper card opened by a tap grows out of the place that was tapped.
@@ -143,7 +144,12 @@ public partial class Hud
         var b = Box(ct, "Hold", radius, PaperC, 2.5f, ink == PCoral ? PInk : ink); b.sprite = Round(radius, 2.5f, PInk, PaperC); b.color = Color.white; At(b.rectTransform, x, y, w, h); b.raycastTarget = true;
         var fill = Box(b.transform, "Fill", radius, fillC); At(fill.rectTransform, 0, 0, 0, h);
         var t = PTxt(b.transform, f, size, ink, label); At(t.rectTransform, 4, 0, w - 8, h); t.resizeTextForBestFit = true; t.resizeTextMinSize = 12; t.resizeTextMaxSize = size;
-        var hf = b.gameObject.AddComponent<HoldFill>(); hf.secs = secs; hf.fill = fill.rectTransform; hf.fullW = w; hf.onDone = done; hf.onTap = tap; hf.target = b.rectTransform;
+        // the progress bar along the foot (HoldFill): a faint track and a solid bar in the button's ink, hidden until it's pressed
+        bool big = h >= 40; float bi = big ? 12 : 6, bhh = big ? 6 : 3, bw = w - bi * 2;
+        var tr = Box(b.transform, "HoldTrack", bhh / 2, A(ink == PCoral ? PCoral : PInk, .18f)); At(tr.rectTransform, bi, h - bhh - (big ? 7 : 4), bw, bhh); tr.raycastTarget = false;
+        var bar = Box(tr.transform, "HoldBar", bhh / 2, ink == PCoral ? PCoral : PInk); At(bar.rectTransform, 0, 0, 0, bhh); bar.raycastTarget = false; tr.gameObject.SetActive(false);
+        var hf = b.gameObject.AddComponent<HoldFill>(); hf.secs = big ? Mathf.Max(secs, 1.2f) : secs; hf.fill = fill.rectTransform; hf.fullW = w; hf.onDone = done; hf.onTap = tap; hf.target = b.rectTransform;
+        hf.track = tr; hf.bar = bar.rectTransform; hf.barW = bw; hf.label = t; hf.text = label; if (!big) hf.holdText = "Hold…";
         return b.rectTransform;
     }
 

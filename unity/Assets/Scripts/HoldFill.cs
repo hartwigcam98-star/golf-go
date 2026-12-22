@@ -4,10 +4,12 @@ using UnityEngine.EventSystems;
 
 /* Hold to confirm (Dec 2026, HudCraft.cs item 2): the button fills from the left while it's held; held to the end it pops and fires.
    Let go early and the fill drains back (a quick tap calls onTap, which says to hold). Moving the finger more than ~6 mm cancels, so
-   the home screen still scrolls over it. Followed in Update like HoldPress, without taking drag events. */
+   the home screen still scrolls over it. Followed in Update like HoldPress, without taking drag events.
+   The progress bar (Cam, Dec 22 2026: hard to tell the hold had started): a solid bar along the button's foot appears the moment it's
+   pressed and runs across at an even pace to the end, and the label reads "Keep holding…" while it's held. */
 public class HoldFill : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 {
-    public float secs = .9f, fullW; public RectTransform fill, target; public Action onDone, onTap;
+    public float secs = .9f, fullW, barW; public RectTransform fill, target, bar; public UnityEngine.UI.Image track; public UnityEngine.UI.Text label; public string text, holdText = "Keep holding…"; public Action onDone, onTap;
     float t = -1, prog, popT = -1; Vector2 p0; int fid = -1; bool fired;
     static float Slop => (Screen.dpi > 0 ? Screen.dpi : 160) * .24f;
     public void OnPointerDown(PointerEventData e) { if (fired) return; t = 0; p0 = e.position; fid = e.pointerId; Hud.NoteTap(e.position); }
@@ -39,6 +41,11 @@ public class HoldFill : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
         else if (!fired && prog > 0) prog = Mathf.Max(0, prog - dt * 2.5f);
         float e = 1 - Mathf.Pow(1 - prog, 2);
         if (fill) fill.sizeDelta = new Vector2(fullW * e, fill.sizeDelta.y);
+        // the bar: shown from the first frame of the hold (and while it drains), linear so it reads as time left
+        bool showBar = t >= 0 || prog > 0 || fired;
+        if (track && track.gameObject.activeSelf != showBar) track.gameObject.SetActive(showBar);
+        if (bar) bar.sizeDelta = new Vector2(Mathf.Max(0, barW * prog), bar.sizeDelta.y);
+        if (label && text != null) { var want = t >= 0 && !fired ? holdText : text; if (label.text != want) label.text = want; }
         if (popT >= 0)
         {
             popT += dt; float u = Mathf.Clamp01(popT / .22f), s = 1 + .07f * Mathf.Sin(Mathf.PI * u);
