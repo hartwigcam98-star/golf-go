@@ -47,8 +47,8 @@ public partial class Hud
             }
             else if (n == "Ghost" && im.color == Color.white && im.sprite != null)
             {
-                im.sprite = Round(16, 2.5f, PInk, PaperC); im.type = Image.Type.Sliced;
-                Lip(im, 5, 16);
+                im.sprite = Round(16, 2, PInk, PaperC); im.type = Image.Type.Sliced;
+                Lip(im, 3, 16);   // (Dec 21 tweak: paper buttons a step lighter than the candy ones: 2 px edge, 3 px lip)
             }
             else if (n == "Card" && (im.color == PaperC || im.color == Color.white))
             {

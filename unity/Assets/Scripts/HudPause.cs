@@ -61,11 +61,11 @@ public partial class Hud
             {
                 var q = d.tiles[i]; float tx = px + (i % 2) * (tw + gap), ty = y + (i / 2) * (th + gap);
                 // (HudLook: white tiles with a lip and a coloured icon badge)
-                var lp = Box(ct, "Lip", 16, PInk); At(lp.rectTransform, tx, ty + 3, tw, th);
-                var tb = Box(ct, "Tile", 16, Color.white, 2.5f, PInk); tb.sprite = Round(16, 2.5f, PInk, Color.white); At(tb.rectTransform, tx, ty, tw, th);
+                // (Dec 21 tweak: the tiles are secondary: a light edge and no lip, so Resume stands out)
+                var tb = Box(ct, "Tile", 16, Color.white, 1.5f, A(PInk, .28f)); tb.sprite = Round(16, 1.5f, A(PInk, .28f), Color.white); At(tb.rectTransform, tx, ty, tw, th);
                 Badge(tb.transform, 10, (th - 36) / 2, 36, q.id == "yards" ? "bag" : q.id);
                 var t = PTxt(tb.transform, fDisp, 18, PInk, q.t, TextAnchor.MiddleLeft); t.resizeTextForBestFit = true; t.resizeTextMinSize = 13; t.resizeTextMaxSize = 18; At(t.rectTransform, 54, 9, tw - 60, 24);
-                var s = PTxt(tb.transform, fBody, 12, PMuted, q.s ?? "", TextAnchor.MiddleLeft); s.resizeTextForBestFit = true; s.resizeTextMinSize = 9; s.resizeTextMaxSize = 12; At(s.rectTransform, 54, 34, tw - 60, 16);
+                var s = PTxt(tb.transform, fBody, 12, PMuted, q.s ?? "", TextAnchor.MiddleLeft); s.resizeTextForBestFit = true; s.resizeTextMinSize = 12; s.resizeTextMaxSize = 13; s.fontSize = 13; At(s.rectTransform, 54, 34, tw - 60, 16);
                 string id = q.id; Press(tb, () => ev(id));
             }
             y += ((d.tiles.Length + 1) / 2) * (th + gap) + 4;

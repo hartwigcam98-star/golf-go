@@ -152,7 +152,7 @@ public partial class Hud
         }
         float cwid = iw / 7, chh = Mathf.Round(cwid * .8f);
         string[] wd = { "S", "M", "T", "W", "T", "F", "S" };
-        for (int i = 0; i < 7; i++) { var t = Txt(ct, "Wd", fBold, 11, PMuted, TextAnchor.MiddleCenter); t.text = wd[i]; At(t.rectTransform, px + i * cwid, y, cwid, 14); }
+        for (int i = 0; i < 7; i++) { var t = Txt(ct, "Wd", fBold, 12, PMuted, TextAnchor.MiddleCenter); t.text = wd[i]; At(t.rectTransform, px + i * cwid, y, cwid, 15); }
         y += 16;
         int col = d.wd0, row = 0;
         foreach (var c in d.cells)
@@ -165,7 +165,7 @@ public partial class Hud
                 else if (c.pic) { var pc = Pic(b.transform, "P", c.pic); At(pc.rectTransform, 3, 14, cwid - 9, chh - 17); float uh = Mathf.Clamp01(((cwid - 9) / (chh - 17)) > 0 ? (chh - 17) / (cwid - 9) * c.pic.width / c.pic.height : 1); pc.uvRect = new Rect(0, (1 - uh) / 2, 1, uh); }
                 Press(b, () => ev?.Invoke("day:" + cc.day));
             }
-            var n = Txt(b.transform, "N", fBold, 10, c.sel ? Sun : PInk); n.text = c.n.ToString(); At(n.rectTransform, 4, 1, cwid - 8, 13);
+            var n = Txt(b.transform, "N", fBold, 12, c.sel ? Sun : PInk); n.text = c.n.ToString(); At(n.rectTransform, 4, 1, cwid - 8, 15);
             if (!string.IsNullOrEmpty(c.score)) { var sb = Box(b.transform, "SB", 5, PCoral); At(sb.rectTransform, cwid - 3 - 26, chh - 15, 24, 13); var st = Txt(sb.transform, "S", fBold, 9, Color.white, TextAnchor.MiddleCenter); st.text = c.score; At(st.rectTransform, 0, 0, 24, 13); }
             col++; if (col == 7) { col = 0; row++; }
         }
@@ -229,7 +229,7 @@ public partial class Hud
         float btnH = 0; if (d.buttons != null) foreach (var b in d.buttons) btnH += b[0] == '!' ? 64 : b[0] == '~' ? 56 : 34;
         float listH = Mathf.Max(120, ch - y - 44 - btnH - 16);
         {   // the list
-            if (d.head != null) { var hd = Txt(ct, "Head", fBold, 11, PMuted); hd.text = d.head; At(hd.rectTransform, px + 8, y - 2, iw - 16, 14); y += 14; listH -= 14; }
+            if (d.head != null) { var hd = Txt(ct, "Head", fBold, 12, PMuted); hd.text = d.head; At(hd.rectTransform, px + 8, y - 2, iw - 16, 15); y += 15; listH -= 15; }
             var lw = Box(ct, "List", 14, A(PInk, .05f)); At(lw.rectTransform, px, y, iw, listH); lw.raycastTarget = true; lw.gameObject.AddComponent<RectMask2D>();
             var lc = RT("Rows", lw.transform); var sr = lw.gameObject.AddComponent<ScrollRect>(); sr.content = lc; sr.viewport = lw.rectTransform; sr.horizontal = false; sr.vertical = true;
             sr.movementType = ScrollRect.MovementType.Elastic; sr.scrollSensitivity = 20; sr.decelerationRate = .12f;
@@ -309,7 +309,7 @@ public partial class Hud
         if (note != null) { var nt = Txt(ct, "Note", fBody, 13, PMuted); nt.text = note; At(nt.rectTransform, px, y, iw, 18); FitText(nt, iw); y += 24; }
         foreach (var g in groups)
         {
-            var h = Txt(ct, "Kind", fBold, 11, PCoral); h.text = g.head.ToUpperInvariant(); At(h.rectTransform, px, y, iw, 14); y += 18;
+            var h = Txt(ct, "Kind", fBold, 12, PCoral); h.text = g.head.ToUpperInvariant(); At(h.rectTransform, px, y, iw, 15); y += 19;
             for (int i = 0; i < g.items.Count; i++)
             {
                 var it = g.items[i]; int c = i % cols; if (i > 0 && c == 0) y += bh + gap;

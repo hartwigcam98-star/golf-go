@@ -235,8 +235,8 @@ public partial class Hud
                 float x = px + (i % cols) * (gw + 8), yy = y + (i / cols) * (gh + 8);
                 var c = Box(ct, "Hole", 12, PaperC, 2, PInk); At(c.rectTransform, x, yy, gw, gh); Tap(c, "hole:" + i);
                 var n = Txt(c.transform, "N", fDisp, 22, PInk, TextAnchor.MiddleCenter); At(n.rectTransform, 0, 4, gw, 28); n.text = (i + 1).ToString();
-                var p = Txt(c.transform, "P", fBody, 11, PMuted, TextAnchor.MiddleCenter); At(p.rectTransform, 0, 31, gw, 15); p.text = d.holePars[i] > 0 ? "Par " + d.holePars[i] : "";
-                if (hy) { var yt = Txt(c.transform, "Y", fBody, 11, PMuted, TextAnchor.MiddleCenter); At(yt.rectTransform, 0, 45, gw, 15); yt.text = d.holeYards[i] + "y"; }
+                var p = Txt(c.transform, "P", fBody, 12, PMuted, TextAnchor.MiddleCenter); At(p.rectTransform, 0, 31, gw, 15); p.text = d.holePars[i] > 0 ? "Par " + d.holePars[i] : "";
+                if (hy) { var yt = Txt(c.transform, "Y", fBody, 12, PMuted, TextAnchor.MiddleCenter); At(yt.rectTransform, 0, 45, gw, 15); yt.text = d.holeYards[i] + "y"; }
             }
             y += Mathf.Ceil(d.holePars.Length / (float)cols) * (gh + 8) + 8;
             var nt = Txt(ct, "Note", fBody, 13, PMuted, TextAnchor.UpperCenter); At(nt.rectTransform, px, y, iw, 36); nt.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -312,7 +312,7 @@ public partial class Hud
                     FitText(n, gw - 8);
                     if (!string.IsNullOrEmpty(c0.tag))
                     {   // a round in progress here
-                        var tg = Box(c.transform, "Tag", 8, PCoral); var tt2 = Txt(tg.transform, "T", fBold, 11, Color.white, TextAnchor.MiddleCenter); tt2.text = "IN PROGRESS · " + c0.tag.ToUpperInvariant();
+                        var tg = Box(c.transform, "Tag", 8, PCoral); var tt2 = Txt(tg.transform, "T", fBold, 12, Color.white, TextAnchor.MiddleCenter); tt2.text = "IN PROGRESS · " + c0.tag.ToUpperInvariant();
                         float tw2 = Mathf.Ceil(tt2.preferredWidth) + 14; At(tg.rectTransform, 12, 12, Mathf.Min(tw2, gw - 24), 20); At(tt2.rectTransform, 0, 0, Mathf.Min(tw2, gw - 24), 20);
                     }
                 }
