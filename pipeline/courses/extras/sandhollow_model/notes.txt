@@ -1,0 +1,8 @@
+Sand Hollow Resort clubhouse (Hurricane UT). Lidar USGS_LPC_UT_WashingtonCo_2016 (2.3 pts/m2); the building is in the scan and matches the map outline.
+Modern flat-roofed building turned ~28 deg to the frame: one part (da 28) of three flat blocks.
+ block 1: main flat roof, 29 x 32 yd
+ block 2: south-east end of the main roof (continues block 1 past the notch)
+ block 3: short south tip
+Ground falls ~3.9 yd to the course side (walkout lower floor, as the photos show: glass upper floor over a lower level).
+Fit: median 0.16 yd, rms 0.72, 3.9% off by >1 yd (edges). One 4 yd2 blob 1.3 yd above the roof near (-8,4): rooftop unit or skylight, left out.
+The photos show deep cantilevered roof edges over the glass walls; the lidar shows the roof outline only, modelled as the flat mass.
