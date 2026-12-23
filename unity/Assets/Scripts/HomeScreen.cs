@@ -104,12 +104,14 @@ public partial class Hud
             foreach (var r in d.rounds)
             {
                 var row = Box(ct, "Round", 14, A(PInk, .06f), 2, A(PInk, .18f)); At(row.rectTransform, px, y, iw, 50); Tap(row, "resume:" + r.id);
+                var sweep = TileBar(row.transform, iw, 50, 14, A(PCoral, .38f));   // (Dec 23: the End hold fills the whole tile, so the finger doesn't hide it)
                 var n = Txt(row.transform, "N", fBody, 17, PInk); At(n.rectTransform, 14, 5, iw - 200, 24); n.text = r.name; FitText(n, iw - 200);
                 var l = Txt(row.transform, "L", fBody, 12, PMuted); At(l.rectTransform, 14, 27, iw - 200, 16); l.text = r.line;
                 var go = Txt(row.transform, "G", fBold, 14, PInk, TextAnchor.MiddleRight); At(go.rectTransform, iw - 112, 0, 98, 50); go.text = "Continue ›";
                 // End: the round goes (asked first)
                 string rid = r.id;   // (HudCraft 2: End is held to confirm)
-                HoldButton(row.transform, iw - 176, 11, 56, 28, "End", fBold, 13, PCoral, A(PCoral, .28f), 10, .9f, () => onHome?.Invoke("endround!:" + rid), () => onHome?.Invoke("hold-hint:End"));
+                HoldButton(row.transform, iw - 176, 11, 56, 28, "End", fBold, 13, PCoral, A(PCoral, .28f), 10, .9f, () => { var rr = row.rectTransform; var cg = rr.gameObject.AddComponent<CanvasGroup>(); Juice(.28f, u => { cg.alpha = 1 - EOut(u); rr.localScale = new Vector3(1 - .04f * EOut(u), 1 - .04f * EOut(u), 1); }, () => onHome?.Invoke("endround!:" + rid), null); }, () => onHome?.Invoke("hold-hint:End"));
+                lastHold.wide = sweep; lastHold.wideW = iw; lastHold.wideLabel = l; lastHold.wideText = r.line; lastHold.wideHold = "Keep holding to end";
                 y += 50 + 8;
             }
             y += 6;
