@@ -1,0 +1,51 @@
+[bake] terrain 255 166 image 2032 1320 yd 508.0 330.0
+[bake] trees 236 protos 19
+[bake] far trees 118
+[bake] scenery tris 7750
+Blender 4.2.23 LTS (hash d0cbe84903e8 built 2026-07-21 01:31:03)
+Fra:1 Mem:219.72M (Peak 220.64M) | Time:499461:29:41.66 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | terrain
+Fra:1 Mem:220.68M (Peak 220.68M) | Time:499461:29:41.66 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t0
+Fra:1 Mem:220.80M (Peak 220.80M) | Time:499461:29:41.66 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t0.001
+Fra:1 Mem:223.52M (Peak 223.52M) | Time:499461:29:41.66 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t10
+Fra:1 Mem:223.55M (Peak 223.55M) | Time:499461:29:41.66 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t10.001
+Fra:1 Mem:223.58M (Peak 223.58M) | Time:499461:29:41.66 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t22
+Fra:1 Mem:223.69M (Peak 223.69M) | Time:499461:29:41.66 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t22.001
+Fra:1 Mem:223.76M (Peak 223.76M) | Time:499461:29:41.66 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t29
+Fra:1 Mem:224.37M (Peak 224.37M) | Time:499461:29:41.66 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t29.001
+Fra:1 Mem:224.58M (Peak 224.58M) | Time:499461:29:41.66 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t32
+Fra:1 Mem:224.77M (Peak 224.77M) | Time:499461:29:41.66 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t32.001
+Fra:1 Mem:224.77M (Peak 224.77M) | Time:499461:29:41.66 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t33
+Fra:1 Mem:225.13M (Peak 225.13M) | Time:499461:29:41.66 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t33.001
+Fra:1 Mem:226.05M (Peak 226.05M) | Time:499461:29:41.66 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t38
+Fra:1 Mem:226.10M (Peak 226.10M) | Time:499461:29:41.66 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t38.001
+Fra:1 Mem:226.18M (Peak 226.18M) | Time:499461:29:41.66 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | scenery
+Fra:1 Mem:227.12M (Peak 227.12M) | Time:499461:29:41.66 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t46
+Fra:1 Mem:227.57M (Peak 227.57M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t46.001
+Fra:1 Mem:228.63M (Peak 228.63M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fc
+Fra:1 Mem:228.63M (Peak 228.63M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ft
+Fra:1 Mem:228.63M (Peak 228.63M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fs
+Fra:1 Mem:228.64M (Peak 228.64M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t204.001
+Fra:1 Mem:228.76M (Peak 228.76M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t204
+Fra:1 Mem:228.94M (Peak 228.94M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t157.001
+Fra:1 Mem:229.03M (Peak 229.03M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t47
+Fra:1 Mem:229.05M (Peak 229.05M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t157
+Fra:1 Mem:229.44M (Peak 229.44M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t47.001
+Fra:1 Mem:230.35M (Peak 230.35M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t156.001
+Fra:1 Mem:230.43M (Peak 230.43M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t156
+Fra:1 Mem:230.55M (Peak 230.55M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t155.001
+Fra:1 Mem:230.64M (Peak 230.64M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t51
+Fra:1 Mem:230.69M (Peak 230.69M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t155
+Fra:1 Mem:230.75M (Peak 230.75M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t152.001
+Fra:1 Mem:230.79M (Peak 230.79M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t51.001
+Fra:1 Mem:230.83M (Peak 230.83M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t152
+Fra:1 Mem:230.99M (Peak 230.99M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t142.001
+Fra:1 Mem:231.15M (Peak 231.15M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t79
+Fra:1 Mem:231.30M (Peak 231.30M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t142
+Fra:1 Mem:231.33M (Peak 231.33M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t79.001
+Fra:1 Mem:231.44M (Peak 231.44M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t84
+Fra:1 Mem:232.19M (Peak 232.19M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t84.001
+Fra:1 Mem:232.43M (Peak 232.43M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t106
+Fra:1 Mem:232.26M (Peak 232.43M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:232.26M (Peak 232.43M) | Time:499461:29:41.67 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading bake
+Info: Baking map saved to internal image, save it externally or pack it
+[bake] shadow bake 404 s mean 0.8901966214179993
