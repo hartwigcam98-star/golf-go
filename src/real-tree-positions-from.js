@@ -51,7 +51,8 @@ function r3NaipApply(h){const N=r3NaipLoad(CUR.data||CUR.id);if(!N)return false;
     const t={x,y,r:o.r,con:0,shade:o.v!=null?o.v:.5,naip:1,d,mh:o.h,mb:o.cb,preset:o.sp};
     if(lie>=0){const dp=dplayAt(h,x,y);t.gh=hAtH(h,x,y);if(dp<85&&d<1){t.dp=dp;near.push(t);continue;}}else t.gh=demRel(h,x,y)-.35;
     far.push(t);}
-  if(CUR.scen==='desert'&&h.lg){const L=h.lg,Rs=rng(((T0[0]*13)|0)^((T0[1]*7)|0)^4421),A=(b[2]-b[0])*(b[3]-b[1]);
+  if(CUR.scen==='desert'&&h.lg&&!turfOf().nosag){   // nosag: no saguaros (they grow only in the Sonoran desert; not Utah)
+   const L=h.lg,Rs=rng(((T0[0]*13)|0)^((T0[1]*7)|0)^4421),A=(b[2]-b[0])*(b[3]-b[1]);
     for(let i=0;i<A/520;i++){const x=b[0]+Rs()*(b[2]-b[0]),y=b[1]+Rs()*(b[3]-b[1]);if(lieCodeAt(h,x,y)!==0)continue;const dp=dplayAt(h,x,y);if(dp<10||dp>170)continue;
       if(near.concat(far).some(t=>Math.abs(t.x-x)<2.5&&Math.abs(t.y-y)<2.5))continue;
       const t={x,y,r:1.6,con:0,shade:Rs(),cactus:1,preset:'saguaro',d:0,gh:hAtH(h,x,y),vs:.85+Rs()*.4};if(dp<85){t.dp=dp;near.push(t);}else far.push(t);}}

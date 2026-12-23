@@ -79,15 +79,15 @@ function buildTerrain(h){
   // native fescue
   const DES=CUR.scen==='desert';
   /* v2 (Oct 2026): living fescue rather than straw - a sage/olive base, darker green tussocks and drifts of golden seed heads */
-  g.fillStyle=DES?'#c8ac85':h.low?'#8f7a4e':TU.fe?turfHex('#a29f5e',TU.fe):'#a29f5e';g.fillRect(x0,y0,ww,hh);
-  for(let i=0;i<ww*hh/160;i++){const px=x0+R()*ww,py=y0+R()*hh,r=5+R()*16,gr=g.createRadialGradient(px,py,0,px,py,r);const lt=R()<.5;gr.addColorStop(0,DES?(lt?'rgba(232,212,176,.3)':'rgba(150,118,84,.22)'):lt?'rgba(222,202,128,.3)':'rgba(84,100,52,.3)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(px-r,py-r,2*r,2*r);}
+  g.fillStyle=DES?desTint('#c8ac85'):h.low?'#8f7a4e':TU.fe?turfHex('#a29f5e',TU.fe):'#a29f5e';g.fillRect(x0,y0,ww,hh);
+  for(let i=0;i<ww*hh/160;i++){const px=x0+R()*ww,py=y0+R()*hh,r=5+R()*16,gr=g.createRadialGradient(px,py,0,px,py,r);const lt=R()<.5;gr.addColorStop(0,DES?desTint(lt?'rgba(232,212,176,.3)':'rgba(150,118,84,.22)'):lt?'rgba(222,202,128,.3)':'rgba(84,100,52,.3)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(px-r,py-r,2*r,2*r);}
   if(!DES&&!h.low)for(let i=0;i<ww*hh/12;i++){const px=x0+R()*ww,py=y0+R()*hh,q=R();   // tussocks and seed-head wisps
     if(q<.55){g.fillStyle=R()<.6?'rgba(88,104,56,.32)':'rgba(116,126,70,.3)';g.beginPath();g.arc(px,py,.4+R()*1.1,0,TAU);g.fill();}
     else{g.fillStyle=R()<.7?'rgba(226,208,140,.28)':'rgba(240,226,170,.24)';g.beginPath();g.ellipse(px,py,.5+R()*1.2,.2+R()*.35,R()*.6-.3,0,TAU);g.fill();}}
   if(DES)for(let i=0;i<ww*hh/9;i++){const px=x0+R()*ww,py=y0+R()*hh,q=R();   // desert floor: creosote and bursage shrubs, rocks, bare washes
     if(q<.55){g.fillStyle=R()<.5?'rgba(96,104,66,.55)':'rgba(120,124,80,.5)';g.beginPath();g.arc(px,py,.35+R()*.9,0,TAU);g.fill();}
-    else if(q<.8){g.fillStyle=R()<.5?'rgba(120,96,76,.5)':'rgba(170,150,128,.55)';g.fillRect(px,py,.25+R()*.35,.2+R()*.3);}
-    else{g.fillStyle='rgba(222,200,160,.18)';g.beginPath();g.arc(px,py,1.5+R()*3,0,TAU);g.fill();}}
+    else if(q<.8){g.fillStyle=desTint(R()<.5?'rgba(120,96,76,.5)':'rgba(170,150,128,.55)');g.fillRect(px,py,.25+R()*.35,.2+R()*.3);}
+    else{g.fillStyle=desTint('rgba(222,200,160,.18)');g.beginPath();g.arc(px,py,1.5+R()*3,0,TAU);g.fill();}}
   if(CUR.surr){surrPrep();const S=CUR.surr,T0=h.T0;g.save();g.translate(-T0[0],-T0[1]);
     const pl=(P)=>{g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.closePath();};
     for(const P of S.polys.res||[]){pl(P);g.fillStyle='rgba(112,162,74,.93)';g.fill();}
