@@ -21,6 +21,8 @@ Reference: the notes per course in the Golf Game project doc claude/course-landm
 - `flw: {"tee"|"green"|"bridge"|"bank": "#colour"}`: flower beds (begonias behind tees or greens, azaleas at bridge ends or
   along banks) when photos show beds as a feature of the course.
 - `rock: "granite"|"taconite"|"sandstone"`: rock outcrops and boulders in the rough (north woods, quarry or ledge country).
+  `sandstone` (Dec 2026, Sand Hollow) draws red layered ledges along the contour on the steep ground instead; pair it with TURF
+  `rockface` (rock band colours: the steep ground and far cliffs are painted as bare layered rock), `dt` (desert floor tint) and `nosag` (no saguaros outside Arizona).
   `stone: 1`: an entrance boulder with the course name.
 - `snag: [x, y]`: a dead white tree by a pond or green.
 - `farm: [["silo"|"windmill"|"barn", x, y]]`; `barn: {"c":"#colour","at":[x,y],"L":5,"W":4.5,"eh":3.2}` (or `"fit":1` to

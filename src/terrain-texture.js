@@ -88,6 +88,7 @@ function buildTerrain(h){
     if(q<.55){g.fillStyle=R()<.5?'rgba(96,104,66,.55)':'rgba(120,124,80,.5)';g.beginPath();g.arc(px,py,.35+R()*.9,0,TAU);g.fill();}
     else if(q<.8){g.fillStyle=desTint(R()<.5?'rgba(120,96,76,.5)':'rgba(170,150,128,.55)');g.fillRect(px,py,.25+R()*.35,.2+R()*.3);}
     else{g.fillStyle=desTint('rgba(222,200,160,.18)');g.beginPath();g.arc(px,py,1.5+R()*3,0,TAU);g.fill();}}
+  if(DES&&TU.rockface)rockPaint(g,x0,y0,ww,hh,.5,(x,y)=>hAtH(h,x,y),.3,.55);   // Dec 2026 (Sand Hollow): the steep ground is bare layered sandstone
   if(CUR.surr){surrPrep();const S=CUR.surr,T0=h.T0;g.save();g.translate(-T0[0],-T0[1]);
     const pl=(P)=>{g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.closePath();};
     for(const P of S.polys.res||[]){pl(P);g.fillStyle='rgba(112,162,74,.93)';g.fill();}
