@@ -150,7 +150,15 @@ public partial class Hud
         var bar = Box(tr.transform, "HoldBar", bhh / 2, ink == PCoral ? PCoral : PInk); At(bar.rectTransform, 0, 0, 0, bhh); bar.raycastTarget = false; tr.gameObject.SetActive(false);
         var hf = b.gameObject.AddComponent<HoldFill>(); hf.secs = big ? Mathf.Max(secs, 1.2f) : secs; hf.fill = fill.rectTransform; hf.fullW = w; hf.onDone = done; hf.onTap = tap; hf.target = b.rectTransform;
         hf.track = tr; hf.bar = bar.rectTransform; hf.barW = bw; hf.label = t; hf.text = label; if (!big) hf.holdText = "Hold…";
-        return b.rectTransform;
+        lastHold = hf; return b.rectTransform;
+    }
+    HoldFill lastHold;
+    // the tile-wide bar for a held button on a tile (the round rows' End): a coral sweep behind the tile's text, clipped so its right edge stays straight
+    RectTransform TileBar(Transform row, float w, float h, float radius, Color c)
+    {
+        var clip = new GameObject("TileBar", typeof(RectTransform)).GetComponent<RectTransform>(); clip.SetParent(row, false); clip.gameObject.AddComponent<RectMask2D>(); At(clip, 0, 0, 0, h);
+        var f = Box(clip, "Sweep", radius, c); f.sprite = Round(radius, 0, c, c); f.color = Color.white; At(f.rectTransform, 0, 0, w, h); f.raycastTarget = false;
+        return clip;
     }
 
     // ---------- 5: placeholder rows while a board loads, the real rows faded in after ----------

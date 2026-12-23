@@ -10,6 +10,8 @@ using UnityEngine.EventSystems;
 public class HoldFill : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 {
     public float secs = .9f, fullW, barW; public RectTransform fill, target, bar; public UnityEngine.UI.Image track; public UnityEngine.UI.Text label; public string text, holdText = "Keep holding…"; public Action onDone, onTap;
+    // (Cam, Dec 23 2026: the finger hides the End button's own fill) a bar across the whole tile the button sits on, and the tile's line saying what's happening
+    public RectTransform wide; public float wideW; public UnityEngine.UI.Text wideLabel; public string wideText, wideHold;
     float t = -1, prog, popT = -1; Vector2 p0; int fid = -1; bool fired;
     static float Slop => (Screen.dpi > 0 ? Screen.dpi : 160) * .24f;
     public void OnPointerDown(PointerEventData e) { if (fired) return; t = 0; p0 = e.position; fid = e.pointerId; Hud.NoteTap(e.position); }
@@ -44,6 +46,8 @@ public class HoldFill : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
         // the bar: shown from the first frame of the hold (and while it drains), linear so it reads as time left
         bool showBar = t >= 0 || prog > 0 || fired;
         if (track && track.gameObject.activeSelf != showBar) track.gameObject.SetActive(showBar);
+        if (wide) wide.sizeDelta = new Vector2(Mathf.Max(0, wideW * prog), wide.sizeDelta.y);
+        if (wideLabel && wideText != null) { var w2 = fired ? "Ending round…" : (t >= 0 ? wideHold : wideText); if (wideLabel.text != w2) wideLabel.text = w2; }
         if (bar) bar.sizeDelta = new Vector2(Mathf.Max(0, barW * prog), bar.sizeDelta.y);
         if (label && text != null) { var want = t >= 0 && !fired ? holdText : text; if (label.text != want) label.text = want; }
         if (popT >= 0)
