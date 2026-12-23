@@ -1,0 +1,22 @@
+[bake] terrain 163 276 image 1296 2200 yd 324.0 550.0
+[bake] trees 6 protos 5
+[bake] far trees 7
+[bake] scenery tris 1352
+Blender 4.2.23 LTS (hash d0cbe84903e8 built 2026-07-21 01:31:03)
+Fra:1 Mem:202.30M (Peak 202.97M) | Time:499454:57:12.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | terrain
+Fra:1 Mem:202.30M (Peak 202.97M) | Time:499454:57:12.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t0
+Fra:1 Mem:203.41M (Peak 203.41M) | Time:499454:57:12.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | scenery
+Fra:1 Mem:203.61M (Peak 203.61M) | Time:499454:57:12.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t0.001
+Fra:1 Mem:203.77M (Peak 203.77M) | Time:499454:57:12.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t1
+Fra:1 Mem:203.91M (Peak 203.91M) | Time:499454:57:12.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t1.001
+Fra:1 Mem:203.90M (Peak 203.91M) | Time:499454:57:12.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ft
+Fra:1 Mem:203.94M (Peak 203.94M) | Time:499454:57:12.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fs
+Fra:1 Mem:203.93M (Peak 203.94M) | Time:499454:57:12.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t3
+Fra:1 Mem:203.93M (Peak 203.94M) | Time:499454:57:12.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t5.001
+Fra:1 Mem:204.06M (Peak 204.06M) | Time:499454:57:12.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t5
+Fra:1 Mem:204.17M (Peak 204.17M) | Time:499454:57:12.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t4
+Fra:1 Mem:204.30M (Peak 204.30M) | Time:499454:57:12.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t4.001
+Fra:1 Mem:209.72M (Peak 209.72M) | Time:499454:57:12.48 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:209.71M (Peak 209.72M) | Time:499454:57:12.48 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading bake
+Info: Baking map saved to internal image, save it externally or pack it
+[bake] shadow bake 262 s mean 0.9909091591835022
