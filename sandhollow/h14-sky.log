@@ -1,0 +1,15 @@
+[bake] terrain 294 253 image 2340 2016 yd 585.0 504.0
+[bake] trees 1 protos 1
+[bake] far trees 9
+[bake] scenery tris 9255
+Blender 4.2.23 LTS (hash d0cbe84903e8 built 2026-07-21 01:31:03)
+Fra:1 Mem:326.34M (Peak 327.46M) | Time:499454:57:48.07 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | terrain
+Fra:1 Mem:326.34M (Peak 327.46M) | Time:499454:57:48.07 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t0
+Fra:1 Mem:328.06M (Peak 328.06M) | Time:499454:57:48.07 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | scenery
+Fra:1 Mem:328.16M (Peak 328.16M) | Time:499454:57:48.07 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | t0.001
+Fra:1 Mem:328.75M (Peak 328.75M) | Time:499454:57:48.07 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fs
+Fra:1 Mem:329.19M (Peak 329.19M) | Time:499454:57:48.07 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ft
+Fra:1 Mem:339.19M (Peak 340.33M) | Time:499454:57:48.08 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:339.19M (Peak 340.33M) | Time:499454:57:48.08 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading bake
+Info: Baking map saved to internal image, save it externally or pack it
+[bake] sky bake 46 s mean 0.9811908602714539 p95 1.0
