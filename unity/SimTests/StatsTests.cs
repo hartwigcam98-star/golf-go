@@ -86,7 +86,7 @@ static class StatsTests
         Eq("a posted round", B.Import("r:b|7", "b", false, Fill(4), one, tot, tot - 72, 5), true);
         Eq("the same key", B.Import("r:b|7", "b", false, Fill(4), one, tot, tot - 72, 5), false); Eq("posted twice, no seed", B.Import("p:b|x", "b", false, Fill(4), one, tot, tot - 72, 6), false);
         Eq("played here", B.Import("p:a|x", "a", false, Fill(4), Fill(4), 72, 0, 6), false); Eq("pars that don't fit", B.Import("p:c|x", "c", false, Fill(5), one, tot, tot - 72, 6), false);
-        Eq("a hole missing", B.Import("p:c|y", "c", false, Fill(4), Fill(0), 0, -72, 6), false); a = B.Sum(); Eq("an ace on a par 4 is also an eagle or better", a.aces + " " + a.eagles, "1 1"); Eq("no putts made up", a.puttHoles, 0);
+        Eq("a hole missing", B.Import("p:c|y", "c", false, Fill(4), Fill(0), 0, -72, 6), false); a = B.Sum(); Eq("an ace on a par 4 is also an albatross, not an eagle", a.aces + " " + a.albatrosses + " " + a.eagles, "1 1 0"); Eq("no putts made up", a.puttHoles, 0);
 
         // ---- damaged files ----
         string f = Path.Combine(d, "stats.json"), good = File.ReadAllText(f); int rounds = S.Sum().rounds, holes = S.Sum().holes;

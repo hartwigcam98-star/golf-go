@@ -42,7 +42,7 @@ public partial class HoleTest
         string ppr = a.puttRounds > 0 ? F(a.puttsRound, "0.0") : no, pph = a.puttHoles > 0 ? F(a.putts / (double)a.puttHoles, "0.00") : no;
         v.head = new[] { (a.full > 0 ? Avg1(a.avgToPar) : no, "Avg to par", true), (a.best != null ? DiffStr(a.best.ToPar) : no, "Best", false), (a.rounds.ToString(), "Rounds", false),
             (Pct(a.fwHit, a.fwN), "Fairways", false), (Pct(a.girHit, a.girN), "Greens", false), a.puttRounds > 0 ? (ppr, "Putts / rd", false) : (pph, "Putts / hole", false) };
-        v.scoring = new[] { ("Eagle or better", a.eagles), ("Birdie", a.birdies), ("Par", a.pars), ("Bogey", a.bogeys), ("Double or worse", a.doubles) };
+        v.scoring = new[] { ("Hole in one", a.aces), ("Albatross", a.albatrosses), ("Eagle", a.eagles), ("Birdie", a.birdies), ("Par", a.pars), ("Bogey", a.bogeys), ("Double or worse", a.doubles) };
         v.game = new[] { ("Fairways hit", a.fwHit, a.fwN), ("Greens in regulation", a.girHit, a.girN), ("Scrambling", a.scrMade, a.scrN) };
         v.putting = new[] { (ppr, "Per round", false), (pph, "Per hole", false), (a.longPutt > 0 ? a.longPutt + " ft" : no, "Longest", false) };
         v.byPar = new (string, string, bool)[3]; for (int p = 3; p <= 5; p++) v.byPar[p - 3] = (a.parN[p] > 0 ? F(a.parSum[p] / (double)a.parN[p], "0.00") : no, "Par " + p, false);
@@ -50,13 +50,13 @@ public partial class HoleTest
             ("Best round", a.best != null ? StatCourse(a.best.cid) + " · " + StatDay(a.best) : "Finish 18 holes from the back tees", a.best != null ? a.best.Strokes + " (" + DiffStr(a.best.ToPar) + ")" : no),
             ("Longest drive", a.longDrive > 0 ? StatCourse(a.driveCid) + " · hole " + a.driveHole : "Par 4s and 5s, in play", a.longDrive > 0 ? a.longDrive + " yds" : no),
             ("Longest putt made", a.longPutt > 0 ? StatCourse(a.puttCid) + " · hole " + a.puttHole : "Gimmes don’t count", a.longPutt > 0 ? a.longPutt + " ft" : no),
-            ("Holes in one", "", a.aces.ToString()), ("Courses played", "With a finished round", a.courses.ToString()) };
+            ("Courses played", "With a finished round", a.courses.ToString()) };
         for (int i = 0; i < a.recent.Count && i < 10; i++)
         {
             var r = a.recent[i];
             v.recent.Add((StatCourse(r.cid), StatDay(r) + (r.daily ? " · Daily" : "") + (r.n != 18 ? " · " + r.n + " holes" : "") + (r.tee == 1 ? " · Middle tees" : r.tee == 2 ? " · Forward tees" : ""), DiffStr(r.ToPar), r.Strokes.ToString()));
         }
-        v.fine = "Quick play and daily rounds. Averages use 18-hole rounds; hole stats use every finished hole. Fairways, greens and putts are counted from the update that added this page. A gimme counts as one putt.";
+        v.fine = "Quick play and daily rounds. Averages use 18-hole rounds; hole stats use every finished hole. Fairways, greens and putts are counted from the update that added this page. A gimme counts as one putt. A hole in one is also counted as the eagle or albatross it made.";
         return v;
     }
     void OpenStats() { hud.ShowStats(StatsNow(), () => { SFX?.Tick(); hud.HidePaper(); if (homeUp) RefreshHome(true); }); }

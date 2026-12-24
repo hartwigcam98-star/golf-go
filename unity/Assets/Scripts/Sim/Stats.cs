@@ -37,7 +37,7 @@ namespace GolfGo.Sim
         public double avgToPar, puttsRound; public int puttRounds;  // over 18-hole rounds; the rounds with every hole's putts known
         public StatRound best;                                    // 18 holes, back tees
         public int fwHit, fwN, girHit, girN, scrMade, scrN, putts, puttHoles;
-        public int aces, eagles, birdies, pars, bogeys, doubles;  // aces are in eagles (or better) too, except where an ace is a birdie or par
+        public int aces, albatrosses, eagles, birdies, pars, bogeys, doubles;  // albatrosses: three under or better; an ace is counted again under its score to par
         public int[] parN = new int[7], parSum = new int[7];      // by the hole's par
         public int longDrive, longPutt, driveHole, puttHole; public string driveCid, puttCid;
         public List<StatRound> recent = new List<StatRound>();    // finished rounds, the latest first
@@ -126,7 +126,7 @@ namespace GolfGo.Sim
                     int s = R.score[k], p = R.par[k]; if (s <= 0) continue; int d = s - p; var h = R.h[k];
                     o.holes++; if (p >= 3 && p < o.parN.Length) { o.parN[p]++; o.parSum[p] += s; }
                     if (s == 1) o.aces++;
-                    if (d <= -2) o.eagles++; else if (d == -1) o.birdies++; else if (d == 0) o.pars++; else if (d == 1) o.bogeys++; else o.doubles++;
+                    if (d <= -3) o.albatrosses++; else if (d == -2) o.eagles++; else if (d == -1) o.birdies++; else if (d == 0) o.pars++; else if (d == 1) o.bogeys++; else o.doubles++;
                     if (h.fw >= 0) { o.fwN++; o.fwHit += h.fw; }
                     if (h.gir >= 0) { o.girN++; o.girHit += h.gir; if (h.gir == 0) { o.scrN++; if (d <= 0) o.scrMade++; } }
                     if (h.putts >= 0) { o.puttHoles++; o.putts += h.putts; rp += h.putts; } else rpAll = false;
