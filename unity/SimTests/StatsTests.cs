@@ -1,0 +1,104 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using GolfGo.Sim;
+
+/* The player's stats (Sim/Stats.cs): what a hole's swings say, that nothing is counted twice, and that damaged files do no harm. */
+static class StatsTests
+{
+    static int n, bad;
+    static void Eq<T>(string what, T got, T want) { n++; if (!EqualityComparer<T>.Default.Equals(got, want)) { bad++; Console.WriteLine($"stats: {what}: got {got}, want {want}"); } }
+    const int O = StatShot.Other, F = StatShot.Fairway, G = StatShot.Green;
+    static StatShot A(int s, int end, double yd = 100, int pen = 0) => new StatShot { s = s, end = end, yd = yd, pen = pen };
+    static StatShot P(int s, double ft, bool holed = false, bool gimme = false) => new StatShot { s = s, end = G, yd = ft / 3, fromGreen = true, holed = holed, gimme = gimme };
+    static StatShot Cup(int s, double yd) => new StatShot { s = s, end = O, yd = yd, holed = true };
+    static string H(int par, int score, params StatShot[] q) { var h = Stats.Detail(par, score, q.ToList()); return $"{h.fw} {h.gir} {h.putts} {h.drive} {h.putt}"; }   // fairway, green, putts, drive yards, putt feet
+    static int[] Fill(int v, int k = 18) => Enumerable.Repeat(v, k).ToArray();
+    static string Dir() { var d = Path.Combine(Path.GetTempPath(), "ggstats-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(d); return d; }
+    static Stats Open(string d) { var s = new Stats(d); s.Load(); return s; }
+
+    public static int Run()
+    {
+        // ---- one hole ----
+        Eq("par 4, two putts", H(4, 4, A(1, F, 250), A(2, G), P(3, 20), P(4, 3, true)), "1 1 2 250 3");
+        Eq("gimme is a putt", H(4, 4, A(1, F, 250), A(2, G), P(3, 20, false, true)), "1 1 2 250 0");
+        Eq("approach to gimme range", H(4, 3, A(1, F, 250), new StatShot { s = 2, end = G, yd = 150, gimme = true }), "1 1 1 250 0");
+        Eq("missed fairway, missed green, up and down", H(4, 4, A(1, O, 240), A(2, O), A(3, G), P(4, 9, true)), "0 0 1 240 9");
+        Eq("par 3 has no fairway", H(3, 3, A(1, G, 160), P(2, 30), P(3, 2, true)), "-1 1 2 0 2");
+        Eq("ace", H(3, 1, Cup(1, 170)), "-1 1 0 0 0");
+        Eq("driven par 4", H(4, 3, A(1, G, 300), P(2, 40), P(3, 5, true)), "1 1 2 300 5");
+        Eq("hole-out for eagle is a green hit", H(4, 2, A(1, F, 250), Cup(2, 140)), "1 1 0 250 0");
+        Eq("chip-in for par isn't", H(4, 4, A(1, F, 250), A(2, O), A(3, O), Cup(4, 8)), "1 0 0 250 0");
+        Eq("par 5 on in three", H(5, 5, A(1, F, 260), A(2, F), A(3, G), P(4, 12), P(5, 4, true)), "1 1 2 260 4");
+        Eq("tee shot in the water", H(4, 6, A(1, O, 200, 1), A(3, O), A(4, G), P(5, 10), P(6, 4, true)), "0 0 2 0 4");
+        Eq("OB, then the fairway from the tee again: the first one counts", H(4, 6, A(1, O, 260, 1), A(3, F, 250), A(4, G), P(5, 10), P(6, 4, true)), "0 0 2 0 4");
+        Eq("putt from off the green isn't a putt", H(4, 4, A(1, F, 250), A(2, O), A(3, G), P(4, 1.5, true)), "1 0 1 250 2");
+        Eq("picked up at 10", H(4, 10, Enumerable.Range(1, 10).Select(i => A(i, O, 50)).ToArray()), "0 0 0 50 0");
+        Eq("picked up after a penalty made it 11", H(4, 10, Enumerable.Range(1, 9).Select(i => A(i, O, 50)).Append(A(10, O, 5, 1)).ToArray()), "0 0 0 50 0");
+        Eq("holed for 11 by a gimme", H(4, 11, Enumerable.Range(1, 9).Select(i => A(i, O, 50)).Append(new StatShot { s = 10, end = G, gimme = true }).ToArray()), "0 0 1 50 0");
+        Eq("a missing swing: unknown", H(4, 4, A(2, G), P(3, 20), P(4, 3, true)), "-1 -1 -1 0 0");
+        Eq("a gap: unknown", H(4, 5, A(1, F), A(3, G), P(4, 20), P(5, 3, true)), "-1 -1 -1 0 0");
+        Eq("swings that don't add up to the score: unknown", H(4, 5, A(1, F), A(2, G), P(3, 20), P(4, 3, true)), "-1 -1 -1 0 0");
+        Eq("no swings: unknown", H(4, 4), "-1 -1 -1 0 0");
+
+        // ---- a round, closed and reopened, with every sort of repeat ----
+        string d = Dir(); var S = Open(d); int[] sc = new int[18], pr = new int[18];
+        void Par4(string key, int hole, bool twice)
+        {
+            var q = new[] { A(1, hole % 2 == 0 ? F : O, 250 + hole), A(2, G), P(3, 20), P(4, 3, true) };
+            foreach (var x in q) { S.Shot(key, hole, x); if (twice) { S = Open(d); S.Shot(key, hole, x); } }   // (closed mid-swing: the same swing is played again)
+            sc[hole] = 4; pr[hole] = 4; S.Hole(key, "troy", false, 0, 18, hole, sc, pr, 1000);
+            if (twice) { S = Open(d); foreach (var x in q.Skip(3)) S.Shot(key, hole, x); S.Hole(key, "troy", false, 0, 18, hole, sc, pr, 1000); }   // (closed before the game saved the hole: its last swing and the hole again)
+        }
+        for (int k = 0; k < 17; k++) Par4("r:troy|1", k, k % 3 == 0);
+        var a = S.Sum(); Eq("not finished: no round", a.rounds, 0); Eq("not finished: 17 holes", a.holes, 17); Eq("no average yet", a.full, 0); Eq("no best yet", a.best == null, true);
+        Par4("r:troy|1", 17, false); a = S.Sum();
+        Eq("finished: one round", a.rounds, 1); Eq("18 holes", a.holes, 18); Eq("pars", a.pars, 18); Eq("average", a.avgToPar, 0.0); Eq("putts a round", a.puttsRound, 36.0);
+        Eq("fairways", a.fwHit + "/" + a.fwN, "9/18"); Eq("greens", a.girHit + "/" + a.girN, "18/18"); Eq("scrambling: none missed", a.scrN, 0); Eq("long drive", a.longDrive + " hole " + a.driveHole, "267 hole 18"); Eq("par 4 average", a.parSum[4] / (double)a.parN[4], 4.0);
+        string json = S.Json();
+        // the finished round again: a resumed last hole, the card reopened, another score
+        S.Shot("r:troy|1", 17, P(4, 3, true)); S.Hole("r:troy|1", "troy", false, 0, 18, 17, sc, pr, 5000); var sc2 = (int[])sc.Clone(); sc2[17] = 3; S.Hole("r:troy|1", "troy", false, 0, 18, 17, sc2, pr, 5000);
+        Eq("a finished round never changes", S.Json(), json); S = Open(d); Eq("the same after a restart", S.Json(), json);
+
+        // ---- closed partway through a hole: the swings are kept ----
+        S.Shot("d:2026-12-24", 0, A(1, F, 280)); S = Open(d); S.Shot("r:keller|9", 0, A(1, O, 200)); S.Shot("d:2026-12-24", 0, A(2, G)); S.Shot("d:2026-12-24", 0, P(3, 33, true));
+        sc = new int[18]; pr = new int[18]; sc[0] = 3; pr[0] = 4; S.Hole("d:2026-12-24", "keller", true, 0, 18, 0, sc, pr, 2000); a = S.Sum();
+        Eq("a hole across a restart, another round between", $"{a.birdies} {a.longPutt} {a.longDrive} {a.puttCid}", "1 33 280 keller");
+        // ---- the daily started over (the owner's reset, or the course changed): the old holes go ----
+        sc[1] = 4; pr[1] = 4; S.Hole("d:2026-12-24", "keller", true, 0, 18, 1, sc, pr, 2000); Eq("two holes", S.Sum().holes, 20);
+        sc = new int[18]; pr = new int[18]; sc[0] = 5; pr[0] = 4; S.Hole("d:2026-12-24", "keller", true, 0, 18, 0, sc, pr, 2000); a = S.Sum(); Eq("started over", a.holes + " " + a.birdies + " " + a.bogeys, "19 0 1");
+        S.Hole("d:2026-12-24", "troy", true, 0, 18, 0, sc, pr, 2000); Eq("another course that day", S.Sum().holes, 19);
+
+        // ---- a round begun before the stats: its earlier holes come in as scores ----
+        var B = new Stats(null); sc = Fill(5); pr = Fill(4); sc[17] = 0; B.Hole("r:x|1", "x", false, 0, 18, 16, sc, pr, 1); Eq("17 scores, not done", B.Sum().holes + " " + B.Sum().rounds, "17 0");
+        sc[17] = 4; foreach (var q in new[] { A(1, F, 250), A(2, G), P(3, 20), P(4, 3, true) }) B.Shot("r:x|1", 17, q); B.Hole("r:x|1", "x", false, 0, 18, 17, sc, pr, 1); a = B.Sum();
+        Eq("only the tracked hole has putts", $"{a.rounds} {a.puttHoles} {a.fwN} {a.puttRounds} {a.avgToPar}", "1 1 1 0 17");
+
+        // ---- short courses, tees, best ----
+        B = new Stats(null); B.Hole("r:sandbox|1", "sandbox", false, 0, 17, 16, Fill(3), Fill(3), 1); a = B.Sum(); Eq("17 par 3s", $"{a.rounds} {a.full} {a.holes} {a.fwN} {a.best == null}", "1 0 17 0 True");
+        B.Hole("r:nine|1", "nine", false, 0, 9, 8, Fill(4, 9), Fill(4, 9), 1); Eq("9 holes: finished, not in the average", B.Sum().rounds + " " + B.Sum().full, "2 0");
+        B.Hole("r:a|1", "a", false, 2, 18, 17, Fill(3), Fill(4), 2); Eq("forward tees: averaged, never the best", (B.Sum().best == null) + " " + B.Sum().avgToPar, "True -18");
+        B.Hole("r:a|2", "a", false, 0, 18, 17, Fill(4), Fill(4), 3); a = B.Sum(); Eq("best from the back tees", a.best.key + " " + a.courses + " " + a.recent[0].key, "r:a|2 3 r:a|2");
+
+        // ---- the rounds posted before the stats ----
+        var one = Fill(4); one[3] = 1; int tot = one.Sum();
+        Eq("a posted round", B.Import("r:b|7", "b", false, Fill(4), one, tot, tot - 72, 5), true);
+        Eq("the same key", B.Import("r:b|7", "b", false, Fill(4), one, tot, tot - 72, 5), false); Eq("posted twice, no seed", B.Import("p:b|x", "b", false, Fill(4), one, tot, tot - 72, 6), false);
+        Eq("played here", B.Import("p:a|x", "a", false, Fill(4), Fill(4), 72, 0, 6), false); Eq("pars that don't fit", B.Import("p:c|x", "c", false, Fill(5), one, tot, tot - 72, 6), false);
+        Eq("a hole missing", B.Import("p:c|y", "c", false, Fill(4), Fill(0), 0, -72, 6), false); a = B.Sum(); Eq("an ace on a par 4 is also an albatross, not an eagle", a.aces + " " + a.albatrosses + " " + a.eagles, "1 1 0"); Eq("no putts made up", a.puttHoles, 0);
+
+        // ---- damaged files ----
+        string f = Path.Combine(d, "stats.json"), good = File.ReadAllText(f); int rounds = S.Sum().rounds, holes = S.Sum().holes;
+        for (int cut = 0; cut < good.Length; cut += 97) { File.WriteAllText(f, good.Substring(0, cut)); File.Delete(f + ".bad"); File.WriteAllText(f + ".tmp", good); var C = Open(d); if (C.Sum().holes != holes) { Eq("cut at " + cut, C.Sum().holes, holes); break; } }
+        File.Delete(f); File.WriteAllText(f + ".tmp", good); Eq("stopped between the two renames", Open(d).Sum().holes, holes);
+        File.Delete(f + ".tmp"); File.WriteAllText(f + ".bak", good); File.WriteAllText(f, "\0\0\0"); S = Open(d); Eq("falls back to the copy", S.Sum().rounds, rounds); Eq("the damaged one is put aside", File.Exists(f + ".bad"), true);
+        S.Save(); Eq("and saves again", Open(d).Sum().holes, holes);
+        foreach (var x in Directory.GetFiles(d)) File.WriteAllText(x, "{{{"); S = Open(d); Eq("everything damaged: empty, still works", S.Sum().rounds, 0); S.Hole("r:z|1", "z", false, 0, 18, 17, Fill(4), Fill(4), 1); Eq("and records", Open(d).Sum().rounds, 1);
+        string newer = "{\"v\":2,\"imp\":0,\"rounds\":[],\"end\":1}"; File.WriteAllText(f, newer); S = Open(d); S.Hole("r:z|2", "z", false, 0, 18, 17, Fill(4), Fill(4), 1); Eq("a newer app's file is left alone", File.ReadAllText(f), newer);
+        S = new Stats(Path.Combine(d, "nowhere", "at-all")); S.Load(); S.Hole("r:z|2", "z", false, 0, 18, 17, Fill(4), Fill(4), 1); Eq("can't write: no throw", S.Sum().rounds + (S.note != "" ? " noted" : ""), "1 noted");
+        var big = new Stats(null); for (int k = 0; k < 1000; k++) big.Hole("r:z|" + k, "z", false, 0, 18, 17, Fill(4), Fill(4), k); Console.WriteLine($"stats: 1000 rounds = {big.Json().Length / 1024} KB");
+        try { Directory.Delete(d, true); } catch { }
+        Console.WriteLine($"stats: {n - bad}/{n} checks passed"); return bad;
+    }
+}

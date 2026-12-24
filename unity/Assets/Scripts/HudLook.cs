@@ -120,13 +120,14 @@ public partial class Hud
             case "news": f = (x, y) => Mathf.Min(RBox(x, y, 12, 12, 8, 8, 2), Mathf.Min(SdSeg(x, y, 8, 9, 16, 9), Mathf.Min(SdSeg(x, y, 8, 13, 16, 13), SdSeg(x, y, 8, 17, 13, 17)))); break;
             case "saved": f = (x, y) => Mathf.Min(SdSeg(x, y, 6, 3, 18, 3), Mathf.Min(SdSeg(x, y, 6, 3, 6, 21), Mathf.Min(SdSeg(x, y, 18, 3, 18, 21), Mathf.Min(SdSeg(x, y, 6, 21, 12, 16), SdSeg(x, y, 18, 21, 12, 16))))); break;
             case "records": f = (x, y) => Mathf.Min(RBox(x, y, 12, 9, 5, 5, 3), Mathf.Min(SdSeg(x, y, 12, 14, 12, 18), SdSeg(x, y, 8, 20, 16, 20))); break;
+            case "stats": f = (x, y) => Mathf.Min(SdSeg(x, y, 5, 20, 5, 14), Mathf.Min(SdSeg(x, y, 12, 20, 12, 9), SdSeg(x, y, 19, 20, 19, 4))); break;
             case "holes": f = (x, y) => Mathf.Min(SdSeg(x, y, 8, 21, 8, 3), Mathf.Min(SdSeg(x, y, 8, 3, 18, 7), SdSeg(x, y, 18, 7, 8, 11))); break;
             default: f = (x, y) => Ring(x, y, 12, 12, 8); break;
         }
         t = Tex(24, 24, (x, y) => A(PInk, Cov(f(x, y) - 1.3f)));
         glyphs[id] = t; return t;
     }
-    static Color BadgeColor(string id) => id == "card" || id == "records" ? BMint : id == "settings" || id == "saved" ? BSun : id == "golfer" || id == "news" ? BSky : id == "help" || id == "holes" ? BCoral : BSand;
+    static Color BadgeColor(string id) => id == "card" || id == "records" || id == "stats" ? BMint : id == "settings" || id == "saved" ? BSun : id == "golfer" || id == "news" ? BSky : id == "help" || id == "holes" ? BCoral : BSand;
     // a coloured badge with its glyph, w square
     void Badge(Transform p, float x, float y, float w, string id)
     {

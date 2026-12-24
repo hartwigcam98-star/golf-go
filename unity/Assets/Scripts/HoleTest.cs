@@ -1597,6 +1597,7 @@ public partial class HoleTest : MonoBehaviour
     {
         if (rangeOn) { RangeFinish(o); return; }   // (the range: Range.cs)
         EndRec(o != null && o.kind == "holed");
+        Try("stats", () => StatShotNote(o));   // (StatsFlow.cs: the player's own stats)
         if (o == null) { Stop(); return; }
         if (o.kind == "water" || o.kind == "ob") { Penalty(o.kind); return; }
         if (o.kind == "holed")
@@ -1726,6 +1727,7 @@ public partial class HoleTest : MonoBehaviour
     {
         if (practice) return;
         if (scores[hi] == 0) { scores[hi] = s; pars[hi] = D.par; roundDiff += s - D.par; holesDone++; }
+        Try("stats", StatHoleNote);   // (before the save: a hole recorded twice counts once, one never recorded is lost)
         if (hi < NH - 1) SaveRound(true);
     }
     // pickUp: the 10-stroke limit

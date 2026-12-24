@@ -49,7 +49,8 @@ static class Program
         foreach (var f in Directory.GetFiles(Path.Combine(root, "SimTests"), "putt_cases_*.json")) pbad += Putting(root, S, C, Path.GetFileName(f));
         S.Cm = CharMods.Neutral;
         int rbad = RoundFlow(root, T);
-        return bad == 0 && lbad == 0 && sbad == 0 && pbad == 0 && rbad == 0 ? 0 : 1;
+        int tbad = StatsTests.Run();   // the player's stats (Sim/Stats.cs)
+        return bad == 0 && lbad == 0 && sbad == 0 && pbad == 0 && rbad == 0 && tbad == 0 ? 0 : 1;
     }
 
     /* Stage 2: each case in land_cases.json is a shot the web game struck on Troy Burne 1, then flew, bounced and rolled to rest

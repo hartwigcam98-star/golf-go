@@ -30,6 +30,7 @@ public partial class Hud
         // (HudCraft 8 + 10) every course for the search; the favourites (a row each over the map); the search open and what's typed
         public List<SearchItem> all; public List<(string id, string name, string line)> favRows;
         public bool search, searchAnim; public string query;
+        public StatsView stats;                 // the Me tab's stats section (HudStats.cs)
     }
     public Action<string> onHome;
     RectTransform home, homeContent;
@@ -217,6 +218,7 @@ public partial class Hud
                 var c2 = Txt(r.transform, "C", fBody, 26, PInk, TextAnchor.MiddleCenter); At(c2.rectTransform, iw - 36, 0, 26, 58); c2.text = "›";
                 y += 58 + 10;
             }
+            if (d.stats != null) y += StatsSection(ct, px, y, iw, d.stats) + 10;
             Row("settings", "Settings", "Sound, swing, graphics", "settings");
             if (d.saved > 0) Row("saved", "Saved shots", d.saved + (d.saved == 1 ? " shot" : " shots"), "saved");
             Row("help", "Help & FAQ", "How to play", "help");
