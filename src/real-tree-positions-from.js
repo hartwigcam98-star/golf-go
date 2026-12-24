@@ -11,12 +11,15 @@ function r3NaipLoad(id){const lt=tlOn()&&R3NAIP[id]&&R3NAIP[id].L,ck=lt?id+'|L':
   return R3N[id]={n:D.n,xy,r,ext:D.ext};}
 /* trees the tee-shot corridor must keep: real gaps you hit through (course id -> circles [x,y,r] in course yards). Measured trees
    whose centre is inside one stay even in the line of play; with a 4th value 1 also on mown grass (only a trunk on a tee, green or in
-   sand is left out). Le Sueur 1: the creek-side gap ~100 yd off the back tee (aerial + lidar). */
+   sand is left out); a 5th value is the species of the trees kept on mown grass (named, they take no turn in the random species draw, so
+   every other tree keeps its own). Le Sueur 1: the creek-side gap ~100 yd off the back tee (aerial + lidar). */
 const TREE_KEEP={lesueur:[[-2,-240,28]],
     // Keller 17: the tree in the middle of the fairway (golf.com, Jul 2020). (Keller 4's big oak is a TREE_ONE.)
   keller:[[-155.4,484.2,6,1]],
     // Pursell Farms 18: the tree in the left side of the fairway ~350 yd out (lidar crown 7 yd across, ~60 ft tall, canopy in the photo; Cam, Dec 2026)
-  farmlinks:[[354.5,638.5,4,1]]};
+  farmlinks:[[354.5,638.5,4,1]],
+    // Georgia Pines 15: the four measured pines behind the green, standing in the fairway outline that runs on past it (lidar 28-31 yd tall; Cam, Dec 2026)
+  georgiapines:[[-310,226,30,1,'lpine']]};
 /* courses where every measured tree stays, even in the line of play or on mown grass (Cam, Dec 2026: Whispering Pines). Only a trunk
    standing on a tee, a green or in sand is left out. TREE_SP: trees given a species (circles [x,y,r,species], course yards), e.g. the
    willows round Whispering Pines' pond right of the 2nd (2023 photo, and a player who knows the course). */
@@ -42,6 +45,7 @@ function r3NaipApply(h){const N=r3NaipLoad(CUR.data||CUR.id);if(!N)return false;
     const sh=((Math.sin(i*12.9898)*43758.5453)%1+1)%1;
     const t={x,y,r:Math.max(3.2,cr/.9),con,shade:sh,naip:1,d};
     for(const q of TREE_SP[CUR.id]||[])if(hyp(x+T0[0]-q[0],y+T0[1]-q[1])<q[2])t.preset=q[3];
+    if(kq&&kq[4]&&lie>=2)t.preset=kq[4];
     if(N.L){t.r=Math.max(1.2,cr);t.mh=N.h[i]/4;t.mb=N.cb[i]/4;}   // measured: crown radius, height and lowest branches (yds)
     // courses whose photo crowns crowd the fairways (Pawleys Island): no canopy hanging over mown grass
     if(lie>=0&&CUR.treeClear&&h.lg.dmown){const L2=h.lg,i2=Math.floor(x-L2.x0+.5),j2=Math.floor(y-L2.y0+.5);if(L2.dmown[j2*L2.nx+i2]<t.r*CUR.treeClear)continue;}
