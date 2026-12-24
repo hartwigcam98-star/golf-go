@@ -1,6 +1,14 @@
 {
 "news": [
 {
+"id": "clips-dec24",
+"date": "Dec 24, 2026",
+"title": "Sharing shot videos",
+"items": [
+"Fixed: sharing two shot videos in a row could send the first one twice."
+]
+},
+{
 "id": "stats-dec24",
 "date": "Dec 24, 2026",
 "title": "Your stats",

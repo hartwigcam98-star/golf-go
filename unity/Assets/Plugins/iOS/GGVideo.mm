@@ -93,12 +93,26 @@ extern "C" void GGVidCancel()
     GGRelease();
 }
 
+// a file of its own for every clip: Messages goes back to the file (and knows it by its name) after the share sheet has closed, so
+// a second clip written over the first one's file could be sent as the first again. Clips over a day old are cleared.
+static NSURL* GGNewClip()
+{
+    NSFileManager* fm = [NSFileManager defaultManager]; NSString* dir = NSTemporaryDirectory();
+    for (NSString* n in [fm contentsOfDirectoryAtPath:dir error:nil])
+    {
+        if (![n hasPrefix:@"Golf Go shot"]) continue;
+        NSString* p = [dir stringByAppendingPathComponent:n]; NSDate* d = [fm attributesOfItemAtPath:p error:nil].fileModificationDate;
+        if (d && -d.timeIntervalSinceNow > 86400) [fm removeItemAtPath:p error:nil];
+    }
+    NSString* tag = [[NSUUID UUID].UUIDString substringToIndex:8];
+    return [NSURL fileURLWithPath:[dir stringByAppendingPathComponent:[NSString stringWithFormat:@"Golf Go shot %@.mp4", tag]]];
+}
+
 extern "C" bool GGVidStart(int w, int h, int fps, const char* title, const char* sub, int bottomUp)
 {
     GGVidCancel();
     gWd = w; gHt = h; gFps = fps > 0 ? fps : 30; gBottomUp = bottomUp; gN = 0;
-    gURL = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:@"Golf Go shot.mp4"]];
-    [[NSFileManager defaultManager] removeItemAtURL:gURL error:nil];
+    gURL = GGNewClip();
     NSError* e = nil; gW = [AVAssetWriter assetWriterWithURL:gURL fileType:AVFileTypeMPEG4 error:&e];
     if (!gW) { NSLog(@"[video] %@", e); return false; }
     NSDictionary* comp = @{ AVVideoAverageBitRateKey: @(3500000), AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel, AVVideoMaxKeyFrameIntervalKey: @(gFps) };
