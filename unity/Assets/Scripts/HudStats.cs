@@ -1,0 +1,105 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+/* The player's stats (StatsFlow.cs fills StatsView): the Me tab's section (six tiles; a tap opens the card) and the full card
+   (scoring, tee to green, putting, by par, bests, recent rounds), which scrolls between its title and Done. */
+public partial class Hud
+{
+    public class StatsView
+    {
+        public bool any; public string line, fine;                // any: at least one hole recorded; line: "12 rounds · 214 holes"
+        public (string v, string l, bool dark)[] head, putting, byPar;
+        public (string l, int n)[] scoring; public (string l, int hit, int of)[] game;
+        public List<(string a, string b, string v)> bests; public List<(string a, string b, string toPar, string strokes)> recent = new List<(string, string, string, string)>();
+    }
+    // a row of three tiles, 50 tall (as the hole intro's)
+    void StatTiles(Transform p, float x, float y, float w, (string v, string l, bool dark)[] q, int from, int n)
+    {
+        float gap = 8, tw = (w - gap * (n - 1)) / n;
+        for (int i = 0; i < n; i++)
+        {
+            var c = q[from + i]; var tb = Box(p, "Stat", 14, Color.white, 1.5f, PInk); tb.sprite = Round(14, 1.5f, c.dark ? PInk : A(PInk, .25f), c.dark ? PInk : HowBg); At(tb.rectTransform, x + i * (tw + gap), y, tw, 50);
+            var v = Txt(tb.transform, "V", fDisp, 23, c.dark ? Mint : PInk, TextAnchor.MiddleCenter); At(v.rectTransform, 0, 3, tw, 28); v.text = c.v; FitText(v, tw - 8);
+            var l = Txt(tb.transform, "L", fBold, 12, c.dark ? Cream : PMuted, TextAnchor.MiddleCenter); At(l.rectTransform, 0, 30, tw, 15); l.text = c.l.ToUpperInvariant(); FitText(l, tw - 6);
+        }
+    }
+    // the Me tab's section; returns its height
+    float StatsSection(Transform ct, float px, float y, float iw, StatsView d)
+    {
+        float h = d.any ? 176 : 58;
+        var lp = Box(ct, "Lip", 16, PInk); At(lp.rectTransform, px, y + 3, iw, h);
+        var r = Box(ct, "Stats", 16, Color.white, 2.5f, PInk); At(r.rectTransform, px, y, iw, h); Tap(r, "stats");
+        Badge(r.transform, 10, 10, 38, "stats");
+        var n = Txt(r.transform, "N", fDisp, 19, PInk); At(n.rectTransform, 60, 8, iw - 100, 24); n.text = "Your stats";
+        var s = Txt(r.transform, "S", fBody, 12, PMuted); At(s.rectTransform, 60, 32, iw - 100, 16); s.text = d.any ? d.line : "Finish a hole and your numbers start here"; FitText(s, iw - 100);
+        var c = Txt(r.transform, "C", fBody, 26, PInk, TextAnchor.MiddleCenter); At(c.rectTransform, iw - 36, 0, 26, 58); c.text = "›";
+        if (d.any) { StatTiles(r.transform, 10, 56, iw - 20, d.head, 0, 3); StatTiles(r.transform, 10, 114, iw - 20, d.head, 3, 3); }
+        return h;
+    }
+    public void ShowStats(StatsView d, Action done)
+    {
+        HideChoice(); HidePaper();
+        var dim = Box(root, "Modal", 0, new Color(6 / 255f, 18 / 255f, 28 / 255f, .55f)); paper = At(dim.rectTransform, 0, 0, W, Hh); dim.raycastTarget = true;
+        float sBot = Screen.safeArea.yMin / K, cw = Mathf.Min(W - 24, 440), px = 18, iw = cw - 36, top = STop + 12, ch = d.any ? Hh - top - sBot - 20 : 18 + 58 + 84 + 82;
+        paperCard = RT("Holder", paper); var card = Box(paperCard, "Card", 22, PaperC); var bt = card.transform; card.raycastTarget = true; paperCG = paper.gameObject.AddComponent<CanvasGroup>();
+        var eb = Txt(bt, "Eb", fBold, 12, PCoral); eb.text = d.any ? d.line.ToUpperInvariant() : "NOTHING RECORDED YET"; At(eb.rectTransform, px, 18, iw, 16);
+        var h1 = Txt(bt, "H1", fDisp, 30, PInk); h1.text = "Your stats"; At(h1.rectTransform, px, 38, iw, 36);
+        float y0 = 82, foot = 82, vh = ch - y0 - foot;   // (the title; Done with its lip)
+        if (!d.any)
+        {
+            var e = Txt(bt, "Empty", fBody, 16, PInk, TextAnchor.UpperLeft); e.horizontalOverflow = HorizontalWrapMode.Wrap; At(e.rectTransform, px, y0, iw, 66);
+            e.text = "Play a Quick play or daily round. Each hole you finish is counted here; practice holes and the range aren’t.";
+        }
+        else
+        {
+            var view = Box(bt, "View", 0, Color.clear); At(view.rectTransform, 3, y0, cw - 6, vh); view.raycastTarget = true; view.gameObject.AddComponent<RectMask2D>();
+            var ct = RT("Rows", view.transform); var sr = view.gameObject.AddComponent<ScrollRect>(); sr.content = ct; sr.viewport = view.rectTransform; sr.horizontal = false; sr.vertical = true;
+            sr.movementType = ScrollRect.MovementType.Elastic; sr.scrollSensitivity = 20; sr.decelerationRate = .12f;
+            float x = px - 3, y = 4;
+            void Head(string s) { var t = Txt(ct, "Hd", fBold, 12, PMuted); t.text = s; At(t.rectTransform, x, y, iw, 16); y += 22; }
+            // a thin ink bar on a pale track
+            void Bar(float bx, float by, float bw, float f) { var tr = Box(ct, "Track", 4, A(PInk, .1f)); At(tr.rectTransform, bx, by, bw, 8); if (f > 0) { var b = Box(ct, "Bar", 4, PInk); At(b.rectTransform, bx, by, Mathf.Max(8, bw * f), 8); } }
+            void Line() { var l = Box(ct, "Line", 0, A(PInk, .12f)); At(l.rectTransform, x, y, iw, 1); }
+            StatTiles(ct, x, y, iw, d.head, 0, 3); y += 50 + 18;
+            Head("SCORING");
+            int mx = 1; foreach (var q in d.scoring) mx = Mathf.Max(mx, q.n);
+            foreach (var q in d.scoring)
+            {
+                var l = Txt(ct, "L", fBody, 15, PInk); l.text = q.l; At(l.rectTransform, x, y, 112, 26);
+                Bar(x + 116, y + 9, iw - 116 - 48, q.n / (float)mx);
+                var v = Txt(ct, "V", fDisp, 17, PInk, TextAnchor.MiddleRight); v.text = q.n.ToString(); At(v.rectTransform, x + iw - 44, y, 44, 26); y += 26;
+            }
+            y += 14; Head("TEE TO GREEN");
+            foreach (var q in d.game)
+            {
+                var l = Txt(ct, "L", fBody, 15, PInk); l.text = q.l; At(l.rectTransform, x, y, 150, 20);
+                var o = Txt(ct, "O", fBody, 12, PMuted, TextAnchor.MiddleRight); o.text = q.of > 0 ? q.hit + " of " + q.of : "None yet"; At(o.rectTransform, x + 150, y, iw - 150 - 56, 20);
+                var v = Txt(ct, "V", fDisp, 17, PInk, TextAnchor.MiddleRight); v.text = q.of > 0 ? Mathf.RoundToInt(100f * q.hit / q.of) + "%" : "–"; At(v.rectTransform, x + iw - 50, y, 50, 20);
+                Bar(x, y + 24, iw, q.of > 0 ? q.hit / (float)q.of : 0); y += 44;
+            }
+            y += 6; Head("PUTTING"); StatTiles(ct, x, y, iw, d.putting, 0, 3); y += 50 + 18;
+            Head("AVERAGE SCORE BY PAR"); StatTiles(ct, x, y, iw, d.byPar, 0, 3); y += 50 + 18;
+            void Row(string a, string b, string v, string v2)
+            {
+                float rw = v2 != null ? 96 : 110; bool two = !string.IsNullOrEmpty(b);
+                var n = Txt(ct, "N", fBold, 15, PInk); At(n.rectTransform, x, y + (two ? 5 : 0), iw - rw, two ? 20 : 46); n.text = a; FitText(n, iw - rw - 6);
+                if (two) { var s = Txt(ct, "S", fBody, 12, PMuted); At(s.rectTransform, x, y + 25, iw - rw, 16); s.text = b; FitText(s, iw - rw - 6); }
+                var t = Txt(ct, "V", fDisp, 18, PInk, TextAnchor.MiddleRight); At(t.rectTransform, x + iw - rw, y, v2 != null ? rw - 40 : rw, 46); t.text = v; FitText(t, rw);
+                if (v2 != null) { var t2 = Txt(ct, "V2", fBody, 15, PMuted, TextAnchor.MiddleRight); At(t2.rectTransform, x + iw - 36, y, 36, 46); t2.text = v2; }
+                y += 46;
+            }
+            Head("BESTS AND TOTALS"); for (int i = 0; i < d.bests.Count; i++) { if (i > 0) Line(); Row(d.bests[i].a, d.bests[i].b, d.bests[i].v, null); }
+            y += 14; Head("RECENT ROUNDS");
+            if (d.recent.Count == 0) { var e = Txt(ct, "E", fBody, 15, PMuted); e.text = "No finished rounds yet"; At(e.rectTransform, x, y, iw, 24); y += 24; }
+            for (int i = 0; i < d.recent.Count; i++) { if (i > 0) Line(); var q = d.recent[i]; Row(q.a, q.b, q.toPar, q.strokes); }
+            y += 14; Para(ct, d.fine, fBody, 12, PMuted, x, ref y, iw, 12);
+            At(ct, 0, 0, cw - 6, y);
+        }
+        var fl = Box(bt, "FootLine", 0, A(PInk, .12f)); At(fl.rectTransform, 3, ch - foot, cw - 6, 1.5f); if (!d.any) fl.enabled = false;
+        Primary(bt, px, ch - foot + 12, iw, "Done", done);
+        At(paperCard, (W - cw) / 2, d.any ? top : (Hh - ch) / 2, cw, ch); At(card.rectTransform, 0, 0, cw, ch); Drop(paperCard, card.rectTransform, 22, 8, new Color(0, 0, 0, .28f));
+        paperY = paperCard.anchoredPosition.y; paperT = 0; PaperTick(0);
+    }
+}
