@@ -100,7 +100,7 @@ public partial class Hud
             y += 48 + 12;
         }
         if (d.tab == "play" && d.holePars == null && d.rounds != null && d.rounds.Count > 0)
-        {   // Rounds in progress (at other courses): tap one to carry on there
+        {   // Rounds in progress: tap one to carry on there, hold End to end it
             var hd = Txt(ct, "RH", fBold, 12, PCoral); At(hd.rectTransform, px, y, iw, 16); hd.text = "ROUNDS IN PROGRESS"; y += 20;
             foreach (var r in d.rounds)
             {
@@ -111,7 +111,7 @@ public partial class Hud
                 var go = Txt(row.transform, "G", fBold, 14, PInk, TextAnchor.MiddleRight); At(go.rectTransform, iw - 112, 0, 98, 50); go.text = "Continue ›";
                 // End: the round goes (asked first)
                 string rid = r.id;   // (HudCraft 2: End is held to confirm)
-                HoldButton(row.transform, iw - 176, 11, 56, 28, "End", fBold, 13, PCoral, A(PCoral, .28f), 10, .9f, () => { var rr = row.rectTransform; var cg = rr.gameObject.AddComponent<CanvasGroup>(); Juice(.28f, u => { cg.alpha = 1 - EOut(u); rr.localScale = new Vector3(1 - .04f * EOut(u), 1 - .04f * EOut(u), 1); }, () => onHome?.Invoke("endround!:" + rid), null); }, () => onHome?.Invoke("hold-hint:End"));
+                HoldButton(row.transform, iw - 176, 11, 56, 28, "End", fBold, 13, PCoral, A(PCoral, .28f), 10, .9f, () => { var rr = row.rectTransform; var cg = rr.gameObject.AddComponent<CanvasGroup>(); cg.blocksRaycasts = false; Juice(.28f, u => { cg.alpha = 1 - EOut(u); rr.localScale = new Vector3(1 - .04f * EOut(u), 1 - .04f * EOut(u), 1); }, () => onHome?.Invoke("endround!:" + rid), null); }, () => onHome?.Invoke("hold-hint:End"));
                 lastHold.wide = sweep; lastHold.wideW = iw; lastHold.wideLabel = l; lastHold.wideText = r.line; lastHold.wideHold = "Keep holding to end";
                 y += 50 + 8;
             }

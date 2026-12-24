@@ -7,8 +7,10 @@ using UnityEngine.EventSystems;
    the home screen still scrolls over it. Followed in Update like HoldPress, without taking drag events.
    The progress bar (Cam, Dec 22 2026: hard to tell the hold had started): a solid bar along the button's foot appears the moment it's
    pressed and runs across at an even pace to the end, and the label reads "Keep holding…" while it's held. */
-public class HoldFill : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
+public class HoldFill : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler
 {
+    // the click that follows the finger lifting stops here: unhandled, it went on to the tile under the button (End on a round's tile then opened the round)
+    public void OnPointerClick(PointerEventData e) { }
     public float secs = .9f, fullW, barW; public RectTransform fill, target, bar; public UnityEngine.UI.Image track; public UnityEngine.UI.Text label; public string text, holdText = "Keep holding…"; public Action onDone, onTap;
     // (Cam, Dec 23 2026: the finger hides the End button's own fill) a bar across the whole tile the button sits on, and the tile's line saying what's happening
     public RectTransform wide; public float wideW; public UnityEngine.UI.Text wideLabel; public string wideText, wideHold;

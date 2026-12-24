@@ -3,9 +3,10 @@
 {
 "id": "clips-dec24",
 "date": "Dec 24, 2026",
-"title": "Sharing shot videos",
+"title": "Two fixes",
 "items": [
-"Fixed: sharing two shot videos in a row could send the first one twice."
+"Fixed: sharing two shot videos in a row could send the first one twice.",
+"Fixed: holding End on a round in progress could open the round instead. The round at the course you have picked is now in the list too, so you can end it there."
 ]
 },
 {

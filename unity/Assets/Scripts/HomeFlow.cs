@@ -27,9 +27,9 @@ public partial class HoleTest
             d.saveNote = SaveLine(sv, true); d.heroLine = "Round in progress · " + SaveLine(sv, false);
             if (newArmed) d.warn = "Tap New round again to start over: this round at " + (ci?.name ?? CourseId) + " ends.";
         }
-        // rounds going at other courses: a row each to jump back in
+        // every round going, a row each to jump back in or end it (the picked course's too: with only that one, there was no End to hold)
         d.rounds = new List<(string, string, string)>();
-        foreach (var o in all) if (o.course != CourseId) d.rounds.Add((o.course, CourseOf(o.course)?.name ?? o.course, SaveLine(o, false)));
+        foreach (var o in all) d.rounds.Add((o.course, CourseOf(o.course)?.name ?? o.course, SaveLine(o, false)));
         if (homeTab == "me") Try("stats", () => { d.stats = StatsNow(); StatsImport(); });   // (StatsFlow.cs)
         d.tab = homeTab; DailyHome(d);   // (the Play tab shows today's daily too)
         {   // (HudCraft 8 + 10) every course for the search; the favourites
