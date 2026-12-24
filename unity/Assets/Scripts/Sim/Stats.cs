@@ -74,13 +74,14 @@ namespace GolfGo.Sim
             if (R != null && (R.cid != cid || R.n != n)) { rounds.Remove(R); R = null; }   // (the day's course was changed)
             if (R == null) { R = new StatRound(key, cid, n); rounds.Add(R); }
             R.daily = daily; R.tee = tee; R.t = now;
-            bool all = true;
+            bool all = true, again = R.score[hole] == scores[hole] && R.par[hole] == pars[hole]; var was = R.h[hole];
             for (int k = 0; k < n; k++)
             {
                 if (scores[k] <= 0) all = false;
                 if (k == hole || R.score[k] != scores[k] || R.par[k] != pars[k]) { R.score[k] = Math.Max(0, scores[k]); R.par[k] = scores[k] > 0 ? pars[k] : 0; R.h[k] = StatHole.Unknown; }
             }
             if (live.TryGetValue(key, out var L) && L.hole == hole) R.h[hole] = Detail(pars[hole], scores[hole], L.shots);
+            if (again && R.h[hole].putts < 0) R.h[hole] = was;   // (the app closed before the game saved the hole: only its last swing is played again, and the first record knew them all)
             R.done = all; Save();
             if (live.Remove(key)) SaveLive();
         }
