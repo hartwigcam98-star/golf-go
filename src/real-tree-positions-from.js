@@ -60,6 +60,7 @@ function r3NaipApply(h){const N=r3NaipLoad(CUR.data||CUR.id);if(!N)return false;
     for(let i=0;i<A/520;i++){const x=b[0]+Rs()*(b[2]-b[0]),y=b[1]+Rs()*(b[3]-b[1]);if(lieCodeAt(h,x,y)!==0)continue;const dp=dplayAt(h,x,y);if(dp<10||dp>170)continue;
       if(near.concat(far).some(t=>Math.abs(t.x-x)<2.5&&Math.abs(t.y-y)<2.5))continue;
       const t={x,y,r:1.6,con:0,shade:Rs(),cactus:1,preset:'saguaro',d:0,gh:hAtH(h,x,y),vs:.85+Rs()*.4};if(dp<85){t.dp=dp;near.push(t);}else far.push(t);}}
+  coastShrubs(h,near,far);
   near.sort((a,c)=>a.dp-c.dp);while(near.length>420)far.push(near.pop());
   // keep the old map trees that lie beyond the photo
   for(const t of h.farTrees||[]){const cx=t.x+T0[0],cy=t.y+T0[1];if(cx<E[0]||cx>E[2]||cy<E[1]||cy>E[3])far.push(t);}

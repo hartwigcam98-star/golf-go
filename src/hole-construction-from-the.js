@@ -152,7 +152,7 @@ function buildHole(d,idx){
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i;if(lg[k]!==0)continue;const x=B[0]+i,y=B[1]+j;
     if(dg[k]<=3.2)lg[k]=2;                                             // fringe/collar
     else if(dm[k]<=10||distPl(line,x,y)<=14)lg[k]=1;}                   // rough band and the line of play
-  if(h.rough.length){const rm=new Uint8Array(nx*ny);for(const P of h.rough)fillPolyGrid(rm,P,1,nx,ny,B[0],B[1]);for(let k=0;k<lg.length;k++)if(rm[k]&&lg[k]===0)lg[k]=1;}   // mapped rough (mown grass beyond the band, e.g. desert courses)
+  if(h.rough.length){const rm=new Uint8Array(nx*ny);for(const P of h.rough)fillPolyGrid(rm,P,1,nx,ny,B[0],B[1]);for(let k=0;k<lg.length;k++)if(rm[k]&&lg[k]===0)lg[k]=1;}   coastLies(h,lg,nx,ny,B);   // mapped rough (mown grass beyond the band, e.g. desert courses)
   for(let k=0;k<lg.length;k++)if((lg[k]===0||lg[k]===1)&&dfw[k]<=2.5)lg[k]=7;   // first cut: the darker band drawn round every fairway
   const dp=new Float32Array(nx*ny);for(let k=0;k<dp.length;k++)dp[k]=lg[k]===0?1e4:0;chamfer(dp,nx,ny);
   h.lg={x0:B[0],y0:B[1],nx,ny,code:lg,dplay:dp,dmown:dm};

@@ -473,6 +473,7 @@ function bldDraw(h,q,out,ST,simple){let p=q.pts.slice();if(p.length<3)return;con
   if(rec&&rec[4]!=null&&isFinite(rec[4])){roof=bldRoofCol(rec[4]);const lr=BLD_LUM(roof);
     if(!club&&!kind)wall=hexc(lr<.55?BLD_LIGHTW[hs%5]:BLD_DARKW[hs%5]);
     else if(Math.abs(BLD_LUM(wall)-lr)<.12)wall=hexc(lr<.5?BLD_LIGHTW[hs%5]:BLD_DARKW[hs%5]);}
+  {const CS=COAST[CUR.id];if(CS&&!club&&!kind){wall=hexc(CS.wall[hs%5]);roof=hexc(CS.roof[hs%6]);}}   // seaside homes: cream stucco, clay tile
   if(LK){wall=hexc(LK.w);if(LK.r)roof=hexc(LK.r);else if(rt===0)roof=hexc('#8d8b86');}
   const stone=hexc(LK&&LK.s||ST.stone),trim=hexc(LK&&LK.t||ST.trim),glass=hexc('#2b3a46'),fancy=(ex||club)&&kind!=='barn'&&!simple,frame=LK?trim:club?mul(trim,1.15):BLD_LUM(wall)<.62?hexc('#ece9e2'):hexc('#5f5a52');
   const flat=(ex||LK&&LK.fl)&&rt===0,Htop=flat?H1+.45:H1,plinth=LK?(LK.b!=null?LK.b:.5):kind&&kind!=='building'?.3:club?1.1:.5;
