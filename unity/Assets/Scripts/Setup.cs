@@ -85,7 +85,7 @@ public partial class Hud
     public void ShowSetup()
     {
         HideSetup();
-        var bg = Box(root, "Setup", 0, Hex("#0b2233")); setup = bg.rectTransform; At(setup, 0, 0, W, Hh); bg.raycastTarget = true;
+        var bg = Box(root, "Setup", 0, Hex("#0b2233")); setup = bg.rectTransform; At(setup, 0, 0, W, Hh); bg.raycastTarget = true; bg.sprite = null; bg.type = Image.Type.Simple;   // (no sprite: solid; the square one has soft edges, and stretched this far it let the course show through)
         var cv = bg.gameObject.AddComponent<Canvas>(); cv.overrideSorting = true; cv.sortingOrder = 90; bg.gameObject.AddComponent<GraphicRaycaster>();   // (over the home screen too)
         float cy = Hh * .4f, cw = Mathf.Min(W - 80, 300), x = (W - cw) / 2;
         var flag = Pic(setup, "Flag", FlagMark()); At(flag.rectTransform, W / 2 - 32, cy - 124, 64, 64);
