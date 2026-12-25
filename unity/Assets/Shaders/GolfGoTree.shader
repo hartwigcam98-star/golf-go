@@ -20,7 +20,7 @@ Shader "GolfGo/Tree"
         Tags { "RenderType" = "TransparentCutout" "Queue" = "AlphaTest" }
         Cull [_Cull]
         CGPROGRAM
-        #pragma surface surf GG vertex:vert addshadow fullforwardshadows   // (GG: the clouds' shadows; no bake on the trees)
+        #pragma surface surf GG vertex:vert addshadow fullforwardshadows finalcolor:haze   // (GG: the clouds' shadows; no bake on the trees)
         #pragma multi_compile_instancing
         #pragma target 3.5
         #include "GolfGoBake.cginc"
@@ -30,6 +30,7 @@ Shader "GolfGo/Tree"
         UNITY_INSTANCING_BUFFER_END(Props)
         struct Input { float2 uv_MainTex; float4 color : COLOR; float3 worldPos; float3 viewDir; };
 
+        void haze (Input IN, SurfaceOutputGG o, inout fixed4 color) { color.rgb = hazeOn(color.rgb, IN.worldPos); }
         void vert (inout appdata_full v)
         {
             if (_Kind > 1.5)

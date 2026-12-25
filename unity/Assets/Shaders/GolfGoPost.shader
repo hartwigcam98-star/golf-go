@@ -19,7 +19,7 @@ Shader "GolfGo/Post"
             #include "UnityCG.cginc"
             #include "GolfGoSky.cginc"
             sampler2D _MainTex; float4 _MainTex_TexelSize; UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
-            float4x4 _GGInvProj, _GGCamToWorld; float _GGExpo, _GGAsp, _GGBloomK; float4 _GGSunP;
+            float4x4 _GGInvProj, _GGCamToWorld; float _GGExpo, _GGAsp, _GGBloomK; float4 _GGSunP; float _GGHazeP;   // (_GGHazeP: the old way, haze from the depth texture; now each surface does its own: hazeOn)
             sampler2D _GGB1, _GGB2, _GGB3, _GGAO, _GGShaft; float _GGAOOn, _GGShaftK;
             float hsh (float2 p) { return frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453); }
             float4 frag (v2f_img i) : SV_Target
@@ -29,12 +29,16 @@ Shader "GolfGo/Post"
             #if UNITY_UV_STARTS_AT_TOP
                 if (_MainTex_TexelSize.y < 0) duv.y = 1 - duv.y;
             #endif
-                float raw = SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, duv);
-            #if defined(UNITY_REVERSED_Z)
-                bool sky = raw <= 1e-6;
-            #else
-                bool sky = raw >= 1 - 1e-6;
-            #endif
+                bool sky = true; float raw = 0;
+                if (_GGHazeP > .5)
+                {
+                    raw = SAMPLE_DEPTH_TEXTURE_LOD(_CameraDepthTexture, float4(duv, 0, 0));
+                #if defined(UNITY_REVERSED_Z)
+                    sky = raw <= 1e-6;
+                #else
+                    sky = raw >= 1 - 1e-6;
+                #endif
+                }
                 if (!sky)
                 {   // the pixel's ray (the camera's own off-centre projection) and how far along it the surface is
                     float4 vr = mul(_GGInvProj, float4(duv * 2 - 1, 1, 1)); float3 dv = normalize(vr.xyz / vr.w);

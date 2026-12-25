@@ -26,7 +26,7 @@ Shader "GolfGo/Grass"
         Tags { "RenderType" = "Opaque" "Queue" = "Geometry+50" }
         Cull Off
         CGPROGRAM
-        #pragma surface surf GG vertex:vert exclude_path:deferred
+        #pragma surface surf GG vertex:vert exclude_path:deferred finalcolor:haze
         #pragma multi_compile_instancing
         #pragma target 3.5
         #include "GolfGoBake.cginc"
@@ -45,6 +45,7 @@ Shader "GolfGo/Grass"
         float r3dens (float d, float4 C) { return 1. - smoothstep(C.z, C.w, d); }
         float4 texNF (sampler2D t, float2 uv, float lod) { return tex2Dlod(t, float4(uv.x, 1. - uv.y, 0, lod)); }
 
+        void haze (Input IN, SurfaceOutputGG o, inout fixed4 color) { color.rgb = hazeOn(color.rgb, IN.worldPos); }
         void vert (inout appdata_full v)
         {
             float3 T0 = float3(unity_ObjectToWorld._m03, unity_ObjectToWorld._m13, unity_ObjectToWorld._m23); float2 to = float2(T0.x, -T0.z);

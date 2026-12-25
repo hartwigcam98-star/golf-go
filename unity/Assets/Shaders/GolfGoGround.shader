@@ -46,7 +46,7 @@ Shader "GolfGo/Ground"
         Tags { "RenderType"="Opaque" }
         LOD 200
         CGPROGRAM
-        #pragma surface surf GG vertex:vert noforwardadd exclude_path:deferred
+        #pragma surface surf GG vertex:vert noforwardadd exclude_path:deferred finalcolor:haze
         #pragma target 3.5
         #include "GolfGoBake.cginc"
         sampler2D _SlT; float4 _SLB, _SlRot; float _SlOn, _SLG, _SlDk;
@@ -60,6 +60,7 @@ Shader "GolfGo/Ground"
             o.cloudV = cloudAt(mul(unity_ObjectToWorld, v.vertex).xyz);
         }
 
+        void haze (Input IN, SurfaceOutputGG o, inout fixed4 color) { color.rgb = hazeOn(color.rgb, IN.worldPos); }
         // the web game's GLSL_NOISE
         float hash (float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
         float vnoise (float2 p)

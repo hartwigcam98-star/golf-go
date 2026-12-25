@@ -24,9 +24,10 @@ public partial class HoleTest
         Hud.SetRow R(string label, bool off) => new Hud.SetRow { label = label, opts = new[] { "On", "Off" }, on = off ? 1 : 0 };
         var rows = new System.Collections.Generic.List<Hud.SetRow> {
             R("Shadows", labNoShadows), R("Shading", GolfGoLook.NoAO), R("Glow", !GolfGoLook.Bloom), R("Finish", labNoFinish),
-            R("Water mirror", WaterReflect.TestOff), R("Grass", Grass.TestOff), R("Trees", labNoTrees) };
+            R("Water mirror", WaterReflect.TestOff), R("Grass", Grass.TestOff), R("Trees", labNoTrees),
+            new Hud.SetRow { label = "Haze", opts = new[] { "New", "Old" }, on = GolfGoLook.OldHaze ? 1 : 0, note = "Old draws the whole scene a second time for the haze" } };
         rows[1].note = "Shading: ambient occlusion and sun shafts (Enhanced only)";
-        rows[3].note = "Finish: the whole colour finish (haze, tone, glow); the picture looks flat without it";
+        rows[3].note = "Finish: the whole colour finish (tone, glow); the picture looks flat without it";
         hud.ShowSettings("TEST · NOT SAVED", rows, (r, k) =>
         {
             SFX?.Tick(); bool off = k == 1;
@@ -39,6 +40,7 @@ public partial class HoleTest
                 case 4: WaterReflect.TestOff = off; break;
                 case 5: Grass.TestOff = off; break;
                 case 6: labNoTrees = off; LabTreesApply(); break;
+                case 7: GolfGoLook.OldHaze = off; GolfGoLook.Inst?.DepthMode(); break;
             }
             LabCard(fromHome);
         }, () => { SFX?.Tick(); Settings(fromHome); });

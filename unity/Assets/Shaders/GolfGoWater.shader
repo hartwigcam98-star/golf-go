@@ -26,6 +26,7 @@ Shader "GolfGo/Water"
             #pragma multi_compile_fog
             #include "UnityCG.cginc"
             #include "Lighting.cginc"
+            #include "GolfGoSky.cginc"
 
             fixed4 _Color; float _Opacity; sampler2D _ReflTex; float _ReflOn; float _EnvK;
 
@@ -73,7 +74,7 @@ Shader "GolfGo/Water"
                 col += F * env * _EnvK;
                 // the sun's glint off the ripples
                 float3 h = normalize(l + v); col += _LightColor0.rgb * pow(saturate(dot(n, h)), 400.) * F * 4.;
-                fixed4 c = fixed4(col, _Opacity);
+                fixed4 c = fixed4(hazeOn(col, i.wp), _Opacity);
                 UNITY_APPLY_FOG(i.fogCoord, c);
                 return c;
             }
