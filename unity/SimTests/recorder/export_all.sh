@@ -18,5 +18,6 @@ go built && node $R/export_scenery.js "$SITE" "$OUT" $CID   # (waterfalls, signs
 go built && node $R/export_bunkers.js "$SITE" "$OUT" $CID   # (built bunker faces: Tiburón)
 go flag && node $R/export_flag.js "$SITE" "$OUT/flag.png" $CID
 go tips && node $R/export_tips.js "$SITE" "$RES/$CID/tips.json" $CID
+go tips && node $R/export_tees.js "$SITE"   # (the Middle and Forward tees: for every course in courses.json, so run export_home first for a new one)
 go tips && node $R/export_extras.js "$SITE"   # (yards, sound region, woods floor: for every course, into its tips.json)
 echo "done $CID: $(du -sh "$OUT" | cut -f1)"

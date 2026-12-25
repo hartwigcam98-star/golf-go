@@ -106,5 +106,17 @@
   "key": "sandhollow",
   "date": "2026-12-23",
   "why": "Player request 'Sand Hallow, Hurricane UT' = Sand Hollow Resort Championship course (public; John Fought). OSM outline relation/3580189; Championship hole ways picked by id (the 9-hole Links is in the same outline). Card from the resort's 2025 PDF and GolfPass: Tournament 7315 par 72; sets Championship 6893, Signature 6462. 10's tee moved to the back pad of 10 (OSM line started 100 yd back at another tee). Built 7254 yd (99.2%). NAIP export gave 504s; got the photo on a retry from USGSNAIPPlus. Lidar USGS_LPC_UT_WashingtonCo_2016 (~1.6-1.9 ground pts/m2 on greens), bunker depth -67 cm, ptshift [0.2,-0.3]; greens unsoftened: 12 5.9%, 13 5.2%, 2 4.6%, 11 4.3%, 9 4.2% median (outlines checked on the photo and the survey slope: on the greens). Pins <= 2.4%. Range traced on the photo SW of the parking lot (395 yd). Clubhouse = map outline, measured from lidar: 3 flat blocks turned 28 deg, median 0.16 yd, walkout 3.9 yd to the course side; look from the photos (rust-brown stucco, dark trim, flat pale roof, stone patio, iron railing, desert yard). No landmarks: the sandstone rock option draws tan boulders, not red rock; no fountains. Measured trees 351 (first trees run had no photo and kept a power line; re-run with a third NAIP source). Green check: NAIP + survey slope (intensity too sparse). Hero: 15."
+ },
+ "cam-2026-12-23-pioneercreek": {
+  "status": "built",
+  "key": "pioneercreek",
+  "date": "2026-12-23",
+  "why": "Built at Cam's request (chat). Pioneer Creek Golf Course, Maple Plain MN (public; Joel Goldstrand). OSM way/1056521882, 18 hole ways by id (Windsong Farm is next door). Card GolfPass Black 6994 par 72; sets Blue 6618, White 6291. Built 6806 yd (97.3%). Range placed by place.py (none found on the map or photo). See the project note pioneercreek-rumriver-2026-12-23."
+ },
+ "cam-2026-12-23-rumriver": {
+  "status": "built",
+  "key": "rumriver",
+  "date": "2026-12-23",
+  "why": "Built at Cam's request (chat). Rum River Hills Golf Club, Ramsey MN (public; Joel Goldstrand). Two OSM outlines, fetched with a box round the holes. Card GolfPass Black 6308 par 71; sets Blue 6091, White 5748. Built 6050 yd (95.9%); 9 is 311 (card 368, no tee further back). Range from OSM (a tee and a fairway named Driving Range). See the project note pioneercreek-rumriver-2026-12-23."
  }
 }

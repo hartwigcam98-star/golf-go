@@ -173,9 +173,10 @@ public partial class HoleTest : MonoBehaviour
     // bagYardages / renderBag's table: each club with this golfer and bag, full swing, no wind, on the fairway: loft, carry, total, gap
     void Yardages(System.Action back = null)
     {
+        var Cm = SK != null ? SK.Cm : GolferMods(golferId);   // (opened from the home screen before any hole is loaded)
         double sf = SH != null && SH.SURF.TryGetValue("fairway", out var fv) ? fv : .7;
         var Y = new List<(GolfGo.Sim.Club c, double carry, double total)>();
-        foreach (var c in Clubs) { if (c.putter) continue; double ca = c.carry * SK.Cm.Carry(c); Y.Add((c, ca, ca + ca * c.roll * sf * SK.Cm.Roll(c, "full"))); }
+        foreach (var c in Clubs) { if (c.putter) continue; double ca = c.carry * Cm.Carry(c); Y.Add((c, ca, ca + ca * c.roll * sf * Cm.Roll(c, "full"))); }
         var bd = new Hud.Board { eyebrow = "Your bag", title = "Clubs & yardages", nav = false, date = (System.Array.Find(Golfers, g => g[0] == golferId)?[1] ?? "Your golfer") + " with this bag", head = "Loft · club (gap to the next) · carry · total",
             status = "Full swing, no wind, on the fairway. The gap to the next club in brackets: 20+ yards is a big gap, 6 or less a small one.", buttons = new[] { "_Back" } };
         for (int i = 0; i < Y.Count; i++)
@@ -247,7 +248,8 @@ public partial class HoleTest : MonoBehaviour
     void Awake()
     {
         Application.logMessageReceived += OnLog;
-        Application.targetFrameRate = Fps120 ? 120 : 60; QualitySettings.vSyncCount = 0;   // (60 by default since Dec: 120 doubled the work and warmed the phone until iOS held it at 30) Screen.sleepTimeout = SleepTimeout.NeverSleep;
+        Application.targetFrameRate = Fps120 ? 120 : 60; QualitySettings.vSyncCount = 0;   // (60 by default since Dec: 120 doubled the work and warmed the phone until iOS held it at 30)
+        Screen.sleepTimeout = SleepTimeout.NeverSleep;   // (the phone stays awake; it had ended up inside the comment above)
         QualitySettings.shadowDistance = 160; QualitySettings.shadows = ShadowQuality.All; QualitySettings.shadowResolution = ShadowResolution.High;
         QualitySettings.shadowProjection = ShadowProjection.StableFit; ApplyGfx(PlayerPrefs.GetInt("gfx", 1));
         // the game's own mechanics (GolfGo.Sim, checked shot for shot against the web game) and its numbers
@@ -256,7 +258,7 @@ public partial class HoleTest : MonoBehaviour
         BuildWorld(); BuildHud();
         golferId = PlayerPrefs.GetString("golfer", "ch06"); LoadGolfer(golferId); BallColour();
         // the home screen first (home-screen.js), the saved round (or the course's 1st tee) loaded quietly behind it
-        var sv = LoadSave(CourseId); if (sv != null && CourseStore.Ready(sv.course)) { SetCourse(sv.course); ResumeRound(sv, false); }   // (a round on a course not downloaded yet: Continue asks for it) else { SetCourse(CourseId); resuming = true; NewRound(); resuming = false; }
+        var sv = LoadSave(CourseId); if (sv != null && CourseStore.Ready(sv.course)) { SetCourse(sv.course); ResumeRound(sv, false); }   // (a round on a course not downloaded yet: Continue asks for it. With no saved round no hole is loaded yet: D is null until one starts)
         ShowHome();
         StartCoroutine(SchedFetch()); DailyOwed();   // the daily round: the newest schedule; a finished round that couldn't post yet
         // the look check on GitHub's Mac (unity-test.yml): -ggshots <folder> saves pictures of a few holes, then quits
@@ -888,6 +890,7 @@ public partial class HoleTest : MonoBehaviour
 
     void PrepareShot(bool pick)
     {
+        if (RD == null) return;   // (the bag changed on the home screen before any hole is loaded)
         if (pick && strokes >= 10 && !inCup) { PickUp(); return; }   // prepareShot: the 10-stroke limit
         if (pick) SaveRound(false);
         string lie = Lie0;
@@ -914,6 +917,7 @@ public partial class HoleTest : MonoBehaviour
     }
     void PlaceGolfer()
     {
+        if (D == null) return;   // (a golfer picked on the home screen before any hole is loaded: LoadHole places him)
         if (GF != null)
         {   // the recorded golfer at the ball: the club and shot's own swing, at address
             if (Reacting) lifeC = null;   // (the next shot: his reaction is over)

@@ -41,6 +41,8 @@ public partial class HoleTest
         if (!rangeOn) return; SFX?.Tick(); rangeOn = false; hud.SetTm(null, null); hud.SetRangeLabels(null); hud.SetRangeBar(false, false, false);
         LoadHole(0);
     }
+    // (not CreatePrimitive: it adds a collider, and the build has no physics: Prims.cs)
+    static GameObject RgPrim(string n, PrimitiveType t) { var g = new GameObject(n, typeof(MeshFilter), typeof(MeshRenderer)); g.GetComponent<MeshFilter>().sharedMesh = Prims.Get(t); return g; }
     // after LoadHole on the range: the target flags (the greens are in the ground)
     void RangeBuild()
     {
@@ -49,10 +51,10 @@ public partial class HoleTest
         {
             if (t.pin == 1) continue;   // (the hole's own flag is there)
             float gy = D.H(t.x, t.y); var go = new GameObject("Target " + t.d); go.transform.SetParent(holeRoot, false);
-            var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(pole.GetComponent<Collider>()); pole.transform.SetParent(go.transform, false);
+            var pole = RgPrim("Pole", PrimitiveType.Cylinder); pole.transform.SetParent(go.transform, false);
             pole.transform.position = HoleData.U(t.x, t.y, gy + 1.15f); pole.transform.localScale = new Vector3(.03f, 1.15f, .03f);
             pole.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Standard")) { color = new Color(.95f, .95f, .93f) };
-            var fl = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(fl.GetComponent<Collider>()); fl.transform.SetParent(go.transform, false);
+            var fl = RgPrim("Flag", PrimitiveType.Cube); fl.transform.SetParent(go.transform, false);
             fl.transform.position = HoleData.U(t.x, t.y, gy + 2.05f) + new Vector3(.32f, 0, 0); fl.transform.localScale = new Vector3(.62f, .42f, .015f);
             fl.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Standard")) { color = Hud.Hex(t.col ?? "#ffd23c") };
             rgFlags.Add(go);
