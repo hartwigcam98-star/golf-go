@@ -25,7 +25,9 @@ public partial class HoleTest
         var rows = new System.Collections.Generic.List<Hud.SetRow> {
             R("Shadows", labNoShadows), R("Shading", GolfGoLook.NoAO), R("Glow", !GolfGoLook.Bloom), R("Finish", labNoFinish),
             R("Water mirror", WaterReflect.TestOff), R("Grass", Grass.TestOff), R("Trees", labNoTrees),
-            new Hud.SetRow { label = "Haze", opts = new[] { "New", "Old" }, on = GolfGoLook.OldHaze ? 1 : 0, note = "Old draws the whole scene a second time for the haze" } };
+            new Hud.SetRow { label = "Haze", opts = new[] { "New", "Old" }, on = GolfGoLook.OldHaze ? 1 : 0, note = "Old draws the whole scene a second time for the haze" },
+            new Hud.SetRow { label = "Feel: swing", opts = new[] { "Perfect", "Bad", "Miss" }, on = -1 },
+            new Hud.SetRow { label = "Feel: more", opts = new[] { "Fireball", "Birdie", "Water" }, on = -1 } };
         rows[1].note = "Shading: ambient occlusion and sun shafts (Enhanced only)";
         rows[3].note = "Finish: the whole colour finish (tone, glow); the picture looks flat without it";
         hud.ShowSettings("TEST · NOT SAVED", rows, (r, k) =>
@@ -41,6 +43,8 @@ public partial class HoleTest
                 case 5: Grass.TestOff = off; break;
                 case 6: labNoTrees = off; LabTreesApply(); break;
                 case 7: GolfGoLook.OldHaze = off; GolfGoLook.Inst?.DepthMode(); break;
+                case 8: if (k == 0) Haptics.Perfect(false); else if (k == 1) Haptics.Bad(); else Haptics.Mishit(); break;
+                case 9: if (k == 0) Haptics.Perfect(true); else if (k == 1) Haptics.Birdie(); else Haptics.Penalty(); break;
             }
             LabCard(fromHome);
         }, () => { SFX?.Tick(); Settings(fromHome); });

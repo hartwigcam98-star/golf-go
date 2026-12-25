@@ -93,7 +93,7 @@ public partial class HoleTest
         EndRec(false); st = S.Holed;
         if (o != null && o.kind == "water") { SFX?.Splash(); hud.Toast("SPLASH!", "", Hud.Hex("#6cc8ff")); }
         else if (o != null && o.kind == "ob") hud.Toast("OFF THE RANGE", "", Hud.Coral);
-        else if (o != null && o.kind == "holed") { inCup = true; SFX?.Cup(false); hud.Toast("IN THE HOLE!", "Shame it doesn’t count", Hud.Sun); }
+        else if (o != null && o.kind == "holed") { inCup = true; SFX?.Cup(false); Haptics.Cup(); hud.Toast("IN THE HOLE!", "Shame it doesn’t count", Hud.Sun); }
         if (shotInfo.HasValue)
         {
             var I = shotInfo.Value; shotInfo = null; float tot = Vector2.Distance(b, new Vector2(I.x, I.y));
