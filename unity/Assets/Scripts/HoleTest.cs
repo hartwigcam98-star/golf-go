@@ -251,7 +251,7 @@ public partial class HoleTest : MonoBehaviour
         Application.targetFrameRate = Fps120 ? 120 : 60; QualitySettings.vSyncCount = 0;   // (60 by default since Dec: 120 doubled the work and warmed the phone until iOS held it at 30)
         Screen.sleepTimeout = SleepTimeout.NeverSleep;   // (the phone stays awake; it had ended up inside the comment above)
         QualitySettings.shadowDistance = 160; QualitySettings.shadows = ShadowQuality.All; QualitySettings.shadowResolution = ShadowResolution.High;
-        QualitySettings.shadowProjection = ShadowProjection.StableFit; ApplyGfx(PlayerPrefs.GetInt("gfx", 1));
+        QualitySettings.shadowProjection = ShadowProjection.StableFit; GfxFirst(); ApplyGfx(PlayerPrefs.GetInt("gfx", 1));
         // the game's own mechanics (GolfGo.Sim, checked shot for shot against the web game) and its numbers
         TU = new GolfGo.Sim.Tuning(Resources.Load<TextAsset>("tuning").text); GolfGo.Sim.SimHole.UseTuning(TU); Clubs = BagClubs();
         SetCourse(PlayerPrefs.GetString("course", "troy"));
@@ -282,6 +282,14 @@ public partial class HoleTest : MonoBehaviour
        shadow cascade at medium size, no water mirror, no multisampling, simpler trees sooner (LOD bias), and the picture drawn at
        85% (the dynamic resolution's ceiling). gfx: 1 Enhanced, 0 Web, 2 Low */
     public static bool GfxLow;
+    // a new install starts on Standard (0): Enhanced ran at 44 fps on first-time phones, at the lowest resolution (Dec 24 2026). A phone that
+    // had the app before keeps what it had: Enhanced (1) when Graphics was never touched. ("course" is set at every launch, after this.)
+    static void GfxFirst()
+    {
+        if (PlayerPrefs.HasKey("gfx")) return;
+        bool shots = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-ggshots") >= 0;   // (the look check's pictures stay on Enhanced)
+        PlayerPrefs.SetInt("gfx", PlayerPrefs.HasKey("course") || shots ? 1 : 0);
+    }
     static void ApplyGfx(bool enh) => ApplyGfx(enh ? 1 : 0);
     static void ApplyGfx(int g)
     {
@@ -2004,7 +2012,7 @@ public partial class HoleTest : MonoBehaviour
             new Hud.SetRow { label = "Swing", opts = new[] { "With meter", "After taps" }, on = SwAfterSet ? 1 : 0 },
             new Hud.SetRow { label = "Ball flight", opts = new[] { "Trail", "TV view" }, on = FlyTv ? 1 : 0 },
             new Hud.SetRow { label = "Flight zoom", opts = new[] { "Standard", "Closer", "Closest" }, on = z >= 1.5f ? 2 : z >= 1.3f ? 1 : 0 },
-            new Hud.SetRow { label = "Graphics", opts = new[] { "Enhanced", "Web", "Low" }, on = GfxLow ? 2 : GolfGoLook.Enhanced || HeatDown ? 0 : 1, note = HeatDown ? "The phone is warm, so Enhanced is playing with the Web look until it cools" : GfxLow ? "Low: less grass, simpler shadows and trees, no water reflections. Easiest on older phones and battery" : null },
+            new Hud.SetRow { label = "Graphics", opts = new[] { "Enhanced", "Standard", "Low" }, on = GfxLow ? 2 : GolfGoLook.Enhanced || HeatDown ? 0 : 1, note = HeatDown ? "The phone is warm, so Enhanced is playing with the Standard look until it cools" : GfxLow ? "Low: less grass, simpler shadows and trees, no water reflections. Easiest on older phones and battery" : null },
             new Hud.SetRow { label = "Grid lines", opts = new[] { "Standard", "Darker" }, on = dk ? 1 : 0 },
             new Hud.SetRow { label = "Frame rate", opts = new[] { "60", "120" }, on = Fps120 ? 1 : 0, note = "120 is smoother on ProMotion phones but warms the phone sooner" },
             new Hud.SetRow { label = "Show FPS", opts = new[] { "On", "Off" }, on = fps ? 0 : 1 },
