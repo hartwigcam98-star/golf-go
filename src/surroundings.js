@@ -1,12 +1,44 @@
 /* ---------- surroundings (real houses, roads, woods and fields around the course) ---------- */
 const SURR={ready:null};
+/* Dec 2026 (Monarch Beach): a course on the ocean. SURR.coast (pipeline/courses/auto/<course>/coast.py) holds the beach sand, the coastal
+   scrub and the shoreline; coastPaint draws them on both ground pictures (g is in course yards), COAST the seaside homes' colours. */
+const COAST={monarchbeach:{roof:['#b0633f','#a65838','#b97249','#9d5b42','#ad6a4a','#8f6550'],wall:['#efe6d4','#f3ecde','#e6d8bf','#ead9bd','#f1e9dc']}};
+function coastOf(){return CUR&&CUR.surr&&CUR.surr.coast||null;}
+function coastPaint(g,sea){const K=coastOf();if(!K)return;const R=rng(97),pl=P=>{g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.closePath();};
+  const off=(L,d,jit)=>{g.beginPath();for(let i=0;i<L.length;i++){const a=L[Math.max(0,i-1)],b=L[Math.min(L.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=hyp(dx,dy)||1,q=d+jit*(Math.sin(i*.37+d)*.6+Math.sin(i*.13+d*2.1));const x=L[i][0]-dy/l*q,y=L[i][1]+dx/l*q;if(i)g.lineTo(x,y);else g.moveTo(x,y);}};
+  g.save();g.lineCap='round';g.lineJoin='round';
+  // scrub: dark evergreen shrubs close together, sage and dry gaps between
+  for(const P of K.scrub){pl(P);g.fillStyle='#566440';g.fill();g.save();pl(P);g.clip();const bb=[1e9,1e9,-1e9,-1e9];for(const q of P){bb[0]=Math.min(bb[0],q[0]);bb[1]=Math.min(bb[1],q[1]);bb[2]=Math.max(bb[2],q[0]);bb[3]=Math.max(bb[3],q[1]);}
+    const n=(bb[2]-bb[0])*(bb[3]-bb[1])/5;for(let i=0;i<n;i++){g.fillStyle=['rgba(44,62,34,.6)','rgba(70,88,48,.6)','rgba(122,124,82,.45)','rgba(176,160,118,.4)'][Math.floor(R()*3.6)];g.beginPath();g.arc(bb[0]+R()*(bb[2]-bb[0]),bb[1]+R()*(bb[3]-bb[1]),.7+R()*1.9,0,TAU);g.fill();}g.restore();}
+  // beach: pale dry sand, soft drifts and footprints, darker where the waves reach
+  for(const P of K.beach){pl(P);g.fillStyle='#e6d6b4';g.fill();g.save();pl(P);g.clip();const bb=[1e9,1e9,-1e9,-1e9];for(const q of P){bb[0]=Math.min(bb[0],q[0]);bb[1]=Math.min(bb[1],q[1]);bb[2]=Math.max(bb[2],q[0]);bb[3]=Math.max(bb[3],q[1]);}
+    const n=Math.min(9000,(bb[2]-bb[0])*(bb[3]-bb[1])/40);for(let i=0;i<n;i++){g.fillStyle=R()<.5?'rgba(250,240,214,.3)':'rgba(196,174,132,.2)';g.beginPath();g.ellipse(bb[0]+R()*(bb[2]-bb[0]),bb[1]+R()*(bb[3]-bb[1]),2+R()*7,.8+R()*2,R()*3,0,TAU);g.fill();}
+    for(const L of K.shore)for(const[w,c]of[[46,'rgba(190,164,120,.35)'],[30,'rgba(172,146,106,.5)'],[16,'rgba(150,128,98,.6)']]){off(L,0,0);g.lineWidth=w;g.strokeStyle=c;g.stroke();}g.restore();}
+  // the sea: deep blue, green-blue over the sand near the shore, then the breakers
+  if(sea){let S=null,A=0;for(const P of CUR.surr.polys.water){const a=Math.abs(polyArea(P));if(a>A){A=a;S=P;}}
+    if(S){g.save();pl(S);g.clip();g.fillStyle='#2b6590';g.fillRect(-1e4,-1e4,2e4,2e4);
+      for(const L of K.shore)for(const[w,c]of[[900,'rgba(44,112,150,.35)'],[560,'rgba(52,130,160,.4)'],[330,'rgba(70,152,170,.45)'],[190,'rgba(98,176,180,.5)'],[96,'rgba(140,200,192,.55)'],[40,'rgba(196,222,208,.6)']]){off(L,0,0);g.lineWidth=w;g.strokeStyle=c;g.stroke();}
+      for(let i=0;i<5200;i++){const x=CUR.surr.box[0]+R()*2100,y=-200+R()*2350;g.fillStyle=R()<.5?'rgba(150,196,214,.16)':'rgba(16,58,92,.16)';g.fillRect(x,y,8+R()*22,1.4);}
+      for(const L of K.shore)for(const[d,w,al,on,gap]of[[1,5,.95,0,0],[9,2.6,.7,60,14],[24,4.4,.85,95,40],[31,2.2,.45,70,50],[52,4,.75,80,85],[86,3.2,.5,55,130],[128,2.4,.3,40,170]]){off(L,d,d<5?1.6:4);g.lineWidth=w;g.strokeStyle='rgba(250,252,250,'+al+')';g.setLineDash(on?[on,gap]:[]);g.lineDashOffset=d*17;g.stroke();}
+      g.setLineDash([]);g.restore();}}
+  g.restore();}
+// the 1-yd surface map: beach is sand to play from (no grass blades on it)
+function coastLies(h,lg,nx,ny,B){const K=coastOf();if(!K)return;const m=new Uint8Array(nx*ny);for(const P of K.beach)fillPolyGrid(m,mkPoly(P.map(q=>[q[0]-h.T0[0],q[1]-h.T0[1]]),'beach'),1,nx,ny,B[0],B[1]);for(let k=0;k<lg.length;k++)if(m[k]&&lg[k]===0)lg[k]=5;
+  let S=null,A=0;for(const P of CUR.surr.polys.water){const a=Math.abs(polyArea(P));if(a>A){A=a;S=P;}}   // and the sea is water
+  if(S){m.fill(0);fillPolyGrid(m,mkPoly(S.map(q=>[q[0]-h.T0[0],q[1]-h.T0[1]]),'sea'),1,nx,ny,B[0],B[1]);for(let k=0;k<lg.length;k++)if(m[k]&&(lg[k]===0||lg[k]===5))lg[k]=6;}}
+// the hedge of shrubs between the course and the beach, as trees (waxmyrtle is the nearest shape: round, dark, many-stemmed)
+function coastShrubs(h,near,far){const K=coastOf();if(!K)return;const T0=h.T0,b=h.bounds,R=rng(6011),put=[];
+  for(const P0 of K.scrub){const P=mkPoly(P0.map(q=>[q[0]-T0[0],q[1]-T0[1]]),'scrub'),n=Math.round(Math.abs(polyArea(P0))/16);
+    for(let i=0;i<n*3&&put.length<460;i++){const x=P.bb[0]+R()*(P.bb[2]-P.bb[0]),y=P.bb[1]+R()*(P.bb[3]-P.bb[1]),r=1.5+R()*1.5,sh=R(),v=R();if(!inPoly(P,x,y)||put.some(t=>hyp(t.x-x,t.y-y)<(t.r+r)*.62))continue;
+      const d=Math.max(b[0]-x,x-b[2],b[1]-y,y-b[3],0);if(d>400)continue;const lie=lieCodeAt(h,x,y);if(lie>0)continue;
+      const t={x,y,r,con:0,naip:1,shade:sh,d,preset:'waxmyrtle',shrub:1,mh:1.5+v*1.5,mb:.15};put.push(t);if(lie>=0){t.dp=dplayAt(h,x,y);t.gh=hAtH(h,x,y);if(t.dp<85&&d<1){near.push(t);continue;}}else t.gh=demRel(h,x,y)-.35;far.push(t);}}}
 function surrPrep(){const C=CUR;if(SURR.ready===C.id)return SURR;const S=C.surr;SURR.ready=C.id;SURR.S=S;bldxPark(S);
   const[x0,y0,x1,y1]=S.box,ww=x1-x0,hh=y1-y0;
   // woods / yards / water mask at 4 yd per cell for tree placement and the distant canopy
   const MS=4,mw=Math.ceil(ww/MS),mh=Math.ceil(hh/MS),mc=document.createElement('canvas');mc.width=mw;mc.height=mh;const m=mc.getContext('2d',{willReadFrequently:true});
   m.scale(1/MS,1/MS);m.translate(-x0,-y0);const fillP=(list,col)=>{m.fillStyle=col;for(const P of list||[]){m.beginPath();m.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)m.lineTo(P[i][0],P[i][1]);m.closePath();m.fill();}};
   fillP(S.polys.res,'rgb(0,255,0)');fillP(S.polys.grass,'rgb(0,0,0)');fillP(S.polys.park,'rgb(0,0,0)');fillP(S.polys.wood,'rgb(255,0,0)');fillP(COURSE.polys.wood,'rgb(255,0,0)');
-  fillP(S.polys.wetland,'rgb(0,0,0)');fillP(S.polys.water,'rgb(0,0,255)');fillP(COURSE.polys.water,'rgb(0,0,255)');
+  fillP(S.polys.wetland,'rgb(0,0,0)');if(S.coast){fillP(S.coast.beach,'rgb(0,0,0)');fillP(S.coast.scrub,'rgb(0,0,0)');}fillP(S.polys.water,'rgb(0,0,255)');fillP(COURSE.polys.water,'rgb(0,0,255)');
   for(const k of['fairway','green','tee','bunker'])fillP(COURSE.polys[k],'rgb(0,0,0)');
   m.lineCap='round';m.strokeStyle='rgb(0,0,0)';for(const r of S.roads){m.lineWidth=r[1]+4;m.beginPath();m.moveTo(r[2][0],r[2][1]);for(let i=3;i<r.length;i++)m.lineTo(r[i][0],r[i][1]);m.stroke();}
   const id=m.getImageData(0,0,mw,mh).data;SURR.mask={x0,y0,MS,mw,mh,d:id};
@@ -15,7 +47,7 @@ function surrPrep(){const C=CUR;if(SURR.ready===C.id)return SURR;const S=C.surr;
   const R=rng(31),poly=(P)=>{g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.closePath();};
   const blot=(n,cols,rmin,rmax,clipList)=>{for(let i=0;i<n;i++){const px=x0+R()*ww,py=y0+R()*hh,r=rmin+R()*(rmax-rmin),gr=g.createRadialGradient(px,py,0,px,py,r);gr.addColorStop(0,cols[Math.floor(R()*cols.length)]);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(px-r,py-r,2*r,2*r);}};
   const links=C.scen==='links';
-  const lowc=C.scen==='lowcountry',desC=C.scen==='desert';g.fillStyle=desC?desTint('#bfa47f'):links?'#a9a064':lowc?'#3e5530':'#8f9a55';g.fillRect(x0,y0,ww,hh);blot(ww*hh/900,desC?['rgba(226,206,170,.3)','rgba(120,112,78,.28)','rgba(150,118,92,.25)'].map(desTint):['rgba(214,196,120,.25)','rgba(96,110,54,.25)','rgba(150,150,80,.2)'],10,40);
+  const lowc=C.scen==='lowcountry',desC=C.scen==='desert';g.fillStyle=desC?desTint('#bfa47f'):links?'#a9a064':lowc?'#3e5530':'#8f9a55';g.fillRect(x0,y0,ww,hh);if(S.coast){g.fillStyle='#7f8a58';g.fillRect(x0,y0,ww,hh);blot(ww*hh/500,['rgba(62,84,46,.4)','rgba(88,104,60,.35)','rgba(168,154,104,.25)'],6,26);}else blot(ww*hh/900,desC?['rgba(226,206,170,.3)','rgba(120,112,78,.28)','rgba(150,118,92,.25)'].map(desTint):['rgba(214,196,120,.25)','rgba(96,110,54,.25)','rgba(150,150,80,.2)'],10,40);
   if(desC&&turfOf().rockface)rockPaint(g,x0,y0,ww,hh,3,(x,y)=>demC(x,y),.2,.45);   // the far cliffs too (Sand Hollow)
   const layer=(list,fill,extra)=>{for(const P of list||[]){poly(P);g.fillStyle=fill;g.fill();if(extra){g.save();poly(P);g.clip();extra(P);g.restore();}}};
   layer(S.polys.meadow,'#a79d5e',()=>{});
@@ -36,6 +68,7 @@ function surrPrep(){const C=CUR;if(SURR.ready===C.id)return SURR;const S=C.surr;
   const rs=S.roads.slice().sort((a,b)=>a[1]-b[1]);
   for(const r of rs){const cc=RC[r[0]]||RC.service;if(r[0]==='stream'||r[0]==='footway')continue;road(r);g.strokeStyle='rgba(60,60,55,.5)';g.lineWidth=r[1]+1.2;g.stroke();}
   for(const r of rs){const cc=RC[r[0]]||RC.service;road(r);g.strokeStyle=cc[0];g.lineWidth=r[1];g.stroke();if(cc[1]&&r[1]>=7){g.setLineDash([3,6]);g.strokeStyle=cc[1];g.lineWidth=.35;g.stroke();g.setLineDash([]);}}
+  if(S.coast)coastPaint(g,true);
   // the rest of the golf course, so neighbouring holes look right from a distance
   g.lineWidth=14;g.strokeStyle=links?'#8e9a4c':'#4f8a3c';for(const P of COURSE.polys.fairway){poly(P);g.stroke();}
   for(const P of COURSE.polys.fairway){poly(P);g.fillStyle='#6fb24a';g.fill();}

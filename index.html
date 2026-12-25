@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="gg-build" content="98c03668c3">
+<meta name="gg-build" content="cd3753abd1">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -947,9 +947,9 @@ td.won{background:rgba(255,201,60,.38)}
   </div>
 </div>
 
-<script src="greens.js?v=86e6edeb68"></script>
-<script src="ground.js?v=8e3c8293a3"></script>
-<script src="trees.js?v=9da6aecbe3"></script>
+<script src="greens.js?v=d081514612"></script>
+<script src="ground.js?v=4b95b3f599"></script>
+<script src="trees.js?v=02bbaaad2b"></script>
 <script>/* three.js r170 (MIT) */
 (function(){
 /**
@@ -963,7 +963,7 @@ window.THREE={ACESFilmicToneMapping:et,AddEquation:y,AddOperation:J,AdditiveAnim
 </script>
 <!-- data files: tools/datafiles.py -->
 <script src="data/COURSE_TROY.js?v=fe62ae2cb8"></script>
-<script src="data/TEECARD.js?v=58dcd691d2"></script>
+<script src="data/TEECARD.js?v=e2e3fa1244"></script>
 <script src="data/COURSE_SR.js?v=22b93387cb"></script>
 <script src="data/SURR_TROY.js?v=82683f40ca"></script>
 <script src="data/SURR_SR.js?v=29568a2d2e"></script>
@@ -1115,6 +1115,8 @@ window.THREE={ACESFilmicToneMapping:et,AddEquation:y,AddOperation:J,AdditiveAnim
 <script src="data/COURSE_PCK.js?v=23b33b36b3"></script>
 <script src="data/SURR_RRH.js?v=2128854351"></script>
 <script src="data/COURSE_RRH.js?v=fcb5553932"></script>
+<script src="data/SURR_MBG.js?v=79a96621d8"></script>
+<script src="data/COURSE_MBG.js?v=a7d5290a6b"></script>
 <script src="data/BUNK.js?v=7c66203839"></script>
 <script src="data/REAL_STRIKE.js?v=a47b70e5d4"></script>
 <script src="data/REAL_DRIVER.js?v=d0692d41cb"></script>
@@ -1123,15 +1125,17 @@ window.THREE={ACESFilmicToneMapping:et,AddEquation:y,AddOperation:J,AdditiveAnim
 <script src="data/R3TEX.js?v=f785a3d9eb"></script>
 <script src="data/R3BOSS.js?v=f8fe6f6728"></script>
 <script src="data/R3LEAF.js?v=7b1c2a9ee7"></script>
-<script src="data/COURSE_IMG.js?v=60f35bdcaa"></script>
+<script src="data/COURSE_IMG.js?v=6d60fd6a99"></script>
 <!-- /data files -->
 <!-- game code: tools/datafiles.py (the game is in src/) -->
-<script>(function(){var P=["src/start.js?v=d8ceba60e2","src/clubs-and-surfaces.js?v=a6120474e0","src/hole-construction-from-the.js?v=1a806e8be1","src/terrain-height.js?v=5b76bad786","src/bunkers.js?v=159d04c538","src/terrain-texture.js?v=91e3ff1bc7","src/lighting-shared-by-every.js?v=cd5a62476a","src/realism.js?v=aa16e80b0d","src/surroundings.js?v=f88f7a9ec3","src/built-things.js?v=16edbc8c0e","src/sky-dome.js?v=1c137437ce","src/webgl-ground.js?v=5d371faab8","src/state.js?v=7872c33c77","src/sound.js?v=e6a171fee3","src/ui-helpers.js?v=101dacc8d1","src/flow.js?v=395fe450d7","src/save-file.js?v=ea5fb5f1c8","src/daily-round.js?v=8f31b408d7","src/a-golfer-s-daily.js?v=87c0488190","src/menu.js?v=58010d20df","src/pause-screen-and-feedback.js?v=b5ab620041","src/v107-help-and-faq.js?v=9f9cb4450e","src/course-requests.js?v=a6858b0e51","src/career.js?v=8c56e6444d","src/golfers.js?v=ac0e2525f8","src/match-state.js?v=7a407e7535","src/the-rival-s-shot.js?v=392b008613","src/career-screens.js?v=834dde70da","src/camera.js?v=72b4256890","src/3d-meshes.js?v=031d0e6eb9","src/divots.js?v=5d712295af","src/feel.js?v=cc5f67f75b","src/render.js?v=bbfcd83bef","src/choosing-a-golfer.js?v=59f6ffe37b","src/arm-ik.js?v=627a748df9","src/real-tree-positions-from.js?v=82a08a9eb8","src/shader-patches-shared-by.js?v=1d67bace22","src/ground.js?v=95a21c663d","src/sky.js?v=cb305a137b","src/weather.js?v=1fc7d09e82","src/per-hole-scene-content.js?v=787db4826c","src/immediate-mode-primitives.js?v=0052447815","src/camera-straight-from-v.js?v=1bad554182","src/post-chain.js?v=d759e8a68d","src/hud.js?v=942f7372cf","src/loop.js?v=25bd5af309","src/saved-shots.js?v=2c1bbc5c31","src/input.js?v=99d7832197","src/home-screen.js?v=dce3df89d6","src/sizing.js?v=67b1e861b4","src/boot.js?v=57749a6641"],t="",i,x;for(i=0;i<P.length;i++){x=new XMLHttpRequest();x.open("GET",P[i],false);x.send();if(x.status!==200&&x.status!==0)throw new Error("game code: could not load "+P[i]);t+=x.responseText;}var s=document.createElement("script");s.text="\n"+t+"//# sourceURL=game.js\n";document.currentScript.after(s);})();</script>
+<script>(function(){var P=["src/start.js?v=d8ceba60e2","src/clubs-and-surfaces.js?v=a6120474e0","src/hole-construction-from-the.js?v=2fb84fcbb4","src/terrain-height.js?v=d2c55ef091","src/bunkers.js?v=159d04c538","src/terrain-texture.js?v=703f22db61","src/lighting-shared-by-every.js?v=cd5a62476a","src/realism.js?v=aa16e80b0d","src/surroundings.js?v=4c5deee3e7","src/built-things.js?v=de0fc526aa","src/sky-dome.js?v=1c137437ce","src/webgl-ground.js?v=5d371faab8","src/state.js?v=7872c33c77","src/sound.js?v=e6a171fee3","src/ui-helpers.js?v=101dacc8d1","src/flow.js?v=395fe450d7","src/save-file.js?v=ea5fb5f1c8","src/daily-round.js?v=69775185c2","src/a-golfer-s-daily.js?v=87c0488190","src/menu.js?v=58010d20df","src/pause-screen-and-feedback.js?v=b5ab620041","src/v107-help-and-faq.js?v=9f9cb4450e","src/course-requests.js?v=a6858b0e51","src/career.js?v=8c56e6444d","src/golfers.js?v=ac0e2525f8","src/match-state.js?v=7a407e7535","src/the-rival-s-shot.js?v=392b008613","src/career-screens.js?v=834dde70da","src/camera.js?v=72b4256890","src/3d-meshes.js?v=031d0e6eb9","src/divots.js?v=5d712295af","src/feel.js?v=cc5f67f75b","src/render.js?v=bbfcd83bef","src/choosing-a-golfer.js?v=59f6ffe37b","src/arm-ik.js?v=d4677f12c8","src/real-tree-positions-from.js?v=d76ad52f4e","src/shader-patches-shared-by.js?v=1d67bace22","src/ground.js?v=95a21c663d","src/sky.js?v=cb305a137b","src/weather.js?v=1fc7d09e82","src/per-hole-scene-content.js?v=fa89341915","src/immediate-mode-primitives.js?v=0052447815","src/camera-straight-from-v.js?v=1bad554182","src/post-chain.js?v=d759e8a68d","src/hud.js?v=942f7372cf","src/loop.js?v=25bd5af309","src/saved-shots.js?v=2c1bbc5c31","src/input.js?v=3ac38ce1a2","src/home-screen.js?v=dce3df89d6","src/sizing.js?v=67b1e861b4","src/boot.js?v=57749a6641"],t="",i,x;for(i=0;i<P.length;i++){x=new XMLHttpRequest();x.open("GET",P[i],false);x.send();if(x.status!==200&&x.status!==0)throw new Error("game code: could not load "+P[i]);t+=x.responseText;}var s=document.createElement("script");s.text="\n"+t+"//# sourceURL=game.js\n";document.currentScript.after(s);})();</script>
 <!-- /game code -->
 
 <script>/* What's New. Add the newest update at the TOP of UPDATES; its id must be new each time. */
 (()=>{
 const UPDATES=[
+  {id:"2026-12-25-e025",date:"Dec 25, 2026",title:"New course: Monarch Beach",items:[
+    "Monarch Beach Golf Links in Dana Point, CA: Robert Trent Jones Jr.'s seaside course above the Pacific, 6,417 yards from the Black tees, par 70."]},
   {id:"2026-12-23-f562",date:"Dec 23, 2026",title:"New courses: Pioneer Creek and Rum River Hills",items:[
     "Pioneer Creek in Maple Plain, MN: Joel Goldstrand's prairie course along the creek, 6,806 yards from the Black tees, par 72.",
     "Rum River Hills in Ramsey, MN: Goldstrand's water-guarded course by the Rum River, 6,050 yards from the Black tees, par 71."]},
