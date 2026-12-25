@@ -1,0 +1,4 @@
+resources 2287
+monarchbeach USGS_LPC_CA_SoCal_Wildfires_B1_2018_LAS_2019 202904 pts 7.9 /m2
+done monarchbeach {'epsg': 32611, 'cands': ['USGS_LPC_CA_SoCal_Wildfires_B1_2018_LAS_2019', 'USGS_LPC_CA_WestCoastElNinoUTM11_2016_LAS_2017', 'CA_OrangeCo_2011', 'CA_Scripps-Mar_2006', 'CA_Scripps-Apr_2005'], 'src': 'USGS_LPC_CA_SoCal_Wildfires_B1_2018_LAS_2019', 'dens': 7.9259375, 'gps': [217545062.77462125, 218229906.93571687], 'classes': {1: 103491, 2: 99404, 7: 9}, 'aerial': ['naip']}
+all done

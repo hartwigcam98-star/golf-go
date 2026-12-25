@@ -1,0 +1,37 @@
+resources 2287
+(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directorymonarchbeach USGS_LPC_CA_SoCal_Wildfires_B1_2018_LAS_2019 202904 pts 7.9 /m2
+done monarchbeach {'epsg': 32611, 'cands': ['USGS_LPC_CA_SoCal_Wildfires_B1_2018_LAS_2019', 'USGS_LPC_CA_WestCoastElNinoUTM11_2016_LAS_2017', 'CA_OrangeCo_2011', 'CA_Scripps-Mar_2006', 'CA_Scripps-Apr_2005'], 'src': 'USGS_LPC_CA_SoCal_Wildfires_B1_2018_LAS_2019', 'dens': 7.9259375, 'gps': [217545062.77462125, 218229906.93571687], 'classes': {1: 103491, 2: 99404, 7: 9}, 'aerial': ['naip']}
+all done
+bing http 200 145765
+bing http 200 145765
+bing Monarch Beach Golf Links golf course pond fountain kept 0
+monarchbeach_course Monarch Beach Golf Links golf course pond fountain bing 0 ddg 0
+bing http 200 144540
+bing http 200 167561
+bing Monarch Beach Golf Links golf course bridge kept 0
+monarchbeach_course Monarch Beach Golf Links golf course bridge bing 0 ddg 0
+bing http 200 143840
+bing http 200 166853
+bing Monarch Beach Golf Links signature hole kept 0
+monarchbeach_course Monarch Beach Golf Links signature hole bing 0 ddg 0
+bing http 200 146290
+bing http 200 146290
+bing Monarch Beach Golf Links Dana Point CA golf clubhouse kept 0
+monarchbeach_club Monarch Beach Golf Links Dana Point CA golf clubhouse bing 0 ddg 0
+bing http 200 144540
+bing http 200 167561
+bing Monarch Beach Golf Links golf course aerial kept 0
+monarchbeach_course Monarch Beach Golf Links golf course aerial bing 0 ddg 0
+bing http 200 145415
+bing http 200 168415
+bing Monarch Beach Golf Links Dana Point CA clubhouse kept 0
+monarchbeach_club Monarch Beach Golf Links Dana Point CA clubhouse bing 0 ddg 0
+monarchbeach_course search 0
+bing http 200 144015
+bing http 200 167030
+bing Monarch Beach Golf Links clubhouse patio kept 0
+monarchbeach_club Monarch Beach Golf Links clubhouse patio bing 0 ddg 0
+monarchbeach_club search 0
+monarchbeach_club 28
+monarchbeach_course 0
+extras job done 0
