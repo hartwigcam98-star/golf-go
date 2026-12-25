@@ -232,6 +232,7 @@ public partial class Hud
     // ---------- the choice sheet (the web game's #reliefM: an eyebrow, a heading, option buttons with a sub line, the best one marked) ----------
     RectTransform sheet;
     public bool ChoiceOpen => sheet != null || paper != null || home != null || load != null || setup != null;
+    public bool SetupOpen => setup != null;
     public bool OverHome => sheet != null || paper != null || load != null || setup != null;
     public void HideChoice() { if (sheet) UnityEngine.Object.Destroy(sheet.gameObject); sheet = null; }
     // body: optional text above the buttons (the scorecard); opts: (label, sub line, marked best)

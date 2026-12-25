@@ -327,6 +327,8 @@ public partial class HoleTest : MonoBehaviour
                 // the 3D view alone at a phone's size (590 x 1278, the same shape as the window: the same framing), off screen
                 // (Enhanced as _3d, then the web's level as _3dw, to put side by side)
                 foreach (bool enh in new[] { true, false }) Try("hi-res", () => Shot3D(dir, name.Replace(".png", enh ? "_3d.png" : "_3dw.png"), enh));
+                // (the old haze, from the depth texture, in the same frame: _3do, to compare with _3dw)
+                Try("old haze", () => { GolfGoLook.OldHaze = true; Shot3D(dir, name.Replace(".png", "_3do.png"), false); }); GolfGoLook.OldHaze = false;
                 ApplyGfx(true);
                 Debug.Log("GGSHOT " + name + " " + Screen.width + "x" + Screen.height + " · " + Diag() + (errs.Count > 0 ? " · errors: " + string.Join(" | ", errs) : ""));
             }
@@ -1285,7 +1287,7 @@ public partial class HoleTest : MonoBehaviour
     }
     bool LookStart()
     {
-        if (st != S.Aim || hud.ChoiceOpen) return false; mapView = false;
+        if (st != S.Aim || (hud.ChoiceOpen && !hud.SetupOpen)) return false; mapView = false;
         if (fc == null) hud.ShowImp(false);   // (lookStart closes the strike point once; it can be opened again while looking)
         if (fc == null)
         {
