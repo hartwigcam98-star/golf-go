@@ -14,10 +14,10 @@ nm=json.load(open(f'{R}naip_{key}.json'));photos.append(('NAIP',cv2.imread(f'{R}
 try:
     for name,m in json.load(open(X+'mngeo.json')).items():photos.append((name,cv2.imread(X+m['file']),m['ext']))
 except Exception as e:print('no mngeo',e)
-SV=np.load(X+f'survey_{key}.npz');sx0=float(SV['x0']);sy1=float(SV['y1']);sr=float(SV['res']);dx,dy=SHIFT[key]
+SV=np.load(X+f'survey_{key}.npz');sx0=float(SV['x0']);sy1=float(SV['y1']);sr=float(SV['res']);dx,dy=SHIFT[key];SZ=int(SV['epsg'])-26900 if 'epsg' in SV.files else 15
 RS=np.array(json.load(open('/home/claude/golf/lidar2/regshift.json')).get(key,[0,0])[:2])
 def survey(GX,GY,arr):
-    lo,la=ll(GX+RS[0],GY+RS[1]);ux,uy=fwd(lo,la,15);ux=ux+dx;uy=uy+dy
+    lo,la=ll(GX+RS[0],GY+RS[1]);ux,uy=fwd(lo,la,SZ);ux=ux+dx;uy=uy+dy
     return cv2.remap(np.nan_to_num(arr.astype(np.float32),nan=np.nan),((ux-sx0)/sr-.5).astype(np.float32),((sy1-uy)/sr-.5).astype(np.float32),cv2.INTER_LINEAR)
 def norm(a,lo=None,hi=None):
     v=a[np.isfinite(a)];lo=np.percentile(v,2) if lo is None else lo;hi=np.percentile(v,98) if hi is None else hi

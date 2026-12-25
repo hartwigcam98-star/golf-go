@@ -132,7 +132,8 @@ const R3_FLAGS={
   majesticoaks:{bg:'#23402a',fg:'#f1ead6',ac:'#b8923f',m:'oak'},
   sandhollow:{bg:'#8a3a22',fg:'#f4e7d2',ac:'#7f9a5e',m:'rock'},
   pioneercreek:{bg:'#2b4a5e',fg:'#f1ead6',ac:'#c98a3c',m:'stream'},
-  rumriver:{bg:'#1f4a46',fg:'#f1ead6',ac:'#d0a24a',m:'paddles'}};
+  rumriver:{bg:'#1f4a46',fg:'#f1ead6',ac:'#d0a24a',m:'paddles'},
+  monarchbeach:{bg:'#1d4f6e',fg:'#f3ead6',ac:'#d4a84a',m:'crown'}};
 function r3FlagStyle(id){return R3_FLAGS[id]||{bg:'#ff6a48',fg:'#ffffff',ac:'#ffd23c',m:''};}
 // emblems, drawn in a box about 100 units across centred on the origin
 const R3_EMB={

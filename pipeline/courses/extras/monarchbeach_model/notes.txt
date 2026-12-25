@@ -1,0 +1,15 @@
+Monarch Beach Golf Links clubhouse (Dana Point CA). Lidar USGS_LPC_CA_SoCal_Wildfires_B1_2018 (7.9 pts/m2).
+Spanish-style stucco building with clay-tile roofs (photos: club site gallery, drive entrance and aerials).
+1 GU  main two-storey hall, ridge along u (tallest roof, ~8.2 yd)
+2 GV  south-west wing gable (dining), ridge along v
+3 GV  east wing gable, ridge along v
+4 F   low flat link between the main hall and the east wing
+5 F   flat roof deck / courtyard link (~4.2 yd)
+6 GV  short gable linking the main hall to the north wing
+7 GV  south gable wing
+8 F   south flat-roofed arcade / pro shop section (~3.2 yd)
+9 F   small flat annex on the east side
+10 F(o) low covered entry/cart canopy north-east
+11 F   flat roof piece at the junction of the main hall and the south wings
+part: north wing at ~37 deg to the frame, gable ridge along its length (~6.1 yd)
+fit --free: median 0.16 yd, rms 1.49; remaining residual patches <= 7 yd2 are roof edges and trees over the walls.

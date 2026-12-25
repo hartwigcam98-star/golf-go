@@ -118,5 +118,11 @@
   "key": "rumriver",
   "date": "2026-12-23",
   "why": "Built at Cam's request (chat). Rum River Hills Golf Club, Ramsey MN (public; Joel Goldstrand). Two OSM outlines, fetched with a box round the holes. Card GolfPass Black 6308 par 71; sets Blue 6091, White 5748. Built 6050 yd (95.9%); 9 is 311 (card 368, no tee further back). Range from OSM (a tee and a fairway named Driving Range). See the project note pioneercreek-rumriver-2026-12-23."
+ },
+ "cam-2026-12-25-monarchbeach": {
+  "status": "built",
+  "key": "monarchbeach",
+  "date": "2026-12-25",
+  "why": "Built at Cam's request (chat). Monarch Beach Golf Links, Dana Point CA (public resort; Robert Trent Jones Jr.). OSM relation/3568811, all 18 holes and greens mapped. Card (club 2024 scorecard + GolfPass) Black 6645 par 70; sets Orange 6052, Gold 5612. Built 6417 yd (96.6%); 16 is 363 (card 424: no back tee mapped or visible, plays from the Orange tee). Lidar USGS SoCal Wildfires 2018. Pacific Ocean added to the surroundings from the OSM coastline (auto/monarchbeach/ocean.py, run after build_course). Range placed by place.py (none on the course). 663 measured-tree crowns on building roofs (hotel) dropped."
  }
 }
