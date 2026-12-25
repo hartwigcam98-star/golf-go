@@ -1019,7 +1019,7 @@ public partial class HoleTest : MonoBehaviour
             // the web game's putter stroke (GolfGo.Sim.Putt): the window, a pull or push and a short miss, then the roll on the same ball
             var pst = PT.Hit(b.x, b.y, aim, Lie0, puttMax, mPower, e, false, rs.Next(1, int.MaxValue)); fPutt = true;
             if (!rangeOn) { FbStrike(e, null, 0, true); if (fbNow != null) { fbNow.perfect = pst.perfect; fbNow.miss = pst.miss; } }
-            { float qp = StrikeQ(e); int hp = pst.miss ? -1 : pst.perfect; SFX?.After(launchAt, () => { SFX.PuttQ(qp); if (hp < 0) Haptics.BadPutt(); else if (hp == 2) Haptics.PurePutt(); }); }
+            { float qp = StrikeQ(e); SFX?.After(launchAt, () => SFX.PuttQ(qp)); }
             lastPerf = pst.perfect; lastMiss = pst.miss; twirlOK = false;
             if (pst.miss) hud.Toast("MISHIT!", "Timing missed the impact line", Hud.Coral); else if (pst.perfect == 2) hud.Toast("PURE STROKE", "", Hud.Hex("#ffe27a"));
             SB.flagOut = flagOut; SB.LaunchRoll(b.x, b.y, pst.vx, pst.vy, rs.Next(1, int.MaxValue)); simAcc = 0; evSeen = 0; st = S.Roll; return;
@@ -1056,11 +1056,11 @@ public partial class HoleTest : MonoBehaviour
         if (SFX != null)
         {
             float q = FL.miss ? .05f : StrikeQ(e), pw = (float)Power; string kind = C.kind, lie = fromLie; bool red = FX != null && FX.flame == "red", perf = FL.perfect > 0;
-            // the feel of it (Haptics.cs), by the same lines as the toasts above: a touch off has none
-            int feel = FL.miss ? -2 : FL.perfect == 2 ? 2 : FL.perfect == 1 ? 1 : (FL.misKind != null ? FL.misT >= .5 : Mathf.Abs(ev) > .035f) ? -1 : 0;
+            // the feel of it (Haptics.cs), by the same lines as the toasts above: only PERFECT!, a bad swing and a MISHIT! have one
+            int feel = FL.miss ? -2 : FL.perfect == 2 ? 2 : FL.perfect == 1 ? 0 : (FL.misKind != null ? FL.misT >= .5 : Mathf.Abs(ev) > .035f) ? -1 : 0;
             SFX.After(Mathf.Max(0, launchAt - .15f), () => SFX.Swoosh(.5f + .5f * pw));
             SFX.After(launchAt, () => { SFX.Strike(pw, q, kind, lie); if (red) SFX.After(.06f, () => SFX.Flame(true)); if (perf) SFX.After(.12f, SFX.Nice);
-                if (feel == 2) Haptics.Perfect(red); else if (feel == 1) Haptics.Nice(); else if (feel == -1) Haptics.Bad(); else if (feel == -2) Haptics.Mishit(); });
+                if (feel == 2) Haptics.Perfect(); else if (feel == -1) Haptics.Bad(); else if (feel == -2) Haptics.Mishit(); });
         }
         fs = b; var td = new Vector2((float)FL.dx, (float)FL.dy); fd = td; fCarry = (float)FL.carry; fT = (float)FL.T; fu = 0; fRollMul = (float)FL.rollMul; fPutt = false;
         SB.windA = windA; SB.windMph = windMph; SB.flagOut = flagOut; SB.Launch(FL, rs.Next(1, int.MaxValue)); simAcc = 0; evSeen = 0; st = S.Flight;
@@ -1526,7 +1526,6 @@ public partial class HoleTest : MonoBehaviour
             else if (e == "rim") SFX.Rim();
             else if (e == "land" || e == "bkover" || e == "bkwall") SFX.Land();
         }
-        if (e == "trunk" || (e == "pin" && !fPutt)) Haptics.Knock();
         if ((e == "bkover" || e == "bkwall") && shotInfo.HasValue && SB.faceHit != null) { var I = shotInfo.Value; I.z = Vector2.Distance(new Vector2(I.x, I.y), new Vector2((float)SB.faceHit.x, (float)SB.faceHit.y)); shotInfo = I; }   // (bkFaceStrike: the carry is to the face)
         if (e == "bkwall") FxRingAdd((float)SB.faceHit.x, (float)SB.faceHit.y, 0, 1);
         if (e == "land") { FxRingAdd(b.x, b.y, 0, SH.Lie(b.x, b.y) == "sand" ? 1 : 0); hopAir = false; }
@@ -1622,7 +1621,7 @@ public partial class HoleTest : MonoBehaviour
         if (o.kind == "holed")
         {
             if (o.gimme) { holedHow = "Gimme"; strokes++; hud.Toast("GIMME", "Inside 4 ft · conceded", Hud.Mint); Invoke(nameof(Holed), .7f); st = S.Holed; return; }
-            holedHow = o.how; SFX?.Cup(o.how == "Slam dunk" || o.how == "Off the pin" || o.how == "Dunked it"); Haptics.Cup(); Holed(); return;
+            holedHow = o.how; SFX?.Cup(o.how == "Slam dunk" || o.how == "Off the pin" || o.how == "Dunked it"); Holed(); return;
         }
         if (o.spinBack) hud.Toast("SPIN BACK!", "", Hud.Mint);
         buried = o.buried && o.lie == "sand";   // a plugged ball stays plugged: only a blast
@@ -1655,7 +1654,7 @@ public partial class HoleTest : MonoBehaviour
     }
     void Penalty(string L)
     {
-        strokes++; buried = false; st = S.Holed; hud.SetHint(""); Haptics.Penalty();
+        strokes++; buried = false; st = S.Holed; hud.SetHint("");
         if (L != "water") { SFX?.Miss(); hud.Toast("OUT OF BOUNDS", "White stakes · +1 stroke · replay from last spot", Hud.Coral); b = prev; bY = D.H(b.x, b.y); Invoke(nameof(Next), 1.6f); return; }   // stroke and distance (Rule 18.2)
         var cx0 = RD.WaterCross(new double[] { prev.x, prev.y }, new List<double[]>(SB.rec) { new[] { (double)b.x, (double)b.y } }, new[] { (double)b.x, (double)b.y });
         reliefStake = CO.StakeAt(cx0[0], cx0[1]);   // red or yellow (Sim/Core.cs StakeAt): yellow has no lateral drop
@@ -1697,7 +1696,7 @@ public partial class HoleTest : MonoBehaviour
         string how = holedHow; holedHow = "";   // holed(): how it dropped, or "Chip-in", or a putt over 20 ft by its length
         if (how == "" && fromLie != "green" && strokes > 1) how = "Chip-in";
         if (how == "" && fromLie == "green") { float d = Vector2.Distance(prev, b) * 3; if (d > 20) how = Mathf.RoundToInt(d) + " ft putt"; }
-        if (tp < 0 && SFX != null) SFX.After(.25f, () => { SFX.Play("fanfare", 1); Haptics.Birdie(); });   // (a score under par)
+        if (tp < 0 && SFX != null) SFX.After(.25f, () => SFX.Play("fanfare", 1));   // (a score under par)
         hud.Toast(nm, how, tp < 0 ? Hud.Sun : tp == 0 ? Hud.Mint : Hud.Cream); hud.SetHint(""); hud.SetSwing("SWING", 0, false);
         Record(strokes); shotInfo = null;
         // holed(): an ace, a chip-in or a putt over 25 ft replays on its own (a tap ends it), then the card
@@ -2040,7 +2039,7 @@ public partial class HoleTest : MonoBehaviour
                 case 6: PlayerPrefs.SetInt("fps120", k); HeatFps = false; Application.targetFrameRate = k == 1 ? 120 : 60; break;
                 case 7: PlayerPrefs.SetInt("fps2", k == 0 ? 1 : 0); hud.SetFps(""); break;
                 case 8: PlayerPrefs.SetInt("shotfb", k == 0 ? 1 : 0); break;
-                case 9: Haptics.On = k == 0; Haptics.Perfect(false); break;   // (turned on: a taste of it)
+                case 9: Haptics.On = k == 0; Haptics.Perfect(); break;   // (turned on: a taste of it)
                 case 10: LabCard(fromHome); return;
             }
             PlayerPrefs.Save(); Settings(fromHome);
