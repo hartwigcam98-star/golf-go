@@ -1,0 +1,70 @@
+{
+ "key": "monarchbeach",
+ "started": "2026-12-25 16:11:08",
+ "errors": [],
+ "probe": {
+  "USGS_LPC_CA_SoCal_Wildfires_B1_2018_LAS_2019": [
+   138608,
+   39150
+  ]
+ },
+ "scan": "USGS_LPC_CA_SoCal_Wildfires_B1_2018_LAS_2019",
+ "tiles": 63,
+ "grid": [
+  1750,
+  2250,
+  432580,
+  3706571
+ ],
+ "tiles_retried": 0,
+ "gap_tiles": 1,
+ "gap_fill": {
+  "CA_OrangeCo_2011": 0,
+  "CA_Scripps-Oct_2003": 457,
+  "CA_Scripps-Sep_2002": 0
+ },
+ "gap_tiles_left": 1,
+ "points": 34524515,
+ "spikes": 13176,
+ "photo": 0.9820645079365079,
+ "reg": {
+  "shift_m": [
+   3.24,
+   -2.0
+  ],
+  "depth_m": -0.41,
+  "depth0_m": -0.117,
+  "bunkers": 94
+ },
+ "crowns": 14075,
+ "kept": 7918,
+ "wet": 50,
+ "roofs": 5625,
+ "clutter": 0,
+ "flat": 500,
+ "tiny": 50,
+ "h_yd": [
+  4.9,
+  9.1,
+  17.0
+ ],
+ "cr_yd": [
+  2.9,
+  3.7,
+  5.3
+ ],
+ "cb_yd": [
+  2.2,
+  3.3,
+  5.5
+ ],
+ "conifer": 0.045,
+ "contrast": [
+  -0.1,
+  0.0,
+  0.1
+ ],
+ "dark_drop": 0,
+ "bytes": 74017,
+ "finished": "2026-12-25 16:13:30"
+}
