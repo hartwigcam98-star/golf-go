@@ -1,7 +1,7 @@
 /* ---------- save file (this device) ---------- */
 let SAVE_KEY=CUR.saveKey;
 function saveGame(o={}){if(G.hole&&G.hole.range)return;if(G.mode==='daily'){dailySave(o);return;}if(G.mode==='tourney'){tourSave(o);return;}if(G.mode!=='round')return;
-  const d={v:1,pin:G.pinSeed||0,pv:G.pinV||3,shots:G.rShots||[],ps:G.psLeft,hi:o.hi??G.hi,scores:G.scores,strokes:o.strokes??G.strokes,ball:o.ball??G.ball,prev:o.prev??G.prev,wind:G.wind,mid:!!o.mid,pend:o.pend||null,tee:TEE,ts:Date.now()};
+  const d={v:1,pin:G.pinSeed||0,pv:G.pinV||4,shots:G.rShots||[],ps:G.psLeft,hi:o.hi??G.hi,scores:G.scores,strokes:o.strokes??G.strokes,ball:o.ball??G.ball,prev:o.prev??G.prev,wind:G.wind,mid:!!o.mid,pend:o.pend||null,tee:TEE,ts:Date.now()};
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(d));}catch(e){}}
 function loadSave(key=SAVE_KEY,n=TB.length){try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d&&d.v===1&&Number.isInteger(d.hi)&&d.hi>=0&&d.hi<n)return d;}catch(e){}return null;}
 // your Quick play course (the Daily, matches and saved shots visit other courses without changing it) and its saved round
@@ -705,4 +705,4 @@ function showCard(){
   }
   $('cardM').hidden=false;setTimeout(()=>$('nextBtn').focus({preventScroll:true}),50);
 }
-function nextFromCard(){if(MATCH.on){matchNext();return;}if(G.mode==='tourney'){tourNext();return;}if(G.mode==='daily'&&G.hi===TB.length-1){$('cardM').hidden=true;openDailyBoard(true);return;}if(G.mode==='practice'){G.scores=[];G.psLeft=3;startHole(B10T&&b10On()?(G.hi+1)%TB.length:G.hi);return;}/* walk-through link: hole by hole */if(G.hi===TB.length-1){G.scores=[];G.pinSeed=0;G.pinV=3;G.rShots=[];G.psLeft=3;if(R3.on)r3NewWx();startHole(0);}else startHole(G.hi+1);}   /* Play again is a fresh round: new pins, power shots back, its own replay */
+function nextFromCard(){if(MATCH.on){matchNext();return;}if(G.mode==='tourney'){tourNext();return;}if(G.mode==='daily'&&G.hi===TB.length-1){$('cardM').hidden=true;openDailyBoard(true);return;}if(G.mode==='practice'){G.scores=[];G.psLeft=3;startHole(B10T&&b10On()?(G.hi+1)%TB.length:G.hi);return;}/* walk-through link: hole by hole */if(G.hi===TB.length-1){G.scores=[];G.pinSeed=0;G.pinV=4;G.rShots=[];G.psLeft=3;if(R3.on)r3NewWx();startHole(0);}else startHole(G.hi+1);}   /* Play again is a fresh round: new pins, power shots back, its own replay */

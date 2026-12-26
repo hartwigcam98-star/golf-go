@@ -753,12 +753,14 @@ const PIN_V2_DAY=20755;
 // v3 (Dec 2026): up to six spots spread over the whole green (see placePinV3). Daily rounds before PIN_V3_DAY keep v2; a saved
 // round, a posted Quick play round and a saved shot keep the rules they were played with (pv; none = v2).
 const PIN_V3_DAY=Math.round(Date.UTC(2026,11,19)/864e5);   // the first daily round with v3 pins (Dec 19 2026: a day for the app build to reach phones)
+// the first daily round with v4 pins: web and app must agree, so it's set when both ship
+const PIN_V4_DAY=Math.round(Date.UTC(2099,0,1)/864e5);
 function pinVer(){if(G.mode==='highlight')return G.hlPv||2;
   if(G.mode==='spectate'&&typeof SPEC!=='undefined'&&SPEC.on&&SPEC.pinSeed)return SPEC.pv||2;
-  if((G.mode==='daily'||G.mode==='spectate')&&G.dailyDay){const n=dailyNum(G.dailyDay);return n<PIN_V2_DAY?1:n<PIN_V3_DAY?2:3;}
-  if(G.mode==='round')return G.pinV||3;
-  return 3;}
-function placePin(h){h.pinVer=pinVer();return(h.pinVer===1?placePinV1:h.pinVer===2?placePinV2:placePinV3)(h);}
+  if((G.mode==='daily'||G.mode==='spectate')&&G.dailyDay){const n=dailyNum(G.dailyDay);return n<PIN_V2_DAY?1:n<PIN_V3_DAY?2:n<PIN_V4_DAY?3:4;}
+  if(G.mode==='round')return G.pinV||4;
+  return 4;}
+function placePin(h){h.pinVer=pinVer();return(h.pinVer===1?placePinV1:h.pinVer===2?placePinV2:h.pinVer===3?placePinV3:placePinV4)(h);}
 function placePinV2(h){const g=h.green,p0=h.pin0||(h.pin0=[h.pin[0],h.pin[1]]);
   let maxE=0;for(let x=g.bb[0];x<=g.bb[2];x+=1)for(let y=g.bb[1];y<=g.bb[3];y+=1){const e=-polyDist(g,x,y,40);if(e>maxE)maxE=e;}
   const E=Math.min(PIN_EDGE,maxE*.55),ok=(x,y)=>-polyDist(g,x,y,40)>=E;
@@ -845,6 +847,46 @@ function placePinV3(h){
   const ORD={'front-left':0,'front-right':1,middle:2,'back-left':3,'back-right':4,tucked:5};out.sort((x,y)=>ORD[x[0]]-ORD[y[0]]);
   h.pins=out.map(o=>[o[1][0],o[1][1]]);h.pinSet=out.map(o=>({s:o[1][2],z:o[1][3]}));h.pinTag=out.map(o=>o[0]);
   const mi=out.findIndex(o=>o[0]==='middle');h.pin=[...h.pins[mi]];h.pinSlope=h.pinSet[mi].s;}
+// hole locations, v4 (Dec 26 2026). Cam: four a green, but "get rid of the instances like 8 at stoneridge [9: the picture he saw was mislabelled] where they are all clustered
+// together". v3 looked for spots near set targets and took what it found: 30% of greens had two within 5 yd. v4 takes all the ground that
+// can hold a cup and keeps the four spots farthest apart. The rules ease a step at a time (PIN4) until the four are well apart:
+//   edge  yards in from the edge (two more beside water)
+//   tilt  the ground's tilt over 1.5 yd round the cup; step: the steepest single step there
+//   rest, zone  the share of the ground within 3 yd that a ball rests on (about 3.6% at stimp 9)
+// A severe green that can't fit four at least 5 yd apart gets three, or two: fewer places beat a cluster.
+const PIN4=[{edge:5,tilt:.030,step:.042,rest:.036,zone:.6},{edge:4,tilt:.030,step:.042,rest:.036,zone:.6},{edge:4,tilt:.033,step:.048,rest:.036,zone:.5},{edge:3.5,tilt:.035,step:.055,rest:.038,zone:.4}];
+function cupTilt(h,x,y){let xx=0,xz=0,yz=0,mz=0,c=0;const q=[];for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const px=a*.5,py=b*.5;if(px*px+py*py>2.3)continue;const z=hFineH(h,x+px,y+py);q.push([px,py,z]);mz+=z;c++;}
+  mz/=c;for(const o of q){xx+=o[0]*o[0];xz+=o[0]*(o[2]-mz);yz+=o[1]*(o[2]-mz);}return Math.hypot(xz,yz)/xx;}
+// the k spots of P farthest from each other: the closest pair counts, then the average gap
+function pinSpread(P,p0,k){const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);if(P.length<k)return null;
+  const val=O=>{let m=1e9,t=0,n=0;for(let i=0;i<O.length;i++)for(let j=i+1;j<O.length;j++){const d=D(O[i],O[j]);m=Math.min(m,d);t+=d;n++;}return{m,v:m+.1*t/n};};
+  const by=f=>P.reduce((a,b)=>f(b)<f(a)?b:a);let best=null;
+  for(const s of [by(q=>D(q,p0)),by(q=>q[0]),by(q=>-q[0]),by(q=>q[1]),by(q=>-q[1])]){
+    let O=[s];while(O.length<k)O.push(by(q=>-Math.min(...O.map(o=>D(q,o)))));
+    for(let r=0,ch=true;ch&&r<6;r++){ch=false;for(let i=0;i<k;i++){let b=val(O).v+1e-6,bq=null;for(const q of P){const v=val(O.map((o,j)=>j===i?q:o)).v;if(v>b){b=v;bq=q;}}if(bq){O[i]=bq;ch=true;}}}
+    const e=val(O);if(!best||e.v>best.v)best={O,m:e.m,v:e.v};}
+  return best;}
+function placePinV4(h){
+  placePinV3(h);h.pinsV3=h.pins;   // (v2's eased cups stay in the greens; no new ground is eased)
+  const g=h.green,p0=h.pin0,C=[],T=new Map();let maxE=0;
+  for(let x=Math.ceil(g.bb[0]);x<=g.bb[2];x+=1)for(let y=Math.ceil(g.bb[1]);y<=g.bb[3];y+=1){const e=-polyDist(g,x,y,40);if(e<0)continue;if(e>maxE)maxE=e;const t=cupTilt(h,x,y);T.set(x+','+y,t);C.push([x,y,e,t,-1]);}
+  const wet=(h.water||[]).filter(w=>w.pts&&w.pts.length>2&&w.bb),want=Math.min(10,Math.max(7,.36*Math.sqrt(C.length)));let best=null,P=[];
+  for(const R of PIN4){const E=Math.min(R.edge,maxE*.5);P=[];
+    for(const q of C){if(q[2]<E||q[3]>R.tilt)continue;if(q[2]<E+2&&wet.some(w=>polyDist(w,q[0],q[1],12)<E+4))continue;
+      if(q[4]<0)q[4]=cupSlope(h,q[0],q[1]);if(q[4]>R.step)continue;
+      let n=0,k=0;for(let dx=-3;dx<=3;dx++)for(let dy=-3;dy<=3;dy++){if(dx*dx+dy*dy>9)continue;const t=T.get((q[0]+dx)+','+(q[1]+dy));if(t===undefined)continue;n++;if(t<=R.rest)k++;}
+      const z=n?k/n:0;if(z>=R.zone)P.push([q[0],q[1],q[3],z]);}
+    const b=pinSpread(P,p0,4);if(b&&(!best||b.m>best.m+1.5))best=b;   // (easier rules only when they buy a clear gain)
+    if(best&&best.m>=want)break;}
+  if(!best||best.m<5){   // a severe green: v3's spots join the easiest ground; then as many as stay 5 yd apart
+    h.pins.forEach((p,i)=>P.push([p[0],p[1],h.pinSet[i].s,h.pinSet[i].z||0]));
+    for(const k of [4,3,2]){const b=pinSpread(P,p0,k);if(b&&b.m>=5){best=b;break;}best=null;}}
+  const out=best?best.O:[[h.pin[0],h.pin[1],h.pinSlope,0]];
+  // front to back along the approach; the one nearest the mapped spot is the hole's own pin
+  const L=h.line,a=L.length>1?L[L.length-2]:[p0[0]-1,p0[1]],dl=Math.hypot(p0[0]-a[0],p0[1]-a[1])||1,ux=(p0[0]-a[0])/dl,uy=(p0[1]-a[1])/dl,al=q=>q[0]*ux+q[1]*uy;
+  out.sort((x,y)=>al(x)-al(y));const lo=al(out[0]),hi=al(out[out.length-1]);
+  h.pins=out.map(q=>[q[0],q[1]]);h.pinSet=out.map(q=>({s:q[2],z:q[3]}));h.pinTag=out.map(q=>['front','middle','back'][hi-lo<4?1:Math.min(2,Math.floor((al(q)-lo)/(hi-lo)*3))]);
+  let mi=0;out.forEach((q,i)=>{if(Math.hypot(q[0]-p0[0],q[1]-p0[1])<Math.hypot(out[mi][0]-p0[0],out[mi][1]-p0[1]))mi=i;});h.pin=[...h.pins[mi]];h.pinSlope=h.pinSet[mi].s;}
 function cupPad(h,x,y){const q=h.gg;if(!q)return;const R=3,st=q.st,d=q.data,n=q.nx;let sx=0,sy=0,sz=0,sxx=0,syy=0,sxy=0,sxz=0,syz=0,c=0;
   const i0=Math.max(0,Math.floor((x-R-q.x0)/st)),i1=Math.min(q.nx-1,Math.ceil((x+R-q.x0)/st)),j0=Math.max(0,Math.floor((y-R-q.y0)/st)),j1=Math.min(q.ny-1,Math.ceil((y+R-q.y0)/st));
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const px=q.x0+i*st-x,py=q.y0+j*st-y;if(px*px+py*py>R*R)continue;const z=d[j*n+i];sx+=px;sy+=py;sz+=z;sxx+=px*px;syy+=py*py;sxy+=px*py;sxz+=px*z;syz+=py*z;c++;}

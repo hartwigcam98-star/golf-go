@@ -1783,7 +1783,7 @@ public partial class HoleTest : MonoBehaviour
     }
     // the saved round (saveGame / loadSave): after every shot and at each hole's end; Continue round on the next launch
     // pin rules for this round (v3 since Dec 2026; a save without pv is v2) and the app's v3 spots (Resources/pins_v3.json, export_pins3.js)
-    int pinV = 3;
+    int pinV = 4;
     // a pond's stake colour set by hand (Resources/stakes.json = the web's STAKE_FIX): {"<course>": {"<hole 1-18>": [[x, y, "red"|"yellow"], ...]}}
     static Dictionary<string, object> stakes;
     static List<(double x, double y, string col)> StakeFix(string cid, int hole)
@@ -1906,7 +1906,7 @@ public partial class HoleTest : MonoBehaviour
     }
     void NewRound()
     {
-        CancelInvoke(); hud.HideChoice(); hud.HidePaper(); cardUp = false; practice = false; daily = false; roundSeed = Random.Range(1, 1000000000); pinV = 3; roundDiff = 0; holesDone = 0; NewWeather();
+        CancelInvoke(); hud.HideChoice(); hud.HidePaper(); cardUp = false; practice = false; daily = false; pinV = 4; roundSeed = FreshSeed(); roundDiff = 0; holesDone = 0; NewWeather();
         for (int k = 0; k < 18; k++) { scores[k] = 0; pars[k] = 0; }
         LoadHole(0);
     }
@@ -1918,10 +1918,11 @@ public partial class HoleTest : MonoBehaviour
         CO = new GolfGo.Sim.Course(CourseStore.Load<TextAsset>(HolePath("")).text);
         { var bt = CourseStore.Load<TextAsset>(HolePath("_bk")); CO.bk = bt != null ? GolfGo.Sim.BkFaces.Parse(bt.text) : null; D.bk = CO.bk; }   // (built bunker faces: Bunkers.cs)
         CO.StakeFix = StakeFix(CourseId, i);   // (a pond's stake colour set by hand: Resources/stakes.json, the web's STAKE_FIX)
-        // pinIndex: one of the hole's pin spots, from the round's seed. v3 (Dec 2026): up to six spots from pins_v3.json; v2: the course
+        // pinIndex: one of the hole's pin spots, from the round's seed. v4: four, well apart (Pins.cs). v3 (Dec 2026): up to six spots from pins_v3.json; v2: the course
         // file's three. Daily rounds before PIN_V3_DAY, older saved rounds, posted rounds and saved shots keep v2 (pinVer in terrain-height.js)
-        { int pv = daily && dailyDayCur != null ? (DailyNum(dailyDayCur) >= PIN_V3_DAY ? 3 : 2) : pinV; double[][] P = pv >= 3 ? Pins3(CourseId, i) : null;
-          if (P == null && CO.pins != null && CO.pins.Length == 3) P = CO.pins;
+        { int pv = daily && dailyDayCur != null ? (DailyNum(dailyDayCur) >= PIN_V4_DAY ? 4 : DailyNum(dailyDayCur) >= PIN_V3_DAY ? 3 : 2) : pinV; var P4 = pv >= 4 ? Pins4(CourseId, i) : null; double[][] P = pv >= 3 ? Pins3(CourseId, i) : null;
+          if (P4 != null) { P = P4; }
+          else if (P == null && CO.pins != null && CO.pins.Length == 3) P = CO.pins;
           if (P != null && P.Length > 0) { int n = P.Length, k = (int)System.Math.Floor(new GolfGo.Sim.Rng(daily ? DailyPinSeed(i) : roundSeed + i * 7919).Next() * n) % n; CO.pin = new[] { P[k][0], P[k][1] }; } }
         D.pin = new[] { (float)CO.pin[0], (float)CO.pin[1] };
         TeeApply(i);
