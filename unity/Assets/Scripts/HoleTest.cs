@@ -1885,12 +1885,12 @@ public partial class HoleTest : MonoBehaviour
         CO = new GolfGo.Sim.Course(CourseStore.Load<TextAsset>(HolePath("")).text);
         { var bt = CourseStore.Load<TextAsset>(HolePath("_bk")); CO.bk = bt != null ? GolfGo.Sim.BkFaces.Parse(bt.text) : null; D.bk = CO.bk; }   // (built bunker faces: Bunkers.cs)
         CO.StakeFix = StakeFix(CourseId, i);   // (a pond's stake colour set by hand: Resources/stakes.json, the web's STAKE_FIX)
-        // pinIndex: one of the hole's pin spots, from the round's seed. v4: up to 18 spots, dealt like a pin sheet (PinSheet.cs). v3 (Dec 2026): up to six spots from pins_v3.json; v2: the course
+        // pinIndex: one of the hole's pin spots, from the round's seed. v4: four, well apart (Pins.cs). v3 (Dec 2026): up to six spots from pins_v3.json; v2: the course
         // file's three. Daily rounds before PIN_V3_DAY, older saved rounds, posted rounds and saved shots keep v2 (pinVer in terrain-height.js)
         { int pv = daily && dailyDayCur != null ? (DailyNum(dailyDayCur) >= PIN_V4_DAY ? 4 : DailyNum(dailyDayCur) >= PIN_V3_DAY ? 3 : 2) : pinV; var P4 = pv >= 4 ? Pins4(CourseId, i) : null; double[][] P = pv >= 3 ? Pins3(CourseId, i) : null;
           if (P4 != null) { P = P4; }
           else if (P == null && CO.pins != null && CO.pins.Length == 3) P = CO.pins;
-          if (P != null && P.Length > 0) { int n = P.Length, k = P4 != null ? GolfGo.Sim.PinSheet.Pick(P4, daily ? DailyPinSeed(0) : roundSeed, i) : (int)System.Math.Floor(new GolfGo.Sim.Rng(daily ? DailyPinSeed(i) : roundSeed + i * 7919).Next() * n) % n; CO.pin = new[] { P[k][0], P[k][1] }; } }
+          if (P != null && P.Length > 0) { int n = P.Length, k = (int)System.Math.Floor(new GolfGo.Sim.Rng(daily ? DailyPinSeed(i) : roundSeed + i * 7919).Next() * n) % n; CO.pin = new[] { P[k][0], P[k][1] }; } }
         D.pin = new[] { (float)CO.pin[0], (float)CO.pin[1] };
         TeeApply(i);
         SK = new GolfGo.Sim.Strike(TU, CO) { Cm = GolferMods(golferId) };   // the golfer's own game (charMods)

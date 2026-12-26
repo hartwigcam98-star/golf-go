@@ -49,22 +49,8 @@ static class Program
         foreach (var f in Directory.GetFiles(Path.Combine(root, "SimTests"), "putt_cases_*.json")) pbad += Putting(root, S, C, Path.GetFileName(f));
         S.Cm = CharMods.Neutral;
         int rbad = RoundFlow(root, T);
-        int pinbad = PinSheets(root);
         int tbad = StatsTests.Run();   // the player's stats (Sim/Stats.cs)
-        return bad == 0 && lbad == 0 && sbad == 0 && pbad == 0 && rbad == 0 && pinbad == 0 && tbad == 0 ? 0 : 1;
-    }
-
-    // the pin sheet: pin_cases.json holds the web's pick (pinPickV4) for each hole of a few courses and seeds
-    static int PinSheets(string root)
-    {
-        int n = 0, bad = 0;
-        foreach (var o in (List<object>)MiniJson.Parse(File.ReadAllText(Path.Combine(root, "SimTests/pin_cases.json"))))
-        {
-            var c = (Dictionary<string, object>)o; var zl = (List<object>)c["z"]; var P = new double[zl.Count][];
-            for (int k = 0; k < P.Length; k++) P[k] = new[] { 0, 0, Convert.ToDouble(zl[k]) };
-            n++; if (PinSheet.Pick(P, Convert.ToInt32(c["s"]), Convert.ToInt32(c["i"])) != Convert.ToInt32(c["k"])) bad++;
-        }
-        Console.WriteLine($"pin sheet parity: {n - bad}/{n} picks match the web game"); return bad;
+        return bad == 0 && lbad == 0 && sbad == 0 && pbad == 0 && rbad == 0 && tbad == 0 ? 0 : 1;
     }
 
     /* Stage 2: each case in land_cases.json is a shot the web game struck on Troy Burne 1, then flew, bounced and rolled to rest
