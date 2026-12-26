@@ -27,6 +27,8 @@ public partial class HoleTest
             R("Water mirror", WaterReflect.TestOff), R("Grass", Grass.TestOff), R("Trees", labNoTrees),
             new Hud.SetRow { label = "Haze", opts = new[] { "New", "Old" }, on = GolfGoLook.OldHaze ? 1 : 0, note = "Old draws the whole scene a second time for the haze" },
             new Hud.SetRow { label = "Buildings", opts = new[] { "New", "Old" }, on = BuiltLook.Old ? 1 : 0, note = "Troy Burne holes 1, 9, 10 and 18 only" },
+            new Hud.SetRow { label = "Resolution", opts = new[] { "Auto", "100", "77", "62" }, on = LabRes <= 0 ? 0 : LabRes > .9f ? 1 : LabRes > .7f ? 2 : 3, note = "Held at this % so you can compare. Auto follows the frame rate" },
+            new Hud.SetRow { label = "Upscaling", opts = new[] { "FSR", "Old" }, on = GolfGoLook.Fsr ? 0 : 1, note = "Only does anything below 100%" },
             new Hud.SetRow { label = "Feel", opts = new[] { "Perfect", "Bad", "Miss" }, on = -1 } };
         rows[1].note = "Shading: ambient occlusion and sun shafts (Enhanced only)";
         rows[3].note = "Finish: the whole colour finish (tone, glow); the picture looks flat without it";
@@ -44,7 +46,9 @@ public partial class HoleTest
                 case 6: labNoTrees = off; LabTreesApply(); break;
                 case 7: GolfGoLook.OldHaze = off; GolfGoLook.Inst?.DepthMode(); break;
                 case 8: BuiltLook.Old = off; BuiltLook.Apply(); break;
-                case 9: if (k == 0) Haptics.Perfect(); else if (k == 1) Haptics.Bad(); else Haptics.Mishit(); break;
+                case 9: LabRes = new[] { 0, 1, .77f, .62f }[Mathf.Clamp(k, 0, 3)]; pgW.Clear(); break;
+                case 10: GolfGoLook.Fsr = !off; break;
+                case 11: if (k == 0) Haptics.Perfect(); else if (k == 1) Haptics.Bad(); else Haptics.Mishit(); break;
             }
             LabCard(fromHome);
         }, () => { SFX?.Tick(); Settings(fromHome); });
@@ -61,6 +65,7 @@ public partial class HoleTest
         if (cam == null || D == null) return;
         int aa = cam.allowMSAA ? Mathf.Max(1, QualitySettings.antiAliasing) : 1;
         var rt = RenderTexture.GetTemporary(256, 512, 24, cam.allowHDR ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear, aa);
+        var up = RenderTexture.GetTemporary(320, 640, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); GolfGoLook.UpTo = up;   // (so FSR's steps are made ready too, before the first time the picture is drawn smaller)
         var keepT = cam.targetTexture; var keepP = cam.transform.position; var keepR = cam.transform.rotation;
         try
         {
@@ -71,6 +76,6 @@ public partial class HoleTest
             var mid = (tee + pin) / 2; float gm = D.H(mid.x, mid.y);
             Shot(HoleData.U(mid.x - dir.x * 120, mid.y - dir.y * 120, gm + 90), HoleData.U(mid.x, mid.y, gm));   // the hole from above
         }
-        finally { cam.targetTexture = keepT; cam.transform.SetPositionAndRotation(keepP, keepR); RenderTexture.ReleaseTemporary(rt); }
+        finally { cam.targetTexture = keepT; cam.transform.SetPositionAndRotation(keepP, keepR); RenderTexture.ReleaseTemporary(rt); GolfGoLook.UpTo = null; RenderTexture.ReleaseTemporary(up); }
     }
 }

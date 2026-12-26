@@ -19,7 +19,7 @@ Shader "GolfGo/Post"
             #include "UnityCG.cginc"
             #include "GolfGoSky.cginc"
             sampler2D _MainTex; float4 _MainTex_TexelSize; UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
-            float4x4 _GGInvProj, _GGCamToWorld; float _GGExpo, _GGAsp, _GGBloomK; float4 _GGSunP; float _GGHazeP;   // (_GGHazeP: the old way, haze from the depth texture; now each surface does its own: hazeOn)
+            float4x4 _GGInvProj, _GGCamToWorld; float _GGExpo, _GGAsp, _GGBloomK; float4 _GGSunP; float _GGHazeP, _GGRaw;   // (_GGHazeP: the old way, haze from the depth texture; now each surface does its own: hazeOn)
             sampler2D _GGB1, _GGB2, _GGB3, _GGAO, _GGShaft; float _GGAOOn, _GGShaftK;
             float hsh (float2 p) { return frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453); }
             float4 frag (v2f_img i) : SV_Target
@@ -81,7 +81,7 @@ Shader "GolfGo/Post"
                 float2 vq = (uv - .5) * float2(_GGAsp, 1.) * 1.25; c *= 1. - .26 * smoothstep(.35, 1.05, dot(vq, vq) * 1.6);
                 c += (hsh(uv * _ScreenParams.xy) - .5) / 255.;
             #ifndef UNITY_COLORSPACE_GAMMA
-                c = GammaToLinearSpace(saturate(c));   // (written to the sRGB screen, which encodes it back)
+                if (_GGRaw < .5) c = GammaToLinearSpace(saturate(c));   // (_GGRaw: kept as it is for the two FSR steps, 7 and 8. Else written to the sRGB screen, which encodes it back)
             #endif
                 return float4(c, 1);
             }
@@ -251,6 +251,42 @@ Shader "GolfGo/Post"
                 }
                 float v = sum / 24. * (1. - .55 * skyAt(q));   // (the open sky itself a little less: the rays show against what's lit)
                 return float4(v, v, v, 1);
+            }
+            ENDCG
+        }
+        // 7 the finished small picture made screen size (FSR 1's EASU), 8 sharpened onto the screen (its RCAS): GolfGoFsr.cginc
+        Pass
+        {
+            CGPROGRAM
+            #pragma vertex vert_img
+            #pragma fragment frag
+            #pragma target 3.5
+            #include "UnityCG.cginc"
+            Texture2D _MainTex; float4 _GGFsrIn;   // (the small picture's size, and that less one)
+            float3 fsrLoad (int2 p) { return _MainTex.Load(int3(clamp(p, int2(0, 0), int2(_GGFsrIn.zw)), 0)).rgb; }
+            float3 fsrLoad2 (int2 p) { return fsrLoad(p); }
+            #include "GolfGoFsr.cginc"
+            float4 frag (v2f_img i) : SV_Target { return float4(fsrEasu(i.uv * _GGFsrIn.xy - .5), 1); }
+            ENDCG
+        }
+        Pass
+        {
+            CGPROGRAM
+            #pragma vertex vert_img
+            #pragma fragment frag
+            #pragma target 3.5
+            #include "UnityCG.cginc"
+            Texture2D _MainTex; float4 _GGFsrOut; float _GGSharp;
+            float3 fsrLoad (int2 p) { return _MainTex.Load(int3(clamp(p, int2(0, 0), int2(_GGFsrOut.zw)), 0)).rgb; }
+            float3 fsrLoad2 (int2 p) { return fsrLoad(p); }
+            #include "GolfGoFsr.cginc"
+            float4 frag (v2f_img i) : SV_Target
+            {
+                float3 c = saturate(fsrRcas(int2(floor(i.uv * _GGFsrOut.xy)), _GGSharp));
+            #ifndef UNITY_COLORSPACE_GAMMA
+                c = GammaToLinearSpace(c);
+            #endif
+                return float4(c, 1);
             }
             ENDCG
         }

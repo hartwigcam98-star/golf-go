@@ -63,10 +63,12 @@ public partial class HoleTest
         if (heatFpsCool >= 120 && st == S.Aim && !spec) { HeatFps = false; heatFpsCool = 0; Application.targetFrameRate = Fps120 ? 120 : 60; pgW.Clear(); }
     }
     public static float DynScale = 1, DynMax = 1;   // (DynMax: Low graphics draws at 85% at most)
+    public static float LabRes;   // (the test switches: held at this resolution; 0 follows the frame rate as always)
     void PerfGuard(float raw)
     {
         if (cam == null) return;
         if (!cam.allowDynamicResolution) cam.allowDynamicResolution = true;
+        if (LabRes > 0) { if (Mathf.Abs(DynScale - LabRes) > .001f) { DynScale = LabRes; ScalableBufferManager.ResizeBuffers(LabRes, LabRes); } HeatCheck(); return; }
         if (raw <= 0 || raw > .25f || hud == null || homeUp || hud.ChoiceOpen) return;   // (stalls from loading, and menus, don't count)
         HeatCheck();
         pgW.Add(raw); if (pgW.Count < 40) return;

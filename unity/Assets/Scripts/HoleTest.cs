@@ -265,6 +265,22 @@ public partial class HoleTest : MonoBehaviour
         // the look check on GitHub's Mac (unity-test.yml): -ggshots <folder> saves pictures of a few holes, then quits
         if (shots) StartCoroutine(Shots(args[ai + 1])); else if (setup) StartCoroutine(SetupRun(null));   // (Setup.cs: the first launch after an install or an update)
     }
+    // the view drawn at k of a phone's size, then brought up to it, with FSR or without
+    void ShotFsr(string dir, string file, float k, bool on)
+    {
+        ApplyGfx(false); int w = Mathf.CeilToInt(590 * k), h = Mathf.CeilToInt(1278 * k);
+        var lo = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+        var hi = new RenderTexture(590, 1278, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); hi.Create();
+        var keep = cam.targetTexture; bool keepF = GolfGoLook.Fsr; var was = RenderTexture.active;
+        try
+        {
+            GolfGoLook.Fsr = on; GolfGoLook.UpTo = hi; cam.targetTexture = lo; cam.Render();
+            Debug.Log("GGSHOT " + file + " · FSR ran: " + GolfGoLook.FsrRan);
+            RenderTexture.active = hi; var t = new Texture2D(590, 1278, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, 590, 1278), 0, 0); t.Apply();
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, file), t.EncodeToPNG()); Destroy(t);
+        }
+        finally { cam.targetTexture = keep; GolfGoLook.UpTo = null; GolfGoLook.Fsr = keepF; RenderTexture.active = was; lo.Release(); hi.Release(); Destroy(lo); Destroy(hi); ApplyGfx(true); }
+    }
     // the 3D view alone at a phone's size (590 x 1278, the window's shape: the same framing), off screen
     void Shot3D(string dir, string file, bool enh)
     {
@@ -328,6 +344,8 @@ public partial class HoleTest : MonoBehaviour
                 // (Enhanced as _3d, then the web's level as _3dw, to put side by side)
                 foreach (bool enh in new[] { true, false }) Try("hi-res", () => Shot3D(dir, name.Replace(".png", enh ? "_3d.png" : "_3dw.png"), enh));
                 // (the old haze, from the depth texture, in the same frame: _3do, to compare with _3dw)
+                // (drawn at 62%, then made full size: _fsr with FSR, _fsr0 plainly stretched, to compare with _3dw)
+                foreach (bool on in new[] { true, false }) Try("fsr", () => ShotFsr(dir, name.Replace(".png", on ? "_fsr.png" : "_fsr0.png"), .62f, on));
                 Try("old haze", () => { GolfGoLook.OldHaze = true; Shot3D(dir, name.Replace(".png", "_3do.png"), false); }); GolfGoLook.OldHaze = false;
                 ApplyGfx(true);
                 Debug.Log("GGSHOT " + name + " " + Screen.width + "x" + Screen.height + " · " + Diag() + (errs.Count > 0 ? " · errors: " + string.Join(" | ", errs) : ""));
