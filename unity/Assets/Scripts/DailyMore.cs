@@ -35,8 +35,8 @@ public partial class HoleTest
                 foreach (var o in (List<object>)GolfGo.Sim.MiniJson.Parse(t))
                 {
                     var j = (Dictionary<string, object>)o; string day = j["day"]?.ToString(); if (day == null) continue;
-                    var r = new Row { name = j["name"]?.ToString() ?? "Golfer", pid = j["player_id"]?.ToString() ?? "", strokes = Convert.ToInt32(j["strokes"]), toPar = Convert.ToInt32(j["to_par"]) };
-                    if (!seen.Add(day + "|" + PKey(r))) continue; if (!by.TryGetValue(day, out var L)) by[day] = L = new List<Row>(); L.Add(r);
+                    var r = new Row { name = Names.Shown(j["name"]?.ToString()), pid = j["player_id"]?.ToString() ?? "", strokes = Convert.ToInt32(j["strokes"]), toPar = Convert.ToInt32(j["to_par"]) };
+                    if (Names.Hidden(r.pid) || !seen.Add(day + "|" + PKey(r))) continue; if (!by.TryGetValue(day, out var L)) by[day] = L = new List<Row>(); L.Add(r);
                 }
             }
             catch (Exception e) { Debug.Log("[cal] " + e.Message); by = null; }
@@ -115,7 +115,7 @@ public partial class HoleTest
                 foreach (var o in (List<object>)GolfGo.Sim.MiniJson.Parse(t))
                 {
                     var j = (Dictionary<string, object>)o;
-                    rows.Add((j["day"]?.ToString(), j["course"]?.ToString(), new Row { name = j["name"]?.ToString() ?? "Golfer", pid = j["player_id"]?.ToString() ?? "", strokes = Convert.ToInt32(j["strokes"]), toPar = Convert.ToInt32(j["to_par"]) }));
+                    rows.Add((j["day"]?.ToString(), j["course"]?.ToString(), new Row { name = Names.Shown(j["name"]?.ToString()), pid = j["player_id"]?.ToString() ?? "", strokes = Convert.ToInt32(j["strokes"]), toPar = Convert.ToInt32(j["to_par"]) }));
                 }
             }
             catch (Exception e) { Debug.Log("[alltime] " + e.Message); rows = null; }
@@ -124,7 +124,7 @@ public partial class HoleTest
         if (rows == null) { allErr = true; allRows = new List<AllRow>(); ShowAllTime(); yield break; }
         var best = new Dictionary<string, int>(); foreach (var x in rows) best[x.day] = best.TryGetValue(x.day, out var v) ? Math.Min(v, x.r.strokes) : x.r.strokes;
         rows.Sort((p, q) => p.r.strokes.CompareTo(q.r.strokes)); var k1 = new HashSet<string>(); var keep = new List<(string day, string course, Row r)>();
-        foreach (var x in rows) if (k1.Add(x.day + "|" + PKey(x.r))) keep.Add(x);   // (each golfer's best round of each day)
+        foreach (var x in rows) if (!Names.Hidden(x.r.pid) && k1.Add(x.day + "|" + PKey(x.r))) keep.Add(x);   // (each golfer's best round of each day)
         var P = new Dictionary<string, AllRow>();
         foreach (var x in keep)
         {

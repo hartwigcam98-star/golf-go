@@ -1,0 +1,40 @@
+{
+ "faq": [
+  {
+   "q": "The short version",
+   "a": "Golf Go has no accounts, no ads and no tracking across other apps. It sends a few things so the leaderboards work, notes reach us and we can find what runs slowly. We don’t sell any of it."
+  },
+  {
+   "q": "What the app sends",
+   "a": "• Scores you post: the name you chose, your score on each hole, the shots (so others can watch the round) and the date.\n• Feedback and course requests: your name, your note, the phone model, and a picture of the game if you leave it attached.\n• Performance reports: frame rate, loading times, errors, phone model, iOS version, how warm the phone is and which holes you played.\nEach carries a random player number made on this phone. It isn’t your Apple ID or your phone’s number."
+  },
+  {
+   "q": "Who can see it",
+   "a": "Posted names, scores and replays are public: anyone playing can see them, so don’t use your full name. Notes and performance reports are seen only by the people who make the game."
+  },
+  {
+   "q": "Where it’s kept",
+   "a": "Scores, notes and reports are stored with Supabase, our database company. Courses download from GitHub. Like any internet service, both can see your internet address when the app connects."
+  },
+  {
+   "q": "What stays on your phone",
+   "a": "Your settings, bag, rounds in progress and saved shots. A shot video is made on the phone and goes only where you share it."
+  },
+  {
+   "q": "Deleting your data",
+   "a": "Tap Delete my online data below. We delete the scores, replays, notes and reports sent from this phone. Do this before removing the app: afterwards we can’t tell which ones are yours."
+  },
+  {
+   "q": "Maps, photos and height data",
+   "a": "Course maps © OpenStreetMap contributors, used under the Open Database License (openstreetmap.org/copyright).\nAerial photos: USDA National Agriculture Imagery Program.\nGround heights: U.S. Geological Survey 3D Elevation Program."
+  },
+  {
+   "q": "Art, sound and fonts",
+   "a": "Golfers and their movement: Adobe Mixamo.\nGround and bark textures: ambientCG and Poly Haven (CC0).\nDriver strike sound: Mixkit.\nFonts: Lilita One and Barlow Semi Condensed, under the SIL Open Font License.\nMade with Unity."
+  },
+  {
+   "q": "Course names",
+   "a": "Courses are based on public maps and measurements. Golf Go is not affiliated with or endorsed by the golf courses in it, and their names belong to their owners."
+  }
+ ]
+}

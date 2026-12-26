@@ -415,6 +415,8 @@ public partial class HoleTest : MonoBehaviour
         hud.HidePaper(); OpenFaq(0); yield return Snap("faq.png", .6f);
         hud.HidePaper(); RequestForm(); yield return Snap("request.png", .6f);
         hud.HidePaper(); FeedbackForm(null, null); yield return Snap("feedback.png", .6f);
+            OpenLegal(0); yield return Snap("legal.png", .6f); OpenLegal(6); yield return Snap("legal_credits.png", .6f);
+            hud.HidePaper(); { var rr = new Row { name = "Sample", pid = "ptest", strokes = 74, toPar = 2, holes = new int[18] }; TheirCard(rr, CourseId, DailyDay(), null, true); yield return Snap("report_card.png", .6f); ReportGolfer(rr.name, rr.pid, "look check", () => { }, () => { }); yield return Snap("report.png", .6f); hud.HideChoice(); }
         hud.HidePaper(); HomeEvent("tab:courses");
         Debug.Log("GGSHOT done"); Application.Quit();
     }
@@ -2025,9 +2027,11 @@ public partial class HoleTest : MonoBehaviour
             new Hud.SetRow { label = "Shot feedback", opts = new[] { "On", "Off" }, on = ShotFbOn ? 0 : 1, note = "After each shot: power, timing, and what the lie, wind, slope and strike did" },
             new Hud.SetRow { label = "Vibration", opts = new[] { "On", "Off" }, on = Haptics.On ? 0 : 1 } };
         if (fps) rows.Add(new Hud.SetRow { label = "Test switches", opts = new[] { "Open" }, on = -1, note = "Turn parts of the picture off to see what they cost (not saved)" });   // (PerfLab.cs: only with Show FPS on)
+        if (Names.HiddenCount > 0) rows.Add(new Hud.SetRow { label = "Hidden golfers", opts = new[] { "Show all" }, on = -1, note = Names.HiddenCount + " hidden from the leaderboards on this phone" });   // (Reports.cs)
         hud.ShowSettings(fromHome ? "HOME" : "PAUSED", rows, (r, k) =>
         {
             SFX?.Tick();
+            if (rows[r].label == "Hidden golfers") { Names.ShowAll(); calRows.Clear(); hud.Toast("SHOWN AGAIN", "Everyone is back on the leaderboards", Hud.Mint); Settings(fromHome); return; }
             switch (r)
             {
                 case 0: AudioListener.volume = k == 0 ? 1 : 0; PlayerPrefs.SetInt("sound", k == 0 ? 1 : 0); hud.SoundChanged(); break;

@@ -226,6 +226,7 @@ public partial class Hud
             Row("help", "Help & FAQ", "How to play", "help");
             Row("news", "What’s new", null, "news");
             Row("feedback", "Send feedback", null, "feedback");
+            Row("card", "Privacy & credits", null, "legal");
             y += 4;
         }
         else if (d.holePars != null)

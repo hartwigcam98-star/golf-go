@@ -57,6 +57,7 @@ public partial class HoleTest
         {
             if (k == 1) { hud.HidePaper(); HoleDone(); return; }
             var n = Online.Clean(v.Value(0), 16); if (n == "") { v.Status("Add a name first.", -1); return; }
+            if (!Names.Ok(n)) { v.Status("Please pick a different name.", -1); return; }
             Online.Name = n; hud.HidePaper(); RecPost();
         });
     }
@@ -75,11 +76,11 @@ public partial class HoleTest
         foreach (var o in (List<object>)GolfGo.Sim.MiniJson.Parse(t))
         {
             var j = (Dictionary<string, object>)o; string Str(string k) => j.TryGetValue(k, out var v) && v != null ? v.ToString() : null;
-            var r = new RecRow { name = Str("name") ?? "Golfer", pid = Str("player_id") ?? "", day = fromDaily ? Str("day") : null, at = Str("created_at") ?? "", id = fromDaily ? null : Str("id") };
+            var r = new RecRow { name = Names.Shown(Str("name")), pid = Str("player_id") ?? "", day = fromDaily ? Str("day") : null, at = Str("created_at") ?? "", id = fromDaily ? null : Str("id") };
             r.strokes = j.TryGetValue("strokes", out var s) && s != null ? Convert.ToInt32(s) : 0; r.toPar = j.TryGetValue("to_par", out var tp) && tp != null ? Convert.ToInt32(tp) : 0;
             if (j.TryGetValue("holes", out var h) && h is List<object> hl) { r.holes = new int[18]; for (int i = 0; i < 18 && i < hl.Count; i++) r.holes[i] = hl[i] == null ? 0 : Convert.ToInt32(hl[i]); if (fromDaily && hl.Count < 18) r.holes = null; }
             if (fromDaily && (r.strokes <= 0 || r.holes == null)) continue;   // (a daily round counts when it's a full 18)
-            L.Add(r);
+            if (!Names.Hidden(r.pid)) L.Add(r);
         }
         return L;
     }
@@ -152,9 +153,10 @@ public partial class HoleTest
             note = r.strokes + " strokes · " + DiffStr(r.toPar) + when + (!loaded ? " · loading replay…" : S != null ? " · tap a gold hole number to watch it" : " · no replay for this round"),
             legend = "Circle birdie · double circle eagle or better · square bogey · double square double or worse",
             buttons = S != null ? new[] { "!Watch the round", "_Back to the records" } : new[] { "!Back to the records" } };
+        bool rep = r.pid != "" && !PMine(new Row { name = r.name, pid = r.pid }); int nb = c.buttons.Length; if (rep) { Array.Resize(ref c.buttons, nb + 1); c.buttons[nb] = "_Report golfer"; }
         if (S != null) { c.watch = new bool[18]; foreach (var h in S.holes) c.watch[h] = true; c.onHole = h => { hud.HidePaper(); SpecFrom(S, h, cid, r.day, r.name, r.holes, back); }; }
         int tok = ++cardTok;
-        hud.ShowPaper(c, k => { cardTok++; if (S != null && k == 0) SpecFrom(S, S.holes[0], cid, r.day, r.name, r.holes, back); else ShowRecords(); });
+        hud.ShowPaper(c, k => { cardTok++; if (rep && k == nb) ReportGolfer(r.name, r.pid, "records " + cid + (r.day != null ? " " + r.day : ""), loaded ? back : () => { recCid = cid; RecCard(r); }, ShowRecords); else if (S != null && k == 0) SpecFrom(S, S.holes[0], cid, r.day, r.name, r.holes, back); else ShowRecords(); });
         if (!loaded) StartCoroutine(SpecFetch(r.day != null ? "daily_scores?select=shots&day=eq." + r.day + "&player_id=eq." + Uri.EscapeDataString(r.pid) + "&limit=1" : "course_scores?select=shots&id=eq." + Uri.EscapeDataString(r.id) + "&limit=1",
             S2 => { if (tok == cardTok) RecCard(r, S2, true); }));
     }

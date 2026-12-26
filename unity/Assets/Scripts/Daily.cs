@@ -215,6 +215,7 @@ public partial class HoleTest
         {
             if (k == 1) { hud.HidePaper(); if (homeUp) RefreshHome(true); return; }
             var n = Online.Clean(v.Value(0), 16); if (n == "") { v.Status("Add a name first.", -1); return; }
+            if (!Names.Ok(n)) { v.Status("Please pick a different name.", -1); return; }
             Online.Name = n; hud.HidePaper(); then?.Invoke();
         });
     }
@@ -235,10 +236,10 @@ public partial class HoleTest
                 rows = new List<Row>(); var seen = new HashSet<string>();
                 foreach (var o in (List<object>)GolfGo.Sim.MiniJson.Parse(t))
                 {
-                    var j = (Dictionary<string, object>)o; var r = new Row { name = j.TryGetValue("name", out var n) && n != null ? n.ToString() : "Golfer", pid = j.TryGetValue("player_id", out var p) && p != null ? p.ToString() : "", course = j.TryGetValue("course", out var cc) && cc != null ? cc.ToString() : null };
+                    var j = (Dictionary<string, object>)o; var r = new Row { name = Names.Shown(j.TryGetValue("name", out var n) ? n?.ToString() : null), pid = j.TryGetValue("player_id", out var p) && p != null ? p.ToString() : "", course = j.TryGetValue("course", out var cc) && cc != null ? cc.ToString() : null };
                     r.strokes = j.TryGetValue("strokes", out var s) && s != null ? Convert.ToInt32(s) : 0; r.toPar = j.TryGetValue("to_par", out var tp) && tp != null ? Convert.ToInt32(tp) : 0;
                     if (j.TryGetValue("holes", out var h) && h is List<object> hl) { r.holes = new int[18]; for (int i = 0; i < 18 && i < hl.Count; i++) r.holes[i] = hl[i] == null ? 0 : Convert.ToInt32(hl[i]); }
-                    string key = PKey(r); if (seen.Add(key)) rows.Add(r);   // pBest: rows come best first
+                    if (Names.Hidden(r.pid)) continue; string key = PKey(r); if (seen.Add(key)) rows.Add(r);   // pBest: rows come best first
                 }
             }
             catch (Exception e) { Debug.Log("[daily] board parse " + e.Message); rows = null; }
@@ -305,9 +306,10 @@ public partial class HoleTest
             note = r.strokes + " strokes · " + DiffStr(r.toPar) + (!loaded ? " · loading replays…" : S != null ? " · tap a gold hole number to watch it" : " · no replays for this round"),
             legend = "Circle birdie · double circle eagle or better · square bogey · double square double or worse",
             buttons = S != null ? new[] { "!Watch the round", "_Back to the leaderboard" } : new[] { "!Back to the leaderboard" } };
+        bool rep = r.pid != "" && !PMine(r); int nb = c.buttons.Length; if (rep) { Array.Resize(ref c.buttons, nb + 1); c.buttons[nb] = "_Report golfer"; }
         if (S != null) { c.watch = new bool[18]; foreach (var h in S.holes) c.watch[h] = true; c.onHole = h => { hud.HidePaper(); SpecFrom(S, h, cid, day, r.name, r.holes, back); }; }
         int tok = ++cardTok;
-        hud.ShowPaper(c, k => { cardTok++; if (S != null && k == 0) SpecFrom(S, S.holes[0], cid, day, r.name, r.holes, back); else ShowBoardNow(); });
+        hud.ShowPaper(c, k => { cardTok++; if (rep && k == nb) ReportGolfer(r.name, r.pid, "daily " + day, loaded ? back : () => TheirCard(r, cid, day), ShowBoardNow); else if (S != null && k == 0) SpecFrom(S, S.holes[0], cid, day, r.name, r.holes, back); else ShowBoardNow(); });
         if (!loaded) StartCoroutine(SpecFetch("daily_scores?select=shots&day=eq." + day + "&player_id=eq." + Uri.EscapeDataString(r.pid) + "&limit=1", S2 => { if (tok == cardTok) TheirCard(r, cid, day, S2, true); }));
     }
     int cardTok;

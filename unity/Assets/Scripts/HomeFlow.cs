@@ -91,6 +91,7 @@ public partial class HoleTest
         if (e == "settings") { Settings(true); return; }
         if (e == "feedback") { FeedbackForm(null, null); return; }
         if (e == "help") { OpenFaq(); return; }
+        if (e == "legal") { OpenLegal(); return; }
         if (e == "request") { RequestForm(); return; }
         if (e == "saved") { OpenHl(); return; }
         if (e == "stats") { OpenStats(); return; }
