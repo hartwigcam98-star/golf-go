@@ -96,4 +96,4 @@ $('rangeChartBtn').addEventListener('click',e=>{e.stopPropagation();A();rangeCha
 $('rangeDataBtn').addEventListener('click',e=>{e.stopPropagation();A();tmOpen();});
 $('tmX').addEventListener('click',e=>{e.stopPropagation();A();$('tmM').hidden=true;});
 $('chartX').addEventListener('click',e=>{e.stopPropagation();A();$('chartM').hidden=true;});
-function teeGo(id,t,rg){if(id===CUR.id&&TEE===t&&!MATCH.on&&!rg&&!(G.hole&&G.hole.range)){closeMenu();return;}endMatchMode();setCourse(id,true,t);G.pinSeed=0;G.pinV=3;G.scores=[];G.mode='round';if(R3.on)r3NewWx();clearSave();startHole(rg?TB.length:0);try{updHud();}catch(e){}closeMenu();sfx.tick();}   // straight to the range or hole 1's tee card (the menu's Continue / New round would restart hole 1)
+function teeGo(id,t,rg){if(id===CUR.id&&TEE===t&&!MATCH.on&&!rg&&!(G.hole&&G.hole.range)){closeMenu();return;}endMatchMode();setCourse(id,true,t);G.pinSeed=0;G.pinV=4;G.scores=[];G.mode='round';if(R3.on)r3NewWx();clearSave();startHole(rg?TB.length:0);try{updHud();}catch(e){}closeMenu();sfx.tick();}   // straight to the range or hole 1's tee card (the menu's Continue / New round would restart hole 1)
