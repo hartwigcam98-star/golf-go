@@ -100,6 +100,10 @@ public static class GolfGoBuild
                 EditorUtility.SetDirty(tm);
             }
         }
+        // the buildings' real materials (BuiltLook.cs)
+        AssetDatabase.ImportAsset("Assets/Shaders/GolfGoBuilding.shader", ImportAssetOptions.ForceUpdate);
+        { var bs = Shader.Find("GolfGo/Building"); var bp = "Assets/Resources/Mats/Building.mat"; var bm = AssetDatabase.LoadAssetAtPath<Material>(bp);
+          if (bs) { if (!bm) { bm = new Material(bs); AssetDatabase.CreateAsset(bm, bp); } else bm.shader = bs; EditorUtility.SetDirty(bm); } else Debug.LogError("GolfGo/Building shader didn't compile"); }
         // the grass blades
         AssetDatabase.ImportAsset("Assets/Shaders/GolfGoGrass.shader", ImportAssetOptions.ForceUpdate);
         { var gs = Shader.Find("GolfGo/Grass"); var gp = "Assets/Resources/Mats/Grass.mat"; var gm2 = AssetDatabase.LoadAssetAtPath<Material>(gp);

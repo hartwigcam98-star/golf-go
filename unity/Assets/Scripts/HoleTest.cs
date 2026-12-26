@@ -334,6 +334,15 @@ public partial class HoleTest : MonoBehaviour
             }
             if (fc != null) { Try("look end", LookEnd); yield return new WaitForSecondsRealtime(1.5f); }
         }
+        // the buildings, new and old, from the preview's views (the building-look test: BuiltLook.cs)
+        foreach (var (h, nm, e, l) in new (int, string, Vector3, Vector3)[] { (17, "bld_club", new Vector3(330.3f, 7.5f, 454.4f), new Vector3(361.3f, 6.7f, 469.4f)), (17, "bld_entry", new Vector3(409.3f, 10.1f, 445.4f), new Vector3(365.3f, 7.1f, 475.4f)),
+            (0, "bld_house", new Vector3(60, 6, 46), new Vector3(43, 3.2f, 72)), (0, "bld_front", new Vector3(33, 2.4f, 52), new Vector3(44, 2.2f, 71)) })
+        {
+            Try("buildings", () => { LoadHole(h); CAMV = 1; hud.HidePaper(); intro = false; mapView = false; }); yield return new WaitForSecondsRealtime(3);
+            foreach (bool old in new[] { false, true }) Try("buildings", () => { BuiltLook.Old = old; BuiltLook.Apply(); var p0 = cam.transform.position; var r0 = cam.transform.rotation;
+                cam.transform.SetPositionAndRotation(e, Quaternion.LookRotation(l - e, Vector3.up)); Shot3D(dir, nm + (old ? "_old" : "_new") + ".png", false); cam.transform.SetPositionAndRotation(p0, r0); });
+            BuiltLook.Old = false; BuiltLook.Apply(); ApplyGfx(true); Debug.Log("GGSHOT " + nm + (errs.Count > 0 ? " · errors: " + string.Join(" | ", errs) : ""));
+        }
         // every other course: its 1st and 10th tees (the 3D view, Enhanced and Web), and the home screen once
         foreach (var co in Courses)
         {
