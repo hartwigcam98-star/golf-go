@@ -160,7 +160,7 @@ async function dailySend(d){const tok=await authToken(),u=authUser();
 async function dailyPost(){const d=dailyLoad();if(!d||!d.done||d.posted||!DAILY.url)return false;
   const note=t=>{const n=$('cNote');if(n&&!$('cardM').hidden&&G.mode==='daily')n.textContent=t;};
   try{const r=await dailySend(d);
-    if(r.ok||r.status===409){const c=dailyLoad();if(c&&c.day===d.day){c.posted=true;dailyStore(c);}
+    if(r.ok||r.status===409){const c=dailyLoad();if(c&&c.day===d.day){c.posted=true;dailyStore(c);}RECS.tallyOld=true;
       note(r.ok?'Posted to today’s leaderboard.':'You already have an official round today (from another phone or browser), so this one wasn’t posted.');return true;}
     if((r.status===401||r.status===403)&&!authUser()){note('Sign in to post this round: open the daily leaderboard.');return false;}}catch(e){}
   const n=$('cNote');if(n&&!$('cardM').hidden&&G.mode==='daily')n.textContent='Couldn’t reach the leaderboard. It will post next time you open the game.';return false;}
@@ -260,7 +260,7 @@ async function recPost(){const P=RECS.pend;if(!P)return;if(P.done){openRecords(P
   const send=()=>fetch(DAILY.url+'/rest/v1/course_scores',{method:'POST',headers:dailyHdr({'Content-Type':'application/json',Prefer:'return=minimal'}),body:JSON.stringify(body)});
   try{let r=await send();if(!r.ok&&r.status!==404&&body.shots){delete body.shots;r=await send();}ok=r.ok;st=r.status;}catch(e){}   // no shots column yet: post the score alone
   b.disabled=false;
-  if(ok){P.done=true;$('cardName').hidden=true;b.textContent='See '+COURSES[P.cid].name+' records';note.hidden=false;note.textContent='Posted to the course records as '+nm+'.';sfx.tick&&sfx.tick();}
+  if(ok){P.done=true;RECS.tallyOld=true;$('cardName').hidden=true;b.textContent='See '+COURSES[P.cid].name+' records';note.hidden=false;note.textContent='Posted to the course records as '+nm+'.';sfx.tick&&sfx.tick();}
   else{b.textContent='Post to '+COURSES[P.cid].name+' records';note.hidden=false;note.textContent=st===404?'Course records aren’t switched on yet.':'Couldn’t post your score. Check your connection and try again.';}}
 async function recFetch(cid){if(!DAILY.url)return{err:0};
   try{const r=await fetch(DAILY.url+'/rest/v1/course_scores?select=id,name,player_id,strokes,to_par,holes,created_at&course=eq.'+encodeURIComponent(cid)+'&order=strokes.asc,created_at.asc&limit=2000',{headers:dailyHdr()});
@@ -269,10 +269,22 @@ async function recFetch(cid){if(!DAILY.url)return{err:0};
     try{const q=await fetch(DAILY.url+'/rest/v1/daily_scores?select=name,player_id,strokes,to_par,holes,day,created_at&course=eq.'+encodeURIComponent(cid)+'&order=strokes.asc,created_at.asc&limit=2000',{headers:dailyHdr()});
       if(q.ok){const d=await q.json();if(Array.isArray(d)&&d.length){all=all.concat(d.filter(x=>x&&x.strokes>0&&Array.isArray(x.holes)&&x.holes.length>=18));all.sort((a,b)=>a.strokes-b.strokes||String(a.created_at||'').localeCompare(String(b.created_at||'')));}}}catch(e){}
     const seen=new Set(),best=[];for(const x of all){const k=pKey(x);if(seen.has(k))continue;seen.add(k);best.push(x);}return{rows:best,n:all.length};}catch(e){return{err:-1};}}
+/* how many course records you have set and still hold (Dec 2026). Every counted round in the order it was played: one that beats the
+   course's best at that moment (or is the first there) sets the record; whoever set the last one holds it, a tie doesn't take it. */
+function recTallyOf(rows,pid){const best={},own={};let set=0;for(const r of rows.slice().sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')))){if(!(r.strokes>0)||!r.course)continue;
+    if(best[r.course]===undefined||r.strokes<best[r.course]){best[r.course]=r.strokes;own[r.course]=pMine(r,pid);if(own[r.course])set++;}}
+  return{set,held:Object.values(own).filter(Boolean).length};}
+async function recTally(){if(!DAILY.url)return null;const all=[];
+  try{for(const q of['course_scores?select=course,name,player_id,strokes,created_at&order=created_at.asc,id.asc','daily_scores?select=course,name,player_id,strokes,created_at&holes->17=not.is.null&order=created_at.asc,player_id.asc'])
+      for(let o=0;o<40000;o+=1000){const r=await fetch(DAILY.url+'/rest/v1/'+q+'&limit=1000&offset='+o,{headers:dailyHdr()});if(!r.ok)return null;const j=await r.json();all.push(...j);if(j.length<1000)break;}
+    return recTallyOf(all,dailyPid());}catch(e){return null;}}
+const recTallyText=t=>t.set?'You hold '+t.held+' course record'+(t.held===1?'':'s')+' \u00b7 '+t.set+' set all-time':'You haven\u2019t set a course record yet';
 async function openRecords(cid){G.paused=true;for(const m of['menuM','cardM','introM','dailyM'])$(m).hidden=true;$('recM').hidden=false;$('rBoard').hidden=false;$('rCardV').hidden=true;
   cid=COURSES[cid]?cid:CUR.id;RECS.cid=cid;const C=COURSES[cid],tok=++RECS.tok,par=C.tb.reduce((a,h)=>a+h.par,0);
   $('rEyebrow').textContent='Course records \u00b7 par '+par;$('rTitle').textContent=C.name;$('rWhere').textContent=C.town;
   const list=$('rList');list.innerHTML='<li class="empty">Loading…</li>';$('rStatus').textContent='';
+  $('rTally').hidden=!RECS.tally;if(RECS.tally)$('rTally').textContent=recTallyText(RECS.tally);
+  if(!RECS.tally||RECS.tallyOld)recTally().then(t=>{if(!t)return;RECS.tally=t;RECS.tallyOld=false;$('rTally').textContent=recTallyText(t);$('rTally').hidden=false;});
   const res=await recFetch(cid);if(tok!==RECS.tok)return;
   if(!res.rows){list.innerHTML='<li class="empty">'+(res.err===404?'Course records aren’t switched on yet.':'Couldn’t load the records. Check your connection.')+'</li>';return;}
   const rows=res.rows.slice(0,100),pid=dailyPid();RECS.rows=rows;let rank=0,prev=null,myRank=null;const mine=res.rows.findIndex(r=>pMine(r,pid));

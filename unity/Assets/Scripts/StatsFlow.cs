@@ -51,6 +51,7 @@ public partial class HoleTest
             ("Longest drive", a.longDrive > 0 ? StatCourse(a.driveCid) + " · hole " + a.driveHole : "Par 4s and 5s, in play", a.longDrive > 0 ? a.longDrive + " yds" : no),
             ("Longest putt made", a.longPutt > 0 ? StatCourse(a.puttCid) + " · hole " + a.puttHole : "Gimmes don’t count", a.longPutt > 0 ? a.longPutt + " ft" : no),
             ("Courses played", "With a finished round", a.courses.ToString()) };
+        if (recSet >= 0) v.bests.Insert(0, ("Course records", recSet == 0 ? "Post a round that beats the best on its course" : recSet + " set all-time", recSet == 0 ? "0" : recHeld + " held"));
         for (int i = 0; i < a.recent.Count && i < 10; i++)
         {
             var r = a.recent[i];

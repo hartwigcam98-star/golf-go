@@ -35,7 +35,7 @@ public partial class HoleTest
         if (P.shots != null && code != 0 && code != 404 && !(code >= 200 && code < 300)) yield return Online.Rest("POST", "course_scores", Body(null), (c, t) => { code = c; text = t; });   // (the shots turned down: the score alone)
         if (code >= 200 && code < 300)
         {
-            P.done = true;
+            P.done = true; tallyOld = true;
             if (hud.PaperBtnBusy) hud.PaperBtnDone(true, "✓ Posted as " + Online.Name, () => OpenRecords(P.cid, true));
             else { hud.Toast("POSTED", "as " + Online.Name, Hud.Mint); OpenRecords(P.cid, true); }
             yield break;
@@ -67,7 +67,7 @@ public partial class HoleTest
     void OpenRecords(string cid, bool fromCard = false)
     {
         recCid = CourseOf(cid) != null ? cid : CourseId; recRows = null; recErr = false; recFromCard = fromCard;
-        ShowRecords(); StartCoroutine(RecFetch(recCid, ++recTok));
+        ShowRecords(); StartCoroutine(RecFetch(recCid, ++recTok)); int tk = recTok; StartCoroutine(RecTally(() => { if (tk == recTok && recRows != null && hud.ChoiceOpen) ShowRecords(); }));
     }
     static List<RecRow> RecParse(string t, bool fromDaily)
     {
@@ -99,6 +99,44 @@ public partial class HoleTest
         ShowRecords();
     }
     long recCode;
+
+    /* How many course records you have set and still hold (daily-round.js recTally, Dec 2026): every counted round in the order it was
+       played; one that beats the course's best at that moment (or is the first there) sets the record, a tie doesn't take it. */
+    static int recSet = -1, recHeld; static bool tallyBusy, tallyOld;
+    static string TallyText => recSet < 0 ? null : recSet == 0 ? "You haven’t set a course record yet" : "You hold " + recHeld + " course record" + (recHeld == 1 ? "" : "s") + " · " + recSet + " set all-time";
+    IEnumerator RecTally(Action done)
+    {
+        if (tallyBusy || (recSet >= 0 && !tallyOld)) yield break; tallyBusy = true;
+        var all = new List<(string at, string cid, int s, bool me)>(); bool ok = true;
+        foreach (var q in new[] { "course_scores?select=course,name,player_id,strokes,created_at&order=created_at.asc,id.asc", "daily_scores?select=course,name,player_id,strokes,created_at&holes->17=not.is.null&order=created_at.asc,player_id.asc" })
+            for (int o = 0; ok && o < 40000; o += 1000)
+            {
+                int n = -1;
+                yield return Online.Rest("GET", q + "&limit=1000&offset=" + o, null, (c, t) =>
+                {
+                    if (c != 200) return;
+                    try
+                    {
+                        var L = (List<object>)GolfGo.Sim.MiniJson.Parse(t);
+                        foreach (var x in L)
+                        {
+                            var j = (Dictionary<string, object>)x; string Str(string k) => j.TryGetValue(k, out var v) && v != null ? v.ToString() : "";
+                            int s = j.TryGetValue("strokes", out var sv) && sv != null ? Convert.ToInt32(sv) : 0; string cid = Str("course"); if (s <= 0 || cid == "") continue;
+                            all.Add((Str("created_at"), cid, s, PMine(new Row { name = Str("name"), pid = Str("player_id") })));
+                        }
+                        n = L.Count;
+                    }
+                    catch (Exception e) { Debug.Log("[records] tally " + e.Message); }
+                });
+                if (n < 0) ok = false; if (n < 1000) break;
+            }
+        tallyBusy = false; if (!ok) yield break;
+        all.Sort((a, b2) => string.CompareOrdinal(a.at, b2.at));
+        var best = new Dictionary<string, int>(); var own = new Dictionary<string, bool>(); int set = 0, held = 0;
+        foreach (var r in all) if (!best.TryGetValue(r.cid, out var bs) || r.s < bs) { best[r.cid] = r.s; own[r.cid] = r.me; if (r.me) set++; }
+        foreach (var v in own.Values) if (v) held++;
+        recSet = set; recHeld = held; tallyOld = false; done?.Invoke();
+    }
     void ShowRecords()
     {
         var ci = CourseOf(recCid); int par = 0;
@@ -128,6 +166,7 @@ public partial class HoleTest
                 bd.status = "Tap a golfer for their card · " + st;
             }
         }
+        bd.tally = TallyText;
         bd.buttons = new[] { "_Back" };
         hud.ShowBoard(bd, e =>
         {

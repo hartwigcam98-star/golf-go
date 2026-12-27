@@ -187,7 +187,7 @@ public partial class HoleTest
         string sh = ShotsBody(key == "daily-owed" ? "owed" : "daily", "d:" + d.day, golferId);
         long code = 0; yield return Online.Rest("POST", "daily_scores", Body(sh), (c, t) => { code = c; if (c >= 400 && c != 409) Debug.Log("[daily] post " + c + " " + t); });
         if (sh != null && code != 0 && !(code >= 200 && code < 300) && code != 409) yield return Online.Rest("POST", "daily_scores", Body(null), (c, t) => { code = c; });   // (the shots turned down: the score alone)
-        bool ok = code >= 200 && code < 300 || code == 409;
+        bool ok = code >= 200 && code < 300 || code == 409; if (ok) tallyOld = true;   // (a daily round can set a course record: Records.cs)
         if (ok || (key == "daily-owed" && code >= 400 && code < 500))
         {
             var cur = LoadDaily(key); if (cur != null && cur.day == d.day) { if (key == "daily-owed") StoreDaily(null, key); else { cur.posted = true; StoreDaily(cur, key); } }
