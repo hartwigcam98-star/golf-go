@@ -123,7 +123,7 @@ namespace GolfGo.Sim
     }
 
     /* the test putting: a stimp of its own, slopes that pull a little harder, and a glide. On a green too steep for it (the ground within
-       15 yd of the cup, all but its steepest fifth) the stimp comes down until a slowing ball can still stop, never below today's. */
+       15 yd of the cup, all but its steepest fifth) (6-7.5% or more: Clifton 8, Georgia Pines 9) it plays up to 3 ft slower, never below today's. */
     public class PuttFeel
     {
         public double asked, stimp, mu, capV, g, glide = .72, rest = .9, steep;
@@ -132,7 +132,7 @@ namespace GolfGo.Sim
             asked = want; g = H.GACC * 1.05; var S = new List<double>(); double px = C.pin[0], py = C.pin[1];
             for (int j = -15; j <= 15; j++) for (int i = -15; i <= 15; i++) if (i * i + j * j <= 225 && H.Lie(px + i, py + j) == "green") { var (gx, gy) = C.Grad(px + i, py + j); S.Add(M.Hypot(gx, gy)); }
             S.Sort(); steep = S.Count > 0 ? S[(int)(S.Count * .8)] : 0;
-            stimp = steep > 0 ? Math.Min(want, Math.Max(floor, 6 * glide / (g * steep))) : want;
+            stimp = Math.Max(Math.Min(want, floor), want - M.Clamp((steep - .062) / .013, 0, 1) * 3);
             mu = 6 / stimp; capV = Math.Sqrt(2 * mu * .85);   // (STIMP_V^2 / (2 stimp / 3); CAP_YD)
         }
     }
