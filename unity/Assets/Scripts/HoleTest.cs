@@ -435,7 +435,8 @@ public partial class HoleTest : MonoBehaviour
                 for (int v = 1; v <= 2; v++) { clubShot = v; yield return Snap("club_" + cid + "_" + v + ".png", .5f); }
                 clubShot = 0;
             }
-            hud.HidePaper(); hud.HideChoice(); st = S.Aim; Menu(); yield return Snap("pause.png", .8f); Settings(); yield return Snap("settings.png", .8f); hud.HidePaper();
+            hud.HidePaper(); hud.HideChoice(); st = S.Aim; Menu(); yield return Snap("pause.png", .8f); Settings(); yield return Snap("settings.png", .8f); LabCard(false); yield return Snap("lab.png", .8f); hud.HidePaper();
+            yield return PuttShots(Snap);
             ShowHome();
         }
         hud.HidePaper(); PickGolfer(); yield return Snap("golfers.png", .6f);
@@ -2056,7 +2057,7 @@ public partial class HoleTest : MonoBehaviour
             new Hud.SetRow { label = "Show FPS", opts = new[] { "On", "Off" }, on = fps ? 0 : 1 },
             new Hud.SetRow { label = "Shot feedback", opts = new[] { "On", "Off" }, on = ShotFbOn ? 0 : 1, note = "After each shot: power, timing, and what the lie, wind, slope and strike did" },
             new Hud.SetRow { label = "Vibration", opts = new[] { "On", "Off" }, on = Haptics.On ? 0 : 1 } };
-        if (fps) rows.Add(new Hud.SetRow { label = "Test switches", opts = new[] { "Open" }, on = -1, note = "Turn parts of the picture off to see what they cost (not saved)" });   // (PerfLab.cs: only with Show FPS on)
+        if (fps) rows.Add(new Hud.SetRow { label = "Test switches", opts = new[] { "Open" }, on = -1, note = "The putting test, and parts of the picture on or off" });   // (PerfLab.cs: only with Show FPS on)
         hud.ShowSettings(fromHome ? "HOME" : "PAUSED", rows, (r, k) =>
         {
             SFX?.Tick();

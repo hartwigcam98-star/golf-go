@@ -28,4 +28,22 @@ public partial class HoleTest
         if (RoundPuttTest) return; var L = new System.Collections.Generic.List<string>(PlayerPrefs.GetString("putt-test-rounds", "").Split(',')); L.RemoveAll(s => s == "");
         L.Insert(0, PuttKey); if (L.Count > 150) L.RemoveRange(150, L.Count - 150); PlayerPrefs.SetString("putt-test-rounds", string.Join(",", L)); PlayerPrefs.Save();
     }
+    // the build's look check: the same 20-ft putt set up with today's putting and at 13, and the ball part way and at rest at 13
+    System.Collections.IEnumerator PuttShots(System.Func<string, float, System.Collections.IEnumerator> Snap)
+    {
+        int keep = PuttTestOn ? puttTest : 0; bool kp = practice; HideHome(); SetCourse("troy"); practice = true; daily = false; resuming = true; LoadHole(0); resuming = false; intro = false; mapView = false; hud.HidePaper(); hud.HideChoice();
+        foreach (int s in new[] { 0, 13 })
+        {
+            puttTest = s; Vector2 p = new Vector2(D.pin[0], D.pin[1]); bool ok = false;
+            for (int k = 0; k < 16 && !ok; k++) { var q = p + new Vector2(Mathf.Cos(k * Mathf.PI / 8), Mathf.Sin(k * Mathf.PI / 8)) * (20 / 3f); if (SH.Lie(q.x, q.y) == "green") { b = q; ok = true; } }
+            if (!ok) { Debug.Log("GGSHOT putt: no spot"); break; }
+            strokes = 2; st = S.Aim; PrepareShot(true); camPos = Vector3.zero; yield return Snap("putt_" + s + ".png", 2);
+            double fl = PT.FlagPower(b.x, b.y, Lie0, puttMax) ?? .5; Debug.Log("GGSHOT putt " + s + ": meter " + (puttMax * 3).ToString("0") + " ft, flag " + fl.ToString("0.00") + (SH.PF != null ? ", plays " + SH.PF.stimp.ToString("0.0") : ""));
+            if (s == 0) continue;
+            mPower = Mathf.Min(1, (float)fl + .1f); var from = b; StrikeNow(0, 7); yield return new WaitForSecondsRealtime(4); yield return Snap("putt_13_roll.png", 0);
+            for (float t = 0; t < 25 && st == S.Roll; t += Time.unscaledDeltaTime) yield return null;
+            Debug.Log("GGSHOT putt 13, 10% too much: " + (Vector2.Distance(b, p) * 3).ToString("0.0") + " ft from the cup after " + (Vector2.Distance(from, p) * 3).ToString("0") + " ft"); yield return Snap("putt_13_rest.png", 1);
+        }
+        puttTest = keep; practice = kp;
+    }
 }
