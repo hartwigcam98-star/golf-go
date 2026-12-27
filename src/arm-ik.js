@@ -399,9 +399,11 @@ const R3T_SP={
   saguaro:{kind:'cactus',Ht:9.5,cols:['#4a663b','#4f6d3f','#5d7d4a'],bark:'#5a7a47'},
   // Georgia Pines (Dec 2026): mature loblolly, 30-35 m, clear bole, open domed crown of needle tufts (Blender: pipeline/blender/pinegen.py).
   // Last in the list on purpose: r3tProtos seeds each species in order, so a species added earlier would reshape every one after it.
-  gpine:{kind:'conifer',shape:'loblolly',Ht:30,base:6,cols:['#2b4524','#3f5f2c','#5d7d3a'],bark:'#6e4a36'}};
+  gpine:{kind:'conifer',shape:'loblolly',Ht:30,base:6,cols:['#2b4524','#3f5f2c','#5d7d3a'],bark:'#6e4a36'},
+  // The Ranch (Dec 2026, every photo of the course): the Italian stone pines between the holes, a dense umbrella of needles on bare reddish limbs
+  stonepine:{kind:'broad',shape:'umbrella',trunkH:5.4,trunkR:.4,crownY:8.7,W:11,H:2.6,limbs:8,clusters:24,rc:[1.7,2.2],dens:44,cols:['#2a4a24','#3f682c','#638f3e'],bark:'#7a4f39'}};
 // each species' leaves come from its own cell of the leaf atlas (4x4): leaf shape, size and twig habit to match the tree
-const R3T_CELL={buroak:0,oak:1,maple:2,sweetgum:3,cottonwood:4,aspen:4,willow:5,magnolia:6,tulip:7,birch:8,liveoak:9,waxmyrtle:9,pine:10,lpine:10,gpine:10,spruce:11,redcedar:11,baldcypress:11,palmetto:12,dogwood:13,wateroak:15,mesquite:13,paloverde:13,ironwood:9,eucalyptus:5,fanpalm:12,saguaro:0};
+const R3T_CELL={buroak:0,oak:1,maple:2,sweetgum:3,cottonwood:4,aspen:4,willow:5,magnolia:6,tulip:7,birch:8,liveoak:9,waxmyrtle:9,pine:10,lpine:10,gpine:10,spruce:11,redcedar:11,baldcypress:11,palmetto:12,dogwood:13,wateroak:15,mesquite:13,paloverde:13,ironwood:9,eucalyptus:5,fanpalm:12,saguaro:0,stonepine:9};
 for(const k in R3T_SP)R3T_SP[k].cell=R3T_CELL[k];
 const R3T_RECT=[];for(let i=0;i<16;i++){const c=i%4,r=i>>2;R3T_RECT.push([c/4+.003,r/4+.003,(c+1)/4-.003,(r+1)/4-.003]);}
 const R3T_MOSS=[.503,.753,.622,.997],R3T_WSTR=[.628,.753,.747,.997];
@@ -437,9 +439,9 @@ function r3tBroad(S,seed){const R=rng(seed),bark=[],mass=[],leaf=[],cols=S.cols.
   for(let s=0;s<stems;s++){const a=s/stems*TAU+R(),off=stems>1?[Math.cos(a)*.5,0,Math.sin(a)*.5]:[0,0,0];const T2=add(top,stems>1?[Math.cos(a)*1.4,S.trunkH*.15*R(),Math.sin(a)*1.4]:[0,0,0]);
     r3tCyl(bark,off,T2,S.trunkR*(stems>1?.8:1),S.trunkR*.62,8,bk,0);r3tCyl(bark,T2,add(T2,[0,S.crownY-S.trunkH,0]),S.trunkR*.6,S.trunkR*.25,6,bk,0);}
   const trunkN=bark.length;const cc=[0,S.crownY,0];const cl=[];const sp=S.shape;
-  for(let i=0;i<S.clusters;i++){const a=i/S.clusters*TAU*1.618*1.618+R()*.6,ring=sp==='spread'?.55+R()*.45:sp==='slim'?R()*.7:.25+R()*.7;
+  for(let i=0;i<S.clusters;i++){const a=i/S.clusters*TAU*1.618*1.618+R()*.6,ring=sp==='umbrella'?Math.sqrt((i+.5)/S.clusters):sp==='spread'?.55+R()*.45:sp==='slim'?R()*.7:.25+R()*.7;
     let x=Math.cos(a)*S.W*.5*ring,z=Math.sin(a)*S.W*.5*ring,y=S.crownY+(R()-.5)*S.H*(sp==='spread'?.45:.75);
-    if(sp==='spread')y-=ring*1.2;if(sp==='weep')y+=(1-ring)*1.2;if(sp==='tall')y+=(R()-.3)*S.H*.25;
+    if(sp==='umbrella')y=S.crownY+S.H*(.42-ring*ring*.62)+(R()-.5)*.5;if(sp==='spread')y-=ring*1.2;if(sp==='weep')y+=(1-ring)*1.2;if(sp==='tall')y+=(R()-.3)*S.H*.25;
     cl.push([x,y,z]);}
   // limbs from the trunk head out to the clusters, crooked on the savanna oaks
   for(const C of cl){const st=[lean[0]*.9,S.trunkH*(.75+R()*.25),lean[1]*.9],mid=add(lerp3(st,C,.5),[(R()-.5)*(sp==='spread'?2:1),sp==='spread'?-.6:.3,(R()-.5)*(sp==='spread'?2:1)]);
@@ -540,8 +542,14 @@ function r3TreeSpecies(h){R3T.use=R3.on&&!!R3T_COURSES[CUR.id];R3T.h=h;if(!R3T.u
     if(ctx==='row')return q<.7?'pine':'oak';
     return q<.45?'oak':q<.75?'pine':q<.9?'buroak':'redcedar';};
   // measured shape first: tall and slim is a palm, low is a shrub
-  const coast=!!R3T_COAST[CUR.id],pickCoast=(t,ctx)=>{const q=R();if(t.mh){if(t.mh>=7&&t.r<=3.3&&t.mb>t.mh*.38)return'fanpalm';if(t.mh<(coastOf()&&coastOf().near?5.6:4.2))return'waxmyrtle';}
-    if(ctx==='yard')return q<.26&&!(t.r>4.6)?'fanpalm':q<.55?'magnolia':q<.8?'eucalyptus':'ironwood';
+  // Dec 2026 (photos of every hole): the green creek woods (coast.lush, from the aerial photo) are sycamore, cottonwood and willow, not the
+  // hillside's eucalyptus; on The Ranch everything standing on the mown ground is an umbrella pine unless it is on the creek
+  const LUSH=((coastOf()||{}).lush||[]).filter(p=>{const x=p[0][0]-h.T0[0],y=p[0][1]-h.T0[1],b=h.bounds;return x>b[0]-560&&x<b[2]+560&&y>b[1]-560&&y<b[3]+560;}).map(p=>mkPoly(p.map(q=>[q[0]-h.T0[0],q[1]-h.T0[1]]),'lush'));
+  const ranch=CUR.id==='ranchlaguna',inLush=t=>LUSH.some(p=>t.x>=p.bb[0]&&t.x<=p.bb[2]&&t.y>=p.bb[1]&&t.y<=p.bb[3]&&inPoly(p,t.x,t.y));
+  const mownBy=t=>{const L=h.lg;if(!L||!L.dmown)return 99;const i=Math.floor(t.x-L.x0+.5),j=Math.floor(t.y-L.y0+.5);return i<0||j<0||i>=L.nx||j>=L.ny?99:lieCodeAt(h,t.x,t.y)===1?0:L.dmown[j*L.nx+i];};
+  const pickRip=(t,q)=>t.mh&&t.mh<4.2?'waxmyrtle':q<.42?'cottonwood':q<.62?'sweetgum':q<.76?'willow':'oak';
+  const coast=!!R3T_COAST[CUR.id],pickCoast=(t,ctx)=>{const q=R();if(LUSH.length&&!t.shrub){if(ranch){if(nearW(t.x,t.y,9))return pickRip(t,q);if(mownBy(t)<8&&!(t.mh&&t.mh<3.2))return t.mh>=9&&t.r<=2.6?'fanpalm':'stonepine';}else if(inLush(t)||nearW(t.x,t.y,14))return pickRip(t,q);}if(t.mh){if(t.mh>=7&&t.r<=3.3&&t.mb>t.mh*.38)return CUR.id==='strawberryfarms'?(q<.6?'eucalyptus':'oak'):'fanpalm';if(t.mh<(coastOf()&&coastOf().near?5.6:4.2))return'waxmyrtle';}
+    if(ctx==='yard')return q<.26&&!(t.r>4.6)&&!(CUR.id==='strawberryfarms'&&mownBy(t)<60)?'fanpalm':q<.55?'magnolia':q<.8?'eucalyptus':'ironwood';
     return q<.36?'eucalyptus':q<.64?'magnolia':q<.84?'oak':'ironwood';};
   const scm=CUR.id==='santee'||CUR.id==='wyboo'||CUR.id==='orangeburg';
   const pick=(t,ctx)=>{if(t.preset)return t.preset;if(coast)return pickCoast(t,ctx);if(desert)return pickDesert(t,ctx);if(scm&&!t.con&&ctx!=='wood'&&R()<.22)return'liveoak';if(az)return pickAZ(t,ctx);if(barrens)return pickBarrens(t,ctx);if(north)return pickNorth(t,ctx);if(low)return pickLow(t,ctx);if(south)return pickSouth(t,ctx);const q=R();

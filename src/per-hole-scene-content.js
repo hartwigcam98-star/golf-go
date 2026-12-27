@@ -32,7 +32,7 @@ function r3Waterfalls(h){r3Dispose(R3.wfMesh);R3.wfMesh=null;const L=h._wfs;R3.w
       for(let i=0;i<SN;i++)for(let j=0;j<AN;j++){const q=base+i*(AN+1)+j;I.push(q,q+1,q+AN+2,q,q+AN+2,q+AN+1);}}
     // the foam pool where it lands
     {const cx=x+ux*1.9*S,cz=z+uz*1.9*S,RN=6,AN=20,base=P.length/3;
-      for(let i=0;i<=RN;i++){const r=i/RN,rr=(.25+2.6*r)*S;for(let j=0;j<=AN;j++){const an=j/AN*TAU;vtx([cx+Math.cos(an)*rr*1.1,bot+.05,cz+Math.sin(an)*rr*.9],[r,j/AN],1);}}
+      for(let i=0;i<=RN;i++){const r=i/RN,rr=(.25+(w.hill?.7:2.6)*r)*S;for(let j=0;j<=AN;j++){const an=j/AN*TAU;vtx([cx+Math.cos(an)*rr*1.1,bot+.05,cz+Math.sin(an)*rr*.9],[r,j/AN],1);}}
       for(let i=0;i<RN;i++)for(let j=0;j<AN;j++){const q=base+i*(AN+1)+j;I.push(q,q+1,q+AN+2,q,q+AN+2,q+AN+1);}}}
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(P,3));geo.setAttribute('wuv',new T.Float32BufferAttribute(U,2));geo.setAttribute('wk',new T.Float32BufferAttribute(K,1));geo.setIndex(I);geo.computeBoundingSphere();
   if(!R3.wfMat)R3.wfMat=new T.ShaderMaterial({uniforms:{t:{value:0}},vertexShader:R3_WF_VS,fragmentShader:R3_WF_FS,transparent:true,depthWrite:false,side:T.DoubleSide});

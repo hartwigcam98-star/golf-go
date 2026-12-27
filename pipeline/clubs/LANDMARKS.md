@@ -38,3 +38,11 @@ Don't use `mill`, `chateau`, `sign`, `tw`, `twMax`, `twBlock` or `marble`: they 
 After `clubs/extras.py apply`, render each landmark from the course (the harness on port 8766):
 `PORT=8766 node clubs/render/lmshot.js '[["<key>",x,y,45,8,"lm1"]]' /tmp/lm` and Read the picture. It must stand on dry
 ground (or span water for a bridge), out of the line of play, and look like the photos. Fix or drop anything that doesn't.
+
+## Plantings from photos (Dec 2026: Strawberry Farms, The Ranch)
+CFEEL2 `pl` groups of flowering shrubs / agaves / boulders, `hd` flowering hedge along a line, `wild` shrubs in bloom through the scrub, `fn` slat or
+rail fence, `wf` entries `[x,y,angle,size]` = a fall down a hillside facing that way, `wfC` its rock colour. Formats are in the comment above
+`agave` in src/built-things.js. TURF `rockface` + `rs:[s0,s1]` paints bare rock on canyon walls steeper than s0. Bloom colours come out brighter
+than the hex on screen: pick them a shade darker and mix in leaf greens.
+Green creek woods and reeds from the aerial photo: `pipeline/courses/auto/plants.py` (coast.lush + the REEDS entry); pines in touching
+clumps the survey counts as one: `groves.py` -> TREE_ONE.

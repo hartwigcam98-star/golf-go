@@ -85,7 +85,8 @@ function buildTreeMesh(h){
     for(const wx of[-hw*.55,hw*.55]){const g2=hexc('#2c3a46');quad(P(wx-1,1.4,hd+.05),P(wx+1,1.4,hd+.05),P(wx+1,2.6,hd+.05),P(wx-1,2.6,hd+.05),g2);quad(P(wx+1,1.4,-hd-.05),P(wx-1,1.4,-hd-.05),P(wx-1,2.6,-hd-.05),P(wx+1,2.6,-hd-.05),g2);}}
   buildStructures(h,out);
   // wisps of native fescue so the tall grass reads up close
-  const b=h.bounds,area=(b[2]-b[0])*(b[3]-b[1]),n=Math.min(9000,area/4);const gold=['#c6ae5c','#d8c37a','#a89449','#b9a45c'];
+  const b=h.bounds,area=(b[2]-b[0])*(b[3]-b[1]),n=coastOf()&&coastOf().near?0:Math.min(9000,area/4);   // (none in the canyon chaparral: they stood out as yellow spikes)
+  const gold=['#c6ae5c','#d8c37a','#a89449','#b9a45c'];
   const CVw=(()=>{try{return groundCover(h);}catch(e){return null;}})();   // none on the dirt, leaves and straw under the trees (no fescue grows in that shade)
   for(let i=0;i<n;i++){const x=b[0]+R()*(b[2]-b[0]),z=b[1]+R()*(b[3]-b[1]);
     if(lieCodeAt(h,x,z)!==0||dplayAt(h,x,z)<1.5)continue;if(CVw){const v=coverAt(h,x,z);if(v&&v!==3)continue;}

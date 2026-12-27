@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path'),boot=require('./boot.js');
 (async()=>{const OUT=process.argv[3],CID=process.argv[4]||'troy';const g=await boot(process.argv[2]);let nf=0;
   for(const i of (process.env.GGHOLES?process.env.GGHOLES.split(',').map(Number):[...Array(18).keys()])){
     const r=JSON.parse(await g.ev(`(()=>{G.mode='practice';setCourse('${CID}',false);startHole(${i});$('introM').hidden=true;const h=G.hole,R=n=>Math.round(n*100)/100;
-      const wf=(h._wfs||[]).map(w=>({x:R(w.x),z:R(w.z),ux:R(w.ux*1000)/1000,uz:R(w.uz*1000)/1000,top:R(w.top),bot:R(w.bot),S:w.S||1}));
+      const wf=(h._wfs||[]).map(w=>({x:R(w.x),z:R(w.z),ux:R(w.ux*1000)/1000,uz:R(w.uz*1000)/1000,top:R(w.top),bot:R(w.bot),S:w.S||1,hill:w.hill?1:0}));
       const sign=(h._signs||[]).map(s=>({x:R(s.x),y:R(s.y),z:R(s.z),nx:s.nx,nz:s.nz,w:R(s.w),h:R(s.hgt||s.w*170/1024),text:s.text,bg:s.bg||'#1d2a36',fg:s.fg||'#ffffff',it:/italic/.test(s.font||'')?1:0}));
       try{if(typeof r3Reeds==='function'&&!RD.list)r3Reeds(h);}catch(e){}
       const reed=[];for(const t of RD.list||[])reed.push(R(t.x),R(t.y),R(t.base),R(t.H),R(t.s),R(t.a),R(t.t));

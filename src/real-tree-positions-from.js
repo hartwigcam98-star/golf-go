@@ -19,7 +19,9 @@ const TREE_KEEP={lesueur:[[-2,-240,28]],
     // Pursell Farms 18: the tree in the left side of the fairway ~350 yd out (lidar crown 7 yd across, ~60 ft tall, canopy in the photo; Cam, Dec 2026)
   farmlinks:[[354.5,638.5,4,1]],
     // Georgia Pines 15: the four measured pines behind the green, standing in the fairway outline that runs on past it (lidar 28-31 yd tall; Cam, Dec 2026)
-  georgiapines:[[-310,226,30,1,'lpine']]};
+  georgiapines:[[-310,226,30,1,'lpine']],
+    // Strawberry Farms: the willows standing in the shallow south end of the reservoir (aerial photo)
+  strawberryfarms:[[440,520,58,1,'cottonwood'],[335,565,52,1,'cottonwood'],[400,592,55,1,'cottonwood']]};
 /* courses where every measured tree stays, even in the line of play or on mown grass (Cam, Dec 2026: Whispering Pines). Only a trunk
    standing on a tee, a green or in sand is left out. TREE_SP: trees given a species (circles [x,y,r,species], course yards), e.g. the
    willows round Whispering Pines' pond right of the 2nd (2023 photo, and a player who knows the course). */
@@ -28,7 +30,10 @@ const TREE_SP={whispering:[[95,99,12,'willow'],[132,48,8,'willow']],keller:[[-15
    of [x,y] are replaced by one tree with crown radius r, height h and lowest branches cb (yds), species sp. Kept anywhere but on a
    tee, a green or in sand. Keller 4: the big spreading oak in front of the green: the 2022 survey's canopy (one crown ~29 m across,
    ~19 m tall, edges still 7-11 m up) and the tee photos (short clear trunk, broad flat dome); the crown finder had split it in two. */
-const TREE_ONE={keller:[{x:-139.5,y:751,c:9,r:18.5,h:20.8,cb:5.5,sp:'buroak',v:0.021}]};
+const TREE_ONE={keller:[{x:-139.5,y:751,c:9,r:18.5,h:20.8,cb:5.5,sp:'buroak',v:0.021}],
+  // The Ranch: the umbrella pines in the groves between 1 and 9, along 5 and 7 and by the 1st and 8th greens. Their crowns touch, so the
+  // survey counted a whole clump as one tree; read off the aerial photo one by one, height as their measured neighbours (12-14 yd, bare to 8)
+  ranchlaguna:[{x:-288.5,y:54,c:3.2,r:5.6,h:11.6,cb:7,sp:'stonepine',v:0.00},{x:-274.5,y:51,c:3.2,r:5.4,h:13.2,cb:8,sp:'stonepine',v:0.37},{x:-279,y:84,c:3.2,r:5.6,h:12.2,cb:7.4,sp:'stonepine',v:0.74},{x:-269,y:96,c:3.2,r:5.2,h:13.8,cb:8.4,sp:'stonepine',v:0.11},{x:-261,y:116.5,c:3.2,r:5.4,h:12.8,cb:7.8,sp:'stonepine',v:0.48},{x:-249,y:132.5,c:3.2,r:5.4,h:11.8,cb:7.1,sp:'stonepine',v:0.85},{x:-264,y:131,c:3.2,r:5,h:13.4,cb:8.1,sp:'stonepine',v:0.22},{x:-234,y:176,c:3.2,r:6.4,h:12.4,cb:7.5,sp:'stonepine',v:0.59},{x:-19,y:26,c:3.2,r:6.2,h:14.1,cb:8.5,sp:'stonepine',v:0.96},{x:-8,y:32,c:3.2,r:6,h:13.1,cb:7.9,sp:'stonepine',v:0.33},{x:-39.5,y:63,c:3.2,r:5.8,h:12.1,cb:7.3,sp:'stonepine',v:0.70},{x:-77,y:108,c:3.2,r:5.4,h:13.7,cb:8.3,sp:'stonepine',v:0.07},{x:-69.5,y:100,c:3.2,r:5,h:12.7,cb:7.7,sp:'stonepine',v:0.44},{x:-150.5,y:151,c:3.2,r:5.6,h:11.7,cb:7.1,sp:'stonepine',v:0.81},{x:-147.5,y:122.5,c:3.2,r:5,h:13.3,cb:8,sp:'stonepine',v:0.18},{x:-16,y:-70,c:3.2,r:5.8,h:12.3,cb:7.4,sp:'stonepine',v:0.55},{x:75,y:-247.5,c:3.2,r:5.6,h:13.9,cb:8.4,sp:'stonepine',v:0.92},{x:89.5,y:-250,c:3.2,r:5.2,h:12.9,cb:7.8,sp:'stonepine',v:0.29},{x:94,y:-238,c:3.2,r:5.4,h:11.9,cb:7.2,sp:'stonepine',v:0.66},{x:108.5,y:-254,c:3.2,r:5,h:13.5,cb:8.2,sp:'stonepine',v:0.03},{x:113.5,y:-237,c:3.2,r:5.2,h:12.5,cb:7.6,sp:'stonepine',v:0.40},{x:161.5,y:-248.5,c:3.2,r:5,h:14.1,cb:8.6,sp:'stonepine',v:0.77},{x:44,y:-65.5,c:3.2,r:5.6,h:13.1,cb:8,sp:'stonepine',v:0.14},{x:69,y:-120,c:3.2,r:5.4,h:12.2,cb:7.3,sp:'stonepine',v:0.51},{x:63.5,y:76.5,c:3.2,r:5.6,h:13.8,cb:8.3,sp:'stonepine',v:0.88},{x:27.5,y:69,c:3.2,r:5,h:12.8,cb:7.7,sp:'stonepine',v:0.25},{x:95.5,y:69.5,c:3.2,r:6,h:11.8,cb:7.1,sp:'stonepine',v:0.62},{x:87.5,y:-306,c:3.2,r:5.4,h:13.4,cb:8.1,sp:'stonepine',v:0.99},{x:132.5,y:-321,c:3.2,r:5.6,h:12.4,cb:7.5,sp:'stonepine',v:0.36},{x:-184,y:268,c:3.2,r:6,h:14,cb:8.5,sp:'stonepine',v:0.73},{x:-173,y:263,c:3.2,r:6,h:13,cb:7.9,sp:'stonepine',v:0.10},{x:-231,y:298,c:3.2,r:5.8,h:12,cb:7.3,sp:'stonepine',v:0.47},{x:-237.5,y:267.5,c:3.2,r:5.4,h:13.6,cb:8.2,sp:'stonepine',v:0.84}]};
 function r3NaipApply(h){const N=r3NaipLoad(CUR.data||CUR.id);if(!N)return false;const T0=h.T0,b=h.bounds,E=N.ext;
   const blds=(h.buildings||[]).filter(q=>q.pts&&q.pts.length>2),houses=h.houses||[];
   const onHouse=(x,y)=>blds.some(q=>x>q.bb[0]-2&&x<q.bb[2]+2&&y>q.bb[1]-2&&y<q.bb[3]+2&&inPoly(q,x,y))||houses.some(q=>hyp(q.x-x,q.y-y)<q.w*.6);

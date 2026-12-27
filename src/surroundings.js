@@ -5,14 +5,18 @@ const SURR={ready:null};
 const COAST={monarchbeach:{roof:['#b0633f','#a65838','#b97249','#9d5b42','#ad6a4a','#8f6550'],wall:['#efe6d4','#f3ecde','#e6d8bf','#ead9bd','#f1e9dc']}};
 // Dec 2026: California canyon courses (coast.near, pipeline/courses/auto/scrub.py): no beach or sea, chaparral right up to the mown ground
 COAST.strawberryfarms={roof:['#b4654a','#a85c42','#bb7050','#9f5a44','#8d6a58','#a4604a'],wall:['#e9dfcc','#efe6d6','#dfd0b8','#e6d6be','#f0e9dc']};COAST.ranchlaguna={roof:['#a4623f','#99593a','#ad6c48','#8c5a42','#9c5e40','#7f5642'],wall:['#d8cbb4','#cdbda3','#e2d6c0','#bfae95','#d2c3a8']};
+COAST.strawberryfarms.hill='#717a49';   // greener than the late-summer aerial: every photo of the course shows green sage hills
 function coastOf(){return CUR&&CUR.surr&&CUR.surr.coast||null;}
 function coastPaint(g,sea,vb){const K=coastOf();if(!K)return;if(!K.shore.length)sea=false;const R=rng(97),pl=P=>{g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.closePath();};
   const off=(L,d,jit)=>{g.beginPath();for(let i=0;i<L.length;i++){const a=L[Math.max(0,i-1)],b=L[Math.min(L.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=hyp(dx,dy)||1,q=d+jit*(Math.sin(i*.37+d)*.6+Math.sin(i*.13+d*2.1));const x=L[i][0]-dy/l*q,y=L[i][1]+dx/l*q;if(i)g.lineTo(x,y);else g.moveTo(x,y);}};
   g.save();g.lineCap='round';g.lineJoin='round';
   // scrub: dark evergreen shrubs close together, sage and dry gaps between
   for(const P of K.scrub){if(vb&&K.near){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of P){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);}if(x1<vb[0]||x0>vb[2]||y1<vb[1]||y0>vb[3])continue;}
-    pl(P);g.fillStyle=K.near?'#6d7048':'#566440';g.fill();g.save();pl(P);g.clip();const bb=[1e9,1e9,-1e9,-1e9];for(const q of P){bb[0]=Math.min(bb[0],q[0]);bb[1]=Math.min(bb[1],q[1]);bb[2]=Math.max(bb[2],q[0]);bb[3]=Math.max(bb[3],q[1]);}
+    pl(P);g.fillStyle=K.near?((COAST[CUR.id]||{}).hill||'#6d7048'):'#566440';g.fill();g.save();pl(P);g.clip();const bb=[1e9,1e9,-1e9,-1e9];for(const q of P){bb[0]=Math.min(bb[0],q[0]);bb[1]=Math.min(bb[1],q[1]);bb[2]=Math.max(bb[2],q[0]);bb[3]=Math.max(bb[3],q[1]);}
     const n=(bb[2]-bb[0])*(bb[3]-bb[1])/(K.near?(vb?4:60):5);for(let i=0;i<n;i++){g.fillStyle=(K.near?['rgba(56,72,40,.42)','rgba(86,98,56,.4)','rgba(150,138,94,.4)','rgba(182,160,116,.36)']:['rgba(44,62,34,.6)','rgba(70,88,48,.6)','rgba(122,124,82,.45)','rgba(176,160,118,.4)'])[Math.floor(R()*3.6)];g.beginPath();g.arc(bb[0]+R()*(bb[2]-bb[0]),bb[1]+R()*(bb[3]-bb[1]),K.near?.3+R()*R()*1.5:.7+R()*1.9,0,TAU);g.fill();}g.restore();}
+  // the green creek woods and wet thickets (plants.py): leaf litter and rank green growth under the trees
+  for(const P of K.lush||[]){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of P){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);}if(vb&&(x1<vb[0]||x0>vb[2]||y1<vb[1]||y0>vb[3]))continue;
+    pl(P);g.fillStyle='#566a38';g.fill();g.save();pl(P);g.clip();const n=(x1-x0)*(y1-y0)/(vb?3:40);for(let i=0;i<n;i++){g.fillStyle=['rgba(48,72,32,.5)','rgba(88,116,52,.5)','rgba(124,142,72,.4)','rgba(112,98,62,.35)'][Math.floor(R()*3.5)];g.beginPath();g.arc(x0+R()*(x1-x0),y0+R()*(y1-y0),vb?.3+R()*R()*1.7:1+R()*3,0,TAU);g.fill();}g.restore();}
   // beach: pale dry sand, soft drifts and footprints, darker where the waves reach
   for(const P of K.beach){pl(P);g.fillStyle='#e6d6b4';g.fill();g.save();pl(P);g.clip();const bb=[1e9,1e9,-1e9,-1e9];for(const q of P){bb[0]=Math.min(bb[0],q[0]);bb[1]=Math.min(bb[1],q[1]);bb[2]=Math.max(bb[2],q[0]);bb[3]=Math.max(bb[3],q[1]);}
     const n=Math.min(9000,(bb[2]-bb[0])*(bb[3]-bb[1])/40);for(let i=0;i<n;i++){g.fillStyle=R()<.5?'rgba(250,240,214,.3)':'rgba(196,174,132,.2)';g.beginPath();g.ellipse(bb[0]+R()*(bb[2]-bb[0]),bb[1]+R()*(bb[3]-bb[1]),2+R()*7,.8+R()*2,R()*3,0,TAU);g.fill();}
@@ -72,7 +76,7 @@ function surrPrep(){const C=CUR;if(SURR.ready===C.id)return SURR;const S=C.surr;
   const rs=S.roads.slice().sort((a,b)=>a[1]-b[1]);
   for(const r of rs){const cc=RC[r[0]]||RC.service;if(r[0]==='stream'||r[0]==='footway')continue;road(r);g.strokeStyle='rgba(60,60,55,.5)';g.lineWidth=r[1]+1.2;g.stroke();}
   for(const r of rs){const cc=RC[r[0]]||RC.service;road(r);g.strokeStyle=cc[0];g.lineWidth=r[1];g.stroke();if(cc[1]&&r[1]>=7){g.setLineDash([3,6]);g.strokeStyle=cc[1];g.lineWidth=.35;g.stroke();g.setLineDash([]);}}
-  if(S.coast)coastPaint(g,true);
+  if(S.coast){coastPaint(g,true);if(turfOf().rockface)rockPaint(g,x0,y0,ww,hh,3,(x,y)=>demC(x,y),turfOf().rs?turfOf().rs[0]*.85:.7,turfOf().rs?turfOf().rs[1]*.85:1);}
   // the rest of the golf course, so neighbouring holes look right from a distance
   g.lineWidth=14;g.strokeStyle=links?'#8e9a4c':'#4f8a3c';for(const P of COURSE.polys.fairway){poly(P);g.stroke();}
   for(const P of COURSE.polys.fairway){poly(P);g.fillStyle='#6fb24a';g.fill();}

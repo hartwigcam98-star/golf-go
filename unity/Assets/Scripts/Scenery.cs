@@ -10,7 +10,7 @@ using UnityEngine;
      wants are kept to the ones nearest the hole's line. Web coordinates (x, y up, z along) become Unity's (x, y, -z). */
 public static class Scenery
 {
-    [System.Serializable] class Wf { public float x, z, ux, uz, top, bot, S; }
+    [System.Serializable] class Wf { public float x, z, ux, uz, top, bot, S; public int hill; }
     [System.Serializable] class Sign { public float x, y, z, nx, nz, w, h; public string text, bg, fg; public int it; }
     [System.Serializable] class Scen { public Wf[] wf; public Sign[] sign; public float[] reed, proto, protoF; }
 
@@ -45,7 +45,7 @@ public static class Scenery
             }
             {   // the foam pool where it lands
                 float cx = w.x + w.ux * 1.9f * S, cz = w.z + w.uz * 1.9f * S; const int RN = 6, AN = 20; int b0 = P.Count;
-                for (int i = 0; i <= RN; i++) { float r = i / (float)RN, rr = (.25f + 2.6f * r) * S; for (int j = 0; j <= AN; j++) { float an = j / (float)AN * Mathf.PI * 2; Vtx(U(cx + Mathf.Cos(an) * rr * 1.1f, w.bot + .05f, cz + Mathf.Sin(an) * rr * .9f), r, j / (float)AN, 1); } }
+                for (int i = 0; i <= RN; i++) { float r = i / (float)RN, rr = (.25f + (w.hill == 1 ? .7f : 2.6f) * r) * S; for (int j = 0; j <= AN; j++) { float an = j / (float)AN * Mathf.PI * 2; Vtx(U(cx + Mathf.Cos(an) * rr * 1.1f, w.bot + .05f, cz + Mathf.Sin(an) * rr * .9f), r, j / (float)AN, 1); } }
                 for (int i = 0; i < RN; i++) for (int j = 0; j < AN; j++) { int q = b0 + i * (AN + 1) + j; I.Add(q); I.Add(q + AN + 2); I.Add(q + 1); I.Add(q); I.Add(q + AN + 1); I.Add(q + AN + 2); }
             }
         }

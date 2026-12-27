@@ -109,7 +109,7 @@ function buildTerrain(h){
   { const L=h.lg,m=document.createElement('canvas'),RC=turfRGB([74,140,60],TU.ro);m.width=L.nx;m.height=L.ny;const mc=m.getContext('2d'),id=mc.createImageData(L.nx,L.ny);
     for(let k=0;k<L.code.length;k++){if(L.code[k]!==0){id.data[k*4]=RC[0];id.data[k*4+1]=RC[1];id.data[k*4+2]=RC[2];id.data[k*4+3]=255;}}
     mc.putImageData(id,0,0);g.save();g.imageSmoothingEnabled=true;g.drawImage(m,x0-.5,y0-.5,L.nx,L.ny);g.restore(); }
-  if(coastOf()){g.save();g.translate(-h.T0[0],-h.T0[1]);coastPaint(g,true,[h.T0[0]+h.bounds[0]-20,h.T0[1]+h.bounds[1]-20,h.T0[0]+h.bounds[2]+20,h.T0[1]+h.bounds[3]+20]);g.restore();}
+  if(coastOf()){g.save();g.translate(-h.T0[0],-h.T0[1]);coastPaint(g,true,[h.T0[0]+h.bounds[0]-20,h.T0[1]+h.bounds[1]-20,h.T0[0]+h.bounds[2]+20,h.T0[1]+h.bounds[3]+20]);g.restore();if(TU.rockface&&!DES)rockPaint(g,x0,y0,ww,hh,.5,(x,y)=>hAtH(h,x,y),TU.rs?TU.rs[0]:.8,TU.rs?TU.rs[1]:1.2);}   // The Ranch: bare rock where the canyon walls are too steep to hold scrub
   try{paintCover(h,g,rng(11));}catch(e){}   try{paintFlowers(h,g,rng(13));}catch(e){}
   g.lineCap='round';g.lineJoin='round';
   // a paved apron round the clubhouse
@@ -129,6 +129,7 @@ function buildTerrain(h){
   const TC=turfHex('#80c65a',TU.te);for(const P of h.tees){g.strokeStyle=FC;g.lineWidth=1.2;polyPath(g,P);g.stroke();g.fillStyle=TC;g.fill();}
   // water
   for(const w of h.water){
+    if(coastOf()&&coastOf().near){g.lineWidth=5;g.strokeStyle='#5f7040';polyPath(g,w);g.stroke();g.fillStyle='#4b5438';g.fill();continue;}   // canyon creek and reservoir: muddy, grown-over banks (Dec 2026), not a painted blue rim
     g.lineWidth=4;g.strokeStyle='#3a7a36';polyPath(g,w);g.stroke();
     const gr=g.createRadialGradient(w.x,w.y,1,w.x,w.y,Math.max(w.bb[2]-w.bb[0],w.bb[3]-w.bb[1])/2);
     gr.addColorStop(0,'#62c6ee');gr.addColorStop(1,'#2476ad');g.fillStyle=gr;polyPath(g,w);g.fill();
