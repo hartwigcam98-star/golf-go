@@ -26,7 +26,6 @@ public partial class HoleTest
             R("Shadows", labNoShadows), R("Shading", GolfGoLook.NoAO), R("Glow", !GolfGoLook.Bloom), R("Finish", labNoFinish),
             R("Water mirror", WaterReflect.TestOff), R("Grass", Grass.TestOff), R("Trees", labNoTrees),
             new Hud.SetRow { label = "Haze", opts = new[] { "New", "Old" }, on = GolfGoLook.OldHaze ? 1 : 0, note = "Old draws the whole scene a second time for the haze" },
-            new Hud.SetRow { label = "Buildings", opts = new[] { "New", "Old" }, on = BuiltLook.Old ? 1 : 0, note = "Troy Burne holes 1, 9, 10 and 18 only" },
             new Hud.SetRow { label = "Resolution", opts = new[] { "Auto", "100", "77", "62" }, on = LabRes <= 0 ? 0 : LabRes > .9f ? 1 : LabRes > .7f ? 2 : 3, note = "Held at this % so you can compare. Auto follows the frame rate" },
             new Hud.SetRow { label = "Upscaling", opts = new[] { "FSR", "Old" }, on = GolfGoLook.Fsr ? 0 : 1, note = "Only does anything below 100%" },
             new Hud.SetRow { label = "Feel", opts = new[] { "Perfect", "Bad", "Miss" }, on = -1 } };
@@ -45,10 +44,9 @@ public partial class HoleTest
                 case 5: Grass.TestOff = off; break;
                 case 6: labNoTrees = off; LabTreesApply(); break;
                 case 7: GolfGoLook.OldHaze = off; GolfGoLook.Inst?.DepthMode(); break;
-                case 8: BuiltLook.Old = off; BuiltLook.Apply(); break;
-                case 9: LabRes = new[] { 0, 1, .77f, .62f }[Mathf.Clamp(k, 0, 3)]; pgW.Clear(); break;
-                case 10: GolfGoLook.Fsr = !off; break;
-                case 11: if (k == 0) Haptics.Perfect(); else if (k == 1) Haptics.Bad(); else Haptics.Mishit(); break;
+                case 8: LabRes = new[] { 0, 1, .77f, .62f }[Mathf.Clamp(k, 0, 3)]; pgW.Clear(); break;
+                case 9: GolfGoLook.Fsr = !off; break;
+                case 10: if (k == 0) Haptics.Perfect(); else if (k == 1) Haptics.Bad(); else Haptics.Mishit(); break;
             }
             LabCard(fromHome);
         }, () => { SFX?.Tick(); Settings(fromHome); });

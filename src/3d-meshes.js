@@ -119,7 +119,7 @@ function houses2(h,out){const club=(h.buildings||[]).filter(b=>b.club);
     const box=(F,s0,s1,y0,y1,o,col)=>quad(F(s0,y0,o),F(s1,y0,o),F(s1,y1,o),F(s0,y1,o),col);
     const win=(F,s,y,w,ht)=>{box(F,s-w/2-.13,s+w/2+.13,y-.13,y+ht+.13,.05,trim);box(F,s-w/2,s+w/2,y,y+ht,.08,glass);box(F,s-.035,s+.035,y,y+ht,.1,trim);box(F,s-w/2,s+w/2,y+ht*.55,y+ht*.55+.06,.1,trim);};
     const front=k0&1;
-    W.forEach(([F,L],i)=>{box(F,-L,L,0,wh,0,wall);box(F,-L,L,0,.75,.06,stone);for(const e of[-1,1])box(F,e<0?-L:L-.16,e<0?-L+.16:L,.75,wh,.04,trim);
+    W.forEach(([F,L],i)=>{box(F,-L,L,0,wh,0,wall);box(F,-L,L,-2.4,.75,.06,stone);for(const e of[-1,1])box(F,e<0?-L:L-.16,e<0?-L+.16:L,.75,wh,.04,trim);
       if(i<2){pushTri(out,F(-L,wh,0),F(L,wh,0),F(0,wh+rh,0),wall);if(rh>2.2)win(F,0,wh+.35,.9,1.05);}
       if(i===front){const g=L*.42;box(F,-L*.55-g/2-.15,-L*.55+g/2+.15,.3,2.95,.05,trim);box(F,-L*.55-g/2,-L*.55+g/2,.3,2.8,.08,mul(trim,.9));for(let r=1;r<4;r++)box(F,-L*.55-g/2,-L*.55+g/2,.28+r*.62,.42+r*.62,.09,mul(trim,.74));
         box(F,-.75,.75,.3,2.75,.05,trim);box(F,-.52,.52,.3,2.6,.08,door);win(F,L*.45,1.25,1.5,1.45);

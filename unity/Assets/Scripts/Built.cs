@@ -7,12 +7,11 @@ public static class Built
 {
     public static GameObject Build(string holePath, Transform parent, System.Collections.Generic.List<Object> assets)
     {
-        // (the building-look test, Dec 26 2026: a hole with hNN_built2 has real materials on its buildings; both are built, PerfLab's switch picks one)
-        BuiltLook.NewRoot = BuiltLook.OldRoot = null; GameObject nw = null; var m2 = Resources.Load<Material>("Mats/Building");
-        if (BuiltLook.Ready(m2)) try { nw = Build(holePath + "_built2", parent, assets, m2, true); } catch (System.Exception e) { Debug.LogError("[buildings] " + e); }
-        var old = Build(holePath + "_built", parent, assets, Resources.Load<Material>("Mats/Built"), false);
-        if (nw != null) { BuiltLook.NewRoot = nw; BuiltLook.OldRoot = old; BuiltLook.Apply(); }
-        return old;
+        // (real materials on every course's buildings since Dec 27 2026; hNN_built2, where a hole has it, also has the better homes.
+        // A phone that can't draw them gets the plain ones)
+        var m2 = Resources.Load<Material>("Mats/Building");
+        if (BuiltLook.Ready(m2)) try { var nw = Build(holePath + "_built2", parent, assets, m2, true) ?? Build(holePath + "_built", parent, assets, m2, true); if (nw != null) return nw; } catch (System.Exception e) { Debug.LogError("[buildings] " + e); }
+        return Build(holePath + "_built", parent, assets, Resources.Load<Material>("Mats/Built"), false);
     }
     static GameObject Build(string file, Transform parent, System.Collections.Generic.List<Object> assets, Material mat, bool look)
     {

@@ -770,7 +770,7 @@ const PIN_V2_DAY=20755;
 // round, a posted Quick play round and a saved shot keep the rules they were played with (pv; none = v2).
 const PIN_V3_DAY=Math.round(Date.UTC(2026,11,19)/864e5);   // the first daily round with v3 pins (Dec 19 2026: a day for the app build to reach phones)
 // the first daily round with v4 pins: web and app must agree, so it's set when both ship
-const PIN_V4_DAY=Math.round(Date.UTC(2099,0,1)/864e5);
+const PIN_V4_DAY=Math.round(Date.UTC(2027,0,2)/864e5);
 function pinVer(){if(G.mode==='highlight')return G.hlPv||2;
   if(G.mode==='spectate'&&typeof SPEC!=='undefined'&&SPEC.on&&SPEC.pinSeed)return SPEC.pv||2;
   if((G.mode==='daily'||G.mode==='spectate')&&G.dailyDay){const n=dailyNum(G.dailyDay);return n<PIN_V2_DAY?1:n<PIN_V3_DAY?2:n<PIN_V4_DAY?3:4;}

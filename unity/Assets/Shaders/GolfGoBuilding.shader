@@ -6,6 +6,7 @@ Shader "GolfGo/Building"
     SubShader
     {
         Tags { "RenderType" = "Opaque" "Queue" = "Geometry" }
+        Cull Off   // (the neighbourhood homes' walls are wound inward: with back faces off, the two nearest you were missing)
         CGPROGRAM
         #pragma surface surf GG vertex:vert addshadow fullforwardshadows finalcolor:haze
         #pragma target 3.5
@@ -14,12 +15,18 @@ Shader "GolfGo/Building"
         struct Input { float4 color : COLOR; float3 worldPos; float3 wn; float2 bw; };
 
         void haze (Input IN, SurfaceOutputGG o, inout fixed4 color) { color.rgb = hazeOn(color.rgb, IN.worldPos); }
-        void vert (inout appdata_full v, out Input o) { UNITY_INITIALIZE_OUTPUT(Input, o); o.wn = UnityObjectToWorldNormal(v.normal); o.bw = v.texcoord.xy; }
+        void vert (inout appdata_full v, out Input o) { UNITY_INITIALIZE_OUTPUT(Input, o);
+            // a flat face seen from behind is lit as its front (walls, roofs, stone, glass and trim: material 1 and up)
+            #ifndef UNITY_PASS_SHADOWCASTER
+            if (v.color.a > .04 && dot(UnityObjectToWorldNormal(v.normal), _WorldSpaceCameraPos - mul(unity_ObjectToWorld, v.vertex).xyz) < 0) { v.normal = -v.normal; v.tangent.w = -v.tangent.w; }
+            #endif
+            o.wn = UnityObjectToWorldNormal(v.normal); o.bw = v.texcoord.xy; }
 
         // what a window shows of the world across from it (r: Unity's world): sky over a line of trees over the grass
         float3 paneSky (float3 r)
         {
             float3 s = skyFull(normalize(float3(r.x, max(r.y, .03) + .05, -r.z)), 0.);
+            s *= .84 / (1. + .5 * dot(s, float3(.3, .5, .2)));   // glass is darker than the sky in it: a cloud across from it no longer turns the pane solid white
             float tr = .045 + .05 * tex2Dlod(_GGNoise, float4(atan2(-r.z, r.x) * .9, .3, 0, 0)).r;
             float3 g = lerp(float3(.15, .17, .10), float3(.05, .065, .045), smoothstep(-.3, -.16, r.y));
             return lerp(g, s, smoothstep(tr - .04, tr + .04, r.y + .17));

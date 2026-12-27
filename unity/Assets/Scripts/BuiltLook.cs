@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/* Real materials on the buildings (test, Dec 26 2026; Cam: "make our buildings look more realistic"). The web's buildings come as one
+/* Real materials on the buildings (Dec 26 2026, every course since Dec 27; Cam: "make our buildings look more realistic"). The web's buildings come as one
    mesh of flat colours. Classify works out from the shapes and colours alone which triangle is a wall, a roof, stone, glass or trim
    (no new data per course), and GolfGo/Building draws them with one shared picture set (building_tex.bytes: siding, shingles, stone,
    board and batten: bump, shade and openness in one texture read) and glass that reflects the sky.
@@ -9,10 +9,6 @@ using UnityEngine;
    mat: 0 as before, 1 siding, 2 shingles, 3 stone, 4 board and batten, 5 glass, 6 painted trim; -1 not drawn (the old siding lines). */
 public static class BuiltLook
 {
-    public static bool Old;   // (PerfLab's switch: the buildings as they were)
-    public static GameObject NewRoot, OldRoot;
-    public static void Apply() { if (NewRoot != null && OldRoot != null) { NewRoot.SetActive(!Old); OldRoot.SetActive(Old); } }
-
     static Texture2DArray tex;
     public static bool Ready(Material m)
     {

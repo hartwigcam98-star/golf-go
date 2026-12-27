@@ -8,7 +8,7 @@ using UnityEngine;
 public partial class HoleTest
 {
     // the first daily round with v4 pins: the web's PIN_V4_DAY (terrain-height.js) must say the same day
-    static readonly int PIN_V4_DAY = DailyNum("2099-01-01");
+    static readonly int PIN_V4_DAY = DailyNum("2027-01-02");
     static Dictionary<string, object> pins4;
     static double[][] Pins4(string cid, int hole)
     {
