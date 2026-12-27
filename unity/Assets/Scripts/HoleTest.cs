@@ -366,7 +366,7 @@ public partial class HoleTest : MonoBehaviour
         {
             if (co.id == "troy" || !CourseStore.Ready(co.id)) continue; SetCourse(co.id);   // (the courses built this time)
             bool allH = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-ggholes") >= 0;   // (a pictures-only run: every hole's tee view and the whole hole)
-            foreach (int h in allH ? System.Linq.Enumerable.Range(0, 18).ToArray() : new[] { 0, 9 })
+            foreach (int h in allH ? System.Linq.Enumerable.Range(0, NH).ToArray() : NH > 9 ? new[] { 0, 9 } : new[] { 0, 5 })
             {
                 Try("course " + co.id, () => { LoadHole(h); CAMV = 1; hud.HidePaper(); intro = false; mapView = false; });
                 yield return new WaitForSecondsRealtime(3.5f); camPos = Vector3.zero; for (int fr = 0; fr < 3; fr++) yield return null; yield return new WaitForEndOfFrame();
