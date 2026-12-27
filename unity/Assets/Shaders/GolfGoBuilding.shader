@@ -19,6 +19,8 @@ Shader "GolfGo/Building"
             // a flat face seen from behind is lit as its front (walls, roofs, stone, glass and trim: material 1 and up)
             #ifndef UNITY_PASS_SHADOWCASTER
             if (v.color.a > .04 && dot(UnityObjectToWorldNormal(v.normal), _WorldSpaceCameraPos - mul(unity_ObjectToWorld, v.vertex).xyz) < 0) { v.normal = -v.normal; v.tangent.w = -v.tangent.w; }
+            // the files round positions to about .03 yd and a pane stands only .015 in front of its wall, so some sank into it: glass out by .06 yd, trim a little more
+            if (v.color.a > .37) v.vertex.xyz += normalize(v.normal) * (v.color.a > .43 ? .075 : .06);
             #endif
             o.wn = UnityObjectToWorldNormal(v.normal); o.bw = v.texcoord.xy; }
 
