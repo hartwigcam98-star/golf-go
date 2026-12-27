@@ -28,7 +28,8 @@ public partial class HoleTest
             new Hud.SetRow { label = "Haze", opts = new[] { "New", "Old" }, on = GolfGoLook.OldHaze ? 1 : 0, note = "Old draws the whole scene a second time for the haze" },
             new Hud.SetRow { label = "Resolution", opts = new[] { "Auto", "100", "77", "62" }, on = LabRes <= 0 ? 0 : LabRes > .9f ? 1 : LabRes > .7f ? 2 : 3, note = "Held at this % so you can compare. Auto follows the frame rate" },
             new Hud.SetRow { label = "Upscaling", opts = new[] { "FSR", "Old" }, on = GolfGoLook.Fsr ? 0 : 1, note = "Only does anything below 100%" },
-            new Hud.SetRow { label = "Feel", opts = new[] { "Perfect", "Bad", "Miss" }, on = -1 } };
+            new Hud.SetRow { label = "Feel", opts = new[] { "Perfect", "Bad", "Miss" }, on = -1 },
+            new Hud.SetRow { label = "Putting", opts = new[] { "Today", "12", "13", "14" }, on = puttTest <= 0 ? 0 : puttTest - 11, note = "Green speed for putts only. Kept until you switch it back. Never in the daily; Quick play rounds with it don’t count for records or stats" } };
         rows[1].note = "Shading: ambient occlusion and sun shafts (Enhanced only)";
         rows[3].note = "Finish: the whole colour finish (tone, glow); the picture looks flat without it";
         hud.ShowSettings("TEST · NOT SAVED", rows, (r, k) =>
@@ -47,6 +48,7 @@ public partial class HoleTest
                 case 8: LabRes = new[] { 0, 1, .77f, .62f }[Mathf.Clamp(k, 0, 3)]; pgW.Clear(); break;
                 case 9: GolfGoLook.Fsr = !off; break;
                 case 10: if (k == 0) Haptics.Perfect(); else if (k == 1) Haptics.Bad(); else Haptics.Mishit(); break;
+                case 11: PuttTestSet(k == 0 ? 0 : 11 + k); break;
             }
             LabCard(fromHome);
         }, () => { SFX?.Tick(); Settings(fromHome); });

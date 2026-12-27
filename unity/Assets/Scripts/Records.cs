@@ -14,7 +14,7 @@ public partial class HoleTest
     // recCanPost: a Quick play round with all 18 played (not practice, not the daily)
     void RecOffer(int tot)
     {
-        if (practice || daily || TEE != 0) { recPend = null; return; }   // (recCanPost: the back tees only)
+        if (practice || daily || TEE != 0 || RoundPuttTest) { recPend = null; return; }   // (recCanPost: the back tees only)
         for (int k = 0; k < NH; k++) if (scores[k] <= 0) { recPend = null; return; }
         if (recPend != null && recPend.cid == CourseId && recPend.strokes == tot && System.Linq.Enumerable.SequenceEqual(recPend.holes, scores)) return;   // (the same round's card again, after a replay)
         recPend = new RecPend { cid = CourseId, strokes = tot, toPar = roundDiff, holes = (int[])scores.Clone(), shots = ShotsBody("round", "r:" + CourseId + "|" + roundSeed, golferId, roundSeed, gLook != null ? gLook.wx : -1, pinV) };   // (recOffer: the round's shots, its pins' seed and weather)

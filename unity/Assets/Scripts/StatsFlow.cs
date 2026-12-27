@@ -12,7 +12,7 @@ public partial class HoleTest
 {
     static Stats statsD;
     static Stats StatsD { get { if (statsD == null) { statsD = new Stats(Application.persistentDataPath); statsD.Load(); if (statsD.note != "") Debug.Log("[stats] " + statsD.note); } return statsD; } }
-    bool StatsOn => !practice && !spec && !rangeOn;
+    bool StatsOn => !practice && !spec && !rangeOn && !(PuttTestOn && !daily) && !(!daily && RoundPuttTest);
     // a swing is over (Finish, before any penalty or conceded putt is added: strokes is this swing's number)
     void StatShotNote(Outcome o)
     {

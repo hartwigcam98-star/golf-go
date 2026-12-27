@@ -91,6 +91,13 @@ namespace GolfGo.Sim
             double m = Mu(L);
             return L == "green" ? m * (MU_REST + (1 - MU_REST) * Smooth(.15, .4, sp)) : (L == "fairway" || L == "tee") ? m * (MU_REST_FW + (1 - MU_REST_FW) * Smooth(.2, .9, sp)) : m;
         }
+        /* Putts with their own green (Dec 27 2026, a test switch; null = today's putting, exactly as the web). Chips and approaches keep the
+           game's stimp: only a ball struck with the putter (Ball.putt) rolls on this. */
+        public PuttFeel PF;
+        public double PMu(string L) => L == "green" ? PF.mu : Mu(L);
+        // how hard the grass holds a putt: full grip at pace, letting go as it slows (the glide), held again as it all but stops
+        public double PMuRoll(string L, double sp) => L == "green" ? PF.mu * (PF.glide + (1 - PF.glide) * Math.Max(Smooth(.45, 1.3, sp), 1 - Smooth(.12, .26, sp))) : MuRoll(L, sp);
+        public double PMuStill(string L) => L == "green" ? PF.mu * PF.rest : MuStill(L);
         public double MuStill(string L) => Mu(L) * (L == "green" ? MU_REST : (L == "fairway" || L == "tee") ? MU_REST_FW : 1);
         // treeCrown: the crown's radius at a height above the tree's foot (null when the tree has no measured profile)
         public static double? Crown(Tree t, double ht)
@@ -115,8 +122,23 @@ namespace GolfGo.Sim
         public int dice;             // dice drawn before the fate was known
     }
 
+    /* the test putting: a stimp of its own, slopes that pull a little harder, and a glide. On a green too steep for it (the ground within
+       15 yd of the cup, all but its steepest fifth) the stimp comes down until a slowing ball can still stop, never below today's. */
+    public class PuttFeel
+    {
+        public double asked, stimp, mu, capV, g, glide = .72, rest = .9, steep;
+        public PuttFeel(double want, SimHole H, Course C, double floor)
+        {
+            asked = want; g = H.GACC * 1.05; var S = new List<double>(); double px = C.pin[0], py = C.pin[1];
+            for (int j = -15; j <= 15; j++) for (int i = -15; i <= 15; i++) if (i * i + j * j <= 225 && H.Lie(px + i, py + j) == "green") { var (gx, gy) = C.Grad(px + i, py + j); S.Add(M.Hypot(gx, gy)); }
+            S.Sort(); steep = S.Count > 0 ? S[(int)(S.Count * .8)] : 0;
+            stimp = steep > 0 ? Math.Min(want, Math.Max(floor, 6 * glide / (g * steep))) : want;
+            mu = 6 / stimp; capV = Math.Sqrt(2 * mu * .85);   // (STIMP_V^2 / (2 stimp / 3); CAP_YD)
+        }
+    }
     public class Ball
     {
+        public bool putt;   // struck with the putter: rolls on H.PF when there is one
         public readonly SimHole H; readonly Course C; readonly Strike S; Rng R;
         public double x, y, bY; public BallState state; public Outcome outcome;
         public double windA, windMph; public bool flagOut;
@@ -135,14 +157,14 @@ namespace GolfGo.Sim
 
         public void Launch(Flight fl, int seed)
         {
-            f = fl; fc = S.Club(fl.club); u = 0; pinHitF = false; knocked = false; lx = ly = qx = qy = qY = null; rus = null; dropping = false; bkx = bky = null; faceHit = null;
+            putt = false; f = fl; fc = S.Club(fl.club); u = 0; pinHitF = false; knocked = false; lx = ly = qx = qy = qY = null; rus = null; dropping = false; bkx = bky = null; faceHit = null;
             R = new Rng(seed); dice = 0; outcome = null; rim = false; rec.Clear();
             x = fl.sx; y = fl.sy; bY = fl.y0; state = BallState.Flight;
         }
         // a ball already rolling (a putt, a chip's run-out, or a test): from (x, y) at (vx, vy) yd/s
-        public void LaunchRoll(double x0, double y0, double vx, double vy, int seed)
+        public void LaunchRoll(double x0, double y0, double vx, double vy, int seed, bool putter = false)
         {
-            f = null; fc = null; u = 0; pinHitF = false; knocked = false; hPinHit = false; dropping = false; R = new Rng(seed); dice = 0; outcome = null; rec.Clear();
+            putt = putter; f = null; fc = null; u = 0; pinHitF = false; knocked = false; hPinHit = false; dropping = false; R = new Rng(seed); dice = 0; outcome = null; rec.Clear();
             x = x0; y = y0; bY = C.HAt(x0, y0); StartRollV(vx, vy, false);
         }
         public bool Moving => state == BallState.Flight || state == BallState.Bounce || state == BallState.Roll;
@@ -336,10 +358,11 @@ namespace GolfGo.Sim
                 }
             }
         }
-        double CapV(double cb) => H.CAPV * (.2 + .8 * Math.Sqrt(Math.Max(0, 1 - Math.Pow(cb / H.CUP, 2)))) * (flagOut ? 1 : 1.35);
+        bool OwnGreen => putt && H.PF != null;
+        double CapV(double cb) => (OwnGreen ? H.PF.capV : H.CAPV) * (.2 + .8 * Math.Sqrt(Math.Max(0, 1 - Math.Pow(cb / H.CUP, 2)))) * (flagOut ? 1 : 1.35);
         void StepRoll(double dt)
         {
-            rt += dt; int n = Math.Max(1, (int)Math.Ceiling(dt * 240)); double h = dt / n; double CUP = H.CUP;
+            rt += dt; int n = Math.Max(1, (int)Math.Ceiling(dt * 240)); double h = dt / n; double CUP = H.CUP; bool own = OwnGreen; double GA = own ? H.PF.g : H.GACC;
             for (int i = 0; i < n; i++)
             {
                 if (rim)
@@ -375,11 +398,11 @@ namespace GolfGo.Sim
                     }
                 }
                 else if (d > CUP * 1.6) { rlip = false; rcb = null; rtk = 0; }
-                sp = M.Hypot(rvx, rvy); double mu = H.MuRoll(L, sp);
-                var (gx, gy) = C.Grad(x, y); double sx = -H.GACC * gx, sy = -H.GACC * gy, smag = M.Hypot(sx, sy);
+                sp = M.Hypot(rvx, rvy); double mu = own ? H.PMuRoll(L, sp) : H.MuRoll(L, sp);
+                var (gx, gy) = C.Grad(x, y); double sx = -GA * gx, sy = -GA * gy, smag = M.Hypot(sx, sy);
                 double ax = sx, ay = sy; if (sp > 1e-6) { ax += -mu * rvx / sp; ay += -mu * rvy / sp; }
                 rvx += ax * h; rvy += ay * h;
-                if (M.Hypot(rvx, rvy) < Math.Max(.1, mu * h * 1.5) && smag < H.MuStill(L) * .95) { Stop(); return; }
+                if (M.Hypot(rvx, rvy) < Math.Max(.1, mu * h * 1.5) && smag < (own ? H.PMuStill(L) : H.MuStill(L)) * .95) { Stop(); return; }
                 if (C.bk != null && L == "sand") { var q = C.bk.FaceHit(x, y, x + rvx * h, y + rvy * h, C.HAt(x, y)); if (q != null) { double vn = rvx * q.nx + rvy * q.ny; rvx -= 1.25 * vn * q.nx; rvy -= 1.25 * vn * q.ny; continue; } }   // (rolled into the face: back off it)
                 x += rvx * h; y += rvy * h;
             }

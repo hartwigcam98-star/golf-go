@@ -902,7 +902,7 @@ public partial class HoleTest : MonoBehaviour
         hud.SetShot(stype, C.putter, st == S.Aim, pshot && !C.putter, ShotEnabled, GolfGo.Sim.Short.BunkerSide(lie, pd)); winC = Win;
         // the meter's scale: carry yards along it (feet of roll for a putt on the green)
         bool pg = C.putter && lie == "green", pct = C.putter && !pg; float mx = C.putter ? MaxDist * 3 : MaxDist * (float)SK.ShotMods(C, Si()).carry;
-        string L(float f) => pct ? Mathf.RoundToInt(f * 100).ToString() : Mathf.Max(1, Mathf.RoundToInt(mx * (Short ? (float)SG.MeterToPower(f) : f))) + (pg ? " ft" : "y");
+        string L(float f) => pct ? Mathf.RoundToInt(f * 100).ToString() : pg && SH.PF != null ? Mathf.Max(1, Mathf.RoundToInt(3 * (float)PT.FlatRoll(PT.PaceAt(b.x, b.y).top * f))) + " ft" : Mathf.Max(1, Mathf.RoundToInt(mx * (Short ? (float)SG.MeterToPower(f) : f))) + (pg ? " ft" : "y");
         hud.SetLabels(L(.25f), L(.5f), L(.75f), pct ? "Max" : L(1));
         hud.SetImp(imp, traj, ImpName(false), ImpName(true), C.putter);   // off the green the putter's meter reads in percent
     }
@@ -940,7 +940,7 @@ public partial class HoleTest : MonoBehaviour
         }
         if (C.putter) stype = "full"; else if (!SG.ShotOK(stype, ci) && !GolfGo.Sim.Strike.BunkerT(stype)) stype = "full";
         SizeShort();
-        if (C.putter) puttMax = PT.Max(b.x, b.y, Lie0);
+        PuttFeelSet(); if (C.putter) puttMax = PT.Max(b.x, b.y, Lie0);
         flagOut = GolfGo.Sim.Putt.FlagOut(Lie0, PinDist);   // inside 15 ft on the green the flag comes out (a ball needs less pace to drop)
         ShowFlag();
         st = S.Aim; mpos = IMPACT; mapView = false; swingBack0 = false; inCup = false; if (pick) landPt = null; hud.SetSwing("SWING", 0, true); RefreshHud();
@@ -1049,7 +1049,8 @@ public partial class HoleTest : MonoBehaviour
             { float qp = StrikeQ(e); SFX?.After(launchAt, () => SFX.PuttQ(qp)); }
             lastPerf = pst.perfect; lastMiss = pst.miss; twirlOK = false;
             if (pst.miss) hud.Toast("MISHIT!", "Timing missed the impact line", Hud.Coral); else if (pst.perfect == 2) hud.Toast("PURE STROKE", "", Hud.Hex("#ffe27a"));
-            SB.flagOut = flagOut; SB.LaunchRoll(b.x, b.y, pst.vx, pst.vy, rs.Next(1, int.MaxValue)); simAcc = 0; evSeen = 0; st = S.Roll; return;
+            SB.flagOut = flagOut; if (SH.PF != null) { if (!practice && !daily && !spec) RoundPuttMark(); if (!pst.miss && pst.perfect == 0 && pst.missBy > .008) { bool er = e > 0; hud.Toast(er ? "IT’S RUNNING" : "A TOUCH WEAK", er ? "Tapped early · pulled and long" : "Tapped late · pushed and short", Hud.Hex("#ffd2a8")); } }
+            SB.LaunchRoll(b.x, b.y, pst.vx, pst.vy, rs.Next(1, int.MaxValue), true); simAcc = 0; rollWas = false; evSeen = 0; st = S.Roll; return;
         }
         strokes--; var si = Si(e); strokes++;   // (onTeeBox: the stroke being played is the first)
         int hseed = rs.Next(1, int.MaxValue); FL = SK.Hit(si, hseed); if (!rangeOn) FbStrike(e, si, hseed, false);
@@ -1445,7 +1446,7 @@ public partial class HoleTest : MonoBehaviour
         var d = Dir(aim); var pv = new Vector2(-d.y, d.x); Vector2 m; float landD; float y0 = D.H(b.x, b.y) + .03f;
         if (C.putter)
         {
-            float Dd = MaxDist; m = b + d * Dd; landD = Dd;
+            float Dd = SH.PF != null ? Mathf.Min(MaxDist, PinDist) : MaxDist; m = b + d * Dd; landD = Dd;   // (test putting: the line as far as the cup; the meter's full stroke runs far past it)
             for (int i = 1; i <= 30; i++) { var q = b + d * Dd * (i / 30f); Dot(q, D.H(q.x, q.y) + .05f); }
         }
         else if (Short && swMax > 0 && planC != null)
@@ -1488,13 +1489,16 @@ public partial class HoleTest : MonoBehaviour
     }
     /* the ball after the strike: the web game's own flight, trees, landing, hops, roll and cup (GolfGo.Sim.Ball), stepped at its
        60 a second whatever the screen runs at, so a shot plays out exactly as it would in the web game */
-    const float SIM_DT = 1f / 60;
+    const float SIM_DT = 1f / 60; Vector2 rollFrom; bool rollWas;
     void StepSim(float dt)
     {
         if (GF != null && swingClock >= 0 && swingClock < launchAt) return;   // the ball waits for the club (impact: IMPACT_T into the swing)
         simAcc += dt;
-        while (simAcc >= SIM_DT && SB.Moving) { SB.Step(SIM_DT); simAcc -= SIM_DT; }
+        /* a rolling ball is drawn between its last two steps (Dec 27 2026): drawn on the steps alone, some frames repeated a spot and others
+           jumped two, a stutter on a slow putt. The roll itself is unchanged; when it stops it's drawn exactly where it lies */
+        while (simAcc >= SIM_DT && SB.Moving) { rollWas = SB.state == GolfGo.Sim.BallState.Roll; rollFrom = new Vector2((float)SB.x, (float)SB.y); SB.Step(SIM_DT); simAcc -= SIM_DT; }
         b = new Vector2((float)SB.x, (float)SB.y);
+        if (rollWas && SB.state == GolfGo.Sim.BallState.Roll && (b - rollFrom).sqrMagnitude < 1) b = Vector2.Lerp(rollFrom, b, Mathf.Clamp01(simAcc / SIM_DT));
         // in the air (flight, hops) the sim's height; rolling, the ground under it (the sim leaves bY where the ball touched down, and
         // the web draws a rolling ball at hAt: an uphill roll was drawn under the turf, the ball "disappearing into the ground")
         bool airNow = SB.state == GolfGo.Sim.BallState.Flight || SB.state == GolfGo.Sim.BallState.Bounce; bY = airNow ? (float)SB.bY : D.H(b.x, b.y);
@@ -1950,8 +1954,8 @@ public partial class HoleTest : MonoBehaviour
             ClearSave(CourseId); int tot = Total(); string ek = CourseId + "|" + roundSeed;
             if (endKey != ek)
             {   // (once per round: the card comes back after a replay or the records)
-                string bk = CourseId == "troy" ? "troyburne-best-18" : "best-18-" + CourseId; int best = PlayerPrefs.GetInt(bk, 0); bool isBest = TEE == 0 && (best == 0 || tot < best); if (isBest) PlayerPrefs.SetInt(bk, tot);
-                endNote = TEE > 0 ? "Played from the " + TeeName(TEE) + ". Course records and personal bests count from the " + TeeName(0) + " only." : isBest ? (best > 0 ? "New personal best — beat your old " + best + "." : "First round in the books. Go again and beat it.") : "Personal best on this device: " + best + "."; endKey = ek;
+                string bk = CourseId == "troy" ? "troyburne-best-18" : "best-18-" + CourseId; int best = PlayerPrefs.GetInt(bk, 0); bool isBest = TEE == 0 && !RoundPuttTest && (best == 0 || tot < best); if (isBest) PlayerPrefs.SetInt(bk, tot);
+                endNote = RoundPuttTest ? "Played with the test putting, so it doesn’t count for course records, personal bests or your stats." : TEE > 0 ? "Played from the " + TeeName(TEE) + ". Course records and personal bests count from the " + TeeName(0) + " only." : isBest ? (best > 0 ? "New personal best — beat your old " + best + "." : "First round in the books. Go again and beat it.") : "Personal best on this device: " + best + "."; endKey = ek;
             }
             c.eyebrow = "Round complete"; c.title = tot + " (" + DiffStr(roundDiff) + ")"; c.note = endNote;
             RecOffer(tot); if (recPend != null) btn.Add(recPend.done ? "~See " + CourseName + " records" : "%Post to " + CourseName + " records");   // (% : the button shows the post's progress, HudCraft 6)   // recCanPost: a full Quick play round
