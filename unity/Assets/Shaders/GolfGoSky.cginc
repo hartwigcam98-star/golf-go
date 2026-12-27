@@ -50,6 +50,23 @@ float3 skyFull (float3 d, float disc)
 // aerial perspective (rlOn: the mown-stripe courses): lightens and blues distant tree lines
 float fogAmt (float dist) { return 1. - exp(-max(dist - 60., 0.) / 1900.); }
 float3 fogCol (float3 v) { return skyBase(normalize(float3(v.x, .035, v.z))); }
+// (Dec 25 2026) the haze worked out by each surface as it's drawn, not by the finish from the depth texture: that texture cost a second
+// drawing of the whole scene every frame. wpU: the spot in Unity's world. _GGHaze is off for the water's mirror (its picture is hazed
+// once, as part of the water) and for the old way (PerfLab's switch).
+float _GGHaze;
+float3 hazeOn (float3 c, float3 wpU)
+{
+    float3 v = wpU - _WorldSpaceCameraPos; float d = length(v);
+    if (_GGHaze > .5 && d > 60.)
+    {
+    #ifdef UNITY_PASS_FORWARDADD
+        c *= 1. - fogAmt(d);
+    #else
+        c = lerp(c, fogCol(float3(v.x, v.y, -v.z) / d), fogAmt(d));
+    #endif
+    }
+    return c;
+}
 float3 aces (float3 c) { return saturate((c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14)); }
 float3 grade (float3 c)
 {

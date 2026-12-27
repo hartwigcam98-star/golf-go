@@ -75,6 +75,13 @@ jobs:
             unity license activate --personal --accept-eula --non-interactive 2>&1 | tail -8
           fi
           unity license status 2>&1 | tail -6
+      # Is there an old-style licence file (.ulf, what GameCI reuses)? Names, sizes and dates only: nothing is read, copied or kept
+      - name: Licence file check (look only)
+        continue-on-error: true
+        run: |
+          find "/Library/Application Support/Unity" "$HOME/Library/Application Support/Unity" "$HOME/Library/Unity" "$HOME/.local/share/unity3d" -maxdepth 4 \( -iname '*.ulf' -o -ipath '*licen*' \) -type f 2>/dev/null | sed "s#$HOME#~#" | sort -u | head -30 > "$RUNNER_TEMP/lic.txt" || true
+          echo "Licence-related files found: $(wc -l < "$RUNNER_TEMP/lic.txt")"; sed 's/[0-9]\{8,\}/N/g' "$RUNNER_TEMP/lic.txt"
+          echo "::notice::Old-style licence file (.ulf) present: $(grep -qi '\.ulf$' "$RUNNER_TEMP/lic.txt" && echo yes || echo no)"
       # the web game's two Google Fonts (SIL Open Font Licence), for the HUD (Hud.cs loads them from Resources/Fonts)
       - name: Fonts
         run: |

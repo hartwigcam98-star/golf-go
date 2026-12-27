@@ -258,12 +258,28 @@ public partial class HoleTest : MonoBehaviour
         BuildWorld(); BuildHud();
         golferId = PlayerPrefs.GetString("golfer", "ch06"); LoadGolfer(golferId); BallColour();
         // the home screen first (home-screen.js), the saved round (or the course's 1st tee) loaded quietly behind it
-        var sv = LoadSave(CourseId); if (sv != null && CourseStore.Ready(sv.course)) { SetCourse(sv.course); ResumeRound(sv, false); }   // (a round on a course not downloaded yet: Continue asks for it. With no saved round no hole is loaded yet: D is null until one starts)
+        var args = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(args, "-ggshots"); bool shots = ai >= 0 && ai + 1 < args.Length, setup = !shots && SetupNeeded();
+        var sv = LoadSave(CourseId); if (!setup && sv != null && CourseStore.Ready(sv.course)) { SetCourse(sv.course); ResumeRound(sv, false); }   // (a round on a course not downloaded yet: Continue asks for it. With no saved round no hole is loaded yet: D is null until one starts)
         ShowHome();
         StartCoroutine(SchedFetch()); DailyOwed();   // the daily round: the newest schedule; a finished round that couldn't post yet
         // the look check on GitHub's Mac (unity-test.yml): -ggshots <folder> saves pictures of a few holes, then quits
-        var args = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(args, "-ggshots");
-        if (ai >= 0 && ai + 1 < args.Length) StartCoroutine(Shots(args[ai + 1]));
+        if (shots) StartCoroutine(Shots(args[ai + 1])); else if (setup) StartCoroutine(SetupRun(null));   // (Setup.cs: the first launch after an install or an update)
+    }
+    // the view drawn at k of a phone's size, then brought up to it, with FSR or without
+    void ShotFsr(string dir, string file, float k, bool on)
+    {
+        ApplyGfx(false); int w = Mathf.CeilToInt(590 * k), h = Mathf.CeilToInt(1278 * k);
+        var lo = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+        var hi = new RenderTexture(590, 1278, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); hi.Create();
+        var keep = cam.targetTexture; bool keepF = GolfGoLook.Fsr; var was = RenderTexture.active;
+        try
+        {
+            GolfGoLook.Fsr = on; GolfGoLook.UpTo = hi; cam.targetTexture = lo; cam.Render();
+            Debug.Log("GGSHOT " + file + " · FSR ran: " + GolfGoLook.FsrRan);
+            RenderTexture.active = hi; var t = new Texture2D(590, 1278, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, 590, 1278), 0, 0); t.Apply();
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, file), t.EncodeToPNG()); Destroy(t);
+        }
+        finally { cam.targetTexture = keep; GolfGoLook.UpTo = null; GolfGoLook.Fsr = keepF; RenderTexture.active = was; lo.Release(); hi.Release(); Destroy(lo); Destroy(hi); ApplyGfx(true); }
     }
     // the 3D view alone at a phone's size (590 x 1278, the window's shape: the same framing), off screen
     void Shot3D(string dir, string file, bool enh)
@@ -299,13 +315,14 @@ public partial class HoleTest : MonoBehaviour
         QualitySettings.shadowCascade4Split = new Vector3(.067f, .2f, .467f);
         QualitySettings.shadowResolution = low ? ShadowResolution.Medium : ShadowResolution.High;   // (Enhanced keeps its four cascades; Very High maps cost more than they showed)
         QualitySettings.shadowDistance = low ? 80 : 160; QualitySettings.lodBias = low ? .55f : 1;
-        DynMax = low ? .85f : 1;
+        DynMax = low ? .85f : 1; GolfGoLook.Inst?.DepthMode();
         var c = Camera.main; if (c) c.allowMSAA = !low;
     }
     // sunny (the web screenshots' weather), the tee view on four holes in the lower camera, then the higher one and the green from the look camera
     System.Collections.IEnumerator Shots(string dir)
     {
         System.IO.Directory.CreateDirectory(dir); Application.targetFrameRate = 30; newsChecked = true;
+        yield return SetupRun(dir); newsChecked = true;
         HideHome(); SetCourse("troy"); practice = false;
         if (gLook != null && gLook.Ok) Try("weather", () => gLook.Weather(0));
         foreach (int h in new[] { 0, 4, 9, 13 })
@@ -326,10 +343,23 @@ public partial class HoleTest : MonoBehaviour
                 // the 3D view alone at a phone's size (590 x 1278, the same shape as the window: the same framing), off screen
                 // (Enhanced as _3d, then the web's level as _3dw, to put side by side)
                 foreach (bool enh in new[] { true, false }) Try("hi-res", () => Shot3D(dir, name.Replace(".png", enh ? "_3d.png" : "_3dw.png"), enh));
+                // (the old haze, from the depth texture, in the same frame: _3do, to compare with _3dw)
+                // (drawn at 62%, then made full size: _fsr with FSR, _fsr0 plainly stretched, to compare with _3dw)
+                foreach (bool on in new[] { true, false }) Try("fsr", () => ShotFsr(dir, name.Replace(".png", on ? "_fsr.png" : "_fsr0.png"), .62f, on));
+                Try("old haze", () => { GolfGoLook.OldHaze = true; Shot3D(dir, name.Replace(".png", "_3do.png"), false); }); GolfGoLook.OldHaze = false;
                 ApplyGfx(true);
                 Debug.Log("GGSHOT " + name + " " + Screen.width + "x" + Screen.height + " · " + Diag() + (errs.Count > 0 ? " · errors: " + string.Join(" | ", errs) : ""));
             }
             if (fc != null) { Try("look end", LookEnd); yield return new WaitForSecondsRealtime(1.5f); }
+        }
+        // the buildings, new and old, from the preview's views (the building-look test: BuiltLook.cs)
+        foreach (var (h, nm, e, l) in new (int, string, Vector3, Vector3)[] { (17, "bld_club", new Vector3(330.3f, 7.5f, 454.4f), new Vector3(361.3f, 6.7f, 469.4f)), (17, "bld_entry", new Vector3(409.3f, 10.1f, 445.4f), new Vector3(365.3f, 7.1f, 475.4f)),
+            (0, "bld_house", new Vector3(60, 6, 46), new Vector3(43, 3.2f, 72)), (0, "bld_front", new Vector3(33, 2.4f, 52), new Vector3(44, 2.2f, 71)) })
+        {
+            Try("buildings", () => { LoadHole(h); CAMV = 1; hud.HidePaper(); intro = false; mapView = false; }); yield return new WaitForSecondsRealtime(3);
+            foreach (bool old in new[] { false, true }) Try("buildings", () => { BuiltLook.Old = old; BuiltLook.Apply(); var p0 = cam.transform.position; var r0 = cam.transform.rotation;
+                cam.transform.SetPositionAndRotation(e, Quaternion.LookRotation(l - e, Vector3.up)); Shot3D(dir, nm + (old ? "_old" : "_new") + ".png", false); cam.transform.SetPositionAndRotation(p0, r0); });
+            BuiltLook.Old = false; BuiltLook.Apply(); ApplyGfx(true); Debug.Log("GGSHOT " + nm + (errs.Count > 0 ? " · errors: " + string.Join(" | ", errs) : ""));
         }
         // every other course: its 1st and 10th tees (the 3D view, Enhanced and Web), and the home screen once
         foreach (var co in Courses)
@@ -946,7 +976,7 @@ public partial class HoleTest : MonoBehaviour
         if (Reacting && LifeTap()) return;   // (a tap ends a reaction)
         if (Routining) LifeEnd();   // (Swing during his walk-up or read cuts it short and starts the swing: the one tap counts)
         if (st == S.Aim && fc != null) { LookEnd(); return; }   // tap(): while looking, Swing flies the camera back first
-        if (st == S.Aim) { SFX?.Tick(); st = S.Power; mpos = IMPACT; mdir = 1; mapView = false; tapMark = -1; hud.SetSwing("POWER", 1, true); hud.SetHint("Tap to set power"); RefreshHud(); return; }
+        if (st == S.Aim) { SFX?.Tick(); Haptics.Warm(); st = S.Power; mpos = IMPACT; mdir = 1; mapView = false; tapMark = -1; hud.SetSwing("POWER", 1, true); hud.SetHint("Tap to set power"); RefreshHud(); return; }
         if (st == S.Power) { SFX?.Tick(); mPower = (mpos - IMPACT) / (1 - IMPACT); st = S.Acc; hud.SetSwing("IMPACT!", 2, true); hud.SetHint("Tap on the white line"); return; }
         if (st == S.Acc) StrikeNow(Mathf.Clamp(mpos - IMPACT, -.12f, .4f));
     }
@@ -1053,8 +1083,11 @@ public partial class HoleTest : MonoBehaviour
         if (SFX != null)
         {
             float q = FL.miss ? .05f : StrikeQ(e), pw = (float)Power; string kind = C.kind, lie = fromLie; bool red = FX != null && FX.flame == "red", perf = FL.perfect > 0;
+            // the feel of it (Haptics.cs), by the same lines as the toasts above: only PERFECT!, a bad swing and a MISHIT! have one
+            int feel = FL.miss ? -2 : FL.perfect == 2 ? 2 : FL.perfect == 1 ? 0 : (FL.misKind != null ? FL.misT >= .5 : Mathf.Abs(ev) > .035f) ? -1 : 0;
             SFX.After(Mathf.Max(0, launchAt - .15f), () => SFX.Swoosh(.5f + .5f * pw));
-            SFX.After(launchAt, () => { SFX.Strike(pw, q, kind, lie); if (red) SFX.After(.06f, () => SFX.Flame(true)); if (perf) SFX.After(.12f, SFX.Nice); });
+            SFX.After(launchAt, () => { SFX.Strike(pw, q, kind, lie); if (red) SFX.After(.06f, () => SFX.Flame(true)); if (perf) SFX.After(.12f, SFX.Nice);
+                if (feel == 2) Haptics.Perfect(); else if (feel == -1) Haptics.Bad(); else if (feel == -2) Haptics.Mishit(); });
         }
         fs = b; var td = new Vector2((float)FL.dx, (float)FL.dy); fd = td; fCarry = (float)FL.carry; fT = (float)FL.T; fu = 0; fRollMul = (float)FL.rollMul; fPutt = false;
         SB.windA = windA; SB.windMph = windMph; SB.flagOut = flagOut; SB.Launch(FL, rs.Next(1, int.MaxValue)); simAcc = 0; evSeen = 0; st = S.Flight;
@@ -1284,7 +1317,7 @@ public partial class HoleTest : MonoBehaviour
     }
     bool LookStart()
     {
-        if (st != S.Aim || hud.ChoiceOpen) return false; mapView = false;
+        if (st != S.Aim || (hud.ChoiceOpen && !hud.SetupOpen)) return false; mapView = false;
         if (fc == null) hud.ShowImp(false);   // (lookStart closes the strike point once; it can be opened again while looking)
         if (fc == null)
         {
@@ -1750,7 +1783,7 @@ public partial class HoleTest : MonoBehaviour
     }
     // the saved round (saveGame / loadSave): after every shot and at each hole's end; Continue round on the next launch
     // pin rules for this round (v3 since Dec 2026; a save without pv is v2) and the app's v3 spots (Resources/pins_v3.json, export_pins3.js)
-    int pinV = 3;
+    int pinV = 4;
     // a pond's stake colour set by hand (Resources/stakes.json = the web's STAKE_FIX): {"<course>": {"<hole 1-18>": [[x, y, "red"|"yellow"], ...]}}
     static Dictionary<string, object> stakes;
     static List<(double x, double y, string col)> StakeFix(string cid, int hole)
@@ -1873,7 +1906,7 @@ public partial class HoleTest : MonoBehaviour
     }
     void NewRound()
     {
-        CancelInvoke(); hud.HideChoice(); hud.HidePaper(); cardUp = false; practice = false; daily = false; roundSeed = Random.Range(1, 1000000000); pinV = 3; roundDiff = 0; holesDone = 0; NewWeather();
+        CancelInvoke(); hud.HideChoice(); hud.HidePaper(); cardUp = false; practice = false; daily = false; pinV = 4; roundSeed = FreshSeed(); roundDiff = 0; holesDone = 0; NewWeather();
         for (int k = 0; k < 18; k++) { scores[k] = 0; pars[k] = 0; }
         LoadHole(0);
     }
@@ -1885,10 +1918,11 @@ public partial class HoleTest : MonoBehaviour
         CO = new GolfGo.Sim.Course(CourseStore.Load<TextAsset>(HolePath("")).text);
         { var bt = CourseStore.Load<TextAsset>(HolePath("_bk")); CO.bk = bt != null ? GolfGo.Sim.BkFaces.Parse(bt.text) : null; D.bk = CO.bk; }   // (built bunker faces: Bunkers.cs)
         CO.StakeFix = StakeFix(CourseId, i);   // (a pond's stake colour set by hand: Resources/stakes.json, the web's STAKE_FIX)
-        // pinIndex: one of the hole's pin spots, from the round's seed. v3 (Dec 2026): up to six spots from pins_v3.json; v2: the course
+        // pinIndex: one of the hole's pin spots, from the round's seed. v4: four, well apart (Pins.cs). v3 (Dec 2026): up to six spots from pins_v3.json; v2: the course
         // file's three. Daily rounds before PIN_V3_DAY, older saved rounds, posted rounds and saved shots keep v2 (pinVer in terrain-height.js)
-        { int pv = daily && dailyDayCur != null ? (DailyNum(dailyDayCur) >= PIN_V3_DAY ? 3 : 2) : pinV; double[][] P = pv >= 3 ? Pins3(CourseId, i) : null;
-          if (P == null && CO.pins != null && CO.pins.Length == 3) P = CO.pins;
+        { int pv = daily && dailyDayCur != null ? (DailyNum(dailyDayCur) >= PIN_V4_DAY ? 4 : DailyNum(dailyDayCur) >= PIN_V3_DAY ? 3 : 2) : pinV; var P4 = pv >= 4 ? Pins4(CourseId, i) : null; double[][] P = pv >= 3 ? Pins3(CourseId, i) : null;
+          if (P4 != null) { P = P4; }
+          else if (P == null && CO.pins != null && CO.pins.Length == 3) P = CO.pins;
           if (P != null && P.Length > 0) { int n = P.Length, k = (int)System.Math.Floor(new GolfGo.Sim.Rng(daily ? DailyPinSeed(i) : roundSeed + i * 7919).Next() * n) % n; CO.pin = new[] { P[k][0], P[k][1] }; } }
         D.pin = new[] { (float)CO.pin[0], (float)CO.pin[1] };
         TeeApply(i);
@@ -2016,7 +2050,8 @@ public partial class HoleTest : MonoBehaviour
             new Hud.SetRow { label = "Grid lines", opts = new[] { "Standard", "Darker" }, on = dk ? 1 : 0 },
             new Hud.SetRow { label = "Frame rate", opts = new[] { "60", "120" }, on = Fps120 ? 1 : 0, note = "120 is smoother on ProMotion phones but warms the phone sooner" },
             new Hud.SetRow { label = "Show FPS", opts = new[] { "On", "Off" }, on = fps ? 0 : 1 },
-            new Hud.SetRow { label = "Shot feedback", opts = new[] { "On", "Off" }, on = ShotFbOn ? 0 : 1, note = "After each shot: power, timing, and what the lie, wind, slope and strike did" } };
+            new Hud.SetRow { label = "Shot feedback", opts = new[] { "On", "Off" }, on = ShotFbOn ? 0 : 1, note = "After each shot: power, timing, and what the lie, wind, slope and strike did" },
+            new Hud.SetRow { label = "Vibration", opts = new[] { "On", "Off" }, on = Haptics.On ? 0 : 1 } };
         if (fps) rows.Add(new Hud.SetRow { label = "Test switches", opts = new[] { "Open" }, on = -1, note = "Turn parts of the picture off to see what they cost (not saved)" });   // (PerfLab.cs: only with Show FPS on)
         hud.ShowSettings(fromHome ? "HOME" : "PAUSED", rows, (r, k) =>
         {
@@ -2032,7 +2067,8 @@ public partial class HoleTest : MonoBehaviour
                 case 6: PlayerPrefs.SetInt("fps120", k); HeatFps = false; Application.targetFrameRate = k == 1 ? 120 : 60; break;
                 case 7: PlayerPrefs.SetInt("fps2", k == 0 ? 1 : 0); hud.SetFps(""); break;
                 case 8: PlayerPrefs.SetInt("shotfb", k == 0 ? 1 : 0); break;
-                case 9: LabCard(fromHome); return;
+                case 9: Haptics.On = k == 0; Haptics.Perfect(); break;   // (turned on: a taste of it)
+                case 10: LabCard(fromHome); return;
             }
             PlayerPrefs.Save(); Settings(fromHome);
         }, () => { SFX?.Tick(); hud.HidePaper(); if (!fromHome) Menu(); else if (homeUp) RefreshHome(true); });

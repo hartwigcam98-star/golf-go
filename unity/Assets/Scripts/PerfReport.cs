@@ -8,6 +8,7 @@ using UnityEngine;
    goes back to the home screen or the app goes to the background. Menus and the home screen don't count. */
 public partial class HoleTest
 {
+    int pfSetup;
     class PfHole { public string c; public int h; public float secs, sum; public int n, slip, hitch; public float dyn = 1, cap, idle, f40; public int load = -1; public double gpu, cpu; public int tn, th; }
     readonly List<PfHole> pfHoles = new List<PfHole>();
     PfHole pfCur; float pfLoadAt = -1; int pfThermal; bool pfLow; string pfMode = "round"; bool pfSending;
@@ -45,7 +46,7 @@ public partial class HoleTest
             if (arr.Length > 1) arr.Append(',');
             arr.Append(new Online.Obj().S("c", x.c).N("h", x.h).N("s", Mathf.Round(x.secs)).N("fps", Mathf.Round(x.n / Mathf.Max(.01f, x.sum)))
                 .N("slip", Mathf.Round(100f * x.slip / x.n)).N("hitch", x.hitch).N("dyn", Mathf.Round(x.dyn * 100)).N("cap", Mathf.Round(x.cap)).N("idle", Mathf.Round(x.idle)).N("load", x.load)
-                .N("gpu", x.tn > 0 ? Mathf.Round((float)(10 * x.gpu / x.tn)) / 10f : -1).N("cpu", x.tn > 0 ? Mathf.Round((float)(10 * x.cpu / x.tn)) / 10f : -1).N("th", x.th).N("f40", Mathf.Round(x.f40)));
+                .N("gpu", x.tn > 0 ? Mathf.Round((float)(10 * x.gpu / x.tn)) / 10f : -1).N("cpu", x.tn > 0 ? Mathf.Round((float)(10 * x.cpu / x.tn)) / 10f : -1).N("th", x.th).N("f40", Mathf.Round(x.f40)).N("setup", pfSetup)); pfSetup = 0;   // (setup: ms the get-ready screen took, on the first hole after it: Setup.cs)
         }
         arr.Append(']');
         var errJ = new StringBuilder("["); for (int i = 0; i < errs.Count && i < 4; i++) { if (i > 0) errJ.Append(','); var e = errs[i]; errJ.Append(Online.Q(e.Length > 300 ? e.Substring(0, 300) : e)); } errJ.Append(']');

@@ -100,6 +100,10 @@ public static class GolfGoBuild
                 EditorUtility.SetDirty(tm);
             }
         }
+        // the buildings' real materials (BuiltLook.cs)
+        AssetDatabase.ImportAsset("Assets/Shaders/GolfGoBuilding.shader", ImportAssetOptions.ForceUpdate);
+        { var bs = Shader.Find("GolfGo/Building"); var bp = "Assets/Resources/Mats/Building.mat"; var bm = AssetDatabase.LoadAssetAtPath<Material>(bp);
+          if (bs) { if (!bm) { bm = new Material(bs); AssetDatabase.CreateAsset(bm, bp); } else bm.shader = bs; EditorUtility.SetDirty(bm); } else Debug.LogError("GolfGo/Building shader didn't compile"); }
         // the grass blades
         AssetDatabase.ImportAsset("Assets/Shaders/GolfGoGrass.shader", ImportAssetOptions.ForceUpdate);
         { var gs = Shader.Find("GolfGo/Grass"); var gp = "Assets/Resources/Mats/Grass.mat"; var gm2 = AssetDatabase.LoadAssetAtPath<Material>(gp);
@@ -269,10 +273,10 @@ public static class GolfGoBuild
         doc.root.SetString("CFBundleDisplayName", "Golf Go");
         doc.root.SetString("NSPhotoLibraryAddUsageDescription", "Save your shot videos to Photos.");   // (Share video's \"Save Video\", Dec 21 2026)
         doc.WriteToFile(p);
-        // the shot video writer (Plugins/iOS/GGVideo.mm) needs these frameworks
+        // the shot video writer (Plugins/iOS/GGVideo.mm) and the haptics (GGHaptics.mm) need these frameworks
         var pp = UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(path); var proj = new UnityEditor.iOS.Xcode.PBXProject(); proj.ReadFromFile(pp);
         var fw = proj.GetUnityFrameworkTargetGuid();
-        foreach (var f in new[] { "AVFoundation.framework", "CoreMedia.framework", "CoreVideo.framework" }) proj.AddFrameworkToProject(fw, f, false);
+        foreach (var f in new[] { "AVFoundation.framework", "CoreMedia.framework", "CoreVideo.framework", "CoreHaptics.framework" }) proj.AddFrameworkToProject(fw, f, false);
         proj.WriteToFile(pp);
     }
 #endif

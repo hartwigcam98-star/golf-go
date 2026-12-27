@@ -9,7 +9,7 @@ Shader "GolfGo/Far"
         Tags { "RenderType" = "TransparentCutout" "Queue" = "AlphaTest" }
         Cull Off
         CGPROGRAM
-        #pragma surface surf Standard vertex:vert addshadow alphatest:_Cutoff   // (addshadow: the cards write the depth texture too, so the finish hazes them by their own distance, not the sky's behind them)
+        #pragma surface surf Standard vertex:vert addshadow alphatest:_Cutoff finalcolor:haze   // (addshadow: the cards write the depth texture too, for Enhanced's shading)
         #pragma target 3.5
         #include "GolfGoSky.cginc"
         sampler2D _MainTex; float4 _MainTex_TexelSize;
@@ -17,6 +17,7 @@ Shader "GolfGo/Far"
         // (texcoord1: position + flip, texcoord2: size, texcoord3: atlas rect, tangent: tint); no instancing or buffers
         struct FarTree { float3 p; float4 s; float4 r; float3 c; };
         struct Input { float2 atlUV; float3 tint; float3 worldPos; };
+        void haze (Input IN, SurfaceOutputStandard o, inout fixed4 color) { color.rgb = hazeOn(color.rgb, IN.worldPos); }
         void vert (inout appdata_full v, out Input o)
         {
             UNITY_INITIALIZE_OUTPUT(Input, o);

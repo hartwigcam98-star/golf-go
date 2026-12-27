@@ -22,7 +22,7 @@ public class GolfGoLook : MonoBehaviour
 
     void Awake()
     {
-        cam = GetComponent<Camera>(); cam.allowHDR = true; cam.depthTextureMode |= DepthTextureMode.Depth;
+        cam = GetComponent<Camera>(); cam.allowHDR = true; Inst = this;
         var ps = Shader.Find("GolfGo/Post"); var ss = Shader.Find("GolfGo/Sky"); var cs = Shader.Find("GolfGo/CloudShadow");
         if (ps != null && ps.isSupported) post = new Material(ps);
         if (ss != null && ss.isSupported) { sky = new Material(ss); RenderSettings.skybox = sky; }
@@ -33,6 +33,17 @@ public class GolfGoLook : MonoBehaviour
         Shader.SetGlobalTexture("_GGNoise", noise); Shader.SetGlobalVector("_GGSun", SUNW);
         RenderSettings.fog = false;   // (the haze is the finish's)
     }
+    /* (Dec 25 2026) the depth texture is a second drawing of the whole scene, every frame. Only Enhanced's shading (ambient occlusion and
+       sun shafts) needs it now: the haze is worked out by each surface (GolfGoSky.cginc hazeOn). OldHaze: the old way, for comparing on a
+       phone (PerfLab's test switches). Things on Unity's own Standard shader (the flag, the golfer, the ball) are near, or small: no haze. */
+    public static GolfGoLook Inst; public static bool OldHaze;
+    public void DepthMode()
+    {
+        if (cam == null) return; bool need = post != null && (OldHaze || (Enhanced && !NoAO));
+        var m = need ? DepthTextureMode.Depth : DepthTextureMode.None; if (cam.depthTextureMode != m) cam.depthTextureMode = m;
+        Shader.SetGlobalFloat("_GGHaze", post != null && !OldHaze ? 1 : 0);
+    }
+    void OnPreCull() { DepthMode(); }
     // r3ApplyWx: the weather for this round
     public void Weather(int i)
     {
@@ -60,7 +71,7 @@ public class GolfGoLook : MonoBehaviour
     }
     void LateUpdate()
     {
-        var E = transform.position; Shader.SetGlobalVector("_GGE", new Vector3(E.x, E.y, -E.z)); Shader.SetGlobalFloat("_GGTime", Time.time);
+        DepthMode(); var E = transform.position; Shader.SetGlobalVector("_GGE", new Vector3(E.x, E.y, -E.z)); Shader.SetGlobalFloat("_GGTime", Time.time);
         if (sun && cookie != null && cookieMat != null)
         {   // the cookie round the camera: the light sits at the origin; texels wrap every COOKIE yards in its plane
             var R = sun.transform.right; var U = sun.transform.up; sun.transform.position = Vector3.zero;
@@ -75,6 +86,10 @@ public class GolfGoLook : MonoBehaviour
     // grass in HoleTest.ApplyGfx
     public static bool Enhanced = true;
     public static bool Bloom = true, Glare = true, NoAO; public string SrcFmt = "";   // (the picture's format: HDR is a float one)
+    /* FSR 1 (Dec 25 2026, Cam: "Yes let's do it"): when the picture is drawn with fewer pixels than the screen (PerfGuard, or Low's 85%),
+       AMD's FSR makes it screen size in place of plain stretching (GolfGoFsr.cginc). At full resolution nothing changes and nothing
+       is added. The HUD is drawn after, at full size, as before. UpTo: the look check's way to see it off screen. */
+    public static bool Fsr = true, FsrRan; public static RenderTexture UpTo; const float FSR_SHARP = .87f;
     static void Rel(RenderTexture r) { if (r != null) RenderTexture.ReleaseTemporary(r); }
     static int r111 = -1; static bool Rgb111110 { get { if (r111 < 0) r111 = SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RGB111110Float) ? 1 : 0; return r111 == 1; } }
     void OnRenderImage(RenderTexture src, RenderTexture dst)
@@ -82,7 +97,7 @@ public class GolfGoLook : MonoBehaviour
         Posts++; SrcFmt = src.format.ToString();
         if (post == null) { Graphics.Blit(src, dst); return; }
         var w = WX[wx]; post.SetFloat("_GGExpo", .97f * w.ex); post.SetFloat("_GGAsp", (float)cam.pixelWidth / cam.pixelHeight);
-        post.SetMatrix("_GGInvProj", cam.projectionMatrix.inverse); post.SetMatrix("_GGCamToWorld", cam.cameraToWorldMatrix);
+        post.SetFloat("_GGHazeP", OldHaze ? 1 : 0); post.SetMatrix("_GGInvProj", cam.projectionMatrix.inverse); post.SetMatrix("_GGCamToWorld", cam.cameraToWorldMatrix);
         int W = src.width, H = src.height; var fmt = Rgb111110 ? RenderTextureFormat.RGB111110Float : RenderTextureFormat.ARGBHalf;   // (Dec 18 2026: the glow and sun shafts in the lighter float format: same picture, half the memory traffic)
         RenderTexture T(int d, RenderTextureFormat f) { var r = RenderTexture.GetTemporary(Mathf.Max(1, W >> d), Mathf.Max(1, H >> d), 0, f); r.filterMode = FilterMode.Bilinear; r.wrapMode = TextureWrapMode.Clamp; return r; }
         void Blur(RenderTexture a, RenderTexture b, int pass)
@@ -133,7 +148,21 @@ public class GolfGoLook : MonoBehaviour
             if (sx > -40 && sx < Wp + 40 && sy > -40 && sy < Hp + 40) sunP = new Vector4(sp.x, sp.y, Mathf.Clamp01(Mathf.Min(sx + 40, Wp + 40 - sx, sy + 40, Hp + 40 - sy) / 120), 0);
         }
         post.SetVector("_GGSunP", sunP);
-        Graphics.Blit(src, dst, post, 0);
+        var to = UpTo != null ? UpTo : dst; FsrRan = false;
+        bool own = UpTo != null || cam.targetTexture != null;
+        int lw = own ? src.width : cam.scaledPixelWidth, lh = own ? src.height : cam.scaledPixelHeight;   // (the pixels really drawn)
+        int fw = UpTo != null ? UpTo.width : own ? lw : cam.pixelWidth, fh = UpTo != null ? UpTo.height : own ? lh : cam.pixelHeight;
+        if (Fsr && lw > 0 && lh > 0 && lw < fw - 2 && lh < fh - 2)
+        {   // drawn small: the finish at that size, kept as the eye sees it, then made screen size along its edges, then sharpened
+            var a = RenderTexture.GetTemporary(lw, lh, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+            var b = RenderTexture.GetTemporary(fw, fh, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+            post.SetFloat("_GGRaw", 1); Graphics.Blit(src, a, post, 0); post.SetFloat("_GGRaw", 0);
+            post.SetVector("_GGFsrIn", new Vector4(lw, lh, lw - 1, lh - 1)); Graphics.Blit(a, b, post, 7);
+            post.SetVector("_GGFsrOut", new Vector4(fw, fh, fw - 1, fh - 1)); post.SetFloat("_GGSharp", FSR_SHARP); Graphics.Blit(b, to, post, 8);
+            Rel(a); Rel(b); FsrRan = true;
+        }
+        else { post.SetFloat("_GGRaw", 0); Graphics.Blit(src, to, post, 0); }
+        if (UpTo != null) Graphics.Blit(UpTo, dst);
         RenderTexture.active = dst; AfterPost?.Invoke();   // (what the web draws on its 2D overlay over the picture: the flames)
         Rel(b1); Rel(b1b); Rel(b2); Rel(b2b); Rel(b3); Rel(b3b); Rel(ao); Rel(aoB); Rel(sh); Rel(shB);   // (no new array each frame)
     }

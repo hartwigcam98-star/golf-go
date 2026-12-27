@@ -30,7 +30,7 @@ public class WaterReflect
         int w = Mathf.Max(64, cam.pixelWidth / 4), h = Mathf.Max(64, cam.pixelHeight / 4);
         if (rt == null || rt.width != w || rt.height != h) { if (rt) Object.Destroy(rt); rt = new RenderTexture(w, h, 16) { name = "WaterRefl", hideFlags = HideFlags.DontSave }; }
         if (rc == null) { var go = new GameObject("Water reflection") { hideFlags = HideFlags.HideAndDontSave }; rc = go.AddComponent<Camera>(); rc.enabled = false; }
-        rc.CopyFrom(cam); rc.cullingMask = cam.cullingMask & ~(1 << WaterLayer); rc.targetTexture = rt; rc.allowMSAA = false;
+        rc.CopyFrom(cam); rc.cullingMask = cam.cullingMask & ~(1 << WaterLayer); rc.targetTexture = rt; rc.allowMSAA = false; rc.depthTextureMode = DepthTextureMode.None;   // (copied from the main camera, it drew the mirror twice)
         // mirror the camera in the plane y = level
         var n = Vector3.up; var p = new Vector3(0, level, 0); float d = -Vector3.Dot(n, p);
         var R = Reflection(new Vector4(n.x, n.y, n.z, d));
@@ -39,7 +39,8 @@ public class WaterReflect
         var cp = CameraSpacePlane(rc, p + n * .02f, n);
         rc.projectionMatrix = cam.CalculateObliqueMatrix(cp);
         var sd = QualitySettings.shadowDistance; QualitySettings.shadowDistance = 0;
-        GL.invertCulling = true; rc.Render(); GL.invertCulling = false;
+        float hz = Shader.GetGlobalFloat("_GGHaze"); Shader.SetGlobalFloat("_GGHaze", 0);   // (the water hazes its whole picture, mirror and all)
+        GL.invertCulling = true; rc.Render(); GL.invertCulling = false; Shader.SetGlobalFloat("_GGHaze", hz);
         QualitySettings.shadowDistance = sd;
         mat.SetTexture("_ReflTex", rt); mat.SetFloat("_ReflOn", 1);
     }

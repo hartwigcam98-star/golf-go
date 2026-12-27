@@ -65,7 +65,7 @@ document.querySelectorAll('#pGfx button').forEach(b=>b.addEventListener('click',
 $('pauseM').addEventListener('click',e=>{if(e.target===$('pauseM')){if(PAUSE.home)closeSettings();else closePause();}});
 
 let newArmed=false;
-function newRound(){endMatchMode();if(R3.on)r3NewWx();dailyLeave();G.mode='round';G.pinSeed=0;G.pinV=3;G.rShots=[];G.scores=[];G.psLeft=3;clearSave();closeMenu();startHole(0);}
+function newRound(){endMatchMode();if(R3.on)r3NewWx();dailyLeave();G.mode='round';G.pinSeed=0;G.pinV=4;G.rShots=[];G.scores=[];G.psLeft=3;clearSave();closeMenu();startHole(0);}
 function continueRound(){endMatchMode();dailyLeave();const sv=loadSave();if(!sv){newRound();return;}teeUse(sv.tee);G.pinSeed=sv.pin||0;G.pinV=sv.pv||2;G.rShots=Array.isArray(sv.shots)?sv.shots:[];G.psLeft=Number.isInteger(sv.ps)?sv.ps:3;
   G.mode='round';G.scores=Array.isArray(sv.scores)?sv.scores:[];closeMenu();startHole(sv.hi);
   if(((sv.mid&&sv.strokes>0)||sv.pend)&&sv.ball)midResume(sv.hi,()=>{$('introM').hidden=true;G.strokes=sv.strokes;G.ball={x:sv.ball.x,y:sv.ball.y};G.prev=sv.prev?{x:sv.prev.x,y:sv.prev.y}:{...G.ball};if(sv.wind)G.wind=sv.wind;

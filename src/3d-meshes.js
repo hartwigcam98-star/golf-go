@@ -74,6 +74,7 @@ function buildTreeMesh(h){
       blob(T,0,3.4+r*.5,0,r*.8,r*.46,r*.76,[set[0],set[0],set[1]],ICO1);leaves(T,0,3.4+r*.52,0,r*1.02,r*.62,r*.98,set,Math.round(r*4.6));leaves(T,r*.45,3.4+r*.8,-r*.3,r*.55,r*.38,r*.55,set,Math.round(r*1.5));leaves(T,-r*.5,3.4+r*.64,r*.35,r*.5,r*.35,r*.5,set,Math.round(r*1.4));}
   }
   // homes of the surrounding neighbourhood (front nine)
+  if(window.GG_HOUSE2)houses2(h,out);else
   for(const q of h.houses||[]){const c=Math.cos(q.rot),sn=Math.sin(q.rot),gh=(q.gh||0)-.3;
     const P=(x,y,z)=>[q.x+x*c-z*sn,gh+y,q.y+x*sn+z*c];const wall=hexc(q.col),roof=hexc(q.roof),hw=q.w/2,hd=q.d/2,wh=3.4,rh=2.8;
     const quad=(a,b2,c2,d2,col)=>{pushTri(out,a,b2,c2,col);pushTri(out,a,c2,d2,col);};
@@ -103,6 +104,33 @@ function buildTreeMesh(h){
         fo.push(...P[0],...N[0],...C[0],...P[1],...N[1],...C[1],...P[2],...N[2],...C[2]);}}}
   r3SetTrees(out,fo,fol,bark);
 }
+/* The neighbourhood's homes with all four walls showing (GG_HOUSE2, the building-look test, Dec 26 2026). In the old ones above every
+   wall is wound to face inward, so the two nearest the camera aren't drawn and the house is see-through. Same spot, size and colours;
+   a stone foot, framed windows on every side, a front door under a small roof and a garage door. None on top of the clubhouse: the
+   map's houses near it are often parts of the clubhouse itself (Troy Burne had four standing in it). */
+function houses2(h,out){const club=(h.buildings||[]).filter(b=>b.club);
+  for(const q of h.houses||[]){if(club.some(b=>b.bb&&q.x>b.bb[0]-4&&q.x<b.bb[2]+4&&q.y>b.bb[1]-4&&q.y<b.bb[3]+4))continue;
+    const c=Math.cos(q.rot),sn=Math.sin(q.rot),gh=(q.gh||0)-.3,hw=q.w/2,hd=q.d/2,wh=3.4,rh=Math.min(3.6,hw*.42),k0=Math.abs(Math.round(q.x*3.1+q.y*7.7))%97;
+    const wall=hexc(q.col),roof=hexc(q.roof),trim=hexc(BLD_LUM(wall)<.62?'#ece9e2':'#f7f5ef'),glass=hexc('#2b3a46'),stone=hexc('#a99e8c'),door=hexc(['#6b2e26','#2f4538','#2c3c55','#4a3428'][k0%4]);
+    // a wall has its own frame: s along it, y up, o out from it; faces are wound to be seen from outside
+    const P=(x,y,z)=>[q.x+x*c-z*sn,gh+y,q.y+x*sn+z*c];
+    const W=[[(s,y,o)=>P(-s,y,-hd-o),hw],[(s,y,o)=>P(s,y,hd+o),hw],[(s,y,o)=>P(-hw-o,y,s),hd],[(s,y,o)=>P(hw+o,y,-s),hd]];
+    const quad=(a,b,c2,d,col)=>{pushTri(out,a,b,c2,col);pushTri(out,a,c2,d,col);};
+    const box=(F,s0,s1,y0,y1,o,col)=>quad(F(s0,y0,o),F(s1,y0,o),F(s1,y1,o),F(s0,y1,o),col);
+    const win=(F,s,y,w,ht)=>{box(F,s-w/2-.13,s+w/2+.13,y-.13,y+ht+.13,.05,trim);box(F,s-w/2,s+w/2,y,y+ht,.08,glass);box(F,s-.035,s+.035,y,y+ht,.1,trim);box(F,s-w/2,s+w/2,y+ht*.55,y+ht*.55+.06,.1,trim);};
+    const front=k0&1;
+    W.forEach(([F,L],i)=>{box(F,-L,L,0,wh,0,wall);box(F,-L,L,0,.75,.06,stone);for(const e of[-1,1])box(F,e<0?-L:L-.16,e<0?-L+.16:L,.75,wh,.04,trim);
+      if(i<2){pushTri(out,F(-L,wh,0),F(L,wh,0),F(0,wh+rh,0),wall);if(rh>2.2)win(F,0,wh+.35,.9,1.05);}
+      if(i===front){const g=L*.42;box(F,-L*.55-g/2-.15,-L*.55+g/2+.15,.3,2.95,.05,trim);box(F,-L*.55-g/2,-L*.55+g/2,.3,2.8,.08,mul(trim,.9));for(let r=1;r<4;r++)box(F,-L*.55-g/2,-L*.55+g/2,.28+r*.62,.42+r*.62,.09,mul(trim,.74));
+        box(F,-.75,.75,.3,2.75,.05,trim);box(F,-.52,.52,.3,2.6,.08,door);win(F,L*.45,1.25,1.5,1.45);
+        const y=2.95;quad(F(-1.3,y,1.5),F(1.3,y,1.5),F(1.3,y+.65,0),F(-1.3,y+.65,0),roof);for(const e of[-1.15,1.05])box(F,e,e+.12,.3,y,1.4,trim);}
+      else{const n=Math.max(2,Math.round(L*2/4.6));for(let k=0;k<n;k++)win(F,-L+(k+.5)*2*L/n,1.25,1.15,1.45);}});
+    const ov=.45,y0=wh-.45*rh/hw,A=P(-hw-ov,y0,-hd-ov),B=P(-hw-ov,y0,hd+ov),C=P(0,wh+rh,hd+ov),D=P(0,wh+rh,-hd-ov),E=P(hw+ov,y0,hd+ov),G2=P(hw+ov,y0,-hd-ov);
+    quad(A,B,C,D,roof);quad(E,G2,D,C,mul(roof,.9));
+    // the roof's edges: boards along the eaves and the gables
+    const dn=(p,d)=>[p[0],p[1]-d,p[2]];quad(dn(A,.25),dn(B,.25),B,A,trim);quad(dn(E,.25),dn(G2,.25),G2,E,trim);for(const[a,b]of[[B,C],[C,E],[G2,D],[D,A]])quad(dn(a,.28),dn(b,.28),b,a,trim);
+    {const x=hw*.35*(k0&2?1:-1),z=hd*.3,yb=wh+rh*.4,yt=wh+rh+.7,br=hexc('#8a5a48'),t=.45;for(const[a,b]of[[[-t,-t],[-t,t]],[[-t,t],[t,t]],[[t,t],[t,-t]],[[t,-t],[-t,-t]]])quad(P(x+a[0],yb,z+a[1]),P(x+b[0],yb,z+b[1]),P(x+b[0],yt,z+b[1]),P(x+a[0],yt,z+a[1]),br);}
+  }}
 function earClip(pts){const P=pts.slice();let area=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];area+=a[0]*b[1]-b[0]*a[1];}if(area<0)P.reverse();
   const tris=[],cr=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);let guard=0;
   while(P.length>3&&guard++<5000){let cut=false;for(let i=0;i<P.length;i++){const a=P[(i+P.length-1)%P.length],b=P[i],c=P[(i+1)%P.length];if(cr(a,b,c)<=0)continue;

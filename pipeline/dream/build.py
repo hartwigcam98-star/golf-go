@@ -8,7 +8,7 @@ For each course in dream.json, writes
   unity/Assets/Courses/<id>/light_bounds.json   each hole's baked-light rect, renumbered
   unity/Assets/Resources/<id>/tips.json  name, card (par, yards), three tee sets, per hole: tip, town, sound region, desert, cover
   unity/Assets/Resources/<id>/hero.jpg   three of its holes' course pictures side by side
-and adds the course to Resources/courses.json (state "DR": the home screen's Dream courses) and Resources/pins_v3.json.
+and adds the course to Resources/courses.json (state "DR": the home screen's Dream courses) and Resources/pins_v3.json and pins_v4.json.
 The copied hole files are the same bytes as their courses' (only hNN.json's hole number changes), so the sim parity cases of the
 source courses cover them.
 """
@@ -139,13 +139,17 @@ def main():
     CL = json.load(open(cj))
     pj = os.path.join(A, 'Resources', 'pins_v3.json')
     P = json.load(open(pj))
+    p4 = os.path.join(A, 'Resources', 'pins_v4.json')
+    P4 = json.load(open(p4))
     for c in SPEC['courses']:
         print(c['id'])
         e = build(c)
         CL['courses'] = [x for x in CL['courses'] if x['id'] != e['id']] + [e]
         P[c['id']] = [(P.get(src) or [[]] * 18)[n - 1] if n - 1 < len(P.get(src) or []) else [] for src, n, _ in c['holes']]
+        P4[c['id']] = [(P4.get(src) or [[]] * 18)[n - 1] if n - 1 < len(P4.get(src) or []) else [] for src, n, _ in c['holes']]
     json.dump(CL, open(cj, 'w'), ensure_ascii=False, separators=(',', ':'))
     json.dump(P, open(pj, 'w'), separators=(',', ':'))
+    json.dump(P4, open(p4, 'w'), separators=(',', ':'))
 
 
 if __name__ == '__main__':
