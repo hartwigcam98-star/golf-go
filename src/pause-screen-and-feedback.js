@@ -18,7 +18,7 @@ function pauseMode(home){PAUSE.home=home;PAUSE.fbOnly=false;$('pTitle').textCont
 function openSettings(fb){PAUSE.shot=null;pauseMode(true);$('pMain').hidden=false;$('pFbView').hidden=true;$('pCardView').hidden=true;pauseSync();$('pauseM').hidden=false;if(fb){openFeedback();PAUSE.fbOnly=true;}}
 function closeSettings(){$('pauseM').hidden=true;pauseMode(false);}
 /* the pause-menu scorecard: yardage and par for every hole, with the round's scores so far (a match shows both players) */
-function pauseCardTable(from,label,withTot){const idx=[...Array(9)].map((_,k)=>from+k),cur=G.hi,cl=i=>i===cur?' class="cur"':'';
+function pauseCardTable(from,label,withTot){const idx=[...Array(Math.max(0,Math.min(9,TB.length-from)))].map((_,k)=>from+k),cur=G.hi,cl=i=>i===cur?' class="cur"':'';
   const yd=idx.map(i=>holeLen(i)),ydAll=TB.map((_,i)=>holeLen(i)).reduce((a,b)=>a+b,0),sum=a=>a.reduce((x,y)=>x+(y||0),0);
   const cell=(i,v)=>'<td'+cl(i)+'>'+(v?'<span class="sc '+scClass(v,TB[i].par)+'">'+v+'</span>':'')+'</td>';
   const row=(nm,sc)=>'<tr><td>'+escH(nm)+'</td>'+idx.map(i=>cell(i,sc[i])).join('')+'<td class="tot">'+(sum(idx.map(i=>sc[i]))||'')+'</td>'+(withTot?'<td class="tot">'+(sum(sc)||'')+'</td>':'')+'</tr>';
@@ -28,7 +28,7 @@ function pauseCardTable(from,label,withTot){const idx=[...Array(9)].map((_,k)=>f
     +'<tr><td>Par</td>'+idx.map(i=>'<td'+cl(i)+'>'+TB[i].par+'</td>').join('')+'<td class="tot">'+sum(idx.map(i=>TB[i].par))+'</td>'+(withTot?'<td class="tot">'+TOTAL_PAR+'</td>':'')+'</tr>'
     +rows.join('')+'</tbody>';}
 function openPauseCard(){const c=pauseCtx();$('pCardSub').textContent=(CUR?CUR.name+' \u00b7 ':'')+(CUR&&teeName()?teeName()+' \u00b7 ':'')+'hole '+c.hole+(c.thru?' \u00b7 '+fmtDiff(c.toPar)+' thru '+c.thru:'');
-  $('pc1').innerHTML=pauseCardTable(0,'Out',false);$('pc2').innerHTML=pauseCardTable(9,'In',true);$('pMain').hidden=true;$('pCardView').hidden=false;}
+  const nine=TB.length<=9;$('pc1').innerHTML=pauseCardTable(0,nine?'Tot':'Out',false);$('pc2').innerHTML=nine?'':pauseCardTable(9,'In',true);$('pMain').hidden=true;$('pCardView').hidden=false;}
 function closePause(){$('pauseM').hidden=true;G.paused=false;}
 function openFeedback(){$('pMain').hidden=true;$('pFbView').hidden=false;$('fbStatus').textContent='';$('fbStatus').className='';$('fbSend').disabled=false;
   const ok=!!PAUSE.shot;$('fbShotRow').hidden=!ok;if(ok)$('fbShotImg').src=PAUSE.shot;$('fbShotOn').checked=ok;}

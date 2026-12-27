@@ -109,7 +109,7 @@ function buildTerrain(h){
   { const L=h.lg,m=document.createElement('canvas'),RC=turfRGB([74,140,60],TU.ro);m.width=L.nx;m.height=L.ny;const mc=m.getContext('2d'),id=mc.createImageData(L.nx,L.ny);
     for(let k=0;k<L.code.length;k++){if(L.code[k]!==0){id.data[k*4]=RC[0];id.data[k*4+1]=RC[1];id.data[k*4+2]=RC[2];id.data[k*4+3]=255;}}
     mc.putImageData(id,0,0);g.save();g.imageSmoothingEnabled=true;g.drawImage(m,x0-.5,y0-.5,L.nx,L.ny);g.restore(); }
-  if(coastOf()){g.save();g.translate(-h.T0[0],-h.T0[1]);coastPaint(g,true);g.restore();}
+  if(coastOf()){g.save();g.translate(-h.T0[0],-h.T0[1]);coastPaint(g,true,[h.T0[0]+h.bounds[0]-20,h.T0[1]+h.bounds[1]-20,h.T0[0]+h.bounds[2]+20,h.T0[1]+h.bounds[3]+20]);g.restore();}
   try{paintCover(h,g,rng(11));}catch(e){}   try{paintFlowers(h,g,rng(13));}catch(e){}
   g.lineCap='round';g.lineJoin='round';
   // a paved apron round the clubhouse

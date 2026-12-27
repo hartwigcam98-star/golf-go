@@ -1947,7 +1947,7 @@ public partial class HoleTest : MonoBehaviour
     void ShowCard(bool afterHole)
     {
         if (afterHole) { HoleDone(); return; }
-        var c = CardBase(); c.yards = YardsNow(); c.cur = st == S.Holed && scores[hi] > 0 ? -1 : hi; c.eyebrow = (Tips?.name ?? CourseName) + " · " + (holesDone >= 18 ? "Final" : "Thru " + holesDone); c.title = "Round " + DiffStr(roundDiff);
+        var c = CardBase(); c.yards = YardsNow(); c.cur = st == S.Holed && scores[hi] > 0 ? -1 : hi; c.eyebrow = (Tips?.name ?? CourseName) + " · " + (holesDone >= NH ? "Final" : "Thru " + holesDone); c.title = "Round " + DiffStr(roundDiff);
         c.note = holesDone > 0 ? Total() + " strokes through " + holesDone + (holesDone == 1 ? " hole." : " holes.") : "No holes finished yet.";
         c.buttons = daily ? new[] { "!Back to the hole" } : new[] { "!Back to the hole", "~New round" };
         hud.ShowPaper(c, k => { if (k == 1) { ClearSave(CourseId); NewRound(); } else if (cardUp && st == S.Holed) HoleDone(); });

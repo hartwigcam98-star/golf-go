@@ -3,13 +3,16 @@ const SURR={ready:null};
 /* Dec 2026 (Monarch Beach): a course on the ocean. SURR.coast (pipeline/courses/auto/<course>/coast.py) holds the beach sand, the coastal
    scrub and the shoreline; coastPaint draws them on both ground pictures (g is in course yards), COAST the seaside homes' colours. */
 const COAST={monarchbeach:{roof:['#b0633f','#a65838','#b97249','#9d5b42','#ad6a4a','#8f6550'],wall:['#efe6d4','#f3ecde','#e6d8bf','#ead9bd','#f1e9dc']}};
+// Dec 2026: California canyon courses (coast.near, pipeline/courses/auto/scrub.py): no beach or sea, chaparral right up to the mown ground
+COAST.strawberryfarms={roof:['#b4654a','#a85c42','#bb7050','#9f5a44','#8d6a58','#a4604a'],wall:['#e9dfcc','#efe6d6','#dfd0b8','#e6d6be','#f0e9dc']};COAST.ranchlaguna={roof:['#a4623f','#99593a','#ad6c48','#8c5a42','#9c5e40','#7f5642'],wall:['#d8cbb4','#cdbda3','#e2d6c0','#bfae95','#d2c3a8']};
 function coastOf(){return CUR&&CUR.surr&&CUR.surr.coast||null;}
-function coastPaint(g,sea){const K=coastOf();if(!K)return;const R=rng(97),pl=P=>{g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.closePath();};
+function coastPaint(g,sea,vb){const K=coastOf();if(!K)return;if(!K.shore.length)sea=false;const R=rng(97),pl=P=>{g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.closePath();};
   const off=(L,d,jit)=>{g.beginPath();for(let i=0;i<L.length;i++){const a=L[Math.max(0,i-1)],b=L[Math.min(L.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=hyp(dx,dy)||1,q=d+jit*(Math.sin(i*.37+d)*.6+Math.sin(i*.13+d*2.1));const x=L[i][0]-dy/l*q,y=L[i][1]+dx/l*q;if(i)g.lineTo(x,y);else g.moveTo(x,y);}};
   g.save();g.lineCap='round';g.lineJoin='round';
   // scrub: dark evergreen shrubs close together, sage and dry gaps between
-  for(const P of K.scrub){pl(P);g.fillStyle='#566440';g.fill();g.save();pl(P);g.clip();const bb=[1e9,1e9,-1e9,-1e9];for(const q of P){bb[0]=Math.min(bb[0],q[0]);bb[1]=Math.min(bb[1],q[1]);bb[2]=Math.max(bb[2],q[0]);bb[3]=Math.max(bb[3],q[1]);}
-    const n=(bb[2]-bb[0])*(bb[3]-bb[1])/5;for(let i=0;i<n;i++){g.fillStyle=['rgba(44,62,34,.6)','rgba(70,88,48,.6)','rgba(122,124,82,.45)','rgba(176,160,118,.4)'][Math.floor(R()*3.6)];g.beginPath();g.arc(bb[0]+R()*(bb[2]-bb[0]),bb[1]+R()*(bb[3]-bb[1]),.7+R()*1.9,0,TAU);g.fill();}g.restore();}
+  for(const P of K.scrub){if(vb&&K.near){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of P){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);}if(x1<vb[0]||x0>vb[2]||y1<vb[1]||y0>vb[3])continue;}
+    pl(P);g.fillStyle=K.near?'#6d7048':'#566440';g.fill();g.save();pl(P);g.clip();const bb=[1e9,1e9,-1e9,-1e9];for(const q of P){bb[0]=Math.min(bb[0],q[0]);bb[1]=Math.min(bb[1],q[1]);bb[2]=Math.max(bb[2],q[0]);bb[3]=Math.max(bb[3],q[1]);}
+    const n=(bb[2]-bb[0])*(bb[3]-bb[1])/(K.near?(vb?4:60):5);for(let i=0;i<n;i++){g.fillStyle=(K.near?['rgba(56,72,40,.42)','rgba(86,98,56,.4)','rgba(150,138,94,.4)','rgba(182,160,116,.36)']:['rgba(44,62,34,.6)','rgba(70,88,48,.6)','rgba(122,124,82,.45)','rgba(176,160,118,.4)'])[Math.floor(R()*3.6)];g.beginPath();g.arc(bb[0]+R()*(bb[2]-bb[0]),bb[1]+R()*(bb[3]-bb[1]),K.near?.3+R()*R()*1.5:.7+R()*1.9,0,TAU);g.fill();}g.restore();}
   // beach: pale dry sand, soft drifts and footprints, darker where the waves reach
   for(const P of K.beach){pl(P);g.fillStyle='#e6d6b4';g.fill();g.save();pl(P);g.clip();const bb=[1e9,1e9,-1e9,-1e9];for(const q of P){bb[0]=Math.min(bb[0],q[0]);bb[1]=Math.min(bb[1],q[1]);bb[2]=Math.max(bb[2],q[0]);bb[3]=Math.max(bb[3],q[1]);}
     const n=Math.min(9000,(bb[2]-bb[0])*(bb[3]-bb[1])/40);for(let i=0;i<n;i++){g.fillStyle=R()<.5?'rgba(250,240,214,.3)':'rgba(196,174,132,.2)';g.beginPath();g.ellipse(bb[0]+R()*(bb[2]-bb[0]),bb[1]+R()*(bb[3]-bb[1]),2+R()*7,.8+R()*2,R()*3,0,TAU);g.fill();}
@@ -24,13 +27,14 @@ function coastPaint(g,sea){const K=coastOf();if(!K)return;const R=rng(97),pl=P=>
   g.restore();}
 // the 1-yd surface map: beach is sand to play from (no grass blades on it)
 function coastLies(h,lg,nx,ny,B){const K=coastOf();if(!K)return;const m=new Uint8Array(nx*ny);for(const P of K.beach)fillPolyGrid(m,mkPoly(P.map(q=>[q[0]-h.T0[0],q[1]-h.T0[1]]),'beach'),1,nx,ny,B[0],B[1]);for(let k=0;k<lg.length;k++)if(m[k]&&lg[k]===0)lg[k]=5;
-  let S=null,A=0;for(const P of CUR.surr.polys.water){const a=Math.abs(polyArea(P));if(a>A){A=a;S=P;}}   // and the sea is water
+  let S=null,A=0;if(K.shore.length)for(const P of CUR.surr.polys.water){const a=Math.abs(polyArea(P));if(a>A){A=a;S=P;}}   // and the sea is water
   if(S){m.fill(0);fillPolyGrid(m,mkPoly(S.map(q=>[q[0]-h.T0[0],q[1]-h.T0[1]]),'sea'),1,nx,ny,B[0],B[1]);for(let k=0;k<lg.length;k++)if(m[k]&&(lg[k]===0||lg[k]===5))lg[k]=6;}}
 // the hedge of shrubs between the course and the beach, as trees (waxmyrtle is the nearest shape: round, dark, many-stemmed)
-function coastShrubs(h,near,far){const K=coastOf();if(!K)return;const T0=h.T0,b=h.bounds,R=rng(6011),put=[];
-  for(const P0 of K.scrub){const P=mkPoly(P0.map(q=>[q[0]-T0[0],q[1]-T0[1]]),'scrub'),n=Math.round(Math.abs(polyArea(P0))/16);
-    for(let i=0;i<n*3&&put.length<460;i++){const x=P.bb[0]+R()*(P.bb[2]-P.bb[0]),y=P.bb[1]+R()*(P.bb[3]-P.bb[1]),r=1.5+R()*1.5,sh=R(),v=R();if(!inPoly(P,x,y)||put.some(t=>hyp(t.x-x,t.y-y)<(t.r+r)*.62))continue;
-      const d=Math.max(b[0]-x,x-b[2],b[1]-y,y-b[3],0);if(d>400)continue;const lie=lieCodeAt(h,x,y);if(lie>0)continue;
+function coastShrubs(h,near,far){const K=coastOf();if(!K)return;const T0=h.T0,b=h.bounds,R=rng(6011),put=[],MX=K.near?760:460,inB=P=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of P){x0=Math.min(x0,q[0]-T0[0]);x1=Math.max(x1,q[0]-T0[0]);y0=Math.min(y0,q[1]-T0[1]);y1=Math.max(y1,q[1]-T0[1]);}return !(x1<b[0]-12||x0>b[2]+12||y1<b[1]-12||y0>b[3]+12);};
+  let sp=16;if(K.near){let A=0;for(const P0 of K.scrub)if(inB(P0))A+=Math.abs(polyArea(P0));sp=Math.max(55,A/MX*1.15);}   // the same spacing all round the hole
+  for(const P0 of K.scrub){const P=mkPoly(P0.map(q=>[q[0]-T0[0],q[1]-T0[1]]),'scrub'),n=Math.round(Math.abs(polyArea(P0))/sp);if(K.near&&!inB(P0))continue;
+    for(let i=0;i<n*3&&put.length<MX;i++){const x=P.bb[0]+R()*(P.bb[2]-P.bb[0]),y=P.bb[1]+R()*(P.bb[3]-P.bb[1]),r=1.5+R()*1.5,sh=R(),v=R();if(!inPoly(P,x,y)||put.some(t=>hyp(t.x-x,t.y-y)<(t.r+r)*.62))continue;
+      const d=Math.max(b[0]-x,x-b[2],b[1]-y,y-b[3],0);if(d>(K.near?12:400))continue;const lie=lieCodeAt(h,x,y);if(lie>0)continue;
       const t={x,y,r,con:0,naip:1,shade:sh,d,preset:'waxmyrtle',shrub:1,mh:1.5+v*1.5,mb:.15};put.push(t);if(lie>=0){t.dp=dplayAt(h,x,y);t.gh=hAtH(h,x,y);if(t.dp<85&&d<1){near.push(t);continue;}}else t.gh=demRel(h,x,y)-.35;far.push(t);}}}
 function surrPrep(){const C=CUR;if(SURR.ready===C.id)return SURR;const S=C.surr;SURR.ready=C.id;SURR.S=S;bldxPark(S);
   const[x0,y0,x1,y1]=S.box,ww=x1-x0,hh=y1-y0;

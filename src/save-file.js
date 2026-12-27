@@ -667,6 +667,7 @@ function scClass(s,par){if(!s)return'';const d=s-par;if(d<=-2)return'eagle';if(d
 function nineTable(from,label,withTot){
   let tot=0,ptot=0;
   const idx=[...Array(Math.max(0,Math.min(9,TB.length-from)))].map((_,k)=>from+k);   // short courses (Nov 2026): a 17-hole card has an 8-hole back nine
+  if(!idx.length)return'';if(TB.length<=9)label='Tot';   // a 9-hole course: one table
   const head='<thead><tr><th>Hole</th>'+idx.map(i=>'<th>'+(i+1)+'</th>').join('')+'<th class="tot">'+label+'</th>'+(withTot?'<th class="tot">Tot</th>':'')+'</tr></thead>';
   const par='<tr><td>Par</td>'+idx.map(i=>{ptot+=TB[i].par;return'<td>'+TB[i].par+'</td>';}).join('')+'<td class="tot">'+ptot+'</td>'+(withTot?'<td class="tot">'+TOTAL_PAR+'</td>':'')+'</tr>';
   const you='<tr><td>You</td>'+idx.map(i=>{const s=G.scores[i];if(s)tot+=s;return'<td>'+(s?'<span class="sc '+scClass(s,TB[i].par)+'">'+s+'</span>':'')+'</td>';}).join('')+'<td class="tot">'+(tot||'')+'</td>'+(withTot?'<td class="tot">'+(G.scores.reduce((a,b)=>a+(b||0),0)||'')+'</td>':'')+'</tr>';

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="gg-build" content="cd3753abd1">
+<meta name="gg-build" content="dd8b33bde8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -255,6 +255,7 @@ table.yd td.gw{color:#b0362a;font-weight:800}table.yd td.gt{color:#b87600;font-w
 .holegrid .nine{grid-column:1/-1;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#c0542f;margin-top:4px}
 .primary{width:100%;height:54px;border-radius:16px;background:#12283b;color:var(--sun);font-size:24px;box-shadow:0 4px 0 #050e16}
 .primary:active{transform:translateY(2px);box-shadow:0 2px 0 #050e16}
+.scwrap:has(>table:empty){display:none}
 .scwrap{overflow-x:auto;margin:10px 0 4px;border-radius:12px;border:2px solid #12283b}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
 th,td{padding:6px 4px;text-align:center;border-left:1px solid rgba(18,40,59,.18);min-width:30px}
@@ -947,9 +948,9 @@ td.won{background:rgba(255,201,60,.38)}
   </div>
 </div>
 
-<script src="greens.js?v=d081514612"></script>
-<script src="ground.js?v=4b95b3f599"></script>
-<script src="trees.js?v=02bbaaad2b"></script>
+<script src="greens.js?v=5cf76a0525"></script>
+<script src="ground.js?v=788d809590"></script>
+<script src="trees.js?v=45e33446c8"></script>
 <script>/* three.js r170 (MIT) */
 (function(){
 /**
@@ -963,7 +964,7 @@ window.THREE={ACESFilmicToneMapping:et,AddEquation:y,AddOperation:J,AdditiveAnim
 </script>
 <!-- data files: tools/datafiles.py -->
 <script src="data/COURSE_TROY.js?v=fe62ae2cb8"></script>
-<script src="data/TEECARD.js?v=e2e3fa1244"></script>
+<script src="data/TEECARD.js?v=c938c4a83e"></script>
 <script src="data/COURSE_SR.js?v=22b93387cb"></script>
 <script src="data/SURR_TROY.js?v=82683f40ca"></script>
 <script src="data/SURR_SR.js?v=29568a2d2e"></script>
@@ -1117,6 +1118,10 @@ window.THREE={ACESFilmicToneMapping:et,AddEquation:y,AddOperation:J,AdditiveAnim
 <script src="data/COURSE_RRH.js?v=fcb5553932"></script>
 <script src="data/SURR_MBG.js?v=79a96621d8"></script>
 <script src="data/COURSE_MBG.js?v=a7d5290a6b"></script>
+<script src="data/SURR_SFG.js?v=49ffbbdb9f"></script>
+<script src="data/COURSE_SFG.js?v=121826ebf9"></script>
+<script src="data/SURR_RLB.js?v=3fff7feac1"></script>
+<script src="data/COURSE_RLB.js?v=6ab86b72f7"></script>
 <script src="data/BUNK.js?v=7c66203839"></script>
 <script src="data/REAL_STRIKE.js?v=a47b70e5d4"></script>
 <script src="data/REAL_DRIVER.js?v=d0692d41cb"></script>
@@ -1125,15 +1130,18 @@ window.THREE={ACESFilmicToneMapping:et,AddEquation:y,AddOperation:J,AdditiveAnim
 <script src="data/R3TEX.js?v=f785a3d9eb"></script>
 <script src="data/R3BOSS.js?v=f8fe6f6728"></script>
 <script src="data/R3LEAF.js?v=7b1c2a9ee7"></script>
-<script src="data/COURSE_IMG.js?v=6d60fd6a99"></script>
+<script src="data/COURSE_IMG.js?v=c821089cae"></script>
 <!-- /data files -->
 <!-- game code: tools/datafiles.py (the game is in src/) -->
-<script>(function(){var P=["src/start.js?v=d8ceba60e2","src/clubs-and-surfaces.js?v=a6120474e0","src/hole-construction-from-the.js?v=2fb84fcbb4","src/terrain-height.js?v=d2c55ef091","src/bunkers.js?v=159d04c538","src/terrain-texture.js?v=703f22db61","src/lighting-shared-by-every.js?v=cd5a62476a","src/realism.js?v=aa16e80b0d","src/surroundings.js?v=4c5deee3e7","src/built-things.js?v=de0fc526aa","src/sky-dome.js?v=1c137437ce","src/webgl-ground.js?v=5d371faab8","src/state.js?v=7872c33c77","src/sound.js?v=e6a171fee3","src/ui-helpers.js?v=101dacc8d1","src/flow.js?v=395fe450d7","src/save-file.js?v=ea5fb5f1c8","src/daily-round.js?v=69775185c2","src/a-golfer-s-daily.js?v=87c0488190","src/menu.js?v=58010d20df","src/pause-screen-and-feedback.js?v=b5ab620041","src/v107-help-and-faq.js?v=9f9cb4450e","src/course-requests.js?v=a6858b0e51","src/career.js?v=8c56e6444d","src/golfers.js?v=ac0e2525f8","src/match-state.js?v=7a407e7535","src/the-rival-s-shot.js?v=392b008613","src/career-screens.js?v=834dde70da","src/camera.js?v=72b4256890","src/3d-meshes.js?v=031d0e6eb9","src/divots.js?v=5d712295af","src/feel.js?v=cc5f67f75b","src/render.js?v=bbfcd83bef","src/choosing-a-golfer.js?v=59f6ffe37b","src/arm-ik.js?v=d4677f12c8","src/real-tree-positions-from.js?v=d76ad52f4e","src/shader-patches-shared-by.js?v=1d67bace22","src/ground.js?v=95a21c663d","src/sky.js?v=cb305a137b","src/weather.js?v=1fc7d09e82","src/per-hole-scene-content.js?v=fa89341915","src/immediate-mode-primitives.js?v=0052447815","src/camera-straight-from-v.js?v=1bad554182","src/post-chain.js?v=d759e8a68d","src/hud.js?v=942f7372cf","src/loop.js?v=25bd5af309","src/saved-shots.js?v=2c1bbc5c31","src/input.js?v=3ac38ce1a2","src/home-screen.js?v=dce3df89d6","src/sizing.js?v=67b1e861b4","src/boot.js?v=57749a6641"],t="",i,x;for(i=0;i<P.length;i++){x=new XMLHttpRequest();x.open("GET",P[i],false);x.send();if(x.status!==200&&x.status!==0)throw new Error("game code: could not load "+P[i]);t+=x.responseText;}var s=document.createElement("script");s.text="\n"+t+"//# sourceURL=game.js\n";document.currentScript.after(s);})();</script>
+<script>(function(){var P=["src/start.js?v=d8ceba60e2","src/clubs-and-surfaces.js?v=a6120474e0","src/hole-construction-from-the.js?v=35c0387872","src/terrain-height.js?v=f2b11a23f8","src/bunkers.js?v=159d04c538","src/terrain-texture.js?v=c4117b650b","src/lighting-shared-by-every.js?v=cd5a62476a","src/realism.js?v=aa16e80b0d","src/surroundings.js?v=dc89f66807","src/built-things.js?v=b5a43be2bf","src/sky-dome.js?v=1c137437ce","src/webgl-ground.js?v=5d371faab8","src/state.js?v=7872c33c77","src/sound.js?v=e6a171fee3","src/ui-helpers.js?v=101dacc8d1","src/flow.js?v=395fe450d7","src/save-file.js?v=d4181a269d","src/daily-round.js?v=301feed230","src/a-golfer-s-daily.js?v=7e042e9685","src/menu.js?v=58010d20df","src/pause-screen-and-feedback.js?v=7b6dcc4811","src/v107-help-and-faq.js?v=9f9cb4450e","src/course-requests.js?v=a6858b0e51","src/career.js?v=8c56e6444d","src/golfers.js?v=ac0e2525f8","src/match-state.js?v=7a407e7535","src/the-rival-s-shot.js?v=392b008613","src/career-screens.js?v=834dde70da","src/camera.js?v=72b4256890","src/3d-meshes.js?v=031d0e6eb9","src/divots.js?v=5d712295af","src/feel.js?v=cc5f67f75b","src/render.js?v=bbfcd83bef","src/choosing-a-golfer.js?v=59f6ffe37b","src/arm-ik.js?v=eb4daca5c6","src/real-tree-positions-from.js?v=d76ad52f4e","src/shader-patches-shared-by.js?v=1d67bace22","src/ground.js?v=95a21c663d","src/sky.js?v=cb305a137b","src/weather.js?v=1fc7d09e82","src/per-hole-scene-content.js?v=efb63df063","src/immediate-mode-primitives.js?v=0052447815","src/camera-straight-from-v.js?v=1bad554182","src/post-chain.js?v=d759e8a68d","src/hud.js?v=942f7372cf","src/loop.js?v=25bd5af309","src/saved-shots.js?v=2c1bbc5c31","src/input.js?v=a1e6e55c76","src/home-screen.js?v=dce3df89d6","src/sizing.js?v=67b1e861b4","src/boot.js?v=57749a6641"],t="",i,x;for(i=0;i<P.length;i++){x=new XMLHttpRequest();x.open("GET",P[i],false);x.send();if(x.status!==200&&x.status!==0)throw new Error("game code: could not load "+P[i]);t+=x.responseText;}var s=document.createElement("script");s.text="\n"+t+"//# sourceURL=game.js\n";document.currentScript.after(s);})();</script>
 <!-- /game code -->
 
 <script>/* What's New. Add the newest update at the TOP of UPDATES; its id must be new each time. */
 (()=>{
 const UPDATES=[
+  {id:"2026-12-26-0d97",date:"Dec 26, 2026",title:"New courses: Strawberry Farms and The Ranch",items:[
+    "Strawberry Farms in Irvine, CA: a canyon course around a big reservoir, 6,563 yards from the Black tees, par 71.",
+    "The Ranch in Laguna Beach, CA: nine holes along Aliso Creek in a coastal canyon, 2,072 yards from the Blue tees, par 32. The game's first 9-hole course."]},
   {id:"2026-12-25-e025",date:"Dec 25, 2026",title:"New course: Monarch Beach",items:[
     "Monarch Beach Golf Links in Dana Point, CA: Robert Trent Jones Jr.'s seaside course above the Pacific, 6,417 yards from the Black tees, par 70."]},
   {id:"2026-12-23-f562",date:"Dec 23, 2026",title:"New courses: Pioneer Creek and Rum River Hills",items:[
