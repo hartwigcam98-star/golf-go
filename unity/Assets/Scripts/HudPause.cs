@@ -94,18 +94,38 @@ public partial class Hud
         float cw = Mathf.Min(W - 24, 400), px = 18, iw = cw - 36, y = 18; Card(cw, out var ct, out var card);
         var eb = PTxt(ct, fBold, 12, PCoral, eyebrow, TextAnchor.MiddleLeft); At(eb.rectTransform, px, y, iw, 16); y += 20;
         var h1 = PTxt(ct, fDisp, 30, PInk, "Settings", TextAnchor.MiddleLeft); At(h1.rectTransform, px, y, iw, 36); y += 46;
+        /* the rows scroll when the phone is too short for them, and Done keeps its place under them (Dec 27 2026: the test switches grew past
+           the bottom of the screen and took Done with them). A tap rebuilds the card, so it opens where it was scrolled to. */
+        float rowsH = 0; foreach (var q in rows) rowsH += 44 + (string.IsNullOrEmpty(q.note) ? 0 : 26); rowsH += 4;
+        float room = Hh - (STop + 8) - 12 - y - 78 - SetShort, viewH = Mathf.Min(rowsH, Mathf.Max(120, room)); bool scr = rowsH > viewH + 1;
+        var view = Box(ct, "Rows", 0, Color.clear); At(view.rectTransform, 0, y, cw, viewH); view.raycastTarget = true; view.gameObject.AddComponent<RectMask2D>();
+        var lc = RT("Content", view.transform); float ry = 0;
         for (int r = 0; r < rows.Count; r++)
         {
             var R = rows[r]; int n = R.opts.Length; float sw = Mathf.Min(iw * .62f, n <= 2 ? 160 : 216), sx = px + iw - sw;
-            var lb = PTxt(ct, fBold, 15, PInk, R.label, TextAnchor.MiddleLeft); At(lb.rectTransform, px, y, iw - sw - 8, 38);
+            var lb = PTxt(lc, fBold, 15, PInk, R.label, TextAnchor.MiddleLeft); At(lb.rectTransform, px, ry, iw - sw - 8, 38);
             int rr = r;   // (HudCraft 1 + 4: the ink thumb glides and squashes to the tapped choice, then it counts)
-            SegGlide(ct, sx, y, sw, 38, R.opts, R.on, new SegStyle { pad = 3, radius = 8, size = 13, track = true }, kk => pick(rr, kk));
-            y += 44;
-            if (!string.IsNullOrEmpty(R.note)) { var nt = PTxt(ct, fBody, 12, PMuted, R.note, TextAnchor.UpperLeft); nt.horizontalOverflow = HorizontalWrapMode.Wrap; At(nt.rectTransform, px, y - 4, iw, 30); y += 26; }
+            SegGlide(lc, sx, ry, sw, 38, R.opts, R.on, new SegStyle { pad = 3, radius = 8, size = 13, track = true, button = scr }, kk => pick(rr, kk));   // (button: counts on a tap, not on the touch that starts a scroll)
+            ry += 44;
+            if (!string.IsNullOrEmpty(R.note)) { var nt = PTxt(lc, fBody, 12, PMuted, R.note, TextAnchor.UpperLeft); nt.horizontalOverflow = HorizontalWrapMode.Wrap; At(nt.rectTransform, px, ry - 4, iw, 30); ry += 26; }
         }
-        y += 4; Primary(ct, px, y, iw, "Done", () => done?.Invoke()); y += 66;
+        At(lc, 0, 0, cw, rowsH);
+        if (scr)
+        {
+            var sr = view.gameObject.AddComponent<ScrollRect>(); sr.content = lc; sr.viewport = view.rectTransform; sr.horizontal = false; sr.vertical = true;
+            sr.movementType = ScrollRect.MovementType.Elastic; sr.scrollSensitivity = 20; sr.decelerationRate = .12f;
+            float max = rowsH - viewH, th = Mathf.Max(36, viewH * viewH / rowsH); var bar = Box(view.transform, "Bar", 2, A(PInk, .35f)); bar.raycastTarget = false;
+            void Bar() { float s = Mathf.Clamp(lc.anchoredPosition.y, 0, max); setAt = s; At(bar.rectTransform, cw - 8, (viewH - th) * s / max, 4, th); }
+            if (setFor != eyebrow) setAt = 0;
+            lc.anchoredPosition = new Vector2(lc.anchoredPosition.x, Mathf.Clamp(setAt, 0, max)); Bar(); sr.onValueChanged.AddListener(_ => Bar());
+        }
+        setFor = eyebrow; y += viewH + 8;
+        Primary(ct, px, y, iw, "Done", () => { setFor = null; done?.Invoke(); }); y += 64;
         CardDone(card, cw, y + 6);
     }
+    public float SetShort;   // (the look check: as if the screen were this much shorter)
+    public void SetScrollTo(string card, float at) { setFor = card; setAt = at; }
+    string setFor; float setAt;   // (which settings card was up last, and how far down it was)
     // the HUD's sound button follows the setting
     Action soundRefresh;
     public void SoundChanged() => soundRefresh?.Invoke();

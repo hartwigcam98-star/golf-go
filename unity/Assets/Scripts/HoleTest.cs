@@ -435,7 +435,7 @@ public partial class HoleTest : MonoBehaviour
                 for (int v = 1; v <= 2; v++) { clubShot = v; yield return Snap("club_" + cid + "_" + v + ".png", .5f); }
                 clubShot = 0;
             }
-            hud.HidePaper(); hud.HideChoice(); st = S.Aim; Menu(); yield return Snap("pause.png", .8f); Settings(); yield return Snap("settings.png", .8f); LabCard(false); yield return Snap("lab.png", .8f); hud.HidePaper();
+            hud.HidePaper(); hud.HideChoice(); st = S.Aim; Menu(); yield return Snap("pause.png", .8f); Settings(); yield return Snap("settings.png", .8f); LabCard(false); yield return Snap("lab.png", .8f); hud.SetShort = 160; hud.SetScrollTo(null, 0); LabCard(false); yield return Snap("lab_short.png", .8f); hud.SetScrollTo("TEST SWITCHES", 999); LabCard(false); yield return Snap("lab_short_end.png", .8f); hud.SetShort = 0; hud.HidePaper();
             yield return PuttShots(Snap);
             ShowHome();
         }
