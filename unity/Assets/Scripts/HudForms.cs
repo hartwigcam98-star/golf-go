@@ -195,7 +195,7 @@ public partial class Hud
 
     public class Board
     {
-        public string eyebrow, title, date, status, empty;
+        public string eyebrow, title, date, status, empty, tally;   // (tally: a line of its own under the status, the course records you hold)
         public bool prevOn, nextOn, nav = true;   // nav: the ‹ › day row (off: the date line alone)
         public string[] tabs; public int tabOn;   // (the daily's Day / Calendar / All-time: "tab:<i>")
         public string head;                       // a header row over the list (the all-time columns)
@@ -227,7 +227,7 @@ public partial class Hud
             y += 36 + 10;
         }
         float btnH = 0; if (d.buttons != null) foreach (var b in d.buttons) btnH += b[0] == '!' ? 64 : b[0] == '~' ? 56 : 34;
-        float listH = Mathf.Max(120, ch - y - 44 - btnH - 16);
+        float listH = Mathf.Max(120, ch - y - 44 - btnH - 16 - (string.IsNullOrEmpty(d.tally) ? 0 : 26));
         {   // the list
             if (d.head != null) { var hd = Txt(ct, "Head", fBold, 12, PMuted); hd.text = d.head; At(hd.rectTransform, px + 8, y - 2, iw - 16, 15); y += 15; listH -= 15; }
             var lw = Box(ct, "List", 14, A(PInk, .05f)); At(lw.rectTransform, px, y, iw, listH); lw.raycastTarget = true; lw.gameObject.AddComponent<RectMask2D>();
@@ -262,6 +262,7 @@ public partial class Hud
             y += listH + 6;
         }
         var stt = Txt(ct, "Status", fBody, 13, PMuted, TextAnchor.UpperCenter); stt.horizontalOverflow = HorizontalWrapMode.Wrap; At(stt.rectTransform, px, y, iw, 36); stt.text = d.status ?? ""; y += 38;
+        if (!string.IsNullOrEmpty(d.tally)) { var tl = Txt(ct, "Tally", fBold, 14, Hex("#2f7d4a"), TextAnchor.UpperCenter); At(tl.rectTransform, px, y, iw, 20); tl.text = d.tally; y += 26; }
         if (d.buttons != null)
             for (int i = 0; i < d.buttons.Length; i++)
             {

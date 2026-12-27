@@ -30,7 +30,7 @@ public partial class HoleTest
         // every round going, a row each to jump back in or end it (the picked course's too: with only that one, there was no End to hold)
         d.rounds = new List<(string, string, string)>();
         foreach (var o in all) d.rounds.Add((o.course, CourseOf(o.course)?.name ?? o.course, SaveLine(o, false)));
-        if (homeTab == "me") Try("stats", () => { d.stats = StatsNow(); StatsImport(); });   // (StatsFlow.cs)
+        if (homeTab == "me") Try("stats", () => { d.stats = StatsNow(); StatsImport(); StartCoroutine(RecTally(() => { if (homeUp && homeTab == "me" && !hud.OverHome) RefreshHome(true); })); });   // (StatsFlow.cs; the records count: Records.cs)
         d.tab = homeTab; DailyHome(d);   // (the Play tab shows today's daily too)
         {   // (HudCraft 8 + 10) every course for the search; the favourites
             hud.favs = Favs(); hud.onFav = (id, on) => { var f = Favs(); if (on) f.Add(id); else f.Remove(id); PlayerPrefs.SetString("favs", string.Join(",", f)); PlayerPrefs.Save(); };
