@@ -262,7 +262,7 @@ public partial class Hud
             y += listH + 6;
         }
         var stt = Txt(ct, "Status", fBody, 13, PMuted, TextAnchor.UpperCenter); stt.horizontalOverflow = HorizontalWrapMode.Wrap; At(stt.rectTransform, px, y, iw, 36); stt.text = d.status ?? ""; y += 38;
-        if (!string.IsNullOrEmpty(d.tally)) { var tl = Txt(ct, "Tally", fBold, 14, Hex("#2f7d4a"), TextAnchor.UpperCenter); At(tl.rectTransform, px, y, iw, 20); tl.text = d.tally; y += 26; }
+        if (!string.IsNullOrEmpty(d.tally)) { var tb = Box(ct, "Tally", 10, Color.clear); At(tb.rectTransform, px, y - 8, iw, 34); var tl = Txt(tb.transform, "T", fBold, 14, Hex("#2f7d4a"), TextAnchor.MiddleCenter); At(tl.rectTransform, 0, 0, iw, 34); tl.text = d.tally; Press(tb, () => ev?.Invoke("tally")); y += 26; }
         if (d.buttons != null)
             for (int i = 0; i < d.buttons.Length; i++)
             {

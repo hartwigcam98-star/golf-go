@@ -271,20 +271,31 @@ async function recFetch(cid){if(!DAILY.url)return{err:0};
     const seen=new Set(),best=[];for(const x of all){const k=pKey(x);if(seen.has(k))continue;seen.add(k);best.push(x);}return{rows:best,n:all.length};}catch(e){return{err:-1};}}
 /* how many course records you have set and still hold (Dec 2026). Every counted round in the order it was played: one that beats the
    course's best at that moment (or is the first there) sets the record; whoever set the last one holds it, a tie doesn't take it. */
-function recTallyOf(rows,pid){const best={},own={};let set=0;for(const r of rows.slice().sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')))){if(!(r.strokes>0)||!r.course)continue;
-    if(best[r.course]===undefined||r.strokes<best[r.course]){best[r.course]=r.strokes;own[r.course]=pMine(r,pid);if(own[r.course])set++;}}
-  return{set,held:Object.values(own).filter(Boolean).length};}
+function recTallyOf(rows,pid){const cur={},who={};
+  for(const r of rows.slice().sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')))){if(!(r.strokes>0)||!r.course)continue;
+    if(cur[r.course]&&r.strokes>=cur[r.course].strokes)continue;const k=pKey(r),w=who[k]||(who[k]={name:r.name,me:false,set:0,held:[]});w.name=r.name;w.set++;if(pMine(r,pid))w.me=true;cur[r.course]=r;}
+  for(const c in cur)who[pKey(cur[c])].held.push(cur[c]);
+  const list=Object.values(who).sort((a,b)=>b.held.length-a.held.length||b.set-a.set||String(a.name).localeCompare(String(b.name)));
+  for(const w of list)w.held.sort((a,b)=>a.to_par-b.to_par||((COURSES[a.course]||{}).name||a.course).localeCompare((COURSES[b.course]||{}).name||b.course));
+  const me=list.find(w=>w.me);return{set:me?me.set:0,held:me?me.held.length:0,list};}
 async function recTally(){if(!DAILY.url)return null;const all=[];
-  try{for(const q of['course_scores?select=course,name,player_id,strokes,created_at&order=created_at.asc,id.asc','daily_scores?select=course,name,player_id,strokes,created_at&holes->17=not.is.null&order=created_at.asc,player_id.asc'])
+  try{for(const q of['course_scores?select=course,name,player_id,strokes,to_par,created_at&order=created_at.asc,id.asc','daily_scores?select=course,name,player_id,strokes,to_par,created_at&holes->17=not.is.null&order=created_at.asc,player_id.asc'])
       for(let o=0;o<40000;o+=1000){const r=await fetch(DAILY.url+'/rest/v1/'+q+'&limit=1000&offset='+o,{headers:dailyHdr()});if(!r.ok)return null;const j=await r.json();all.push(...j);if(j.length<1000)break;}
     return recTallyOf(all,dailyPid());}catch(e){return null;}}
-const recTallyText=t=>t.set?'You hold '+t.held+' course record'+(t.held===1?'':'s')+' \u00b7 '+t.set+' set all-time':'You haven\u2019t set a course record yet';
-async function openRecords(cid){G.paused=true;for(const m of['menuM','cardM','introM','dailyM'])$(m).hidden=true;$('recM').hidden=false;$('rBoard').hidden=false;$('rCardV').hidden=true;
+const recTallyText=t=>(t.set?'You hold '+t.held+' course record'+(t.held===1?'':'s')+' \u00b7 '+t.set+' set all-time':'You haven\u2019t set a course record yet')+' \u203a';
+/* the record holders: every golfer with a record, most held first; tap one to unfold the records they hold, tap a record for that course's board */
+function recHolders(open){const t=RECS.tally;if(!t)return;RECS.tok++;RECS.hold=true;RECS.holdOpen=open;$('rTitle').textContent='Record holders';$('rEyebrow').textContent='Course records';$('rNav').hidden=true;$('rTally').hidden=true;
+  $('rStatus').textContent=t.list.length?'Tap a golfer to see their records':'';
+  $('rList').innerHTML=t.list.length?'<li class="hd"><span class="rk"></span><span class="nm">Golfer</span><span class="tp">Hold</span><span class="st">Set</span></li>'+t.list.map((w,i)=>{const on=i===open,more=w.set-w.held.length;
+    return'<li class="tap'+(w.me?' me':'')+'" data-h="'+i+'" role="button" tabindex="0" aria-expanded="'+on+'"><span class="rk">'+(i+1)+'</span><span class="nm">'+escH(w.name)+'</span><span class="tp">'+w.held.length+'</span><span class="st">'+w.set+'</span></li>'
+      +(on?w.held.map(r=>'<li class="sub'+(COURSES[r.course]?' tap" data-c="'+r.course+'" role="button" tabindex="0"':'"')+'><span class="nm">'+escH((COURSES[r.course]||{}).name||r.course)+'<small>'+new Date(r.created_at).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+'</small></span><span class="tp">'+fmtDiff(r.to_par)+'</span><span class="st">'+r.strokes+'</span></li>').join('')
+        +(more>0?'<li class="sub note">'+more+' more set, since beaten</li>':''):'');}).join(''):'<li class="empty">No course records yet.</li>';}
+async function openRecords(cid){G.paused=true;for(const m of['menuM','cardM','introM','dailyM'])$(m).hidden=true;$('recM').hidden=false;$('rBoard').hidden=false;$('rCardV').hidden=true;RECS.hold=false;$('rNav').hidden=false;
   cid=COURSES[cid]?cid:CUR.id;RECS.cid=cid;const C=COURSES[cid],tok=++RECS.tok,par=C.tb.reduce((a,h)=>a+h.par,0);
   $('rEyebrow').textContent='Course records \u00b7 par '+par;$('rTitle').textContent=C.name;$('rWhere').textContent=C.town;
   const list=$('rList');list.innerHTML='<li class="empty">Loading…</li>';$('rStatus').textContent='';
   $('rTally').hidden=!RECS.tally;if(RECS.tally)$('rTally').textContent=recTallyText(RECS.tally);
-  if(!RECS.tally||RECS.tallyOld)recTally().then(t=>{if(!t)return;RECS.tally=t;RECS.tallyOld=false;$('rTally').textContent=recTallyText(t);$('rTally').hidden=false;});
+  if(!RECS.tally||RECS.tallyOld)recTally().then(t=>{if(!t)return;RECS.tally=t;RECS.tallyOld=false;if(RECS.hold)return;$('rTally').textContent=recTallyText(t);$('rTally').hidden=false;});
   const res=await recFetch(cid);if(tok!==RECS.tok)return;
   if(!res.rows){list.innerHTML='<li class="empty">'+(res.err===404?'Course records aren’t switched on yet.':'Couldn’t load the records. Check your connection.')+'</li>';return;}
   const rows=res.rows.slice(0,100),pid=dailyPid();RECS.rows=rows;let rank=0,prev=null,myRank=null;const mine=res.rows.findIndex(r=>pMine(r,pid));

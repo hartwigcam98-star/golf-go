@@ -102,13 +102,16 @@ public partial class HoleTest
 
     /* How many course records you have set and still hold (daily-round.js recTally, Dec 2026): every counted round in the order it was
        played; one that beats the course's best at that moment (or is the first there) sets the record, a tie doesn't take it. */
+    class Holder { public string name; public bool me; public int set; public List<HeldRec> held = new List<HeldRec>(); }
+    class HeldRec { public string at, cid, name, pid; public int s, toPar; public bool me; }
+    static List<Holder> holders = new List<Holder>();
     static int recSet = -1, recHeld; static bool tallyBusy, tallyOld;
-    static string TallyText => recSet < 0 ? null : recSet == 0 ? "You haven’t set a course record yet" : "You hold " + recHeld + " course record" + (recHeld == 1 ? "" : "s") + " · " + recSet + " set all-time";
+    static string TallyText => recSet < 0 ? null : (recSet == 0 ? "You haven’t set a course record yet" : "You hold " + recHeld + " course record" + (recHeld == 1 ? "" : "s") + " · " + recSet + " set all-time") + "  ›";
     IEnumerator RecTally(Action done)
     {
         if (tallyBusy || (recSet >= 0 && !tallyOld)) yield break; tallyBusy = true;
-        var all = new List<(string at, string cid, int s, bool me)>(); bool ok = true;
-        foreach (var q in new[] { "course_scores?select=course,name,player_id,strokes,created_at&order=created_at.asc,id.asc", "daily_scores?select=course,name,player_id,strokes,created_at&holes->17=not.is.null&order=created_at.asc,player_id.asc" })
+        var all = new List<HeldRec>(); bool ok = true;
+        foreach (var q in new[] { "course_scores?select=course,name,player_id,strokes,to_par,created_at&order=created_at.asc,id.asc", "daily_scores?select=course,name,player_id,strokes,to_par,created_at&holes->17=not.is.null&order=created_at.asc,player_id.asc" })
             for (int o = 0; ok && o < 40000; o += 1000)
             {
                 int n = -1;
@@ -120,9 +123,9 @@ public partial class HoleTest
                         var L = (List<object>)GolfGo.Sim.MiniJson.Parse(t);
                         foreach (var x in L)
                         {
-                            var j = (Dictionary<string, object>)x; string Str(string k) => j.TryGetValue(k, out var v) && v != null ? v.ToString() : "";
-                            int s = j.TryGetValue("strokes", out var sv) && sv != null ? Convert.ToInt32(sv) : 0; string cid = Str("course"); if (s <= 0 || cid == "") continue;
-                            all.Add((Str("created_at"), cid, s, PMine(new Row { name = Str("name"), pid = Str("player_id") })));
+                            var j = (Dictionary<string, object>)x; string Str(string k) => j.TryGetValue(k, out var v) && v != null ? v.ToString() : ""; int Num(string k) => j.TryGetValue(k, out var v) && v != null ? Convert.ToInt32(v) : 0;
+                            var r = new HeldRec { at = Str("created_at"), cid = Str("course"), name = Str("name"), pid = Str("player_id"), s = Num("strokes"), toPar = Num("to_par") };
+                            if (r.s <= 0 || r.cid == "") continue; r.me = PMine(new Row { name = r.name, pid = r.pid }); all.Add(r);
                         }
                         n = L.Count;
                     }
@@ -132,10 +135,44 @@ public partial class HoleTest
             }
         tallyBusy = false; if (!ok) yield break;
         all.Sort((a, b2) => string.CompareOrdinal(a.at, b2.at));
-        var best = new Dictionary<string, int>(); var own = new Dictionary<string, bool>(); int set = 0, held = 0;
-        foreach (var r in all) if (!best.TryGetValue(r.cid, out var bs) || r.s < bs) { best[r.cid] = r.s; own[r.cid] = r.me; if (r.me) set++; }
-        foreach (var v in own.Values) if (v) held++;
-        recSet = set; recHeld = held; tallyOld = false; done?.Invoke();
+        string Key(HeldRec r) => PKey(new Row { name = r.name, pid = r.pid }) ?? "";
+        var cur = new Dictionary<string, HeldRec>(); var who = new Dictionary<string, Holder>();
+        foreach (var r in all)
+        {
+            if (cur.TryGetValue(r.cid, out var b0) && r.s >= b0.s) continue; var k = Key(r);
+            if (!who.TryGetValue(k, out var w)) who[k] = w = new Holder(); w.name = r.name; w.set++; w.me |= r.me; cur[r.cid] = r;
+        }
+        foreach (var r in cur.Values) who[Key(r)].held.Add(r);
+        var H = new List<Holder>(who.Values);
+        H.Sort((a, b2) => a.held.Count != b2.held.Count ? b2.held.Count.CompareTo(a.held.Count) : a.set != b2.set ? b2.set.CompareTo(a.set) : string.Compare(a.name, b2.name, StringComparison.OrdinalIgnoreCase));
+        foreach (var w in H) w.held.Sort((a, b2) => a.toPar != b2.toPar ? a.toPar.CompareTo(b2.toPar) : string.Compare(CourseTitle(a.cid), CourseTitle(b2.cid), StringComparison.OrdinalIgnoreCase));
+        holders = H; var mine = H.Find(w => w.me); recSet = mine?.set ?? 0; recHeld = mine?.held.Count ?? 0; tallyOld = false; done?.Invoke();
+    }
+    /* the record holders: every golfer with a record, most held first; tap one to unfold the records they hold, tap a record for its board */
+    void ShowHolders(int open)
+    {
+        recTok++;   // (a board still loading must not take this one's place)
+        var bd = new Hud.Board { eyebrow = "Course records", title = "Record holders", date = "Tap a golfer to see their records", nav = false, empty = "No course records yet." };
+        var act = new List<Action>();
+        for (int i = 0; i < holders.Count; i++)
+        {
+            var w = holders[i]; int k = i; bool on = i == open;
+            bd.rows.Add(((i + 1).ToString(), w.name + (on ? "  ▾" : "  ›"), w.held.Count.ToString(), "of " + w.set, w.me, true)); act.Add(() => ShowHolders(k == open ? -1 : k));
+            if (!on) continue;
+            foreach (var r in w.held)
+            {
+                string cid = r.cid; bool can = CourseOf(cid) != null;
+                bd.rows.Add(("", (CourseOf(cid)?.name ?? CourseTitle(cid)) + (r.at.Length >= 10 ? "  · " + DayNice(r.at.Substring(0, 10)) : ""), DiffStr(r.toPar), r.s.ToString(), false, can)); act.Add(can ? () => OpenRecords(cid, recFromCard) : (Action)null);
+            }
+            int more = w.set - w.held.Count; if (more > 0) { bd.rows.Add(("", more + " more set, since beaten", "", "", false, false)); act.Add(null); }
+        }
+        bd.status = "Holds now, of all the records they have set"; bd.buttons = new[] { "_Back" };
+        hud.ShowBoard(bd, e =>
+        {
+            SFX?.Tick();
+            if (e.StartsWith("row:")) { int i = int.Parse(e.Substring(4)); if (i < act.Count) act[i]?.Invoke(); return; }
+            if (e.StartsWith("btn:")) OpenRecords(recCid, recFromCard);
+        });
     }
     void ShowRecords()
     {
@@ -171,6 +208,7 @@ public partial class HoleTest
         hud.ShowBoard(bd, e =>
         {
             SFX?.Tick();
+            if (e == "tally") { if (holders.Count > 0) ShowHolders(-1); return; }
             if (e == "prev" || e == "next")
             {
                 var L = new List<CourseInfo>(Courses); L.Sort((a, b2) => a.state != b2.state ? string.CompareOrdinal(a.state, b2.state) : string.Compare(a.name, b2.name, StringComparison.OrdinalIgnoreCase));

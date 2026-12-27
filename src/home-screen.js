@@ -78,11 +78,13 @@ $('cDayBoard').addEventListener('click',()=>{A();openDailyBoard(false,CAL.sel,'d
 $('dTabAll').addEventListener('click',()=>{A();openDailyBoard(false,DAILY.view&&DAILY.view.day,'all');});$('dShare').addEventListener('click',()=>{A();dailyShare();});
 $('dBack').addEventListener('click',()=>{A();$('dailyM').hidden=true;openMenu(!!G.hole);});
 $('mRec').addEventListener('click',()=>{A();openRecords(CUR.id);});
-$('rBack').addEventListener('click',()=>{A();if(!$('rCardV').hidden){openRecords(RECS.cid);return;}RECS.tok++;$('recM').hidden=true;openMenu(!!G.hole);});
+$('rTally').addEventListener('click',()=>{A();recHolders(-1);});
+$('rBack').addEventListener('click',()=>{A();if(!$('rCardV').hidden||RECS.hold){openRecords(RECS.cid);return;}RECS.tok++;$('recM').hidden=true;openMenu(!!G.hole);});
 $('rcList').addEventListener('click',()=>{A();openRecords(RECS.cid);});
 $('rPrev').addEventListener('click',()=>recStep(-1));$('rNext').addEventListener('click',()=>recStep(1));
-$('rList').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(li){A();recCard(+li.dataset.i);}});
-$('rList').addEventListener('keydown',e=>{const li=e.target.closest('li[data-i]');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();recCard(+li.dataset.i);}});
+const recTap=e=>{const li=e.target.closest('li');if(!li)return false;const d=li.dataset;if(d.i!==undefined)recCard(+d.i);else if(d.h!==undefined)recHolders(+d.h===RECS.holdOpen?-1:+d.h);else if(d.c)openRecords(d.c);else return false;return true;};
+$('rList').addEventListener('click',e=>{if(recTap(e))A();});
+$('rList').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&recTap(e))e.preventDefault();});
 $('cardPost').addEventListener('click',e=>{e.stopPropagation();A();recPost();});
 $('cardName').addEventListener('keydown',e=>{if(e.key==='Enter')recPost();});
 $('careerBack').addEventListener('click',()=>{A();closeCareer();});
