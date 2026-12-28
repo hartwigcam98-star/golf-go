@@ -16,6 +16,10 @@ on:
         description: "What to test (shown to testers)"
         required: false
         default: "Pick a course on the home screen: the first time, it downloads. Play a round or a single hole, try the Settings in the pause menu, and tell Cam what looks or plays wrong."
+      build:
+        description: "Only this build number (empty: the newest processed build)"
+        required: false
+        default: ""
 jobs:
   testers:
     runs-on: ubuntu-latest
@@ -27,6 +31,7 @@ jobs:
           P8: ${{ secrets.ASC_KEY_P8 }}
           PHONE: ${{ github.event.inputs.phone }}
           WHAT: ${{ github.event.inputs.what }}
+          BUILD: ${{ github.event.inputs.build }}
         run: |
           python3 -m pip install -q pyjwt cryptography
           python3 - <<'PY'
@@ -78,7 +83,7 @@ jobs:
           if not g: raise SystemExit('::error::no tester group')
           # the newest processed build
           st, j = call('GET', f'/v1/builds?filter[app]={app}&sort=-uploadedDate&limit=5&fields[builds]=version,processingState,uploadedDate,expired')
-          b = next((x for x in j.get('data', []) if x['attributes']['processingState'] == 'VALID' and not x['attributes'].get('expired')), None)
+          b = next((x for x in j.get('data', []) if x['attributes']['processingState'] == 'VALID' and not x['attributes'].get('expired') and os.environ.get('BUILD', '').strip() in ('', x['attributes']['version'])), None)
           if not b: raise SystemExit(f'::error::no processed build yet ({[x["attributes"] for x in j.get("data", [])]})')
           print('build', b['attributes']['version'], b['attributes']['uploadedDate'])
           st, j = call('GET', f"/v1/builds/{b['id']}/betaBuildLocalizations")
