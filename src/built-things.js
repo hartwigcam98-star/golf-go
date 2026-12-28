@@ -16,6 +16,7 @@ function boxO(out,cx,cy,cz,hx,hy,hz,rot,col,bottom){const c=Math.cos(rot),sn=Mat
    lo/lc a brick or stone ground storey (height, colour), r roof colour, v porch (wrap|front|none), c columns, po full-height portico, cu cupola, sh shutters,
    ch chimney colour, fl flat (pueblo) roof, tc tudor timber */
 const CLUBLOOK={
+  tpctampa:{"w":"#ece9e1","m":"stucco","t":"#f2f0ea","s":"#cfc8b8","b":0.5,"r":"#4a4e54","c":"#f2f0ea"},
   tustinranch:{"w":"#ece8de","m":"stucco","t":"#efede6","s":"#9a8d7a","b":0.5,"r":"#a9573a","c":"#ebe5d8","pt":"stone","rw":1},
   ranchlaguna:{"w":"#6b5442","m":"board","t":"#4a3a2e","s":"#9b8b75","b":1.4,"r":"#8f5a41","c":"#5a4636","pt":"stone","um":"#e9e2d2","fp":2,"rw":1},
   strawberryfarms:{"w":"#eceae3","m":"siding","t":"#f4f2ec","s":"#8c8a84","r":"#7d8584","ch":"#8f877c","c":"#f1efe9","pt":"paver","um":"#8f2f2a,#ece6d8"},

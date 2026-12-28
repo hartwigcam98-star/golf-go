@@ -142,5 +142,11 @@
   "key": "tustinranch",
   "date": "2026-12-28",
   "why": "Tustin Ranch Golf Club, Tustin CA (public; Ted Robinson 1989). OSM way/107144106, all 18 holes and greens mapped, no edits. Card (club 2026 scorecard + GolfPass) Black 6842 par 72; sets Blue 6446, White 6064. Built 6715 yd (98.1%). Lidar CA_OrangeCo_2011 (2 pts/m2 ground), ptshift [-0.12,0], bunkers -56 cm. Greens real, medians 2.5-6.2% (5 6.2, 7 5.7, 18 5.1, 9 5.0). Range traced on the photo (field north of 18). Clubhouse 19 lidar blocks, median 0.11 yd. 11,059 measured trees."
+ },
+ "00061": {
+  "status": "built",
+  "key": "tpctampa",
+  "date": "2026-12-28",
+  "why": "TPC Tampa Bay, Lutz FL (public; Bobby Weed 1991). Built in chat at Cam's request ahead of the nightly run. OSM relation/5450236, all 18 holes and greens mapped. Card (GolfPass) TPC 6898 par 71; sets Blue 6620, Green 6332. Back tees moved to the back of their mapped boxes; built 6776 yd (98.2%); 9 is 434 (card 472, no tee further back on the photo). Lidar FL_HillsboroughCo-Lot2_2011 (~1.3 pts/m2 on greens), ptshift [-0.08,-0.08], bunkers -38 cm. Greens real, medians 2.2-3.8% (5 3.8, 1 3.6, 7 3.4, 14 3.4). Range traced on the photo (field south of the practice tee). Clubhouse traced on the aerial (not in OSM), 10 lidar blocks, median 0.04 yd. 20,707 measured trees (swamp-wood crowns kept with auto/tpctampa/keepwet.py: the 2011 scan has no ground under the dense wood)."
  }
 }

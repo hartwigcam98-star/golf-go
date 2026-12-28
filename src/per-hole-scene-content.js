@@ -136,7 +136,8 @@ const R3_FLAGS={
   monarchbeach:{bg:'#1d4f6e',fg:'#f3ead6',ac:'#d4a84a',m:'crown'},
   strawberryfarms:{bg:'#8f2f33',fg:'#f6efe0',ac:'#7fa66a',m:'windmill'},
   ranchlaguna:{bg:'#2f4a3c',fg:'#f3ead6',ac:'#d98a4e',m:'canyon'},
-  tustinranch:{bg:'#1f4e5f',fg:'#f3ead8',ac:'#c98a3a',m:'sun'}};
+  tustinranch:{bg:'#1f4e5f',fg:'#f3ead8',ac:'#c98a3a',m:'sun'},
+  tpctampa:{bg:'#1f4a3b',fg:'#f3ecd9',ac:'#c2913f',m:'cypress'}};
 function r3FlagStyle(id){return R3_FLAGS[id]||{bg:'#ff6a48',fg:'#ffffff',ac:'#ffd23c',m:''};}
 // emblems, drawn in a box about 100 units across centred on the origin
 const R3_EMB={

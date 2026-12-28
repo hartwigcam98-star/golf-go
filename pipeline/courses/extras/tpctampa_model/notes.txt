@@ -1,0 +1,14 @@
+tpctampa (TPC Tampa Bay, Lutz FL) - 10 blocks
+1 H   main south/east hip body (u -26..24, v -5.7..15.6), eave 4.7, pitch 0.33, ridge 8.0 along v~4.7 - carries the long south (course-side) roof and the east hip
+2 H   west/central hip body (u -26..16, v -11..15.7), eave 4.6, flat top 7.4 - west hip end and the north eave at v=-11 on the west and east of the centre
+3 H   north central hip block (u -22..12, v -16.5..4.8), eave 4.4, ridge 7.9 - the deep north (parking-side) roof band
+4 H   low NE corner hip (u 17..29, v -6..2.5), eave 4.5, ridge 5.9
+5 SU  east end covered patio / loggia roof (u 24..29, v 3..16), drops from 4.5 at the wall to 3.0, open (o)
+6 GV  north front entrance pavilion, gable ridge along v, eave 4.6, ridge 6.4 (solid part)
+7 GV  same pavilion, front 2.8 yd as an open portico (o) - photo shows a pedimented gable on two big square white piers with the door recessed
+8 GV  south (course-side) gable projection mirroring the front one, eave 4.6, ridge 6.5 (trees overhang its end)
+9 F   rooftop mechanical penthouse/box in the central equipment area, flat at 10.4
+10 F  small low canopy at the north side of the east wing (u 16..19, v -10..-6), 3.1, open (o) - doubtful, could be shrubs
+Fit: median 0.04 yd, rms 0.61 yd, 3.4% off by >1 yd. Blobs >0.8 yd: only small ones (<10 yd2).
+Doubts: lidar is 2011 (~2 pts/m2). The central equipment area is really a recessed mechanical well at ~6.7 inside the 8-yd roof top with screen-wall rims (one 10 yd2 red patch at u -15..-10, v 3..4.6 is that well, not modelled); a 1-yd-deep low thing on the west wall (u -27, v -6..0, ~3.7 high, maybe an awning/bay) not modelled; blue slivers along the south eave at v~16 are eave overhang/shrubs/trees. Pavilion front open depth guessed from the photo. Separate cart barn to the west ignored.
+Photos (14 = front entry, 13/18 = course side from distance): white/light stucco walls, dark grey shingle hip roofs, white trim and fascia, front gabled portico with square white piers and a recessed arched/lit entry, dark-framed windows with wall sconces; course side shows a long low white facade with a row of arched openings (arcade/loggia) under the dark roof.
