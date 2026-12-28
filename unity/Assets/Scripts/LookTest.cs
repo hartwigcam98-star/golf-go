@@ -19,7 +19,7 @@ public partial class HoleTest
         if (gLook != null && gLook.Ok) Try("look light", () => gLook.Weather(gLook.wx));
         if (LookTest.Trees != wasT && speciesTrees != null && holeRoot != null) Try("look trees", () =>
         {
-            if (speciesTrees.root) Destroy(speciesTrees.root.gameObject);
+            if (speciesTrees.root) { speciesTrees.root.gameObject.SetActive(false); Destroy(speciesTrees.root.gameObject); }   // (off at once: Destroy waits for the end of the frame, and the look check's pictures had both sets)
             speciesTrees = new Trees(HolePath(""), holeRoot); if (cam) speciesTrees.Lod(cam.transform.position, true); LabTreesApply();
         });
         pgW.Clear();
