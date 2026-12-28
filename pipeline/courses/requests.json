@@ -136,5 +136,11 @@
   "key": "ranchlaguna",
   "date": "2026-12-26",
   "why": "The Ranch at Laguna Beach CA (9 holes)"
+ },
+ "00060": {
+  "status": "built",
+  "key": "tustinranch",
+  "date": "2026-12-28",
+  "why": "Tustin Ranch Golf Club, Tustin CA (public; Ted Robinson 1989). OSM way/107144106, all 18 holes and greens mapped, no edits. Card (club 2026 scorecard + GolfPass) Black 6842 par 72; sets Blue 6446, White 6064. Built 6715 yd (98.1%). Lidar CA_OrangeCo_2011 (2 pts/m2 ground), ptshift [-0.12,0], bunkers -56 cm. Greens real, medians 2.5-6.2% (5 6.2, 7 5.7, 18 5.1, 9 5.0). Range traced on the photo (field north of 18). Clubhouse 19 lidar blocks, median 0.11 yd. 11,059 measured trees."
  }
 }
