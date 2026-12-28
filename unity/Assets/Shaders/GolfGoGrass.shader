@@ -31,7 +31,7 @@ Shader "GolfGo/Grass"
         #pragma target 3.5
         #include "GolfGoBake.cginc"
         sampler2D _HT, _Surf, _MainTex, _Noise; float4 _HT_TexelSize;
-        float4 _HB, _GSB, _GB, _GC0, _GC1, _GD, _WV, _TK; float _HN, _GCap;
+        float4 _HB, _GSB, _GB, _GC0, _GC1, _GD, _WV, _TK; float _HN, _GCap, _GGNewG;   // (_GGNewG: the look test's new turf, LookTest.cs)
         // Nov 26 (build 24): ordinary GPU instancing (Grass.cs: DrawMeshInstanced), each tile's corner in its matrix's translation
         // (Unity's (x, 0, -y)); procedural instancing from a buffer drew nothing on the phone
         struct Input { float4 color : COLOR; float3 worldPos; };
@@ -60,7 +60,7 @@ Shader "GolfGo/Grass"
             if (keep * (sw.g + sw.b) > 0)
             {
                 float ra = bl.z, rb = bl.w;
-                float hR = sw.g * lerp(.075, .155, rb) * _TK.z, hF = sw.b * lerp(.3, .82, rb * rb);
+                float hR = sw.g * (_GGNewG > .5 ? lerp(.11, .26, rb) : lerp(.075, .155, rb)) * _TK.z, hF = sw.b * (_GGNewG > .5 ? lerp(.34, .92, rb * rb) : lerp(.3, .82, rb * rb));
                 float2 cl = tex2Dlod(_Noise, float4(gq / 17., 0, 0)).rg;
                 float fw = sw.b / (sw.g + sw.b + 1e-4) * (1. - _GD.y);
                 float hgt = max(hR, hF) * (.55 + .9 * cl.x) * lerp(1., .45 + 1.1 * smoothstep(.3, .75, tex2Dlod(_Noise, float4(gq / 4.3 + .31, 0, 0)).r), fw);

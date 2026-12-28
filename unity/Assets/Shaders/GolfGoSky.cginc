@@ -3,6 +3,7 @@
 #ifndef GOLFGO_SKY
 #define GOLFGO_SKY
 sampler2D _GGNoise; float3 _GGSun, _GGE; float _GGCloudOn, _GGWxG, _GGTime;
+float _GGNewL;   // the look test's new light (LookTest.cs): 0 today, 1 new
 
 float3 skyBase (float3 d)
 {
@@ -48,7 +49,7 @@ float3 skyFull (float3 d, float disc)
     return c;
 }
 // aerial perspective (rlOn: the mown-stripe courses): lightens and blues distant tree lines
-float fogAmt (float dist) { return 1. - exp(-max(dist - 60., 0.) / 1900.); }
+float fogAmt (float dist) { return 1. - exp(-max(dist - 60., 0.) / (_GGNewL > .5 ? 2500. : 1900.)); }
 float3 fogCol (float3 v) { return skyBase(normalize(float3(v.x, .035, v.z))); }
 // (Dec 25 2026) the haze worked out by each surface as it's drawn, not by the finish from the depth texture: that texture cost a second
 // drawing of the whole scene every frame. wpU: the spot in Unity's world. _GGHaze is off for the water's mirror (its picture is hazed
@@ -72,6 +73,13 @@ float3 grade (float3 c)
 {
     float l = dot(c, float3(.2126, .7152, .0722));
     float gd = saturate((c.g - max(c.r, c.b)) * 4.);
+    if (_GGNewL > .5)
+    {   // the new light: cleaner greens, a little more contrast, cooler shade and warmer sun
+        c = lerp(c, float3(lerp(c.r, c.g, .16), c.g * .96, c.b * .94), gd * .9);
+        c = max(lerp(l.xxx, c, 1. - .20 * gd), 0.);
+        c = lerp(c, c * c * (3. - 2. * c), .38);
+        return c * lerp(float3(.94, .985, 1.07), float3(1.035, 1., .97), smoothstep(.12, .8, l));
+    }
     c = lerp(c, float3(lerp(c.r, c.g, .16), c.g * .96, c.b * .94), gd * .75);
     c = lerp(l.xxx, c, 1. - .14 * gd);
     c = lerp(c, c * c * (3. - 2. * c), .34);

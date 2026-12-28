@@ -88,6 +88,8 @@ public static class GolfGoBuild
             if (bn) { bn.textureType = TextureImporterType.NormalMap; bn.wrapMode = TextureWrapMode.Repeat; bn.mipmapEnabled = true; bn.maxTextureSize = 512; bn.SaveAndReimport(); }
             var li = AssetImporter.GetAtPath("Assets/Resources/trees/leaves.png") as TextureImporter;
             if (li) { li.sRGBTexture = true; li.alphaIsTransparency = true; li.wrapMode = TextureWrapMode.Clamp; li.mipmapEnabled = true; li.anisoLevel = 4; li.maxTextureSize = 2048; li.SaveAndReimport(); }
+            var l2 = AssetImporter.GetAtPath("Assets/Resources/trees/leaves2.png") as TextureImporter;   // (the look test's new trees)
+            if (l2) { l2.sRGBTexture = true; l2.alphaIsTransparency = true; l2.wrapMode = TextureWrapMode.Clamp; l2.mipmapEnabled = true; l2.anisoLevel = 4; l2.maxTextureSize = 2048; l2.SaveAndReimport(); }
             AssetDatabase.ImportAsset("Assets/Shaders/GolfGoTree.shader", ImportAssetOptions.ForceUpdate);
             var tsh = Shader.Find("GolfGo/Tree"); if (!tsh) Debug.LogError("GolfGo/Tree shader didn't compile");
             foreach (var (n, kind, tex, nm) in new[] { ("TreeBark", 0, "bark", "bark_n"), ("TreeMass", 1, "", ""), ("TreeLeaf", 2, "leaves", ""), ("Built", 1, "", "") })
