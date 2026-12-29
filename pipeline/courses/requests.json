@@ -148,5 +148,11 @@
   "key": "tpctampa",
   "date": "2026-12-28",
   "why": "TPC Tampa Bay, Lutz FL (public; Bobby Weed 1991). Built in chat at Cam's request ahead of the nightly run. OSM relation/5450236, all 18 holes and greens mapped. Card (GolfPass) TPC 6898 par 71; sets Blue 6620, Green 6332. Back tees moved to the back of their mapped boxes; built 6776 yd (98.2%); 9 is 434 (card 472, no tee further back on the photo). Lidar FL_HillsboroughCo-Lot2_2011 (~1.3 pts/m2 on greens), ptshift [-0.08,-0.08], bunkers -38 cm. Greens real, medians 2.2-3.8% (5 3.8, 1 3.6, 7 3.4, 14 3.4). Range traced on the photo (field south of the practice tee). Clubhouse traced on the aerial (not in OSM), 10 lidar blocks, median 0.04 yd. 20,707 measured trees (swamp-wood crowns kept with auto/tpctampa/keepwet.py: the 2011 scan has no ground under the dense wood)."
+ },
+ "00062": {
+  "status": "built",
+  "key": "lakejovita",
+  "date": "2026-12-29",
+  "why": "Player request 'Lake Jovita Golf and Country Club, tampa fl' = Lake Jovita G&CC, Dade City FL (semi-private, 36 holes); built the North course (Kurt Sandness 2002; higher rated, the longer of the two); the South (Tom Lehman/Kurt Sandness 1999) is mapped in OSM too and could be added. OSM has no named outline for the North: fetched with a box round its holes, 18 hole ways by id (auto/lakejovita/holeids.json). Card GolfPass + opengolfapi Gold 7226 par 72; sets Blue 6863, White 6299. OSM hole lines start at forward tees: back tees moved to the farthest mapped boxes, and 4 unmapped back tee pads traced on the photo (9, 14, 16 + a second on 9). Built 6963 yd (96.4%); 12 is 388 (card 440), 14 421 (462), 11 380 (420), 1 519 (557): no tee further back on the photo. No lidar points: the 2018 Pasco QL1 scan is not in the public EPT archive, so greens are from the 1 m 3DEP model (bunkers -70 cm), unsoftened; medians 13 5.0, 17 4.8, 1/4/7 4.4, 15 4.2 (outlines checked on the photo and the slope map). Pins v2/v3 <= 2.79%, v4 tilt <= 3.49% (13). Range traced on the photo (field with target greens north of the clubhouse, 313 yd). Clubhouse = OSM outline, no model (no lidar) and no look (no clubhouse photos found); it is ~310 yd from the nearest hole. Photo trees (no lidar for measured trees). Hero: 4."
  }
 }
