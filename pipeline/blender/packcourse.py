@@ -3,7 +3,7 @@ import json, sys, os, glob, numpy as np
 course, src, dst = sys.argv[1], sys.argv[2], sys.argv[3]
 os.makedirs(dst, exist_ok=True)
 PF = os.path.join(dst, 'protos.npz'); P = dict(np.load(PF)) if os.path.exists(PF) else {}
-con = {'pine', 'spruce', 'redcedar', 'baldcypress', 'lpine'}
+con = {'pine', 'spruce', 'redcedar', 'baldcypress', 'pondcypress', 'lpine'}
 for f in sorted(glob.glob(os.path.join(src, 'h*.json'))):
     d = json.load(open(f))
     if not d or not isinstance(d, dict) or 'hg' not in d: os.remove(f); continue

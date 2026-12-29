@@ -151,6 +151,18 @@ python3 clubs/extras.py apply work/index.html work/ground.js <key>          # cl
 python3 test/mkharness.py work/index.html work/test/index.html && cp work/greens.js work/ground.js work/trees.js work/test/
 ```
 ### 6b. Clubhouse model, look and landmarks (clubs/; see clubs/MODELLING.md, LOOKKEYS.md, LANDMARKS.md)
+0. **Photo pass (required for every course, Cam, Dec 29 2026: it had been skipped on TPC Tampa Bay and Lake Jovita).** The course must look like where it is.
+   - **Get photos.** The extras job's search often finds only stock pictures. Then search the web for hole-by-hole reviews (golf blogs) and the club's own
+     pages, put those pages in `clubs/photojob.py` and run it on the autobuild branch as `lidar job.py`. Look at every sheet; throw out other courses.
+     Aim for a tee view of most holes. Fewer than about 5 real photos: say so in the report and lean on the aerial.
+   - **Trees.** List what the photos show (on the mown ground, in the woods, by water, by homes) and compare it with the game's mix for the course
+     (`pick...` functions in src/arm-ik.js; render tees and count `t.sp`). The general `south` mix is Alabama/Georgia: no palms, live oaks or cypress.
+     Central Florida: `R3T_FL`. A new region gets its own small group there; never change another course's mix. New species go LAST in R3T_SP.
+   - **Mown or native.** Compare the photos with the game's golden native grass. A course mown wall to wall gets `polys.rough` from the aerial:
+     `auto/mown.py` then `auto/florida_look.py`. TURF `fe` and `k[3]` set the native grass's colour. Look at the preview: woods and marsh stay out.
+   - **Water.** `auto/watercheck.py` over the aerial: every pond in the photo is water in the game (OSM often maps ponds as `wetland`: Lake Jovita had three).
+   - **Tree sizes.** A course with no lidar has photo trees with no height: check they aren't bushes next to the photos.
+   - **Check:** render 6+ tee views (harness, `__camOv`) beside the photos of the same holes and fix what doesn't match, before the gates and the Blender pass.
 1. **Model:** `cp run_extras/<key>_lidar.npz clubs/data/ && cd clubs && python3 bk.py prep <key>`, then model the building as
    roof blocks exactly as clubs/MODELLING.md says (look at dsm.jpg, aspect.jpg, facets.txt and the clubhouse photos; write
    blocks.json, fit, Read fit.jpg, iterate to median ≤ 0.3 yd, final.json + notes.txt). Copy `clubs/work/<key>/{final.json,meta.json,notes.txt}`
@@ -199,6 +211,7 @@ Look at the hero picture.
 5. The full page loads with no page errors and the course plays (pick it from its state on the map).
 6. `node qa/range.js <key> 8766` prints `RANGE PASS` (range found, tee and target inside it, a ball comes back to the mat).
    Lidar under 90% → step 5b, then re-run.
+0. The photo pass (6b step 0) is done: tee views compared with real photos, trees and grass right for the region, all water present.
 7. Step 6b's renders look right (or the part that didn't was dropped). A clubhouse model or landmark that can't be made right
    never blocks a course: drop it from extras/<key>.json, re-apply, and ship the course without it.
 8. **Green check (since Dec 7 2026, after Whispering Pines shipped with misplaced greens).** Every green outline must sit on its
@@ -246,5 +259,5 @@ Read the before/after pictures (README "Checks"). Commit `b10/ blender/ src/ ind
 
 ## 8. Report to Cam (PushNotification)
 Built: "<name> is live" (or both names) + tees/length vs card, its tee sets, where its range came from (mapped / traced / shared / placed),
-its clubhouse (measured from the survey / map outline only, and why), its look (from photos / default) and any landmarks added, the Blender pass (clubhouse, baked light, before/after card, or what was left out), anything uncertain (pars that disagree, holes short of the card, greens over 4% median),
+its photo pass (how many real photos, which holes, what was changed to match), its clubhouse (measured from the survey / map outline only, and why), its look (from photos / default) and any landmarks added, the Blender pass (clubhouse, baked light, before/after card, or what was left out), anything uncertain (pars that disagree, holes short of the card, greens over 4% median),
 and "say 'remove <name>' to undo". Skipped/failed: what and why. Nothing to do: no notification.

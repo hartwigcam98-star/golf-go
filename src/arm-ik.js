@@ -361,6 +361,9 @@ const R3T_NORTH={wilderness:1,quarry:1,legend:1,deacon:1,lehman:1,maddens:1,pine
 const R3T_BARRENS={sandvalley:1,mammoth:1,lido:1,sedge:1,sandbox:1};
 const R3T_AZ={wigwam:1};   // Phoenix parkland resorts (filled in with the courses)
 const R3T_SOUTH={rossbridge:1,senator:1,judge:1,legislator:1,crsc:1,crls:1,pawplant:1,orangeburg:1,santee:1,wyboo:1,valley:1,ridge:1,gnlinks:1,gnlake:1,slmh:1,slbm:1,farmlinks:1,kingsnorth:1,tiburon:1,georgiapines:1,strawberryfarms:1,ranchlaguna:1,tustinranch:1,tpctampa:1,lakejovita:1};
+// central Florida (Dec 29 2026, from photos of both courses): moss-hung live oaks on the mown ground, bald cypress in and round the swamps
+// (the map's wetlands), slash pines, water oaks, a few cabbage palms and wax myrtle; no maple, willow or dogwood
+const R3T_FL={tpctampa:1,lakejovita:1};
 // Southern California coast (Dec 2026): eucalyptus, dark round evergreens, pines and fan palms on mown grass
 const R3T_COAST={monarchbeach:1,strawberryfarms:1,ranchlaguna:1};
 // courses whose loblollies are the tall mature Blender pines (gpine) instead of the game's own lpine
@@ -401,9 +404,12 @@ const R3T_SP={
   // Last in the list on purpose: r3tProtos seeds each species in order, so a species added earlier would reshape every one after it.
   gpine:{kind:'conifer',shape:'loblolly',Ht:30,base:6,cols:['#2b4524','#3f5f2c','#5d7d3a'],bark:'#6e4a36'},
   // The Ranch (Dec 2026, every photo of the course): the Italian stone pines between the holes, a dense umbrella of needles on bare reddish limbs
-  stonepine:{kind:'broad',shape:'umbrella',trunkH:5.4,trunkR:.4,crownY:8.7,W:11,H:2.6,limbs:8,clusters:24,rc:[1.7,2.2],dens:44,cols:['#2a4a24','#3f682c','#638f3e'],bark:'#7a4f39'}};
+  stonepine:{kind:'broad',shape:'umbrella',trunkH:5.4,trunkR:.4,crownY:8.7,W:11,H:2.6,limbs:8,clusters:24,rc:[1.7,2.2],dens:44,cols:['#2a4a24','#3f682c','#638f3e'],bark:'#7a4f39'},
+  // Florida swamps (Dec 2026, photos of TPC Tampa Bay and Lake Jovita): cypress as narrow feathery spires on bare grey boles, some with moss, not
+  // tiered like a spruce. At the end of the list for the same reason as gpine
+  pondcypress:{kind:'conifer',shape:'cypress',Ht:21,base:3.1,cols:['#3f5632','#546d3e','#6d8349'],bark:'#80766a',moss:1}};
 // each species' leaves come from its own cell of the leaf atlas (4x4): leaf shape, size and twig habit to match the tree
-const R3T_CELL={buroak:0,oak:1,maple:2,sweetgum:3,cottonwood:4,aspen:4,willow:5,magnolia:6,tulip:7,birch:8,liveoak:9,waxmyrtle:9,pine:10,lpine:10,gpine:10,spruce:11,redcedar:11,baldcypress:11,palmetto:12,dogwood:13,wateroak:15,mesquite:13,paloverde:13,ironwood:9,eucalyptus:5,fanpalm:12,saguaro:0,stonepine:9};
+const R3T_CELL={pondcypress:13,buroak:0,oak:1,maple:2,sweetgum:3,cottonwood:4,aspen:4,willow:5,magnolia:6,tulip:7,birch:8,liveoak:9,waxmyrtle:9,pine:10,lpine:10,gpine:10,spruce:11,redcedar:11,baldcypress:11,palmetto:12,dogwood:13,wateroak:15,mesquite:13,paloverde:13,ironwood:9,eucalyptus:5,fanpalm:12,saguaro:0,stonepine:9};
 for(const k in R3T_SP)R3T_SP[k].cell=R3T_CELL[k];
 const R3T_RECT=[];for(let i=0;i<16;i++){const c=i%4,r=i>>2;R3T_RECT.push([c/4+.003,r/4+.003,(c+1)/4-.003,(r+1)/4-.003]);}
 const R3T_MOSS=[.503,.753,.622,.997],R3T_WSTR=[.628,.753,.747,.997];
@@ -459,6 +465,12 @@ function r3tConifer(S,seed){const R=rng(seed),bark=[],mass=[],leaf=[],cols=S.col
       const n=Math.max(5,Math.round(rad*3.2));for(let k=0;k<n;k++){const a=k/n*TAU+R()*.5,dir=[Math.cos(a),0,Math.sin(a)],tg=[-Math.sin(a),0,Math.cos(a)];
         const C=[dir[0]*rad*.55,y,dir[2]*rad*.55],u=mul(nrm(add(dir,[0,-.42,0])),rad*.55),v=mul(tg,Math.max(.6,rad*.34));
         r3tCard(leaf,C,u,v,nrm(add(dir,[0,.8,0])),mul(lerp3(cols[1],cols[2],t*.6+R()*.3),(S.airy?1.6:1.45)*(.82+.3*t)),S.cell);}}}
+  else if(S.shape==='cypress'){const c0=H*.26,n=30;   // wisps all the way up a straight bole, widest a third of the way up the crown
+    for(let i=0;i<n;i++){const t=(i+R()*.8)/n,y=c0+t*(H-c0)*.98,rad=S.base*(t<.3?.55+t*1.5:(1-t)**.8*1.33)*(.65+R()*.55)+.25,a=R()*TAU,end=[Math.cos(a)*rad*.72,y+rad*.3,Math.sin(a)*rad*.72];
+      r3tCyl(bark,[0,y-.2,0],end,S.base*.03,S.base*.01,4,bk,0);if(i%3===0)r3tMass(mass,[end[0]*.35,y+.3,end[2]*.35],rad*.42,.95,rad*.42,mul(cols[0],.8),cols[0],R);
+      for(let m=0;m<6;m++){const b=a+(R()-.5)*1.5,d2=[Math.cos(b),(R()-.35)*.7,Math.sin(b)],C=add(end,[(R()-.5)*rad*.8,(R()-.4)*1.5,(R()-.5)*rad*.8]);
+        r3tCard(leaf,C,mul(nrm(add(d2,[0,.35,0])),rad*.3+.62),mul(nrm([-d2[2],(R()-.5)*2,d2[0]]),rad*.2+.42),nrm(add(d2,[0,.8,0])),mul(lerp3(cols[1],cols[2],R()*.7+.3*t),1.12),S.cell);}
+      if(S.moss&&t<.55&&R()<.4)r3tStrand(leaf,[end[0],y,end[2]],1.4+R()*1.8,.26+R()*.14,mul(hexc('#a3ab95'),.72+R()*.2),R,R3T_MOSS);}}
   else if(S.shape==='whitepine'){const tiers=6+Math.floor(R()*3);
     for(let i=0;i<tiers;i++){const t=i/tiers,y=H*(.3+.66*t),rad=S.base*(1-.75*t)*(.7+R()*.5),arms=3+Math.floor(R()*3);
       for(let k=0;k<arms;k++){const a=R()*TAU,dir=[Math.cos(a),0,Math.sin(a)],end=[dir[0]*rad,y+(R()-.3)*.8,dir[2]*rad];
@@ -551,8 +563,18 @@ function r3TreeSpecies(h){R3T.use=R3.on&&!!R3T_COURSES[CUR.id];R3T.h=h;if(!R3T.u
   const coast=!!R3T_COAST[CUR.id],pickCoast=(t,ctx)=>{const q=R();if(LUSH.length&&!t.shrub){if(ranch){if(nearW(t.x,t.y,9))return pickRip(t,q);if(mownBy(t)<8&&!(t.mh&&t.mh<3.2))return t.mh>=9&&t.r<=2.6?'fanpalm':'stonepine';}else if(inLush(t)||nearW(t.x,t.y,14))return pickRip(t,q);}if(t.mh){if(t.mh>=7&&t.r<=3.3&&t.mb>t.mh*.38)return CUR.id==='strawberryfarms'?(q<.6?'eucalyptus':'oak'):'fanpalm';if(t.mh<(coastOf()&&coastOf().near?5.6:4.2))return'waxmyrtle';}
     if(ctx==='yard')return q<.26&&!(t.r>4.6)&&!(CUR.id==='strawberryfarms'&&mownBy(t)<60)?'fanpalm':q<.55?'magnolia':q<.8?'eucalyptus':'ironwood';
     return q<.36?'eucalyptus':q<.64?'magnolia':q<.84?'oak':'ironwood';};
+  const fl=!!R3T_FL[CUR.id],cyp=CUR.id==='tpctampa';   // (TPC Tampa Bay is cut through cypress swamp; Lake Jovita is oak hills with marshy hollows)
+  const FWET=!fl?[]:((CUR.surr&&CUR.surr.polys.wetland)||[]).filter(p=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of p){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);}const b=h.bounds,X=h.T0[0],Y=h.T0[1];return x1>b[0]+X-560&&x0<b[2]+X+560&&y1>b[1]+Y-560&&y0<b[3]+Y+560;}).map(p=>mkPoly(p.map(q=>[q[0]-h.T0[0],q[1]-h.T0[1]]),'wet'));
+  const inWet=t=>FWET.some(p=>t.x>=p.bb[0]&&t.x<=p.bb[2]&&t.y>=p.bb[1]&&t.y<=p.bb[3]&&inPoly(p,t.x,t.y));
+  const pickFL=(t,ctx)=>{const q=R(),palm=!(t.r>3.2)&&!(t.mh>13);if(t.mh?t.mh<4:t.r<1.9)return q<.7||ctx!=='yard'?'waxmyrtle':'palmetto';
+    if(inWet(t))return q<(cyp?.86:.55)?'pondcypress':q<.94?'wateroak':'waxmyrtle';
+    if(ctx==='water')return cyp?(q<.5?'pondcypress':q<.66?'waxmyrtle':q<.92||!palm?'liveoak':'palmetto'):(q<.3?'pondcypress':q<.78?'liveoak':q<.88||!palm?'waxmyrtle':'palmetto');
+    if(ctx==='yard')return q<.3&&palm?'palmetto':q<.78?'liveoak':q<.9?'magnolia':'lpine';
+    if(ctx==='wood')return cyp?(q<.4?'pondcypress':q<.66?'wateroak':q<.85?'lpine':q<.93||!palm?'liveoak':'palmetto'):(q<.5?'liveoak':q<.8?'wateroak':q<.88?'pondcypress':q<.94||!palm?'lpine':'palmetto');
+    if(ctx==='row')return q<(cyp?.55:.15)?'lpine':'liveoak';
+    return cyp?(q<.5?'liveoak':q<.92||!palm?'lpine':'palmetto'):(q<.82?'liveoak':q<.9||!palm?'lpine':'palmetto');};
   const scm=CUR.id==='santee'||CUR.id==='wyboo'||CUR.id==='orangeburg';
-  const pick=(t,ctx)=>{if(t.preset)return t.preset;if(coast)return pickCoast(t,ctx);if(desert)return pickDesert(t,ctx);if(scm&&!t.con&&ctx!=='wood'&&R()<.22)return'liveoak';if(az)return pickAZ(t,ctx);if(barrens)return pickBarrens(t,ctx);if(north)return pickNorth(t,ctx);if(low)return pickLow(t,ctx);if(south)return pickSouth(t,ctx);const q=R();
+  const pick=(t,ctx)=>{if(t.preset)return t.preset;if(fl)return pickFL(t,ctx);if(coast)return pickCoast(t,ctx);if(desert)return pickDesert(t,ctx);if(scm&&!t.con&&ctx!=='wood'&&R()<.22)return'liveoak';if(az)return pickAZ(t,ctx);if(barrens)return pickBarrens(t,ctx);if(north)return pickNorth(t,ctx);if(low)return pickLow(t,ctx);if(south)return pickSouth(t,ctx);const q=R();
     if(ctx==='water')return q<.55?'willow':'cottonwood';
     if(ctx==='yard')return q<.35?'spruce':q<.65?'maple':q<.85?'oak':'birch';
     if(ctx==='wood'){if(grove(t.x,t.y)&&q<.7)return'aspen';return q<.28?'buroak':q<.48?'oak':q<.66?'maple':q<.76?'pine':q<.84?'aspen':q<.9?'birch':'redcedar';}
@@ -560,8 +582,8 @@ function r3TreeSpecies(h){R3T.use=R3.on&&!!R3T_COURSES[CUR.id];R3T.h=h;if(!R3T.u
     return links?(q<.35?'cottonwood':q<.65?'buroak':q<.82?'spruce':'redcedar'):(q<.62?'buroak':q<.74?'oak':q<.86?'redcedar':'cottonwood');};
   const ctxOf=(t,isFar)=>{if(nearW(t.x,t.y,isFar?14:22))return'water';if(nearH(t.x,t.y,isFar?28:34))return'yard';if(t.deco)return inWood(t.x,t.y)?'wood':'row';
     if(isFar&&t.k)return t.k==='wood'?'wood':t.k==='yard'?'yard':'open';return inWood(t.x,t.y)?'wood':'open';};
-  const CON={spruce:1,pine:1,redcedar:1,lpine:1,gpine:1,baldcypress:1};
-  const fit=(t,sp)=>{if(!t.naip||t.preset||desert||az||coast)return(az&&t.con&&t.naip&&!t.preset)?(R()<.6?'pine':'eucalyptus'):sp;
+  const CON={spruce:1,pine:1,redcedar:1,lpine:1,gpine:1,baldcypress:1,pondcypress:1};
+  const fit=(t,sp)=>{if(fl)return sp;if(!t.naip||t.preset||desert||az||coast)return(az&&t.con&&t.naip&&!t.preset)?(R()<.6?'pine':'eucalyptus'):sp;
     // the photo test misses most of the pines out here (they read as bright as the oaks), so trust the setting more
     if(north){if(t.con)return CON[sp]?sp:(t.r>6.2?'pine':'spruce');const q=R();return CON[sp]?(q<.4?'aspen':q<.75?'birch':'maple'):sp;}
     if(barrens){if(t.con)return CON[sp]?sp:(t.r<3.6?'redcedar':'pine');const q=R();return q<.55?'pine':CON[sp]?(q<.85?'oak':'buroak'):sp;}
@@ -570,6 +592,14 @@ function r3TreeSpecies(h){R3T.use=R3.on&&!!R3T_COURSES[CUR.id];R3T.h=h;if(!R3T.u
   for(const t of h.allTrees||[]){t.sp=fit(t,pick(t,ctxOf(t,false)));if(R3T_GPINE[CUR.id])t.sp=t.sp==='lpine'?'gpine':R3T_GSWAP[t.sp]||t.sp;t.fall=t.sp==='maple'&&!R3T_GPINE[CUR.id]&&R()<.18;}
   for(const t of h.farTrees||[]){const c=ctxOf(t,true);t.sp=fit(t,pick(t,c));}
   // a palm keeps its own proportions (a bare pole and one tuft): scaled whole to the measured height, not stretched to the measured crown
+  if(fl)for(const L of[h.allTrees,h.farTrees])for(const t of L||[]){if(t.flx)continue;t.flx=1;const q=((t.shade||0)*37.7)%1;
+    if(t.sp==='palmetto'){t.vs=t.mh?Math.max(5,t.mh)/9:.75+q*.45;t.preset='palmetto';delete t.mh;delete t.mb;continue;}
+    if(t.mh){const k=t.mh/t.r;   // a measured crown too slim for a spreading oak: a round-topped water oak, or a pine standing in the open
+      if((t.sp==='liveoak'||t.sp==='magnolia')&&k>2.3)t.sp=k>3.3&&!inWood(t.x,t.y)?(q<.6?'lpine':'sweetgum'):k>3.3?'sweetgum':'wateroak';else if(t.sp==='wateroak'&&k>3.6)t.sp='sweetgum';t.preset=t.sp;continue;}
+    // no lidar (Lake Jovita): the aerial photo gives a crown's place and only its bright middle, so the oaks came out as bushes. Full crowns (kept off the
+    // line of play) and the heights such trees have in the photos
+    if(t.sp==='waxmyrtle')continue;const room=h.lg&&lieCodeAt(h,t.x,t.y)>=0?dplayAt(h,t.x,t.y)+2.5:99,W={liveoak:[1.5,5.2,1.35,.22],wateroak:[1.35,6.5,1.6,.26],lpine:[1.2,11,1.7,.5],pondcypress:[1,10,2,.3],magnolia:[1.25,5.5,1.6,.18]}[t.sp]||[1.3,6,1.6,.25];
+    t.r=Math.min(7.5,Math.max(t.r,Math.min(t.r*W[0],room)));t.mh=(W[1]+W[2]*t.r)*(.88+q*.24);t.mb=t.mh*W[3];t.preset=t.sp;}
   if(coast)for(const L of[h.allTrees,h.farTrees])for(const t of L||[])if(t.sp==='fanpalm'&&t.mh){t.vs=Math.max(9,t.mh)/18;t.preset='fanpalm';delete t.mh;delete t.mb;}}
 // buildTreeMesh hands its trees here instead of building them
 function r3TreeTake(t){if(!R3T.use||!R3T_SP[t.sp])return false;R3T.list.push(t);return true;}

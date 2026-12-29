@@ -130,6 +130,7 @@ function buildTerrain(h){
   // water
   for(const w of h.water){
     if(coastOf()&&coastOf().near){g.lineWidth=5;g.strokeStyle='#5f7040';polyPath(g,w);g.stroke();g.fillStyle='#4b5438';g.fill();continue;}   // canyon creek and reservoir: muddy, grown-over banks (Dec 2026), not a painted blue rim
+    if(R3T_FL[CUR.id]){g.lineWidth=4;g.strokeStyle='#5c7a3a';polyPath(g,w);g.stroke();g.fillStyle='#46573f';g.fill();continue;}   // Florida ponds: grass down to dark water, no painted blue rim
     g.lineWidth=4;g.strokeStyle='#3a7a36';polyPath(g,w);g.stroke();
     const gr=g.createRadialGradient(w.x,w.y,1,w.x,w.y,Math.max(w.bb[2]-w.bb[0],w.bb[3]-w.bb[1])/2);
     gr.addColorStop(0,'#62c6ee');gr.addColorStop(1,'#2476ad');g.fillStyle=gr;polyPath(g,w);g.fill();

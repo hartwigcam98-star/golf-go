@@ -7,7 +7,7 @@ const c=process.argv[2],port=process.argv[3]||8766;
  const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());
  await p.addInitScript(()=>{window.__noPerf=1;try{localStorage.setItem('golf-news-seen','zzzz');}catch(e){}});
- await p.goto(`http://localhost:${port}/index.html`,{waitUntil:'domcontentloaded',timeout:240000});await p.waitForTimeout(6000);
+ await p.goto(`http://localhost:${port}/index.html`,{waitUntil:'domcontentloaded',timeout:240000});await p.waitForTimeout(6000);for(let k=0;k<150;k++){if(await p.evaluate(c=>window.__ev(`(()=>{try{return b10ClubReady('${c}')}catch(e){return true}})()`),c))break;await p.waitForTimeout(200);}
  const r=await p.evaluate((c)=>window.__ev(`(()=>{document.getElementById('menuM').hidden=true;const K=COURSES['${c}'];if(!K)return{err:'no course ${c}'};
    if(RANGE_AT['${c}'])return{src:'borrowed from '+RANGE_AT['${c}'],ok:!!COURSES[RANGE_AT['${c}']]};
    setCourse('${c}',false);const R=rangeOf(K);if(!R)return{src:'none'};const src=RANGEX['${c}']?'traced':'map';

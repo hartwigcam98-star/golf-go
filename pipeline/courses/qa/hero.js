@@ -7,6 +7,7 @@ const list=JSON.parse(process.argv[2]),OUT=process.argv[3],port=process.argv[4]|
  await p.goto(`http://localhost:${port}/index.html`,{waitUntil:'domcontentloaded',timeout:240000});await p.waitForTimeout(8000);
  await p.addStyleTag({content:'#game *{visibility:hidden!important} #game canvas{visibility:visible!important} #game #c{visibility:hidden!important} .modal{display:none!important}'});
  for(const [c,hiReq] of list){
+  for(let k=0;k<150;k++){if(await p.evaluate(c=>window.__ev(`(()=>{try{return b10ClubReady('${c}')}catch(e){return true}})()`),c))break;await p.waitForTimeout(200);}   // (a course with a Blender clubhouse has no hole until it's in)
   const info=await p.evaluate(([c,hiReq])=>window.__ev(`(()=>{const c='${c}';let hi=${hiReq};document.getElementById('menuM').hidden=true;G.paused=false;setCourse(c,false);
     if(hi<0){let best=null;for(let i=0;i<TB.length;i++){startHole(i);const h=G.hole;if(h.par!==3)continue;const pin=h.pin;let wd=1e9;
         for(let a=0;a<24;a++)for(const r of [15,25,35,45]){const x=pin[0]+Math.cos(a/24*6.283)*r,y=pin[1]+Math.sin(a/24*6.283)*r;if(lieCodeAt(h,x,y)===6)wd=Math.min(wd,r);}
