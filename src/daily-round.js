@@ -31,12 +31,19 @@ const DAILY_N6=Math.round(Date.UTC(2026,9,16)/864e5),DAILY_FR={list:[],used:null
    From DAILY_N7 a course waits until half the pool has been played since its last daily; if every course left in the cycle is
    that recent, the one played longest ago goes next. Days before DAILY_N7 are unchanged. Dec 8 itself is Fox Hollow (DAILY_FIX). */
 const DAILY_N7=Math.round(Date.UTC(2026,11,8)/864e5);
+/* Dec 29 2026 (Cam: the same courses come round too often): from DAILY_N8 (Jan 1 2027) a course that has never been the daily goes first,
+   drawn at random; it waits DAILY_NEW days from its DAILY_POOL day so an app build with it can go out. With none waiting, the draw
+   is from the 10 courses that have gone longest without being the daily. Days before DAILY_N8 are unchanged. */
+const DAILY_N8=Math.round(Date.UTC(2027,0,1)/864e5),DAILY_NEW=7;
+function dailyCandWait(k,pool,recent){const from=new Map(DAILY_POOL),at=id=>recent.lastIndexOf(id),fresh=pool.filter(id=>at(id)<0&&from.get(id)+DAILY_NEW<=k);
+  return fresh.length?fresh:pool.filter(id=>at(id)>=0).sort((a,b)=>at(a)-at(b)).slice(0,10);}
 function dailyCourseFresh(n){const M=DAILY_FR;
   if(!M.used){M.used=new Set();M.recent=[];for(let k=dailyNum(DAILY_START);k<DAILY_N6;k++){const c=dailyCourse(new Date(k*864e5).toISOString().slice(0,10));M.used.add(c);M.recent.push(c);}}
   while(DAILY_N6+M.list.length<=n){const k=DAILY_N6+M.list.length,pool=DAILY_POOL.filter(([id,from])=>from<=k&&COURSES[id]&&!(DAILY_OFF[id]&&k>=DAILY_OFF[id])).map(([id])=>id);
     let rem=pool.filter(id=>!M.used.has(id));if(!rem.length){M.used=new Set();rem=pool;}
     const W=k>=DAILY_N7?Math.max(6,pool.length>>1):6,last=M.recent.slice(-W);let cand=rem.filter(id=>!last.includes(id));
     if(!cand.length){if(k>=DAILY_N7){const at=id=>M.recent.lastIndexOf(id);let o=Infinity;for(const id of rem)o=Math.min(o,at(id));cand=rem.filter(id=>at(id)===o);}else cand=rem;}
+    if(k>=DAILY_N8)cand=dailyCandWait(k,pool,M.recent);
     const r=dailyRng(k*7+3);r();const pick=DAILY_FIX[k]&&COURSES[DAILY_FIX[k]]?DAILY_FIX[k]:cand[Math.floor(r()*cand.length)];M.used.add(pick);M.recent.push(pick);M.list.push(pick);}
   return M.list[n-DAILY_N6];}
 function dailyCourseShuf(n){const M=DAILY_SH;
