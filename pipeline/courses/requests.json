@@ -154,5 +154,11 @@
   "key": "lakejovita",
   "date": "2026-12-29",
   "why": "Player request 'Lake Jovita Golf and Country Club, tampa fl' = Lake Jovita G&CC, Dade City FL (semi-private, 36 holes); built the North course (Kurt Sandness 2002; higher rated, the longer of the two); the South (Tom Lehman/Kurt Sandness 1999) is mapped in OSM too and could be added. OSM has no named outline for the North: fetched with a box round its holes, 18 hole ways by id (auto/lakejovita/holeids.json). Card GolfPass + opengolfapi Gold 7226 par 72; sets Blue 6863, White 6299. OSM hole lines start at forward tees: back tees moved to the farthest mapped boxes, and 4 unmapped back tee pads traced on the photo (9, 14, 16 + a second on 9). Built 6963 yd (96.4%); 12 is 388 (card 440), 14 421 (462), 11 380 (420), 1 519 (557): no tee further back on the photo. No lidar points: the 2018 Pasco QL1 scan is not in the public EPT archive, so greens are from the 1 m 3DEP model (bunkers -70 cm), unsoftened; medians 13 5.0, 17 4.8, 1/4/7 4.4, 15 4.2 (outlines checked on the photo and the slope map). Pins v2/v3 <= 2.79%, v4 tilt <= 3.49% (13). Range traced on the photo (field with target greens north of the clubhouse, 313 yd). Clubhouse = OSM outline, no model (no lidar) and no look (no clubhouse photos found); it is ~310 yd from the nearest hole. Photo trees (no lidar for measured trees). Hero: 4. Dec 29 photo pass (Florida trees, mown rough, natural pond banks); three ponds OSM maps as wetland added as water (8 west half, 10's tee carry, the pond between 10 and 11); hole 4's pond confirmed as water by a photo."
+ },
+ "00063": {
+  "status": "failed",
+  "key": "arrowhead",
+  "date": "2026-12-30",
+  "why": "Arrowhead Golf Club at Heritage Greens, Naples FL (public, Gordon G. Lewis 1997; GolfPass card Championship 6832 par 72, sets Back 6011 and Middle 5243). Course not mapped in OpenStreetMap: only the outline (way/140598551, plus an unnamed outline way/524932762 beside it) and 3 of 18 greens (ways 1568992496, 1568992497, 1595164638); no hole lines, tees, fairways or bunkers. The aerial (NAIP) shows the course among the Heritage Greens homes and 16 lakes. Lidar is good (USGS FL_Southwest_B_2018, ~5-8 ground pts/m2). It can be built once the holes are mapped in OSM, or by hand from the aerial (as Jacks was) if Cam asks. Same player's next request (00064 Lely Resort) is next."
  }
 }
