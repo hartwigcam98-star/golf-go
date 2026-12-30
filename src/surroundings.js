@@ -2,7 +2,7 @@
 const SURR={ready:null};
 /* Dec 2026 (Monarch Beach): a course on the ocean. SURR.coast (pipeline/courses/auto/<course>/coast.py) holds the beach sand, the coastal
    scrub and the shoreline; coastPaint draws them on both ground pictures (g is in course yards), COAST the seaside homes' colours. */
-const COAST={monarchbeach:{roof:['#b0633f','#a65838','#b97249','#9d5b42','#ad6a4a','#8f6550'],wall:['#efe6d4','#f3ecde','#e6d8bf','#ead9bd','#f1e9dc']}};
+const COAST={tustinranch:{roof:['#a8765a','#b0633f','#9a7a62','#b37050','#8f7360','#ad6a4a'],wall:['#d8c5a4','#e0d0b4','#cdb796','#dbc6a2','#d4c09c']},monarchbeach:{roof:['#b0633f','#a65838','#b97249','#9d5b42','#ad6a4a','#8f6550'],wall:['#efe6d4','#f3ecde','#e6d8bf','#ead9bd','#f1e9dc']}};
 // Dec 2026: California canyon courses (coast.near, pipeline/courses/auto/scrub.py): no beach or sea, chaparral right up to the mown ground
 COAST.strawberryfarms={roof:['#b4654a','#a85c42','#bb7050','#9f5a44','#8d6a58','#a4604a'],wall:['#e9dfcc','#efe6d6','#dfd0b8','#e6d6be','#f0e9dc']};COAST.ranchlaguna={roof:['#a4623f','#99593a','#ad6c48','#8c5a42','#9c5e40','#7f5642'],wall:['#d8cbb4','#cdbda3','#e2d6c0','#bfae95','#d2c3a8']};
 COAST.strawberryfarms.hill='#717a49';   // greener than the late-summer aerial: every photo of the course shows green sage hills
