@@ -363,7 +363,7 @@ const R3T_AZ={wigwam:1};   // Phoenix parkland resorts (filled in with the cours
 const R3T_SOUTH={rossbridge:1,senator:1,judge:1,legislator:1,crsc:1,crls:1,pawplant:1,orangeburg:1,santee:1,wyboo:1,valley:1,ridge:1,gnlinks:1,gnlake:1,slmh:1,slbm:1,farmlinks:1,kingsnorth:1,tiburon:1,georgiapines:1,strawberryfarms:1,ranchlaguna:1,tustinranch:1,tpctampa:1,lakejovita:1};
 // central Florida (Dec 29 2026, from photos of both courses): moss-hung live oaks on the mown ground, bald cypress in and round the swamps
 // (the map's wetlands), slash pines, water oaks, a few cabbage palms and wax myrtle; no maple, willow or dogwood
-const R3T_FL={tpctampa:1,lakejovita:1};
+const R3T_FL={tpctampa:1,lakejovita:1,lakejovitasouth:1};
 // Southern California coast (Dec 2026): eucalyptus, dark round evergreens, pines and fan palms on mown grass
 const R3T_COAST={monarchbeach:1,strawberryfarms:1,ranchlaguna:1};
 // courses whose loblollies are the tall mature Blender pines (gpine) instead of the game's own lpine
