@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using GolfGo.Sim;
 
-/* Another golfer's stats (feedback #65, "Allow viewing of others stats"): the button with their name ("OgTwig’s stats") on a golfer's card from the daily leaderboard.
+/* Another golfer's stats (feedback #65, "Allow viewing of others stats"): Tour stats on any golfer's card from the daily leaderboard.
    Nothing new is posted or kept: the card is worked out on this phone from what they've already posted, with the Me tab's maths
    (Sim/Stats.cs) and drawing (HudStats.cs).
      scores    every daily_scores and course_scores row of theirs, with the course's pars from the app (tips): scoring, averages, bests

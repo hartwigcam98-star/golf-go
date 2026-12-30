@@ -304,20 +304,20 @@ public partial class HoleTest
         var c = new Hud.Paper { eyebrow = (CourseOf(cid)?.name ?? CourseTitle(cid)) + " · " + DayNice(day), title = r.name, pars = par, scores = r.holes, totalPar = tp,
             note = r.strokes + " strokes · " + DiffStr(r.toPar) + (!loaded ? " · loading replays…" : S != null ? " · tap a gold hole number to watch it" : " · no replays for this round"),
             legend = "Circle birdie · double circle eagle or better · square bogey · double square double or worse",
-            buttons = S != null ? new[] { "!Watch the round", "~" + StatsBtn(r), "_Back to the leaderboard" } : new[] { "~" + StatsBtn(r), "!Back to the leaderboard" } };
+            buttons = S != null ? new[] { "!Watch the round", "~" + StatsBtn, "_Back to the leaderboard" } : new[] { "~" + StatsBtn, "!Back to the leaderboard" } };
         if (S != null) { c.watch = new bool[18]; foreach (var h in S.holes) c.watch[h] = true; c.onHole = h => { hud.HidePaper(); SpecFrom(S, h, cid, day, r.name, r.holes, back); }; }
         int tok = ++cardTok; var bl = c.buttons;
         hud.ShowPaper(c, k =>
         {
             cardTok++; string a = k >= 0 && k < bl.Length ? bl[k].Substring(1) : "";
             if (S != null && k == 0) SpecFrom(S, S.holes[0], cid, day, r.name, r.holes, back);
-            else if (a == StatsBtn(r)) OpenTheirStats(r, () => TheirCard(r, cid, day, S, loaded));   // (TheirStats.cs)
+            else if (a == StatsBtn) OpenTheirStats(r, () => TheirCard(r, cid, day, S, loaded));   // (TheirStats.cs)
             else ShowBoardNow();
         });
         if (!loaded) StartCoroutine(SpecFetch("daily_scores?select=shots&day=eq." + day + "&player_id=eq." + Uri.EscapeDataString(r.pid) + "&limit=1", S2 => { if (tok == cardTok) TheirCard(r, cid, day, S2, true); }));
     }
     int cardTok;
-    static string StatsBtn(Row r) => PMine(r) ? "My posted stats" : (string.IsNullOrWhiteSpace(r.name) ? "Golfer" : r.name.Trim()) + "’s stats";   // ("OgTwig’s stats": names are 16 letters at most, so it fits)
+    const string StatsBtn = "Tour stats";   // (any golfer's card, yours too)
     void SpecFrom(Spec S, int h, string cid, string day, string name, int[] sc, Action back)
     {
         var S2 = new Spec { pin = S.pin, pv = S.pv, wx = S.wx, s = S.s, holes = S.holes.FindAll(x => x >= h) };   // (watch from that hole on)
