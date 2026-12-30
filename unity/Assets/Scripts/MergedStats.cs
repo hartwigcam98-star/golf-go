@@ -39,7 +39,7 @@ public partial class HoleTest
             {
                 var had = new HashSet<string>(); foreach (var x in W.rounds) had.Add(x.key);
                 var all = new Stats(null); all.rounds.AddRange(W.rounds);
-                TheirRows(all, new Row { name = name }, text, day, new Dictionary<string, Dictionary<string, object>>(), (R, at) => { if (!had.Contains(R.key)) fresh.Add((R, at)); });
+                TheirRows(all, new Row { name = name }, text, day, new Dictionary<string, Dictionary<string, object>>(), (R, j) => { if (!had.Contains(R.key)) fresh.Add((R, (string)j["created_at"])); });
             });
             for (int i = 0; i < fresh.Count; i += ReplayPage)
             {

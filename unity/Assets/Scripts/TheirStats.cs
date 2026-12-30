@@ -28,7 +28,7 @@ public partial class HoleTest
         string newest = "&order=created_at.desc", dt = null, ct = null;
         yield return Online.Rest("GET", "daily_scores?select=day,course,strokes,to_par,holes,created_at,name,player_id" + who + "&order=strokes.asc,created_at.asc&limit=1000", null, (c, t) => { if (c == 200) dt = t; });
         if (tok != theirTok) yield break;
-        if (dt != null) yield return Online.Rest("GET", "course_scores?select=course,strokes,to_par,holes,created_at,name,player_id" + who + newest + "&limit=1000", null, (c, t) => { if (c == 200) ct = t; });
+        if (dt != null) yield return Online.Rest("GET", "course_scores?select=id,course,strokes,to_par,holes,created_at,name,player_id" + who + newest + "&limit=1000", null, (c, t) => { if (c == 200) ct = t; });
         if (tok != theirTok) yield break;
         if (dt == null || ct == null)
         {
@@ -51,11 +51,49 @@ public partial class HoleTest
         Try("their stats", () =>
         {
             var st = new Stats(null);
-            TheirRows(st, r, dt, true, reps); TheirRows(st, r, ct, false, reps);
-            v = StatsOf(st.Sum(), r.name);
+            // each round's own row, for its card and replay
+            var rowOf = new Dictionary<StatRound, RecRow>(); var seen = new HashSet<StatRound>();
+            void Note(StatRound R, Dictionary<string, object> j, bool day)
+            {
+                string Str(string q) => j.TryGetValue(q, out var o) && o != null ? o.ToString() : null; string at = Str("created_at") ?? "";
+                var x = new RecRow { name = Str("name") ?? r.name, pid = Str("player_id") ?? "", day = day ? Str("day") : null, at = at, id = day ? null : Str("id"), strokes = R.Strokes, toPar = R.ToPar, holes = new int[18] };
+                for (int i = 0; i < 18 && i < R.n; i++) x.holes[i] = R.score[i];
+                rowOf[R] = x; if (reps.ContainsKey((day ? "d|" : "c|") + at)) seen.Add(R);
+            }
+            TheirRows(st, r, dt, true, reps, (R, j) => Note(R, j, true)); TheirRows(st, r, ct, false, reps, (R, j) => Note(R, j, false));
+            var sum = st.Sum(); var w = StatsOf(sum, r.name);
+            /* a recent round opens its card, with Watch the round when it has a replay. Today's daily stays shut until yours is
+               finished, as on the leaderboard */
+            var me = DailyToday(); string today = DailyDay(); bool Shut(RecRow x) => x.day == today && !(me != null && me.done) && !PMine(new Row { name = x.name, pid = x.pid });
+            for (int i = 0; i < w.recent.Count; i++)
+            {
+                var R = sum.recent[i]; if (!rowOf.TryGetValue(R, out var x)) continue; var q = w.recent[i];
+                if (Shut(x)) q.b += " · finish yours to see it"; else if (seen.Contains(R)) q.b += " · Watch ›"; w.recent[i] = q;
+            }
+            w.canRecent = i => i < sum.recent.Count && rowOf.TryGetValue(sum.recent[i], out var x) && !Shut(x);
+            w.onRecent = i => { SFX?.Tick(); var R = sum.recent[i]; TheirRound(rowOf[R], R.cid, () => hud.ShowStats(w, done)); };
+            v = w;
         });
         if (v == null) v = new Hud.StatsView { title = r.name, line = "Couldn’t load", empty = "Couldn’t read their rounds.", done = "Back" };
         hud.ShowStats(v, done);
+    }
+
+    // one of their rounds, from the stats card: the scorecard, and the replay to watch (as the course records' card, Records.cs RecCard)
+    void TheirRound(RecRow r, string cid, Action toStats, Spec S = null, bool loaded = false)
+    {
+        int[] par = new int[18]; int tp = 0; var pf = ParsOf(cid); if (pf != null) for (int k = 0; k < 18 && k < pf.Length; k++) { par[k] = pf[k]; tp += pf[k]; }
+        string when = r.day != null ? DayNice(r.day) + " · Daily" : r.at.Length >= 10 ? DayNice(r.at.Substring(0, 10)) : "Quick play";
+        if (r.day == null && r.id == null) loaded = true;
+        Action back = () => TheirRound(r, cid, toStats, S, true);
+        var c = new Hud.Paper { eyebrow = (CourseOf(cid)?.name ?? CourseTitle(cid)) + " · " + when, title = r.name, pars = par, scores = r.holes, totalPar = tp,
+            note = r.strokes + " strokes · " + DiffStr(r.toPar) + (!loaded ? " · loading replay…" : S != null ? " · tap a gold hole number to watch it" : " · no replay for this round"),
+            legend = "Circle birdie · double circle eagle or better · square bogey · double square double or worse",
+            buttons = S != null ? new[] { "!Watch the round", "_Back to the stats" } : new[] { "!Back to the stats" } };
+        if (S != null) { c.watch = new bool[18]; foreach (var h in S.holes) c.watch[h] = true; c.onHole = h => { hud.HidePaper(); SpecFrom(S, h, cid, r.day, r.name, r.holes, back); }; }
+        int tok = ++cardTok;
+        hud.ShowPaper(c, k => { cardTok++; if (S != null && k == 0) SpecFrom(S, S.holes[0], cid, r.day, r.name, r.holes, back); else { SFX?.Tick(); toStats(); } });
+        if (!loaded) StartCoroutine(SpecFetch(r.day != null ? "daily_scores?select=shots&day=eq." + r.day + "&player_id=eq." + Uri.EscapeDataString(r.pid) + "&limit=1" : "course_scores?select=shots&id=eq." + Uri.EscapeDataString(r.id) + "&limit=1",
+            S2 => { if (tok == cardTok) TheirRound(r, cid, toStats, S2, true); }));
     }
 
     /* whose rounds: this player id's, and any posted under the same name (the web and the app give one golfer two ids). Not for a
@@ -92,7 +130,7 @@ public partial class HoleTest
         }
         catch (Exception e) { Debug.Log("[their stats] replays " + e.Message); return 0; }
     }
-    static void TheirRows(Stats st, Row who, string text, bool day, Dictionary<string, Dictionary<string, object>> reps, Action<StatRound, string> added = null)
+    static void TheirRows(Stats st, Row who, string text, bool day, Dictionary<string, Dictionary<string, object>> reps, Action<StatRound, Dictionary<string, object>> added = null)
     {
         foreach (var o in (List<object>)MiniJson.Parse(text))
             try
@@ -104,7 +142,7 @@ public partial class HoleTest
                 var sc = hl.ConvertAll(x => x == null ? 0 : Convert.ToInt32(x)).ToArray();
                 string key = day ? "d:" + j["day"] : "p:" + cid + "|" + at;
                 if (!st.Import(key, cid, day, par, sc, Convert.ToInt32(j["strokes"]), Convert.ToInt32(j["to_par"]), DateTimeOffset.Parse(at, System.Globalization.CultureInfo.InvariantCulture).ToUnixTimeMilliseconds())) continue;
-                added?.Invoke(st.Find(key), at);
+                added?.Invoke(st.Find(key), j);
                 if (reps.TryGetValue((day ? "d|" : "c|") + at, out var S)) TheirHoles(st.Find(key), S);
             }
             catch (Exception e) { Debug.Log("[their stats] a row was skipped: " + e.Message); }

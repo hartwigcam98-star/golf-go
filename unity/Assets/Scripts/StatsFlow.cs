@@ -56,7 +56,7 @@ public partial class HoleTest
             ("Longest putt made", a.longPutt > 0 ? StatCourse(a.puttCid) + " · hole " + a.puttHole : "Gimmes don’t count", a.longPutt > 0 ? a.longPutt + " ft" : no),
             ("Courses played", "With a finished round", a.courses.ToString()) };
         if (mine && recSet >= 0) v.bests.Insert(0, ("Course records", recSet == 0 ? "Post a round that beats the best on its course" : recSet + " set all-time", recSet == 0 ? "0" : recHeld + " held"));
-        for (int i = 0; i < a.recent.Count && i < 10; i++)
+        for (int i = 0; i < a.recent.Count && i < (mine ? 10 : 100); i++)
         {
             var r = a.recent[i];
             v.recent.Add((StatCourse(r.cid), StatDay(r) + (r.daily ? " · Daily" : "") + (r.n != 18 ? " · " + r.n + " holes" : "") + (r.tee == 1 ? " · Middle tees" : r.tee == 2 ? " · Forward tees" : ""), DiffStr(r.ToPar), r.Strokes.ToString()));

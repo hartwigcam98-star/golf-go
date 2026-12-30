@@ -14,6 +14,7 @@ public partial class Hud
         public (string l, int n)[] scoring; public (string l, int hit, int of)[] game;
         public List<(string a, string b, string v)> bests; public List<(string a, string b, string toPar, string strokes)> recent = new List<(string, string, string, string)>();
         public string title = "Your stats", empty, done = "Done";   // (another golfer's: their name, "Loading…", Back: TheirStats.cs)
+        public Action<int> onRecent; public Func<int, bool> canRecent; public float scroll;   // tapping a recent round (null: the list only shows); where the card was scrolled to, for coming back to it
     }
     // a row of three tiles, 50 tall (as the hole intro's)
     void StatTiles(Transform p, float x, float y, float w, (string v, string l, bool dark)[] q, int from, int n)
@@ -94,9 +95,16 @@ public partial class Hud
             Head("BESTS AND TOTALS"); for (int i = 0; i < d.bests.Count; i++) { if (i > 0) Line(); Row(d.bests[i].a, d.bests[i].b, d.bests[i].v, null); }
             y += 14; Head("RECENT ROUNDS");
             if (d.recent.Count == 0) { var e = Txt(ct, "E", fBody, 15, PMuted); e.text = "No finished rounds yet"; At(e.rectTransform, x, y, iw, 24); y += 24; }
-            for (int i = 0; i < d.recent.Count; i++) { if (i > 0) Line(); var q = d.recent[i]; Row(q.a, q.b, q.toPar, q.strokes); }
+            for (int i = 0; i < d.recent.Count; i++) { if (i > 0) Line(); var q = d.recent[i]; int k = i;
+                if (d.onRecent != null && (d.canRecent == null || d.canRecent(k)))
+                {   // (behind the row's words: a tap opens the round, a drag still scrolls)
+                    var hit = Box(ct, "Hit", 8, Color.clear); At(hit.rectTransform, x - 4, y, iw + 8, 46); hit.raycastTarget = true;
+                    var bn = hit.gameObject.AddComponent<Button>(); bn.transition = Selectable.Transition.None; bn.targetGraphic = hit; var nv = bn.navigation; nv.mode = Navigation.Mode.None; bn.navigation = nv;
+                    bn.onClick.AddListener(() => { d.scroll = ct.anchoredPosition.y; d.onRecent(k); });
+                }
+                Row(q.a, q.b, q.toPar, q.strokes); }
             y += 14; Para(ct, d.fine, fBody, 12, PMuted, x, ref y, iw, 12);
-            At(ct, 0, 0, cw - 6, y);
+            At(ct, 0, 0, cw - 6, y); if (d.scroll > 0) ct.anchoredPosition = new Vector2(ct.anchoredPosition.x, Mathf.Min(d.scroll, Mathf.Max(0, y - vh)));
         }
         var fl = Box(bt, "FootLine", 0, A(PInk, .12f)); At(fl.rectTransform, 3, ch - foot, cw - 6, 1.5f); if (!d.any) fl.enabled = false;
         Primary(bt, px, ch - foot + 12, iw, d.done ?? "Done", done);
