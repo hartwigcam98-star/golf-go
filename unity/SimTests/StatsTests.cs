@@ -117,6 +117,18 @@ static class StatsTests
         var other = new Stats(null); other.Import("d:2026-12-01", "z", true, Fill(4), Fill(4), 72, 0, 1);
         var R0 = other.Find("d:2026-12-01"); for (int k = 0; k < 18; k++) R0.h[k] = Stats.FromReplay(4, 4, new[] { false, false, true, true }, true, 240 + k, 6);
         var oa = other.Sum(); Eq("replay round: putts a round", oa.puttsRound, 36.0); Eq("replay round: greens", oa.girHit + "/" + oa.girN, "18/18"); Eq("replay round: no fairways", oa.fwN, 0); Eq("replay round: longest drive", oa.longDrive, 257);
+
+        // ---- one golfer, this phone and the web (Merge) ----
+        Stats Set(params (string k, string c, int s)[] q) { var t = new Stats(null); foreach (var x in q) { var sc = Fill(4); sc[0] = x.s; t.Import(x.k, x.c, x.k[0] == 'd', Fill(4), sc, 68 + x.s, x.s - 4, 1); } return t; }
+        string MG(Stats a, Stats b) { var m = Stats.Merge(a, b); return string.Join(" ", m.rounds.Select(x => x.key + "=" + x.Strokes)); }
+        var ph = Set(("d:1", "z", 5), ("r:z|1", "z", 6));
+        Eq("merge: both sides' rounds", MG(ph, Set(("d:2", "y", 4), ("p:y|a", "y", 3))), "d:1=73 r:z|1=74 d:2=72 p:y|a=71");
+        Eq("merge: a better daily elsewhere", MG(ph, Set(("d:1", "z", 3))), "d:1=71 r:z|1=74");
+        Eq("merge: a worse daily elsewhere", MG(ph, Set(("d:1", "z", 7))), "d:1=73 r:z|1=74");
+        Eq("merge: the same round posted twice", MG(ph, Set(("p:z|b", "z", 6))), "d:1=73 r:z|1=74");
+        Eq("merge: this phone's rounds unchanged", ph.rounds.Count + " " + ph.Find("d:1").Strokes, "2 73");
+        var going = new Stats(null); var part = Fill(0); part[0] = 4; going.Hole("d:1", "z", true, 0, 18, 0, part, Fill(4), 1);
+        Eq("merge: finished elsewhere, unfinished here", MG(going, Set(("d:1", "z", 5))), "d:1=73");
         Console.WriteLine($"stats: {n - bad}/{n} checks passed"); return bad;
     }
 }

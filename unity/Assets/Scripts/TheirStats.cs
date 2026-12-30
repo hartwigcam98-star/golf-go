@@ -92,7 +92,7 @@ public partial class HoleTest
         }
         catch (Exception e) { Debug.Log("[their stats] replays " + e.Message); return 0; }
     }
-    static void TheirRows(Stats st, Row who, string text, bool day, Dictionary<string, Dictionary<string, object>> reps)
+    static void TheirRows(Stats st, Row who, string text, bool day, Dictionary<string, Dictionary<string, object>> reps, Action<StatRound, string> added = null)
     {
         foreach (var o in (List<object>)MiniJson.Parse(text))
             try
@@ -104,6 +104,7 @@ public partial class HoleTest
                 var sc = hl.ConvertAll(x => x == null ? 0 : Convert.ToInt32(x)).ToArray();
                 string key = day ? "d:" + j["day"] : "p:" + cid + "|" + at;
                 if (!st.Import(key, cid, day, par, sc, Convert.ToInt32(j["strokes"]), Convert.ToInt32(j["to_par"]), DateTimeOffset.Parse(at, System.Globalization.CultureInfo.InvariantCulture).ToUnixTimeMilliseconds())) continue;
+                added?.Invoke(st.Find(key), at);
                 if (reps.TryGetValue((day ? "d|" : "c|") + at, out var S)) TheirHoles(st.Find(key), S);
             }
             catch (Exception e) { Debug.Log("[their stats] a row was skipped: " + e.Message); }

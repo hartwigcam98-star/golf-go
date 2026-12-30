@@ -130,6 +130,22 @@ namespace GolfGo.Sim
             var R = new StatRound(key, cid, n) { daily = daily, done = true, t = t }; Array.Copy(scores, R.score, n); Array.Copy(pars, R.par, n); rounds.Add(R); return true;
         }
 
+        /* this phone's rounds and the same golfer's from elsewhere (the web, another phone), as one set to add up: neither is changed.
+           A daily is one round a day: the better finished score, as on the leaderboard. A round that's in both (the same course and
+           the same score on every hole) counts once, as this phone has it. */
+        public static Stats Merge(Stats mine, Stats other)
+        {
+            var o = new Stats(null); o.rounds.AddRange(mine.rounds);
+            foreach (var R in other.rounds)
+            {
+                if (!R.done) continue; int i = o.rounds.FindIndex(x => x.key == R.key);
+                if (i >= 0) { if (!o.rounds[i].done || R.Strokes < o.rounds[i].Strokes) o.rounds[i] = R; continue; }
+                if (!o.rounds.Exists(x => x.done && x.cid == R.cid && x.n == R.n && SameScores(x.score, R.score))) o.rounds.Add(R);
+            }
+            return o;
+        }
+        static bool SameScores(int[] a, int[] b) { for (int k = 0; k < a.Length; k++) if (a[k] != b[k]) return false; return a.Length == b.Length; }
+
         // ---------- the numbers ----------
         public StatSum Sum()
         {

@@ -35,7 +35,7 @@ public partial class HoleTest
     static string Plural(int n, string s) => n.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " " + s + (n == 1 ? "" : "s");
     static string StatDay(StatRound r) => r.daily && r.key.StartsWith("d:") ? DayNice(r.key.Substring(2)) : DayNice(DateTimeOffset.FromUnixTimeMilliseconds(r.t).LocalDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
     static string StatCourse(string cid) => CourseOf(cid)?.name ?? CourseTitle(cid);
-    Hud.StatsView StatsNow() => StatsOf(StatsD.Sum(), null);
+    Hud.StatsView StatsNow() { var w = WebD; var v = StatsOf((w == null ? StatsD : Stats.Merge(StatsD, w)).Sum(), null); if (w != null && v.fine != null) v.fine = "Includes the rounds posted as " + Online.Name.Trim() + " on the web and other phones. " + v.fine; return v; }   // (WebD: MergedStats.cs)
     // the card's numbers: yours (who null), or another golfer's from their posted rounds (TheirStats.cs: no fairways, no records)
     Hud.StatsView StatsOf(StatSum a, string who)
     {
