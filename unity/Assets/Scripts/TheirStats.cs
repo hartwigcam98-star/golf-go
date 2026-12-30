@@ -8,13 +8,13 @@ using GolfGo.Sim;
    Nothing new is posted or kept: the card is worked out on this phone from what they've already posted, with the Me tab's maths
    (Sim/Stats.cs) and drawing (HudStats.cs).
      scores    every daily_scores and course_scores row of theirs, with the course's pars from the app (tips): scoring, averages, bests
-     replays   the shots posted with their latest rounds (ReplayN of each kind, the biggest part of a row): putts, greens in
-               regulation, scrambling, longest drive and putt (Stats.FromReplay)
+     replays   the shots posted with every one of those rounds, fetched ReplayPage rows at a time (the biggest part of a row): putts,
+               greens in regulation, scrambling, longest drive and putt (Stats.FromReplay)
    A replay keeps no lies, so fairways aren't shown. A golfer the leaderboard merges by name (PlayerMerge) is looked up by that name,
    as the leaderboard shows them. */
 public partial class HoleTest
 {
-    const int ReplayN = 15;
+    const int ReplayPage = 20, ReplayMax = 1000;   // replays a request; at most (a golfer's every round, as their scores)
     int theirTok;
     void OpenTheirStats(Row r, Action back)
     {
@@ -26,7 +26,7 @@ public partial class HoleTest
     IEnumerator TheirFetch(Row r, int tok, Action done)
     {
         string k = PKey(r), who = k.StartsWith("n:") ? "&name=ilike." + Uri.EscapeDataString(k.Substring(2)) : "&player_id=eq." + Uri.EscapeDataString(r.pid ?? "");
-        string newest = "&order=created_at.desc", dt = null, ct = null, dr = null, cr = null;
+        string newest = "&order=created_at.desc", dt = null, ct = null;
         yield return Online.Rest("GET", "daily_scores?select=day,course,strokes,to_par,holes,created_at" + who + newest + "&limit=1000", null, (c, t) => { if (c == 200) dt = t; });
         if (tok != theirTok) yield break;
         if (dt != null) yield return Online.Rest("GET", "course_scores?select=course,strokes,to_par,holes,created_at" + who + newest + "&limit=1000", null, (c, t) => { if (c == 200) ct = t; });
@@ -36,16 +36,22 @@ public partial class HoleTest
             hud.ShowStats(new Hud.StatsView { title = r.name, line = "Couldn’t load", empty = "Couldn’t load their rounds. Check your connection.", done = "Back" }, done);
             yield break;
         }
-        // the replays (no connection for these: the card still has the scores)
-        yield return Online.Rest("GET", "daily_scores?select=created_at,shots&shots=not.is.null" + who + newest + "&limit=" + ReplayN, null, (c, t) => { if (c == 200) dr = t; });
-        if (tok != theirTok) yield break;
-        yield return Online.Rest("GET", "course_scores?select=created_at,shots&shots=not.is.null" + who + newest + "&limit=" + ReplayN, null, (c, t) => { if (c == 200) cr = t; });
-        if (tok != theirTok) yield break;
+        // the replays of every round, a page at a time (the biggest part of a row); a page that fails ends that table's: the rest keep their scores
+        var reps = new Dictionary<string, Dictionary<string, object>>();
+        foreach (var tb in new[] { "daily_scores", "course_scores" })
+            for (int off = 0; off < ReplayMax; off += ReplayPage)
+            {
+                string page = null;
+                yield return Online.Rest("GET", tb + "?select=created_at,shots&shots=not.is.null" + who + newest + "&limit=" + ReplayPage + "&offset=" + off, null, (c, t) => { if (c == 200) page = t; });
+                if (tok != theirTok) yield break;
+                if (page == null) break;
+                int got = TheirReplays(page, tb == "daily_scores" ? "d" : "c", reps);
+                if (got < ReplayPage) break;
+            }
         Hud.StatsView v = null;
         Try("their stats", () =>
         {
-            var st = new Stats(null); var reps = new Dictionary<string, Dictionary<string, object>>();
-            TheirReplays(dr, "d", reps); TheirReplays(cr, "c", reps);
+            var st = new Stats(null);
             TheirRows(st, dt, true, reps); TheirRows(st, ct, false, reps);
             v = StatsOf(st.Sum(), r.name);
         });
@@ -61,16 +67,18 @@ public partial class HoleTest
         return parsOf[cid] = p;
     }
     // a replay's shots by table and created_at (the same row as its score)
-    static void TheirReplays(string text, string table, Dictionary<string, Dictionary<string, object>> into)
+    // (the rows on the page, read or not)
+    static int TheirReplays(string text, string table, Dictionary<string, Dictionary<string, object>> into)
     {
-        if (text == null) return;
         try
         {
-            foreach (var o in (List<object>)MiniJson.Parse(text))
+            var L = (List<object>)MiniJson.Parse(text);
+            foreach (var o in L)
                 if (o is Dictionary<string, object> j && j.TryGetValue("created_at", out var at) && at != null && j.TryGetValue("shots", out var sh) && sh is Dictionary<string, object> S)
                     into[table + "|" + at] = S;
+            return L.Count;
         }
-        catch (Exception e) { Debug.Log("[their stats] replays " + e.Message); }
+        catch (Exception e) { Debug.Log("[their stats] replays " + e.Message); return 0; }
     }
     static void TheirRows(Stats st, string text, bool day, Dictionary<string, Dictionary<string, object>> reps)
     {
