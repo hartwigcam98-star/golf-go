@@ -13,6 +13,8 @@ public partial class Hud
         public (string v, string l, bool dark)[] head, putting, byPar;
         public (string l, int n)[] scoring; public (string l, int hit, int of)[] game;
         public List<(string a, string b, string v)> bests; public List<(string a, string b, string toPar, string strokes)> recent = new List<(string, string, string, string)>();
+        public string title = "Your stats", empty, done = "Done";   // (another golfer's: their name, "Loading…", Back: TheirStats.cs)
+        public Action<int> onRecent; public Func<int, bool> canRecent; public float scroll;   // tapping a recent round (null: the list only shows); where the card was scrolled to, for coming back to it
     }
     // a row of three tiles, 50 tall (as the hole intro's)
     void StatTiles(Transform p, float x, float y, float w, (string v, string l, bool dark)[] q, int from, int n)
@@ -44,13 +46,13 @@ public partial class Hud
         var dim = Box(root, "Modal", 0, new Color(6 / 255f, 18 / 255f, 28 / 255f, .55f)); paper = At(dim.rectTransform, 0, 0, W, Hh); dim.raycastTarget = true;
         float sBot = Screen.safeArea.yMin / K, cw = Mathf.Min(W - 24, 440), px = 18, iw = cw - 36, top = STop + 12, ch = d.any ? Hh - top - sBot - 20 : 18 + 58 + 84 + 82;
         paperCard = RT("Holder", paper); var card = Box(paperCard, "Card", 22, PaperC); var bt = card.transform; card.raycastTarget = true; paperCG = paper.gameObject.AddComponent<CanvasGroup>();
-        var eb = Txt(bt, "Eb", fBold, 12, PCoral); eb.text = d.any ? d.line.ToUpperInvariant() : "NOTHING RECORDED YET"; At(eb.rectTransform, px, 18, iw, 16);
-        var h1 = Txt(bt, "H1", fDisp, 30, PInk); h1.text = "Your stats"; At(h1.rectTransform, px, 38, iw, 36);
+        var eb = Txt(bt, "Eb", fBold, 12, PCoral); eb.text = d.any || d.line != null ? d.line.ToUpperInvariant() : "NOTHING RECORDED YET"; At(eb.rectTransform, px, 18, iw, 16);
+        var h1 = Txt(bt, "H1", fDisp, 30, PInk); h1.text = d.title ?? "Your stats"; FitText(h1, iw); At(h1.rectTransform, px, 38, iw, 36);
         float y0 = 82, foot = 82, vh = ch - y0 - foot;   // (the title; Done with its lip)
         if (!d.any)
         {
             var e = Txt(bt, "Empty", fBody, 16, PInk, TextAnchor.UpperLeft); e.horizontalOverflow = HorizontalWrapMode.Wrap; At(e.rectTransform, px, y0, iw, 66);
-            e.text = "Play a Quick play or daily round. Each hole you finish is counted here; practice holes and the range aren’t.";
+            e.text = d.empty ?? "Play a Quick play or daily round. Each hole you finish is counted here; practice holes and the range aren’t.";
         }
         else
         {
@@ -93,12 +95,19 @@ public partial class Hud
             Head("BESTS AND TOTALS"); for (int i = 0; i < d.bests.Count; i++) { if (i > 0) Line(); Row(d.bests[i].a, d.bests[i].b, d.bests[i].v, null); }
             y += 14; Head("RECENT ROUNDS");
             if (d.recent.Count == 0) { var e = Txt(ct, "E", fBody, 15, PMuted); e.text = "No finished rounds yet"; At(e.rectTransform, x, y, iw, 24); y += 24; }
-            for (int i = 0; i < d.recent.Count; i++) { if (i > 0) Line(); var q = d.recent[i]; Row(q.a, q.b, q.toPar, q.strokes); }
+            for (int i = 0; i < d.recent.Count; i++) { if (i > 0) Line(); var q = d.recent[i]; int k = i;
+                if (d.onRecent != null && (d.canRecent == null || d.canRecent(k)))
+                {   // (behind the row's words: a tap opens the round, a drag still scrolls)
+                    var hit = Box(ct, "Hit", 8, Color.clear); At(hit.rectTransform, x - 4, y, iw + 8, 46); hit.raycastTarget = true;
+                    var bn = hit.gameObject.AddComponent<Button>(); bn.transition = Selectable.Transition.None; bn.targetGraphic = hit; var nv = bn.navigation; nv.mode = Navigation.Mode.None; bn.navigation = nv;
+                    bn.onClick.AddListener(() => { d.scroll = ct.anchoredPosition.y; d.onRecent(k); });
+                }
+                Row(q.a, q.b, q.toPar, q.strokes); }
             y += 14; Para(ct, d.fine, fBody, 12, PMuted, x, ref y, iw, 12);
-            At(ct, 0, 0, cw - 6, y);
+            At(ct, 0, 0, cw - 6, y); if (d.scroll > 0) ct.anchoredPosition = new Vector2(ct.anchoredPosition.x, Mathf.Min(d.scroll, Mathf.Max(0, y - vh)));
         }
         var fl = Box(bt, "FootLine", 0, A(PInk, .12f)); At(fl.rectTransform, 3, ch - foot, cw - 6, 1.5f); if (!d.any) fl.enabled = false;
-        Primary(bt, px, ch - foot + 12, iw, "Done", done);
+        Primary(bt, px, ch - foot + 12, iw, d.done ?? "Done", done);
         At(paperCard, (W - cw) / 2, d.any ? top : (Hh - ch) / 2, cw, ch); At(card.rectTransform, 0, 0, cw, ch); Drop(paperCard, card.rectTransform, 22, 8, new Color(0, 0, 0, .28f));
         paperY = paperCard.anchoredPosition.y; paperT = 0; PaperTick(0);
     }

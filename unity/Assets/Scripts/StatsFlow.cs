@@ -35,9 +35,13 @@ public partial class HoleTest
     static string Plural(int n, string s) => n.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " " + s + (n == 1 ? "" : "s");
     static string StatDay(StatRound r) => r.daily && r.key.StartsWith("d:") ? DayNice(r.key.Substring(2)) : DayNice(DateTimeOffset.FromUnixTimeMilliseconds(r.t).LocalDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
     static string StatCourse(string cid) => CourseOf(cid)?.name ?? CourseTitle(cid);
-    Hud.StatsView StatsNow()
+    Hud.StatsView StatsNow() { var w = WebD; var v = StatsOf((w == null ? StatsD : Stats.Merge(StatsD, w)).Sum(), null); if (w != null && v.fine != null) v.fine = "Includes the rounds posted as " + Online.Name.Trim() + " on the web and other phones. " + v.fine; return v; }   // (WebD: MergedStats.cs)
+    // the card's numbers: yours (who null), or another golfer's from their posted rounds (TheirStats.cs: no records)
+    Hud.StatsView StatsOf(StatSum a, string who)
     {
-        var a = StatsD.Sum(); var v = new Hud.StatsView { any = a.holes > 0, line = Plural(a.rounds, "round") + " · " + Plural(a.holes, "hole") }; if (!v.any) return v;
+        bool mine = who == null;
+        var v = new Hud.StatsView { any = a.holes > 0, line = Plural(a.rounds, "round") + " · " + Plural(a.holes, "hole") }; if (!mine) { v.title = who; v.done = "Back"; v.empty = "No finished rounds posted on courses in the app yet."; }
+        if (!v.any) { if (!mine) v.line = "No rounds yet"; return v; }
         const string no = "–"; string Pct(int x, int n) => n > 0 ? Mathf.RoundToInt(100f * x / n) + "%" : no;
         string ppr = a.puttRounds > 0 ? F(a.puttsRound, "0.0") : no, pph = a.puttHoles > 0 ? F(a.putts / (double)a.puttHoles, "0.00") : no;
         v.head = new[] { (a.full > 0 ? Avg1(a.avgToPar) : no, "Avg to par", true), (a.best != null ? DiffStr(a.best.ToPar) : no, "Best", false), (a.rounds.ToString(), "Rounds", false),
@@ -47,17 +51,17 @@ public partial class HoleTest
         v.putting = new[] { (ppr, "Per round", false), (pph, "Per hole", false), (a.longPutt > 0 ? a.longPutt + " ft" : no, "Longest", false) };
         v.byPar = new (string, string, bool)[3]; for (int p = 3; p <= 5; p++) v.byPar[p - 3] = (a.parN[p] > 0 ? F(a.parSum[p] / (double)a.parN[p], "0.00") : no, "Par " + p, false);
         v.bests = new List<(string, string, string)> {
-            ("Best round", a.best != null ? StatCourse(a.best.cid) + " · " + StatDay(a.best) : "Finish 18 holes from the back tees", a.best != null ? a.best.Strokes + " (" + DiffStr(a.best.ToPar) + ")" : no),
+            ("Best round", a.best != null ? StatCourse(a.best.cid) + " · " + StatDay(a.best) : mine ? "Finish 18 holes from the back tees" : "No 18-hole round yet", a.best != null ? a.best.Strokes + " (" + DiffStr(a.best.ToPar) + ")" : no),
             ("Longest drive", a.longDrive > 0 ? StatCourse(a.driveCid) + " · hole " + a.driveHole : "Par 4s and 5s, in play", a.longDrive > 0 ? a.longDrive + " yds" : no),
             ("Longest putt made", a.longPutt > 0 ? StatCourse(a.puttCid) + " · hole " + a.puttHole : "Gimmes don’t count", a.longPutt > 0 ? a.longPutt + " ft" : no),
             ("Courses played", "With a finished round", a.courses.ToString()) };
-        if (recSet >= 0) v.bests.Insert(0, ("Course records", recSet == 0 ? "Post a round that beats the best on its course" : recSet + " set all-time", recSet == 0 ? "0" : recHeld + " held"));
-        for (int i = 0; i < a.recent.Count && i < 10; i++)
+        if (mine && recSet >= 0) v.bests.Insert(0, ("Course records", recSet == 0 ? "Post a round that beats the best on its course" : recSet + " set all-time", recSet == 0 ? "0" : recHeld + " held"));
+        for (int i = 0; i < a.recent.Count && i < (mine ? 10 : 100); i++)
         {
             var r = a.recent[i];
             v.recent.Add((StatCourse(r.cid), StatDay(r) + (r.daily ? " · Daily" : "") + (r.n != 18 ? " · " + r.n + " holes" : "") + (r.tee == 1 ? " · Middle tees" : r.tee == 2 ? " · Forward tees" : ""), DiffStr(r.ToPar), r.Strokes.ToString()));
         }
-        v.fine = "Quick play and daily rounds. Averages use 18-hole rounds; hole stats use every finished hole. Fairways, greens and putts are counted from the update that added this page. A gimme counts as one putt. A hole in one is also counted as the eagle or albatross it made.";
+        v.fine = !mine ? "From the daily and Quick play rounds posted under this name, on the web and in the app, on courses in the app. Fairways, greens, putts and the longest drive and putt come from the replays posted with those rounds. Averages use 18-hole rounds." : "Quick play and daily rounds. Averages use 18-hole rounds; hole stats use every finished hole. Fairways, greens and putts are counted from the update that added this page. A gimme counts as one putt. A hole in one is also counted as the eagle or albatross it made.";
         return v;
     }
     void OpenStats() { hud.ShowStats(StatsNow(), () => { SFX?.Tick(); hud.HidePaper(); if (homeUp) RefreshHome(true); }); }

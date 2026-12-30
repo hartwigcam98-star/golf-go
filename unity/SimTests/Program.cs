@@ -50,7 +50,7 @@ static class Program
         S.Cm = CharMods.Neutral;
         int fbad = PuttFeelTests.Run(root, T);   // the test putting: how far misses run, and that chips and today's putts never touch it
         int rbad = RoundFlow(root, T);
-        int tbad = StatsTests.Run();   // the player's stats (Sim/Stats.cs)
+        int tbad = StatsTests.Run(root);   // the player's stats (Sim/Stats.cs)
         return bad == 0 && lbad == 0 && sbad == 0 && pbad == 0 && rbad == 0 && tbad == 0 && fbad == 0 ? 0 : 1;
     }
 
