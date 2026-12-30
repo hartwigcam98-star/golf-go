@@ -103,6 +103,22 @@ namespace GolfGo.Sim
             if (par >= 4) { var d = S[0]; o.fw = d.pen == 0 && (d.holed || d.end != StatShot.Other) ? 1 : 0; o.drive = d.pen == 0 ? (int)Math.Round(d.yd) : 0; }
             return o;
         }
+        /* a hole from a posted round's replay (another golfer's stats, from the leaderboard: TheirStats.cs). putt: each recorded swing
+           in order, true for a putt; holed: the last one went in (if not, the hole ended on a gimme); drive: the first swing's yards;
+           made: the last swing's feet. A replay keeps no lies, so fairways stay unknown, and penalties can't be placed: they're taken
+           as coming before the green. Unknown unless the swings, a gimme and 0 to 6 penalty strokes make the score. */
+        public static StatHole FromReplay(int par, int score, bool[] putt, bool holed, int drive, int made)
+        {
+            var o = StatHole.Unknown; int n = putt?.Length ?? 0; if (n == 0 || score <= 0) return o;
+            int gim = holed ? 0 : 1, pen = score - n - gim;
+            if (pen < 0 || pen > 6 || (!holed && score >= 10)) return o;   // (not holed at 10 or more: a pick-up or a gimme, can't tell)
+            int first = Array.IndexOf(putt, true), puts = gim; foreach (var p in putt) if (p) puts++;
+            int on = (first >= 0 ? first : n) + pen;   // the stroke that reached the green (or the cup, or gimme range)
+            o.putts = puts; o.gir = on <= par - 2 ? 1 : 0;
+            if (par >= 4 && pen == 0 && !putt[0]) o.drive = Math.Max(0, drive);
+            if (holed && putt[n - 1]) o.putt = Math.Max(0, made);
+            return o;
+        }
         /* a finished round posted before the stats began (scores only). False when it's already here: the same key, or the same
            course with the same score on every hole (a post without its seed, or one sent twice). */
         public bool Import(string key, string cid, bool daily, int[] pars, int[] scores, int strokes, int toPar, long t)

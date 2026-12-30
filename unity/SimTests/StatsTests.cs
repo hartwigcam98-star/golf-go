@@ -99,6 +99,24 @@ static class StatsTests
         S = new Stats(Path.Combine(d, "nowhere", "at-all")); S.Load(); S.Hole("r:z|2", "z", false, 0, 18, 17, Fill(4), Fill(4), 1); Eq("can't write: no throw", S.Sum().rounds + (S.note != "" ? " noted" : ""), "1 noted");
         var big = new Stats(null); for (int k = 0; k < 1000; k++) big.Hole("r:z|" + k, "z", false, 0, 18, 17, Fill(4), Fill(4), k); Console.WriteLine($"stats: 1000 rounds = {big.Json().Length / 1024} KB");
         try { Directory.Delete(d, true); } catch { }
+
+        // ---- another golfer's hole, from a posted replay (FromReplay: putt flags, holed, drive yards, holed putt feet) ----
+        string RH(int par, int score, bool holed, params bool[] pt) { var h = Stats.FromReplay(par, score, pt, holed, 250, 9); return $"{h.fw} {h.gir} {h.putts} {h.drive} {h.putt}"; }
+        Eq("replay: par 4, two putts", RH(4, 4, true, false, false, true, true), "-1 1 2 250 9");
+        Eq("replay: ends on a gimme", RH(4, 4, false, false, false, true), "-1 1 2 250 0");
+        Eq("replay: approach to gimme range", RH(4, 3, false, false, false), "-1 1 1 250 0");
+        Eq("replay: up and down", RH(4, 4, true, false, false, false, true), "-1 0 1 250 9");
+        Eq("replay: ace on a par 3", RH(3, 1, true, false), "-1 1 0 0 0");
+        Eq("replay: hole-out for eagle", RH(4, 2, true, false, false), "-1 1 0 250 0");
+        Eq("replay: chip-in for par", RH(4, 4, true, false, false, false, false), "-1 0 0 250 0");
+        Eq("replay: water off the tee: no drive, the drop's stroke before the green", RH(4, 5, true, false, false, true, true), "-1 0 2 0 9");
+        Eq("replay: a swing missing (more strokes than penalties allow)", RH(4, 12, true, false, false, true, true), "-1 -1 -1 0 0");
+        Eq("replay: a swing twice (fewer strokes than swings)", RH(4, 3, true, false, false, true, true), "-1 -1 -1 0 0");
+        Eq("replay: not holed at 10", RH(4, 10, false, false, false, false, false, false, false, false, false, false), "-1 -1 -1 0 0");
+        Eq("replay: no swings", RH(4, 4, true), "-1 -1 -1 0 0");
+        var other = new Stats(null); other.Import("d:2026-12-01", "z", true, Fill(4), Fill(4), 72, 0, 1);
+        var R0 = other.Find("d:2026-12-01"); for (int k = 0; k < 18; k++) R0.h[k] = Stats.FromReplay(4, 4, new[] { false, false, true, true }, true, 240 + k, 6);
+        var oa = other.Sum(); Eq("replay round: putts a round", oa.puttsRound, 36.0); Eq("replay round: greens", oa.girHit + "/" + oa.girN, "18/18"); Eq("replay round: no fairways", oa.fwN, 0); Eq("replay round: longest drive", oa.longDrive, 257);
         Console.WriteLine($"stats: {n - bad}/{n} checks passed"); return bad;
     }
 }
