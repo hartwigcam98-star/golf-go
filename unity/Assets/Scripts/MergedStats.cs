@@ -5,7 +5,7 @@ using System.IO;
 using UnityEngine;
 using GolfGo.Sim;
 
-/* The Me tab for a golfer who plays on more than one id (Cam: Pappa and OgTwig): their stats are this phone's rounds and the rounds
+/* The Me tab for a golfer who plays on more than one id (Cam: Pappa, OgTwig and Cam): their stats are this phone's rounds and the rounds
    posted under their name (the web, another phone, and this one: its rounds from before the stats began get their greens and putts
    from their replays, Stats.Merge). The posted ones are kept in a file of their own (posted-<name>/stats.json),
    never in this phone's: a different name on this phone puts its stats back as they were. Read in once per launch, when the Me tab
@@ -13,7 +13,7 @@ using GolfGo.Sim;
    can't be had is left for the next launch. */
 public partial class HoleTest
 {
-    static readonly string[] WebMerge = { "pappa", "ogtwig" };
+    static readonly string[] WebMerge = { "cam", "pappa", "ogtwig" };
     static Stats webD; static string webName, webAsked;
     static Stats WebD
     {
