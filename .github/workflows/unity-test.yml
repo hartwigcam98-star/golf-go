@@ -92,6 +92,8 @@ jobs:
           ls -la unity/Assets/Resources/Fonts
       # The look check: the same scene as a Mac player on this Mac, pictures of a few holes (HoleTest.Shots) with the on-screen
       # readout, uploaded as the look-shots artifact before the iPhone build starts (nothing here can stop the iPhone build)
+      - name: Fairway and green maps for the stats
+        run: python3 tools/pack_lies.py   # (Resources/lies.bytes, before the courses are moved out below)
       - name: Course bundles to build
         env:
           GH_TOKEN: ${{ github.token }}

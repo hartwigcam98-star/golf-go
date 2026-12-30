@@ -104,14 +104,21 @@ namespace GolfGo.Sim
             return o;
         }
         // a swing in a posted replay (yards on the hole's map): where it was struck from and where the ball stopped
-        public struct RepShot { public bool putt, holed; public double x0, y0, x1, y1; public double Yd => Dist(x0, y0, x1, y1); }
+        public struct RepShot
+        {
+            public bool putt, holed; public double x0, y0, x1, y1;
+            public int from, end; public bool lies;   // what it was struck from and stopped on (LieMap's kinds), when lies: the course's map is there
+            public bool OnGreen => putt && (!lies || from == LieMap.Green);   // (the putter from the fringe isn't a putt)
+            public double Yd => Dist(x0, y0, x1, y1);
+        }
         static double Dist(double ax, double ay, double bx, double by) => Math.Sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
         /* a hole from a posted round's replay (another golfer's stats, or this golfer's from the web). The replay has the swings but
            not the strokes without one: penalties and the conceded putt. "holed" can't tell them apart (the app says it of a gimme too,
            the web doesn't), so they come from where the ball was: a penalty moves it between swings (back where it was struck from:
            stroke and distance; or well away from where it stopped: a drop), a gimme is at the end and moves nothing. A short move may
            be a drop by the water or free relief from a cart path. The hole is known only when one reading makes the score.
-           Fairways aren't in a replay. */
+           The lies come from the course's map (LieMap): the fairway, the green reached, and which strokes with the putter were putts.
+           Without it, every stroke with the putter is taken as one from the green, and the fairway isn't known. */
         public static StatHole FromReplay(int par, int score, List<RepShot> S)
         {
             var o = StatHole.Unknown; int n = S?.Count ?? 0, extra = score - n; if (n == 0 || score <= 0 || extra < 0) return o;
@@ -128,13 +135,14 @@ namespace GolfGo.Sim
             int least = pens == sure ? 2 : 1, putts = gim ? 1 : 0, on = 0, strokes = 0;
             for (int i = 0; i < n; i++)
             {
-                if (S[i].putt) { putts++; if (on == 0) on = strokes; }   // (the stroke that reached the green: the one before the first putt)
-                strokes++; if (move[i] >= least) strokes++;
+                if (S[i].OnGreen) { putts++; if (on == 0) on = strokes; }   // (the stroke that reached the green: the one before the first putt)
+                strokes++; if (move[i] >= least) strokes++; else if (on == 0 && S[i].lies && S[i].end == LieMap.Green) on = strokes;
             }
             if (on == 0) on = strokes;   // (holed from off the green, or straight to gimme range)
             o.putts = putts; o.gir = on <= par - 2 ? 1 : 0;
             if (par >= 4 && move[0] < least && !S[0].putt) o.drive = (int)Math.Round(S[0].Yd);
-            var z = S[n - 1]; if (!gim && z.holed && z.putt) o.putt = (int)Math.Round(z.Yd * 3);
+            if (par >= 4 && S[0].lies) o.fw = move[0] < least && (S[0].end != LieMap.Other || n == 1) ? 1 : 0;   // (as Detail: the fairway, or the green)
+            var z = S[n - 1]; if (!gim && z.holed && z.OnGreen) o.putt = (int)Math.Round(z.Yd * 3);
             return o;
         }
         /* a finished round posted before the stats began (scores only). False when it's already here: the same key, or the same

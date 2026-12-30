@@ -7,7 +7,7 @@ using GolfGo.Sim;
 
 /* The Me tab for a golfer who plays on more than one id (Cam: Pappa, OgTwig and Cam): their stats are this phone's rounds and the rounds
    posted under their name (the web, another phone, and this one: its rounds from before the stats began get their greens and putts
-   from their replays, Stats.Merge). The posted ones are kept in a file of their own (posted-<name>/stats.json),
+   from their replays, Stats.Merge). The posted ones are kept in a file of their own (posted2-<name>/stats.json),
    never in this phone's: a different name on this phone puts its stats back as they were. Read in once per launch, when the Me tab
    opens: the scores of every round, then the replays (greens, putts, drives) of the new ones only, ReplayPage at a time. A page that
    can't be had is left for the next launch. */
@@ -21,7 +21,7 @@ public partial class HoleTest
         {
             string n = Online.Name.Trim().ToLowerInvariant(); if (Array.IndexOf(WebMerge, n) < 0) return null;
             if (webD != null && webName == n) return webD;
-            string dir = null; try { dir = Path.Combine(Application.persistentDataPath, "posted-" + n); Directory.CreateDirectory(dir); var old = Path.Combine(Application.persistentDataPath, "stats-" + n); if (Directory.Exists(old)) Directory.Delete(old, true);   // (build 153's copy: gimmes read as penalties)
+            string dir = null; try { dir = Path.Combine(Application.persistentDataPath, "posted2-" + n); Directory.CreateDirectory(dir); foreach (var o in new[] { "stats-", "posted-" }) { var old = Path.Combine(Application.persistentDataPath, o + n); if (Directory.Exists(old)) Directory.Delete(old, true); }   // (builds 153 and 154: gimmes read as penalties; no lies)
                 } catch (Exception e) { Debug.Log("[web stats] " + e.Message); dir = null; }
             webD = new Stats(dir); webD.Load(); webName = n; return webD;
         }

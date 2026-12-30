@@ -10,7 +10,7 @@ using GolfGo.Sim;
      scores    every daily_scores and course_scores row of theirs, with the course's pars from the app (tips): scoring, averages, bests
      replays   the shots posted with every one of those rounds, fetched ReplayPage rows at a time (the biggest part of a row): putts,
                greens in regulation, scrambling, longest drive and putt (Stats.FromReplay)
-   A replay keeps no lies, so fairways aren't shown. A golfer's web and app rounds count together, by name (TheirWho). */
+   A replay keeps no lies: the app's own map of every course's fairways and greens has them (Sim/LieMap.cs). A golfer's web and app rounds count together, by name (TheirWho). */
 public partial class HoleTest
 {
     const int ReplayPage = 20, ReplayMax = 1000;   // replays a request; at most (a golfer's every round, as their scores)
@@ -156,18 +156,20 @@ public partial class HoleTest
         foreach (var kv in by)
         {
             int h = kv.Key; var L = kv.Value; if (h < 0 || h >= R.n) continue;
-            R.h[h] = Stats.FromReplay(R.par[h], R.score[h], L.ConvertAll(RepOf));
+            R.h[h] = Stats.FromReplay(R.par[h], R.score[h], L.ConvertAll(q => RepOf(q, R.cid, h)));
         }
     }
     // a recorded swing: struck from gx, gy (the path's own first point is a moment after), stopped at the path's end (steps from the
     // point before, in 1/10 yd: t, x, y, height)
-    static Stats.RepShot RepOf(Dictionary<string, object> q)
+    static LieMap lies; static LieMap Lies { get { if (lies == null) { var ta = Resources.Load<TextAsset>("lies"); lies = new LieMap(ta ? ta.bytes : null); if (ta) Resources.UnloadAsset(ta); } return lies; } }
+    static Stats.RepShot RepOf(Dictionary<string, object> q, string cid, int hole)
     {
         double Num(object v) => v == null ? 0 : Convert.ToDouble(v, System.Globalization.CultureInfo.InvariantCulture);
         double At(string k) => q.TryGetValue(k, out var v) ? Num(v) : 0;
         var s = new Stats.RepShot { putt = q.TryGetValue("k", out var kk) && kk as string == "putt", holed = At("o") > 0, x0 = At("gx"), y0 = At("gy") };
         if (!(q.TryGetValue("p", out var pv) && pv is List<object> p) || p.Count < 4) { s.x1 = s.y1 = 1e6; return s; }   // (no path: the hole stays unknown, or its score alone)
         double x = 0, y = 0; for (int i = 0; i + 3 < p.Count; i += 4) { x += Num(p[i + 1]); y += Num(p[i + 2]); }
-        s.x1 = x / 10; s.y1 = y / 10; return s;
+        s.x1 = x / 10; s.y1 = y / 10;
+        s.from = Lies.At(cid, hole, s.x0, s.y0); s.end = Lies.At(cid, hole, s.x1, s.y1); s.lies = s.from != LieMap.Unknown && s.end != LieMap.Unknown; return s;
     }
 }

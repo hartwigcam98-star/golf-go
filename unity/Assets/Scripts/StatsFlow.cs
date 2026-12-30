@@ -36,7 +36,7 @@ public partial class HoleTest
     static string StatDay(StatRound r) => r.daily && r.key.StartsWith("d:") ? DayNice(r.key.Substring(2)) : DayNice(DateTimeOffset.FromUnixTimeMilliseconds(r.t).LocalDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
     static string StatCourse(string cid) => CourseOf(cid)?.name ?? CourseTitle(cid);
     Hud.StatsView StatsNow() { var w = WebD; var v = StatsOf((w == null ? StatsD : Stats.Merge(StatsD, w)).Sum(), null); if (w != null && v.fine != null) v.fine = "Includes the rounds posted as " + Online.Name.Trim() + " on the web and other phones. " + v.fine; return v; }   // (WebD: MergedStats.cs)
-    // the card's numbers: yours (who null), or another golfer's from their posted rounds (TheirStats.cs: no fairways, no records)
+    // the card's numbers: yours (who null), or another golfer's from their posted rounds (TheirStats.cs: no records)
     Hud.StatsView StatsOf(StatSum a, string who)
     {
         bool mine = who == null;
@@ -45,9 +45,9 @@ public partial class HoleTest
         const string no = "–"; string Pct(int x, int n) => n > 0 ? Mathf.RoundToInt(100f * x / n) + "%" : no;
         string ppr = a.puttRounds > 0 ? F(a.puttsRound, "0.0") : no, pph = a.puttHoles > 0 ? F(a.putts / (double)a.puttHoles, "0.00") : no;
         v.head = new[] { (a.full > 0 ? Avg1(a.avgToPar) : no, "Avg to par", true), (a.best != null ? DiffStr(a.best.ToPar) : no, "Best", false), (a.rounds.ToString(), "Rounds", false),
-            mine ? (Pct(a.fwHit, a.fwN), "Fairways", false) : (a.courses.ToString(), "Courses", false), (Pct(a.girHit, a.girN), "Greens", false), a.puttRounds > 0 ? (ppr, "Putts / rd", false) : (pph, "Putts / hole", false) };
+            (Pct(a.fwHit, a.fwN), "Fairways", false), (Pct(a.girHit, a.girN), "Greens", false), a.puttRounds > 0 ? (ppr, "Putts / rd", false) : (pph, "Putts / hole", false) };
         v.scoring = new[] { ("Hole in one", a.aces), ("Albatross", a.albatrosses), ("Eagle", a.eagles), ("Birdie", a.birdies), ("Par", a.pars), ("Bogey", a.bogeys), ("Double or worse", a.doubles) };
-        v.game = mine ? new[] { ("Fairways hit", a.fwHit, a.fwN), ("Greens in regulation", a.girHit, a.girN), ("Scrambling", a.scrMade, a.scrN) } : new[] { ("Greens in regulation", a.girHit, a.girN), ("Scrambling", a.scrMade, a.scrN) };
+        v.game = new[] { ("Fairways hit", a.fwHit, a.fwN), ("Greens in regulation", a.girHit, a.girN), ("Scrambling", a.scrMade, a.scrN) };
         v.putting = new[] { (ppr, "Per round", false), (pph, "Per hole", false), (a.longPutt > 0 ? a.longPutt + " ft" : no, "Longest", false) };
         v.byPar = new (string, string, bool)[3]; for (int p = 3; p <= 5; p++) v.byPar[p - 3] = (a.parN[p] > 0 ? F(a.parSum[p] / (double)a.parN[p], "0.00") : no, "Par " + p, false);
         v.bests = new List<(string, string, string)> {
@@ -61,7 +61,7 @@ public partial class HoleTest
             var r = a.recent[i];
             v.recent.Add((StatCourse(r.cid), StatDay(r) + (r.daily ? " · Daily" : "") + (r.n != 18 ? " · " + r.n + " holes" : "") + (r.tee == 1 ? " · Middle tees" : r.tee == 2 ? " · Forward tees" : ""), DiffStr(r.ToPar), r.Strokes.ToString()));
         }
-        v.fine = !mine ? "From the daily and Quick play rounds posted under this name, on the web and in the app, on courses in the app. Greens, putts and the longest drive and putt come from the replays posted with those rounds. Fairways stay on each golfer’s phone, so they aren’t shown. Averages use 18-hole rounds." : "Quick play and daily rounds. Averages use 18-hole rounds; hole stats use every finished hole. Fairways, greens and putts are counted from the update that added this page. A gimme counts as one putt. A hole in one is also counted as the eagle or albatross it made.";
+        v.fine = !mine ? "From the daily and Quick play rounds posted under this name, on the web and in the app, on courses in the app. Fairways, greens, putts and the longest drive and putt come from the replays posted with those rounds. Averages use 18-hole rounds." : "Quick play and daily rounds. Averages use 18-hole rounds; hole stats use every finished hole. Fairways, greens and putts are counted from the update that added this page. A gimme counts as one putt. A hole in one is also counted as the eagle or albatross it made.";
         return v;
     }
     void OpenStats() { hud.ShowStats(StatsNow(), () => { SFX?.Tick(); hud.HidePaper(); if (homeUp) RefreshHome(true); }); }
