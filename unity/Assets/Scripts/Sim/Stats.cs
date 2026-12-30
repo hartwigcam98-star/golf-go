@@ -103,20 +103,38 @@ namespace GolfGo.Sim
             if (par >= 4) { var d = S[0]; o.fw = d.pen == 0 && (d.holed || d.end != StatShot.Other) ? 1 : 0; o.drive = d.pen == 0 ? (int)Math.Round(d.yd) : 0; }
             return o;
         }
-        /* a hole from a posted round's replay (another golfer's stats, from the leaderboard: TheirStats.cs). putt: each recorded swing
-           in order, true for a putt; holed: the last one went in (if not, the hole ended on a gimme); drive: the first swing's yards;
-           made: the last swing's feet. A replay keeps no lies, so fairways stay unknown, and penalties can't be placed: they're taken
-           as coming before the green. Unknown unless the swings, a gimme and 0 to 6 penalty strokes make the score. */
-        public static StatHole FromReplay(int par, int score, bool[] putt, bool holed, int drive, int made)
+        // a swing in a posted replay (yards on the hole's map): where it was struck from and where the ball stopped
+        public struct RepShot { public bool putt, holed; public double x0, y0, x1, y1; public double Yd => Dist(x0, y0, x1, y1); }
+        static double Dist(double ax, double ay, double bx, double by) => Math.Sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
+        /* a hole from a posted round's replay (another golfer's stats, or this golfer's from the web). The replay has the swings but
+           not the strokes without one: penalties and the conceded putt. "holed" can't tell them apart (the app says it of a gimme too,
+           the web doesn't), so they come from where the ball was: a penalty moves it between swings (back where it was struck from:
+           stroke and distance; or well away from where it stopped: a drop), a gimme is at the end and moves nothing. A short move may
+           be a drop by the water or free relief from a cart path. The hole is known only when one reading makes the score.
+           Fairways aren't in a replay. */
+        public static StatHole FromReplay(int par, int score, List<RepShot> S)
         {
-            var o = StatHole.Unknown; int n = putt?.Length ?? 0; if (n == 0 || score <= 0) return o;
-            int gim = holed ? 0 : 1, pen = score - n - gim;
-            if (pen < 0 || pen > 6 || (!holed && score >= 10)) return o;   // (not holed at 10 or more: a pick-up or a gimme, can't tell)
-            int first = Array.IndexOf(putt, true), puts = gim; foreach (var p in putt) if (p) puts++;
-            int on = (first >= 0 ? first : n) + pen;   // the stroke that reached the green (or the cup, or gimme range)
-            o.putts = puts; o.gir = on <= par - 2 ? 1 : 0;
-            if (par >= 4 && pen == 0 && !putt[0]) o.drive = Math.Max(0, drive);
-            if (holed && putt[n - 1]) o.putt = Math.Max(0, made);
+            var o = StatHole.Unknown; int n = S?.Count ?? 0, extra = score - n; if (n == 0 || score <= 0 || extra < 0) return o;
+            const double Same = .7, Far = 8; var move = new int[n];   // after each swing: 0 none, 1 a short move, 2 surely a penalty
+            int sure = 0, maybe = 0;
+            for (int i = 0; i + 1 < n; i++)
+            {
+                var a = S[i]; var q = S[i + 1]; double d = Dist(a.x1, a.y1, q.x0, q.y0); if (d <= Same) continue;
+                move[i] = d > Far || Dist(a.x0, a.y0, q.x0, q.y0) <= Same ? 2 : 1; if (move[i] == 2) sure++; else maybe++;
+            }
+            int ways = 0, pens = 0; bool gim = false;
+            for (int g = 0; g <= 1; g++) { int p = extra - g; if (p >= sure && p <= sure + maybe) { ways++; pens = p; gim = g == 1; } }
+            if (ways != 1 || (pens != sure && pens != sure + maybe)) return o;   // (which moves were penalties must be known too)
+            int least = pens == sure ? 2 : 1, putts = gim ? 1 : 0, on = 0, strokes = 0;
+            for (int i = 0; i < n; i++)
+            {
+                if (S[i].putt) { putts++; if (on == 0) on = strokes; }   // (the stroke that reached the green: the one before the first putt)
+                strokes++; if (move[i] >= least) strokes++;
+            }
+            if (on == 0) on = strokes;   // (holed from off the green, or straight to gimme range)
+            o.putts = putts; o.gir = on <= par - 2 ? 1 : 0;
+            if (par >= 4 && move[0] < least && !S[0].putt) o.drive = (int)Math.Round(S[0].Yd);
+            var z = S[n - 1]; if (!gim && z.holed && z.putt) o.putt = (int)Math.Round(z.Yd * 3);
             return o;
         }
         /* a finished round posted before the stats began (scores only). False when it's already here: the same key, or the same
@@ -130,21 +148,28 @@ namespace GolfGo.Sim
             var R = new StatRound(key, cid, n) { daily = daily, done = true, t = t }; Array.Copy(scores, R.score, n); Array.Copy(pars, R.par, n); rounds.Add(R); return true;
         }
 
-        /* this phone's rounds and the same golfer's from elsewhere (the web, another phone), as one set to add up: neither is changed.
-           A daily is one round a day: the better finished score, as on the leaderboard. A round that's in both (the same course and
-           the same score on every hole) counts once, as this phone has it. */
+        /* this phone's rounds and the same golfer's posted ones (the web, another phone, and this one's own), as one set to add up:
+           neither is changed. A daily is one round a day: the better finished score, as on the leaderboard. A round that's in both
+           (its day, or the same course and the same score on every hole) counts once: as this phone has it, with the holes this phone
+           knows only the score of filled in from the posted replay. */
         public static Stats Merge(Stats mine, Stats other)
         {
             var o = new Stats(null); o.rounds.AddRange(mine.rounds);
             foreach (var R in other.rounds)
             {
                 if (!R.done) continue; int i = o.rounds.FindIndex(x => x.key == R.key);
-                if (i >= 0) { if (!o.rounds[i].done || R.Strokes < o.rounds[i].Strokes) o.rounds[i] = R; continue; }
-                if (!o.rounds.Exists(x => x.done && x.cid == R.cid && x.n == R.n && SameScores(x.score, R.score))) o.rounds.Add(R);
+                if (i < 0) i = o.rounds.FindIndex(x => x.done && x.cid == R.cid && SameScores(x.score, R.score));
+                if (i < 0) { o.rounds.Add(R); continue; }
+                var M = o.rounds[i];
+                if (!M.done || R.Strokes < M.Strokes) { o.rounds[i] = R; continue; }
+                if (M.cid != R.cid || !SameScores(M.score, R.score) || !Array.Exists(M.h, h => h.putts < 0)) continue;
+                var F = new StatRound(M.key, M.cid, M.n) { daily = M.daily, done = true, tee = M.tee, t = M.t, par = M.par, score = M.score };
+                for (int k = 0; k < M.n; k++) F.h[k] = M.h[k].putts < 0 ? R.h[k] : M.h[k];
+                o.rounds[i] = F;
             }
             return o;
         }
-        static bool SameScores(int[] a, int[] b) { for (int k = 0; k < a.Length; k++) if (a[k] != b[k]) return false; return a.Length == b.Length; }
+        static bool SameScores(int[] a, int[] b) { if (a.Length != b.Length) return false; for (int k = 0; k < a.Length; k++) if (a[k] != b[k]) return false; return true; }
 
         // ---------- the numbers ----------
         public StatSum Sum()

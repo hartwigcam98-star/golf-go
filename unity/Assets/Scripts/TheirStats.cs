@@ -147,7 +147,7 @@ public partial class HoleTest
             }
             catch (Exception e) { Debug.Log("[their stats] a row was skipped: " + e.Message); }
     }
-    // each hole's swings from the replay (ShotLog.cs's format: h hole, k "putt" or the shot type, o holed, p the path)
+    // each hole's swings from the replay (ShotLog.cs's format: h hole, k "putt" or the shot type, o holed, gx gy, p the path)
     static void TheirHoles(StatRound R, Dictionary<string, object> S)
     {
         if (R == null || !(S.TryGetValue("s", out var so) && so is List<object> sl)) return;
@@ -156,22 +156,18 @@ public partial class HoleTest
         foreach (var kv in by)
         {
             int h = kv.Key; var L = kv.Value; if (h < 0 || h >= R.n) continue;
-            var putt = new bool[L.Count]; for (int i = 0; i < L.Count; i++) putt[i] = L[i].TryGetValue("k", out var kk) && kk as string == "putt";
-            bool holed = L[L.Count - 1].TryGetValue("o", out var ov) && ov != null && Convert.ToDouble(ov, System.Globalization.CultureInfo.InvariantCulture) > 0;
-            R.h[h] = Stats.FromReplay(R.par[h], R.score[h], putt, holed, (int)Math.Round(PathYd(L[0])), (int)Math.Round(PathYd(L[L.Count - 1]) * 3));
+            R.h[h] = Stats.FromReplay(R.par[h], R.score[h], L.ConvertAll(RepOf));
         }
     }
-    // how far the ball went: the path's first point to its last (steps from the point before, in 1/10 yd: t, x, y, height)
-    static double PathYd(Dictionary<string, object> q)
+    // a recorded swing: struck from gx, gy (the path's own first point is a moment after), stopped at the path's end (steps from the
+    // point before, in 1/10 yd: t, x, y, height)
+    static Stats.RepShot RepOf(Dictionary<string, object> q)
     {
-        if (!(q.TryGetValue("p", out var pv) && pv is List<object> p) || p.Count < 8) return 0;
-        double x = 0, y = 0, x0 = 0, y0 = 0;
-        for (int i = 0; i + 3 < p.Count; i += 4)
-        {
-            x += p[i + 1] == null ? 0 : Convert.ToDouble(p[i + 1], System.Globalization.CultureInfo.InvariantCulture);
-            y += p[i + 2] == null ? 0 : Convert.ToDouble(p[i + 2], System.Globalization.CultureInfo.InvariantCulture);
-            if (i == 0) { x0 = x; y0 = y; }
-        }
-        return Math.Sqrt((x - x0) * (x - x0) + (y - y0) * (y - y0)) / 10;
+        double Num(object v) => v == null ? 0 : Convert.ToDouble(v, System.Globalization.CultureInfo.InvariantCulture);
+        double At(string k) => q.TryGetValue(k, out var v) ? Num(v) : 0;
+        var s = new Stats.RepShot { putt = q.TryGetValue("k", out var kk) && kk as string == "putt", holed = At("o") > 0, x0 = At("gx"), y0 = At("gy") };
+        if (!(q.TryGetValue("p", out var pv) && pv is List<object> p) || p.Count < 4) { s.x1 = s.y1 = 1e6; return s; }   // (no path: the hole stays unknown, or its score alone)
+        double x = 0, y = 0; for (int i = 0; i + 3 < p.Count; i += 4) { x += Num(p[i + 1]); y += Num(p[i + 2]); }
+        s.x1 = x / 10; s.y1 = y / 10; return s;
     }
 }

@@ -6,7 +6,8 @@ using UnityEngine;
 using GolfGo.Sim;
 
 /* The Me tab for a golfer who plays on more than one id (Cam: Pappa and OgTwig): their stats are this phone's rounds and the rounds
-   posted under their name anywhere else (the web, another phone). Those are kept in a file of their own (stats-<name>/stats.json),
+   posted under their name (the web, another phone, and this one: its rounds from before the stats began get their greens and putts
+   from their replays, Stats.Merge). The posted ones are kept in a file of their own (posted-<name>/stats.json),
    never in this phone's: a different name on this phone puts its stats back as they were. Read in once per launch, when the Me tab
    opens: the scores of every round, then the replays (greens, putts, drives) of the new ones only, ReplayPage at a time. A page that
    can't be had is left for the next launch. */
@@ -20,14 +21,15 @@ public partial class HoleTest
         {
             string n = Online.Name.Trim().ToLowerInvariant(); if (Array.IndexOf(WebMerge, n) < 0) return null;
             if (webD != null && webName == n) return webD;
-            string dir = null; try { dir = Path.Combine(Application.persistentDataPath, "stats-" + n); Directory.CreateDirectory(dir); } catch (Exception e) { Debug.Log("[web stats] " + e.Message); dir = null; }
+            string dir = null; try { dir = Path.Combine(Application.persistentDataPath, "posted-" + n); Directory.CreateDirectory(dir); var old = Path.Combine(Application.persistentDataPath, "stats-" + n); if (Directory.Exists(old)) Directory.Delete(old, true);   // (build 153's copy: gimmes read as penalties)
+                } catch (Exception e) { Debug.Log("[web stats] " + e.Message); dir = null; }
             webD = new Stats(dir); webD.Load(); webName = n; return webD;
         }
     }
     void WebImport() { var W = WebD; if (W == null || webAsked == webName) return; webAsked = webName; StartCoroutine(WebFetch(W, webName)); }
     IEnumerator WebFetch(Stats W, string name)
     {
-        string who = "&name=ilike." + name + "&player_id=neq." + Uri.EscapeDataString(Online.Pid); int got = 0; bool failed = false;
+        string who = "&name=ilike." + name; int got = 0; bool failed = false;
         foreach (bool day in new[] { true, false })
         {
             string tb = day ? "daily_scores" : "course_scores", text = null;

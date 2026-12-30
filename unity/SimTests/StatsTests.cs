@@ -100,22 +100,32 @@ static class StatsTests
         var big = new Stats(null); for (int k = 0; k < 1000; k++) big.Hole("r:z|" + k, "z", false, 0, 18, 17, Fill(4), Fill(4), k); Console.WriteLine($"stats: 1000 rounds = {big.Json().Length / 1024} KB");
         try { Directory.Delete(d, true); } catch { }
 
-        // ---- another golfer's hole, from a posted replay (FromReplay: putt flags, holed, drive yards, holed putt feet) ----
-        string RH(int par, int score, bool holed, params bool[] pt) { var h = Stats.FromReplay(par, score, pt, holed, 250, 9); return $"{h.fw} {h.gir} {h.putts} {h.drive} {h.putt}"; }
-        Eq("replay: par 4, two putts", RH(4, 4, true, false, false, true, true), "-1 1 2 250 9");
-        Eq("replay: ends on a gimme", RH(4, 4, false, false, false, true), "-1 1 2 250 0");
-        Eq("replay: approach to gimme range", RH(4, 3, false, false, false), "-1 1 1 250 0");
-        Eq("replay: up and down", RH(4, 4, true, false, false, false, true), "-1 0 1 250 9");
-        Eq("replay: ace on a par 3", RH(3, 1, true, false), "-1 1 0 0 0");
-        Eq("replay: hole-out for eagle", RH(4, 2, true, false, false), "-1 1 0 250 0");
-        Eq("replay: chip-in for par", RH(4, 4, true, false, false, false, false), "-1 0 0 250 0");
-        Eq("replay: water off the tee: no drive, the drop's stroke before the green", RH(4, 5, true, false, false, true, true), "-1 0 2 0 9");
-        Eq("replay: a swing missing (more strokes than penalties allow)", RH(4, 12, true, false, false, true, true), "-1 -1 -1 0 0");
-        Eq("replay: a swing twice (fewer strokes than swings)", RH(4, 3, true, false, false, true, true), "-1 -1 -1 0 0");
-        Eq("replay: not holed at 10", RH(4, 10, false, false, false, false, false, false, false, false, false, false), "-1 -1 -1 0 0");
-        Eq("replay: no swings", RH(4, 4, true), "-1 -1 -1 0 0");
+        // ---- a hole from a posted replay (FromReplay): swings "from>to" in yards along the hole; p a putt, * holed ----
+        string RH(int par, int score, string shots)
+        {
+            var L = new List<Stats.RepShot>(); double was = 0;
+            foreach (var w in shots.Split(' ')) { bool pt = w[0] == 'p', ho = w.EndsWith("*"); var a = w.Trim('p', '*').Split('>').Select(v => double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); if (a.Length == 1) a = new[] { was, a[0] }; L.Add(new Stats.RepShot { putt = pt, holed = ho, x0 = a[0], x1 = a[1] }); was = a[1]; }
+            var h = Stats.FromReplay(par, score, L); return $"{h.fw} {h.gir} {h.putts} {h.drive} {h.putt}";
+        }
+        Eq("replay: par 4, two putts", RH(4, 4, "0>250 390 p397 p400*"), "-1 1 2 250 9");
+        Eq("replay: a gimme, the app's way (says holed)", RH(4, 4, "0>250 390 p399*"), "-1 1 2 250 0");
+        Eq("replay: a gimme, the web's way", RH(4, 4, "0>250 390 p399"), "-1 1 2 250 0");
+        Eq("replay: approach to gimme range", RH(4, 3, "0>250 399*"), "-1 1 1 250 0");
+        Eq("replay: up and down", RH(4, 4, "0>250 380 397 p400*"), "-1 0 1 250 9");
+        Eq("replay: ace", RH(3, 1, "0>170*"), "-1 1 0 0 0");
+        Eq("replay: hole-out for eagle", RH(4, 2, "0>250 400*"), "-1 1 0 250 0");
+        Eq("replay: chip-in for par", RH(4, 4, "0>250 370 390 400*"), "-1 0 0 250 0");
+        Eq("replay: water off the tee, a drop", RH(4, 5, "0>200 180>390 p397 p400*"), "-1 0 2 0 9");
+        Eq("replay: water off the tee, a drop, a gimme", RH(4, 5, "0>200 180>390 p399*"), "-1 0 2 0 0");
+        Eq("replay: out of bounds, again from the tee", RH(4, 6, "0>260 0>250 390 p397 p400*"), "-1 0 2 0 9");
+        Eq("replay: water by the green on a par 5, on in four", RH(5, 6, "0>260 480 470>497 p499 p500*"), "-1 0 2 260 3");
+        Eq("replay: free relief from a path, no penalty", RH(4, 4, "0>250 253>390 p397 p400*"), "-1 1 2 250 9");
+        Eq("replay: a short move and one stroke more: a drop or a gimme, can't tell", RH(4, 5, "0>250 253>390 p397 p399*"), "-1 -1 -1 0 0");
+        Eq("replay: a short move and two more: both", RH(4, 5, "0>250 253>390 p399*"), "-1 0 2 0 0");
+        Eq("replay: a swing missing", RH(4, 5, "0>250 390 p399*"), "-1 -1 -1 0 0");
+        Eq("replay: a swing twice", RH(4, 3, "0>250 390 p397 p400*"), "-1 -1 -1 0 0");
         var other = new Stats(null); other.Import("d:2026-12-01", "z", true, Fill(4), Fill(4), 72, 0, 1);
-        var R0 = other.Find("d:2026-12-01"); for (int k = 0; k < 18; k++) R0.h[k] = Stats.FromReplay(4, 4, new[] { false, false, true, true }, true, 240 + k, 6);
+        var R0 = other.Find("d:2026-12-01"); for (int k = 0; k < 18; k++) R0.h[k] = Stats.FromReplay(4, 4, new List<Stats.RepShot> { new Stats.RepShot { x1 = 240 + k }, new Stats.RepShot { x0 = 240 + k, x1 = 390 }, new Stats.RepShot { putt = true, x0 = 390, x1 = 398 }, new Stats.RepShot { putt = true, holed = true, x0 = 398, x1 = 400 } });
         var oa = other.Sum(); Eq("replay round: putts a round", oa.puttsRound, 36.0); Eq("replay round: greens", oa.girHit + "/" + oa.girN, "18/18"); Eq("replay round: no fairways", oa.fwN, 0); Eq("replay round: longest drive", oa.longDrive, 257);
 
         // ---- one golfer, this phone and the web (Merge) ----
@@ -127,6 +137,9 @@ static class StatsTests
         Eq("merge: a worse daily elsewhere", MG(ph, Set(("d:1", "z", 7))), "d:1=73 r:z|1=74");
         Eq("merge: the same round posted twice", MG(ph, Set(("p:z|b", "z", 6))), "d:1=73 r:z|1=74");
         Eq("merge: this phone's rounds unchanged", ph.rounds.Count + " " + ph.Find("d:1").Strokes, "2 73");
+        var dt = Set(("p:z|b", "z", 6)); for (int k = 0; k < 18; k++) dt.rounds[0].h[k] = new StatHole { fw = -1, gir = 1, putts = 2 };
+        Eq("merge: greens and putts filled in from the posted copy", Stats.Merge(ph, dt).Sum().putts + " " + ph.Sum().puttHoles, "36 0");
+        ph.rounds[1].h[0] = new StatHole { fw = 1, gir = 0, putts = 1 }; Eq("merge: a hole this phone knows is kept", Stats.Merge(ph, dt).Sum().putts, 35);
         var going = new Stats(null); var part = Fill(0); part[0] = 4; going.Hole("d:1", "z", true, 0, 18, 0, part, Fill(4), 1);
         Eq("merge: finished elsewhere, unfinished here", MG(going, Set(("d:1", "z", 5))), "d:1=73");
         Console.WriteLine($"stats: {n - bad}/{n} checks passed"); return bad;
