@@ -317,7 +317,7 @@ public partial class HoleTest
         if (!loaded) StartCoroutine(SpecFetch("daily_scores?select=shots&day=eq." + day + "&player_id=eq." + Uri.EscapeDataString(r.pid) + "&limit=1", S2 => { if (tok == cardTok) TheirCard(r, cid, day, S2, true); }));
     }
     int cardTok;
-    static string StatsBtn(Row r) => PMine(r) ? "My posted stats" : "Their stats";
+    static string StatsBtn(Row r) => PMine(r) ? "My posted stats" : (string.IsNullOrWhiteSpace(r.name) ? "Golfer" : r.name.Trim()) + "’s stats";   // ("OgTwig’s stats": names are 16 letters at most, so it fits)
     void SpecFrom(Spec S, int h, string cid, string day, string name, int[] sc, Action back)
     {
         var S2 = new Spec { pin = S.pin, pv = S.pv, wx = S.wx, s = S.s, holes = S.holes.FindAll(x => x >= h) };   // (watch from that hole on)
