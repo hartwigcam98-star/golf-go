@@ -42,11 +42,17 @@ function r3NaipApply(h){const N=r3NaipLoad(CUR.data||CUR.id);if(!N)return false;
   const inCorridor=(x,y,cr)=>{for(const[a,c,l,a0]of seg){const ux=(c[0]-a[0])/l,uy=(c[1]-a[1])/l,t=(x-a[0])*ux+(y-a[1])*uy;if(t<(a0>0?0:-30)||t>l||a0+t>240)continue;
       const d=Math.abs((x-a[0])*uy-(y-a[1])*ux),w=t<0?10:a0+t<40?8:12;if(d<cr+w)return true;}return false;};
   const near=[],far=[],ONE=TREE_ONE[CUR.id]||[];
+  // real homes with no survey of the trees (Lake Jovita): the photo reads green-grey roofs and roof shadows as crowns, and one yard oak as several, so a
+  // solid wall of trees hid every home. None on a roof or against its walls, and yard trees keep a crown's width apart
+  const RH=N.L?[]:houses.filter(q=>q.real),yard=[];
+  const roofed=(x,y,cr)=>RH.some(q=>{const dx=x-q.x,dy=y-q.y,m=2.5+cr*.6;if(dx*dx+dy*dy>900)return false;const c=Math.cos(q.rot),s=Math.sin(q.rot);return Math.abs(dx*c+dy*s)<q.w/2+m&&Math.abs(-dx*s+dy*c)<q.d/2+m;});
+  const crowded=(x,y,cr)=>{if(!RH.some(q=>hyp(q.x-x,q.y-y)<34))return false;for(const t of yard)if(hyp(t[0]-x,t[1]-y)<(t[2]+cr)*1.45)return true;yard.push([x,y,cr]);return false;};
   for(let i=0;i<N.n;i++){const x=N.xy[i*2]/2-T0[0],y=N.xy[i*2+1]/2-T0[1],rb=N.r[i],cr=(rb&127)/10,con=rb>>7;
     const d=Math.max(b[0]-x,x-b[2],b[1]-y,y-b[3],0);if(d>400)continue;
     if(ONE.some(o=>hyp(x+T0[0]-o.x,y+T0[1]-o.y)<o.c))continue;   // replaced by its landmark tree
     const lie=lieCodeAt(h,x,y),kq=(TREE_KEEP[CUR.id]||[]).find(k=>hyp(x+T0[0]-k[0],y+T0[1]-k[1])<k[2]),all=!!CUR.treeAll||!!(kq&&kq[3]);if(all?(lie>=3&&lie<=5):lie>=2)continue;if(onHouse(x,y))continue;if(!all&&reedAt(x+T0[0],y+T0[1]))continue;   // a cattail bed, not a tree
     if(!all&&d<1&&!kq&&inCorridor(x,y,cr))continue;
+    if(RH.length&&!kq&&(roofed(x,y,Math.max(3.2,cr))||crowded(x,y,Math.max(3.2,cr))))continue;
     const sh=((Math.sin(i*12.9898)*43758.5453)%1+1)%1;
     const t={x,y,r:Math.max(3.2,cr/.9),con,shade:sh,naip:1,d};
     for(const q of TREE_SP[CUR.id]||[])if(hyp(x+T0[0]-q[0],y+T0[1]-q[1])<q[2])t.preset=q[3];
