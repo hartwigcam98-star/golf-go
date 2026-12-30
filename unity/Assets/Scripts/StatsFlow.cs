@@ -61,7 +61,7 @@ public partial class HoleTest
             var r = a.recent[i];
             v.recent.Add((StatCourse(r.cid), StatDay(r) + (r.daily ? " · Daily" : "") + (r.n != 18 ? " · " + r.n + " holes" : "") + (r.tee == 1 ? " · Middle tees" : r.tee == 2 ? " · Forward tees" : ""), DiffStr(r.ToPar), r.Strokes.ToString()));
         }
-        v.fine = !mine ? "From the daily and Quick play rounds they’ve posted, on courses in the app. Greens, putts and the longest drive and putt come from the replays posted with those rounds. Fairways stay on each golfer’s phone, so they aren’t shown. Averages use 18-hole rounds." : "Quick play and daily rounds. Averages use 18-hole rounds; hole stats use every finished hole. Fairways, greens and putts are counted from the update that added this page. A gimme counts as one putt. A hole in one is also counted as the eagle or albatross it made.";
+        v.fine = !mine ? "From the daily and Quick play rounds posted under this name, on the web and in the app, on courses in the app. Greens, putts and the longest drive and putt come from the replays posted with those rounds. Fairways stay on each golfer’s phone, so they aren’t shown. Averages use 18-hole rounds." : "Quick play and daily rounds. Averages use 18-hole rounds; hole stats use every finished hole. Fairways, greens and putts are counted from the update that added this page. A gimme counts as one putt. A hole in one is also counted as the eagle or albatross it made.";
         return v;
     }
     void OpenStats() { hud.ShowStats(StatsNow(), () => { SFX?.Tick(); hud.HidePaper(); if (homeUp) RefreshHome(true); }); }

@@ -10,8 +10,7 @@ using GolfGo.Sim;
      scores    every daily_scores and course_scores row of theirs, with the course's pars from the app (tips): scoring, averages, bests
      replays   the shots posted with every one of those rounds, fetched ReplayPage rows at a time (the biggest part of a row): putts,
                greens in regulation, scrambling, longest drive and putt (Stats.FromReplay)
-   A replay keeps no lies, so fairways aren't shown. A golfer the leaderboard merges by name (PlayerMerge) is looked up by that name,
-   as the leaderboard shows them. */
+   A replay keeps no lies, so fairways aren't shown. A golfer's web and app rounds count together, by name (TheirWho). */
 public partial class HoleTest
 {
     const int ReplayPage = 20, ReplayMax = 1000;   // replays a request; at most (a golfer's every round, as their scores)
@@ -25,11 +24,11 @@ public partial class HoleTest
     }
     IEnumerator TheirFetch(Row r, int tok, Action done)
     {
-        string k = PKey(r), who = k.StartsWith("n:") ? "&name=ilike." + Uri.EscapeDataString(k.Substring(2)) : "&player_id=eq." + Uri.EscapeDataString(r.pid ?? "");
+        string who = TheirWho(r);
         string newest = "&order=created_at.desc", dt = null, ct = null;
-        yield return Online.Rest("GET", "daily_scores?select=day,course,strokes,to_par,holes,created_at" + who + newest + "&limit=1000", null, (c, t) => { if (c == 200) dt = t; });
+        yield return Online.Rest("GET", "daily_scores?select=day,course,strokes,to_par,holes,created_at,name,player_id" + who + "&order=strokes.asc,created_at.asc&limit=1000", null, (c, t) => { if (c == 200) dt = t; });
         if (tok != theirTok) yield break;
-        if (dt != null) yield return Online.Rest("GET", "course_scores?select=course,strokes,to_par,holes,created_at" + who + newest + "&limit=1000", null, (c, t) => { if (c == 200) ct = t; });
+        if (dt != null) yield return Online.Rest("GET", "course_scores?select=course,strokes,to_par,holes,created_at,name,player_id" + who + newest + "&limit=1000", null, (c, t) => { if (c == 200) ct = t; });
         if (tok != theirTok) yield break;
         if (dt == null || ct == null)
         {
@@ -52,12 +51,25 @@ public partial class HoleTest
         Try("their stats", () =>
         {
             var st = new Stats(null);
-            TheirRows(st, dt, true, reps); TheirRows(st, ct, false, reps);
+            TheirRows(st, r, dt, true, reps); TheirRows(st, r, ct, false, reps);
             v = StatsOf(st.Sum(), r.name);
         });
         if (v == null) v = new Hud.StatsView { title = r.name, line = "Couldn’t load", empty = "Couldn’t read their rounds.", done = "Back" };
         hud.ShowStats(v, done);
     }
+
+    /* whose rounds: this player id's, and any posted under the same name (the web and the app give one golfer two ids). Not for a
+       golfer without a name of their own ("Golfer"): those are many people. The name's awkward characters go to the server as "any
+       letter" (_), and TheirRow checks the exact name here. A day played on both counts once, the better score, as on the leaderboard. */
+    static string TheirName(string s) { s = (s ?? "").Trim().ToLowerInvariant(); return s == "golfer" ? "" : s; }
+    static string TheirWho(Row r)
+    {
+        string n = TheirName(r.name), id = Uri.EscapeDataString(r.pid ?? ""); if (n == "") return "&player_id=eq." + id;
+        n = System.Text.RegularExpressions.Regex.Replace(n, @"[\\""%*,()]", "_");
+        string byName = "name.ilike." + Uri.EscapeDataString("\"" + n + "\"");
+        return string.IsNullOrEmpty(r.pid) ? "&or=(" + byName + ")" : "&or=(player_id.eq." + id + "," + byName + ")";
+    }
+    static bool TheirRow(Row r, string name, string pid) { string n = TheirName(r.name); return (!string.IsNullOrEmpty(r.pid) && pid == r.pid) || (n != "" && TheirName(name) == n); }
 
     static readonly Dictionary<string, int[]> parsOf = new Dictionary<string, int[]>();
     static int[] ParsOf(string cid)
@@ -80,13 +92,14 @@ public partial class HoleTest
         }
         catch (Exception e) { Debug.Log("[their stats] replays " + e.Message); return 0; }
     }
-    static void TheirRows(Stats st, string text, bool day, Dictionary<string, Dictionary<string, object>> reps)
+    static void TheirRows(Stats st, Row who, string text, bool day, Dictionary<string, Dictionary<string, object>> reps)
     {
         foreach (var o in (List<object>)MiniJson.Parse(text))
             try
             {
                 var j = (Dictionary<string, object>)o; string cid = j["course"] as string, at = j["created_at"] as string;
                 if (string.IsNullOrEmpty(cid) || at == null || !(j["holes"] is List<object> hl)) continue;
+                if (!TheirRow(who, j.TryGetValue("name", out var nm) ? nm as string : null, j.TryGetValue("player_id", out var pi) ? pi as string : null)) continue;
                 var par = ParsOf(cid); if (par == null) continue;   // (a course not in the app)
                 var sc = hl.ConvertAll(x => x == null ? 0 : Convert.ToInt32(x)).ToArray();
                 string key = day ? "d:" + j["day"] : "p:" + cid + "|" + at;
