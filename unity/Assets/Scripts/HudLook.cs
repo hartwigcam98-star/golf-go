@@ -166,19 +166,19 @@ public partial class Hud
         return c;
     });
 
-    // ---------- the home screen's tab bar (Play · Daily · Courses · Me) ----------
+    // ---------- the home screen's tab bar (Play · Daily · Clubhouse · Courses · Me) ----------
     float TabBar(Transform home, float cw, float y, string tab)
     {
         float h = 72, x = (W - cw) / 2;
         var bar = Box(home, "TabBar", 22, PInk, 3, Hex("#050e16")); bar.sprite = Round(22, 3, Hex("#050e16"), PInk); bar.color = Color.white; At(bar.rectTransform, x, y, cw, h); bar.raycastTarget = true;
-        string[] ids = { "play", "daily", "courses", "me" }, names = { "Play", "Daily", "Courses", "Me" };
-        float tw = cw / 4;
-        for (int i = 0; i < 4; i++)
+        string[] ids = { "play", "daily", "club", "courses", "me" }, names = { "Play", "Daily", "Clubhouse", "Courses", "Me" };
+        float tw = (cw - 6) / 5;
+        for (int i = 0; i < 5; i++)
         {
-            bool on = tab == ids[i]; var hit = Box(bar.transform, "Tab", 0, Color.clear); At(hit.rectTransform, i * tw, 0, tw, h); Tap(hit, "tab:" + ids[i]);
+            bool on = tab == ids[i]; var hit = Box(bar.transform, "Tab", 0, Color.clear); At(hit.rectTransform, 3 + i * tw, 0, tw, h); Tap(hit, "tab:" + ids[i]);
             if (on) { var pill = Box(hit.transform, "On", 12, Sun, 2, Hex("#050e16")); pill.sprite = Round(12, 2, Hex("#050e16"), Sun); pill.color = Color.white; At(pill.rectTransform, tw / 2 - 23, 8, 46, 34); }
             var g = Pic(hit.transform, "G", TabGlyph(ids[i], on)); At(g.rectTransform, tw / 2 - 12, 13, 24, 24);
-            var t = Txt(hit.transform, "T", fDisp, 14, on ? Sun : A(Cream, .82f), TextAnchor.MiddleCenter); At(t.rectTransform, 0, 44, tw, 20); t.text = names[i];
+            var t = Txt(hit.transform, "T", fDisp, 14, on ? Sun : A(Cream, .82f), TextAnchor.MiddleCenter); At(t.rectTransform, 0, 44, tw, 20); t.text = names[i]; FitText(t, tw - 2);
         }
         return h;
     }
@@ -189,6 +189,7 @@ public partial class Hud
         float Ring(float x, float y, float cx, float cy, float r) => Mathf.Abs(Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) - r);
         Func<float, float, float> f = id == "play" ? (x, y) => Mathf.Min(SdSeg(x, y, 7, 21, 7, 3), Mathf.Min(SdSeg(x, y, 7, 3, 18, 7), SdSeg(x, y, 18, 7, 7, 11)))
             : id == "daily" ? (x, y) => Mathf.Min(Mathf.Abs(SdBox(x, y, 12, 12.5f, 8, 7.5f, 3)), Mathf.Min(SdSeg(x, y, 4, 10, 20, 10), Mathf.Min(SdSeg(x, y, 9, 3, 9, 7), SdSeg(x, y, 15, 3, 15, 7))))
+            : id == "club" ? (x, y) => Mathf.Min(Mathf.Min(SdSeg(x, y, 3, 11.5f, 12, 4), SdSeg(x, y, 12, 4, 21, 11.5f)), Mathf.Min(Mathf.Min(SdSeg(x, y, 5.5f, 11, 5.5f, 20), SdSeg(x, y, 18.5f, 11, 18.5f, 20)), Mathf.Min(SdSeg(x, y, 5.5f, 20, 18.5f, 20), Mathf.Min(SdSeg(x, y, 10, 20, 10, 14.5f), Mathf.Min(SdSeg(x, y, 10, 14.5f, 14, 14.5f), SdSeg(x, y, 14, 14.5f, 14, 20))))))
             : id == "courses" ? (x, y) => Mathf.Min(Ring(x, y, 12, 10, 6), Ring(x, y, 12, 10, 2.2f))
             : (Func<float, float, float>)((x, y) => Mathf.Min(Ring(x, y, 12, 8, 4), y > 14 ? Ring(x, y, 12, 24, 8) : 99));
         bool flag = id == "play";

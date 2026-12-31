@@ -14,7 +14,13 @@ public partial class Hud
         public (string l, int n)[] scoring; public (string l, int hit, int of)[] game;
         public List<(string a, string b, string v)> bests; public List<(string a, string b, string toPar, string strokes)> recent = new List<(string, string, string, string)>();
         public string title = "Your stats", empty, done = "Done";   // (another golfer's: their name, "Loading…", Back: TheirStats.cs)
-        public Action<int> onRecent; public Func<int, bool> canRecent; public float scroll;   // tapping a recent round (null: the list only shows); where the card was scrolled to, for coming back to it
+        public Action<int> onRecent; public Func<int, bool> canRecent; public float scroll;
+        public bool card, allRounds; public List<string> recentCid = new List<string>(); public Func<int, bool> canWatch; public Action<int> onWatch;   // card: another golfer's player card, its rounds first (three, then all), each with its course's picture and Watch   // tapping a recent round (null: the list only shows); where the card was scrolled to, for coming back to it
+    }
+    // a tap on the card's scrolling part (a drag still scrolls)
+    void CardTap(Image g, Action act)
+    {
+        g.raycastTarget = true; var b = g.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; b.targetGraphic = g; var nv = b.navigation; nv.mode = Navigation.Mode.None; b.navigation = nv; b.onClick.AddListener(() => act());
     }
     // a row of three tiles, 50 tall (as the hole intro's)
     void StatTiles(Transform p, float x, float y, float w, (string v, string l, bool dark)[] q, int from, int n)
@@ -65,6 +71,7 @@ public partial class Hud
             void Bar(float bx, float by, float bw, float f) { var tr = Box(ct, "Track", 4, A(PInk, .1f)); At(tr.rectTransform, bx, by, bw, 8); if (f > 0) { var b = Box(ct, "Bar", 4, PInk); At(b.rectTransform, bx, by, Mathf.Max(8, bw * f), 8); } }
             void Line() { var l = Box(ct, "Line", 0, A(PInk, .12f)); At(l.rectTransform, x, y, iw, 1); }
             StatTiles(ct, x, y, iw, d.head, 0, 3); y += 50 + 18;
+            if (d.card) { y -= 10; StatTiles(ct, x, y, iw, d.head, 3, 3); y += 50 + 18; CardRounds(); }
             Head("SCORING");
             int mx = 1; foreach (var q in d.scoring) mx = Mathf.Max(mx, q.n);
             foreach (var q in d.scoring)
@@ -93,6 +100,28 @@ public partial class Hud
                 y += 46;
             }
             Head("BESTS AND TOTALS"); for (int i = 0; i < d.bests.Count; i++) { if (i > 0) Line(); Row(d.bests[i].a, d.bests[i].b, d.bests[i].v, null); }
+            void CardRounds()
+            {
+                Head("RECENT ROUNDS"); int n = d.allRounds ? d.recent.Count : Mathf.Min(3, d.recent.Count); var lazy = ct.gameObject.AddComponent<LazyPics>(); lazy.view = view.rectTransform;
+                if (n == 0) { var e = Txt(ct, "E", fBody, 15, PMuted); e.text = "No finished rounds yet"; At(e.rectTransform, x, y, iw, 24); y += 24; }
+                for (int i = 0; i < n; i++)
+                {
+                    int k = i; var q = d.recent[i]; if (i > 0) Line(); bool can = d.canRecent == null || d.canRecent(k), w = d.canWatch != null && d.canWatch(k);
+                    var row = Box(ct, "Round", 8, Color.clear); At(row.rectTransform, x, y, iw, 54); if (can && d.onRecent != null) CardTap(row, () => { d.scroll = ct.anchoredPosition.y; d.onRecent(k); });
+                    var p = Pic(row.transform, "Pic", null); p.color = A(PInk, .12f); At(p.rectTransform, 0, 8, 62, 38); p.uvRect = new Rect(.04f, 0, .92f, 1); if (i < d.recentCid.Count) lazy.pics.Add((p, d.recentCid[i] + "/hero"));
+                    float tw = iw - 72 - 118;
+                    var a = Txt(row.transform, "N", fBold, 16, PInk); At(a.rectTransform, 72, 8, tw, 20); a.text = q.a; FitText(a, tw);
+                    var b = Txt(row.transform, "S", fBody, 13, PMuted); At(b.rectTransform, 72, 29, tw, 17); b.text = q.b; FitText(b, tw);
+                    var v = Txt(row.transform, "V", fDisp, 18, PInk, TextAnchor.MiddleRight); At(v.rectTransform, iw - 114, 0, 44, 54); v.text = q.toPar; FitText(v, 44);
+                    if (w) { var wb = Box(row.transform, "Watch", 10, PInk); At(wb.rectTransform, iw - 62, 9, 62, 36); CardTap(wb, () => { d.scroll = ct.anchoredPosition.y; d.onWatch(k); }); var wt = Txt(wb.transform, "T", fBold, 14, Sun, TextAnchor.MiddleCenter); At(wt.rectTransform, 0, 0, 62, 36); wt.text = "Watch"; }
+                    y += 54;
+                }
+                if (n < d.recent.Count) { y += 6; var mb = Box(ct, "More", 14, Color.clear, 2, PInk); At(mb.rectTransform, x, y, iw, 44); CardTap(mb, () => { d.scroll = ct.anchoredPosition.y; d.allRounds = true; ShowStats(d, done); }); var mt = Txt(mb.transform, "T", fDisp, 17, PInk, TextAnchor.MiddleCenter); At(mt.rectTransform, 0, 0, iw, 44); mt.text = "All rounds"; y += 44; }
+                y += 18;
+            }
+            if (d.card) y += 14;
+            else
+            {
             y += 14; Head("RECENT ROUNDS");
             if (d.recent.Count == 0) { var e = Txt(ct, "E", fBody, 15, PMuted); e.text = "No finished rounds yet"; At(e.rectTransform, x, y, iw, 24); y += 24; }
             for (int i = 0; i < d.recent.Count; i++) { if (i > 0) Line(); var q = d.recent[i]; int k = i;
@@ -103,6 +132,7 @@ public partial class Hud
                     bn.onClick.AddListener(() => { d.scroll = ct.anchoredPosition.y; d.onRecent(k); });
                 }
                 Row(q.a, q.b, q.toPar, q.strokes); }
+            }
             y += 14; Para(ct, d.fine, fBody, 12, PMuted, x, ref y, iw, 12);
             At(ct, 0, 0, cw - 6, y); if (d.scroll > 0) ct.anchoredPosition = new Vector2(ct.anchoredPosition.x, Mathf.Min(d.scroll, Mathf.Max(0, y - vh)));
         }

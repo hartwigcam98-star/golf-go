@@ -31,6 +31,7 @@ public partial class HoleTest
         d.rounds = new List<(string, string, string)>();
         foreach (var o in all) d.rounds.Add((o.course, CourseOf(o.course)?.name ?? o.course, SaveLine(o, false)));
         if (homeTab == "me") Try("stats", () => { d.stats = StatsNow(); StatsImport(); WebImport(); StartCoroutine(RecTally(() => { if (homeUp && homeTab == "me" && !hud.OverHome) RefreshHome(true); })); });   // (StatsFlow.cs; the records count: Records.cs)
+        if (homeTab == "club") Try("clubhouse", () => { d.club = ClubView(); StartCoroutine(ClubOpen()); });   // (Clubhouse.cs)
         d.tab = homeTab; DailyHome(d);   // (the Play tab shows today's daily too)
         {   // (HudCraft 8 + 10) every course for the search; the favourites
             hud.favs = Favs(); hud.onFav = (id, on) => { var f = Favs(); if (on) f.Add(id); else f.Remove(id); PlayerPrefs.SetString("favs", string.Join(",", f)); PlayerPrefs.Save(); };
@@ -71,10 +72,11 @@ public partial class HoleTest
     static string TraitShort(string id) => id == "ch06" ? "Pure striker" : id == "ch28" ? "Pro swing" : id == "ch42" ? "Range rat" : "Golfer";
     void HomeEvent(string e)
     {
-        SFX?.Tick();
+        if (e.StartsWith("club:q:")) { ClubEvent(e); return; }   // (typing: no tick)
+        SFX?.Tick(); if (ClubEvent(e)) return;
         if (e == "golfer") { PickGolfer(); return; }
         if (e == "bag") { BagMenu(); return; }
-        if (e.StartsWith("tab:")) { homeTab = e.Substring(4); homeHoles = false; newArmed = false; RefreshHome(false); return; }
+        if (e.StartsWith("tab:")) { homeTab = e.Substring(4); homeHoles = false; newArmed = false; if (homeTab == "club") clubQuery = ""; RefreshHome(false); return; }
         // (HudCraft) the search, the held buttons
         if (e == "search:open") { homeTab = "courses"; homeState = null; homeHoles = false; homeSearch = true; homeSearchAnim = true; homeQuery = ""; RefreshHome(false); return; }
         if (e == "search:close") { homeSearch = false; RefreshHome(true); return; }

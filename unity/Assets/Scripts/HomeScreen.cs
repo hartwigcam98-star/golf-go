@@ -31,6 +31,7 @@ public partial class Hud
         public List<SearchItem> all; public List<(string id, string name, string line)> favRows;
         public bool search, searchAnim; public string query;
         public StatsView stats;                 // the Me tab's stats section (HudStats.cs)
+        public ClubData club;                   // the Clubhouse tab (HudClub.cs)
     }
     public Action<string> onHome;
     RectTransform home, homeContent;
@@ -205,9 +206,9 @@ public partial class Hud
                 y += fph + 34 + 18;
             }
             Ghost("Play a hole", "holes");
-            Ghost("Course records", "records");
             if (d.saved > 0) Ghost("Saved shots (" + d.saved + ")", "saved");
         }
+        else if (d.tab == "club") { if (d.club != null) y = ClubTab(ct, view, px, y, iw, cw, d.club); }
         else if (d.tab == "me")
         {   // (HudLook) Me: the golfer and the bag (above), then the rest as rows with badges
             void Row(string id, string label, string sub, string ev)

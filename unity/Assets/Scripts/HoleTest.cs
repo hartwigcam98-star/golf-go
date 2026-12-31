@@ -394,6 +394,10 @@ public partial class HoleTest : MonoBehaviour
         OpenCalendar(DailyDay()); yield return Snap("daily_cal.png", 6);
         OpenAllTime(); yield return Snap("daily_alltime.png", 7);
         hud.HidePaper(); OpenRecords("troy"); yield return Snap("records.png", 8);
+        hud.HidePaper(); HomeEvent("tab:club"); yield return Snap("club_players.png", 12); HomeEvent("club:sort:2"); yield return Snap("club_birdies.png", .6f);
+        HomeEvent("club:sort:0"); HomeEvent("club:tab:1"); yield return Snap("club_records.png", 1.5f); HomeEvent("club:tab:0");
+        if (clubPlayers != null && clubPlayers.Count > 0) { var top = clubPlayers[0]; foreach (var q in clubPlayers) if (q.rounds > top.rounds) top = q; Debug.Log("GGSHOT clubhouse: " + clubPlayers.Count + " players, " + clubRows.Count + " rows"); HomeEvent("club:p:" + clubPlayers.IndexOf(top)); yield return Snap("club_card.png", 14); hud.HidePaper(); }
+        HomeEvent("tab:me"); yield return Snap("home_me.png", 1); HomeEvent("tab:play"); yield return Snap("home_play.png", .6f);
         {   // watching a posted round: the first Troy Burne record with a replay, a few seconds into its first shot
             Spec W = null; bool got = false;
             if (recRows != null) foreach (var rr in recRows) { if (rr.id == null) continue; yield return SpecFetch("course_scores?select=shots&id=eq." + rr.id + "&limit=1", S2 => { W = S2; got = true; }); if (W != null) { Debug.Log("GGSHOT spectate: " + rr.name + " · " + W.s.Count + " shots on holes " + string.Join(",", W.holes)); SpecStart(W, "troy", null, rr.name, rr.holes, null); break; } }

@@ -187,7 +187,7 @@ public partial class HoleTest
         string sh = ShotsBody(key == "daily-owed" ? "owed" : "daily", "d:" + d.day, golferId);
         long code = 0; yield return Online.Rest("POST", "daily_scores", Body(sh), (c, t) => { code = c; if (c >= 400 && c != 409) Debug.Log("[daily] post " + c + " " + t); });
         if (sh != null && code != 0 && !(code >= 200 && code < 300) && code != 409) yield return Online.Rest("POST", "daily_scores", Body(null), (c, t) => { code = c; });   // (the shots turned down: the score alone)
-        bool ok = code >= 200 && code < 300 || code == 409; if (ok) tallyOld = true;   // (a daily round can set a course record: Records.cs)
+        bool ok = code >= 200 && code < 300 || code == 409; if (ok) { tallyOld = true; clubAt = -9999; }   // (a daily round can set a course record: Records.cs)
         if (ok || (key == "daily-owed" && code >= 400 && code < 500))
         {
             var cur = LoadDaily(key); if (cur != null && cur.day == d.day) { if (key == "daily-owed") StoreDaily(null, key); else { cur.posted = true; StoreDaily(cur, key); } }
@@ -317,7 +317,7 @@ public partial class HoleTest
         if (!loaded) StartCoroutine(SpecFetch("daily_scores?select=shots&day=eq." + day + "&player_id=eq." + Uri.EscapeDataString(r.pid) + "&limit=1", S2 => { if (tok == cardTok) TheirCard(r, cid, day, S2, true); }));
     }
     int cardTok;
-    const string StatsBtn = "Tour stats";   // (any golfer's card, yours too)
+    const string StatsBtn = "Player card";   // (any golfer's card, yours too)
     void SpecFrom(Spec S, int h, string cid, string day, string name, int[] sc, Action back)
     {
         var S2 = new Spec { pin = S.pin, pv = S.pv, wx = S.wx, s = S.s, holes = S.holes.FindAll(x => x >= h) };   // (watch from that hole on)

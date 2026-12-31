@@ -35,7 +35,7 @@ public partial class HoleTest
         if (P.shots != null && code != 0 && code != 404 && !(code >= 200 && code < 300)) yield return Online.Rest("POST", "course_scores", Body(null), (c, t) => { code = c; text = t; });   // (the shots turned down: the score alone)
         if (code >= 200 && code < 300)
         {
-            P.done = true; tallyOld = true;
+            P.done = true; tallyOld = true; clubAt = -9999;
             if (hud.PaperBtnBusy) hud.PaperBtnDone(true, "✓ Posted as " + Online.Name, () => OpenRecords(P.cid, true));
             else { hud.Toast("POSTED", "as " + Online.Name, Hud.Mint); OpenRecords(P.cid, true); }
             yield break;
