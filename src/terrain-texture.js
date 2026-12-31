@@ -9,7 +9,7 @@ const pot=n=>{let p=1;while(p<n)p*=2;return Math.min(4096,p);};
    bare ground at the trunk, then a patchy mix out toward the drip line, and all of it under a closed canopy or in the mapped
    woods. Straw, duff and dirt play as the 'dirt' lie (lieAt): a tough, unpredictable lie, not an easy way out. */
 function coverAt(h,x,y){const C=h.cover,L=h.lg;if(!C||!L)return 0;const i=Math.floor(x-L.x0+.5),j=Math.floor(y-L.y0+.5);return i<0||j<0||i>=L.nx||j>=L.ny?0:C[j*L.nx+i];}
-function coverRegion(){const id=CUR.data||CUR.id;if(CUR.scen==='desert'||R3T_COAST[id])return 0;if(R3T_BARRENS[id])return 3;if(R3T_NORTH[id])return 2;if(id==='farmlinks')return 2;if(CUR.scen==='lowcountry'||R3T_SOUTH[id])return 1;
+function coverRegion(){const id=CUR.data||CUR.id;if(CUR.scen==='desert'||R3T_COAST[id]||R3T_OC[id])return 0;if(R3T_BARRENS[id])return 3;if(R3T_NORTH[id])return 2;if(id==='farmlinks')return 2;if(CUR.scen==='lowcountry'||R3T_SOUTH[id])return 1;
   if(R3T_AZ[CUR.id]||R3T_AZ[id])return 4;return 2;}   // everywhere else (the Twin Cities, Wisconsin, Dacotah...): leaves and dirt
 function groundCover(h){if(h.cover!==undefined)return h.cover;h.cover=null;const reg=coverRegion(),L=h.lg;if(!reg||!L)return null;
   // the photo's trees, placed now so the ground under them can be painted (the species pass reuses them)
@@ -130,6 +130,7 @@ function buildTerrain(h){
   // water
   for(const w of h.water){
     if(coastOf()&&coastOf().near){g.lineWidth=5;g.strokeStyle='#5f7040';polyPath(g,w);g.stroke();g.fillStyle='#4b5438';g.fill();continue;}   // canyon creek and reservoir: muddy, grown-over banks (Dec 2026), not a painted blue rim
+    if(R3T_OC[CUR.id]){g.lineWidth=3;g.strokeStyle='#5a7f3a';polyPath(g,w);g.stroke();g.fillStyle='#2f4d57';g.fill();continue;}   // Tustin Ranch: lawn down to clear dark lakes
     if(R3T_FL[CUR.id]){g.lineWidth=4;g.strokeStyle='#5c7a3a';polyPath(g,w);g.stroke();g.fillStyle='#46573f';g.fill();continue;}   // Florida ponds: grass down to dark water, no painted blue rim
     g.lineWidth=4;g.strokeStyle='#3a7a36';polyPath(g,w);g.stroke();
     const gr=g.createRadialGradient(w.x,w.y,1,w.x,w.y,Math.max(w.bb[2]-w.bb[0],w.bb[3]-w.bb[1])/2);

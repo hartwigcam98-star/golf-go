@@ -74,7 +74,7 @@ function buildTreeMesh(h){
       blob(T,0,3.4+r*.5,0,r*.8,r*.46,r*.76,[set[0],set[0],set[1]],ICO1);leaves(T,0,3.4+r*.52,0,r*1.02,r*.62,r*.98,set,Math.round(r*4.6));leaves(T,r*.45,3.4+r*.8,-r*.3,r*.55,r*.38,r*.55,set,Math.round(r*1.5));leaves(T,-r*.5,3.4+r*.64,r*.35,r*.5,r*.35,r*.5,set,Math.round(r*1.4));}
   }
   // homes of the surrounding neighbourhood (front nine)
-  if(window.GG_HOUSE2)houses2(h,out);else
+  if(window.GG_HOUSE2||(h.houses||[]).some(q=>q.real))houses2(h,out);else   // (real homes stand close to play: all four walls)
   for(const q of h.houses||[]){const c=Math.cos(q.rot),sn=Math.sin(q.rot),gh=(q.gh||0)-.3;
     const P=(x,y,z)=>[q.x+x*c-z*sn,gh+y,q.y+x*sn+z*c];const wall=hexc(q.col),roof=hexc(q.roof),hw=q.w/2,hd=q.d/2,wh=3.4,rh=2.8;
     const quad=(a,b2,c2,d2,col)=>{pushTri(out,a,b2,c2,col);pushTri(out,a,c2,d2,col);};
@@ -85,7 +85,7 @@ function buildTreeMesh(h){
     for(const wx of[-hw*.55,hw*.55]){const g2=hexc('#2c3a46');quad(P(wx-1,1.4,hd+.05),P(wx+1,1.4,hd+.05),P(wx+1,2.6,hd+.05),P(wx-1,2.6,hd+.05),g2);quad(P(wx+1,1.4,-hd-.05),P(wx-1,1.4,-hd-.05),P(wx-1,2.6,-hd-.05),P(wx+1,2.6,-hd-.05),g2);}}
   buildStructures(h,out);
   // wisps of native fescue so the tall grass reads up close
-  const b=h.bounds,area=(b[2]-b[0])*(b[3]-b[1]),n=coastOf()&&coastOf().near||R3T_FL[CUR.id]?0:Math.min(9000,area/4);   // (none in the canyon chaparral: they stood out as yellow spikes)
+  const b=h.bounds,area=(b[2]-b[0])*(b[3]-b[1]),n=coastOf()&&coastOf().near||R3T_FL[CUR.id]||R3T_OC[CUR.id]?0:Math.min(9000,area/4);   // (none in the canyon chaparral: they stood out as yellow spikes)
   const gold=['#c6ae5c','#d8c37a','#a89449','#b9a45c'];
   const CVw=(()=>{try{return groundCover(h);}catch(e){return null;}})();   // none on the dirt, leaves and straw under the trees (no fescue grows in that shade)
   for(let i=0;i<n;i++){const x=b[0]+R()*(b[2]-b[0]),z=b[1]+R()*(b[3]-b[1]);

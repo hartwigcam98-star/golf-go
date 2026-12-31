@@ -4,7 +4,7 @@ usage: python3 mown.py key course.json surr.json naip.jpg naip.json xf.json out.
 import sys,json,numpy as np,cv2
 k,cf,sf,ij,jj,xf,of=sys.argv[1:8];C=json.load(open(cf));S=json.load(open(sf))
 # reach: yd from the maintained ground; sd: texture limit; lo/hi: brightness against the fairway; dk: darkest smooth ground kept (wet marsh is darker)
-CFG={'tpctampa':dict(reach=55,sd=9.5,lo=.70,hi=1.75,gr=-.09),'lakejovita':dict(reach=60,sd=9.5,lo=.78,hi=1.8,gr=-.13)}.get(k,dict(reach=50,sd=9.5,lo=.72,hi=1.7,gr=-.08))
+CFG={'tustinranch':dict(reach=55,sd=11,lo=.68,hi=1.8,gr=-.14,isl=1),'tpctampa':dict(reach=55,sd=9.5,lo=.70,hi=1.75,gr=-.09),'lakejovita':dict(reach=60,sd=9.5,lo=.78,hi=1.8,gr=-.13)}.get(k,dict(reach=50,sd=9.5,lo=.72,hi=1.7,gr=-.08))
 X=np.array(json.load(open(xf))[k]);A=X[:2,:2];t=X[2];im=cv2.imread(ij);J=json.load(open(jj));e=J.get('ext') or J['bbox'];H,W=im.shape[:2]
 allp=np.vstack([np.array(p) for q in('fairway','green','tee') for p in C['polys'][q]]);x0,y0=np.floor(allp.min(0)-130);x1,y1=np.ceil(allp.max(0)+130);w=int(x1-x0);h=int(y1-y0)
 gx,gy=np.meshgrid(x0+np.arange(w)+.5,y0+np.arange(h)+.5);ll=(np.stack([gx,gy],-1)-t)@np.linalg.inv(A)
@@ -18,7 +18,7 @@ ker=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,)*2);p=C['polys'
 main=m(p['fairway'])|m(p['green'])|m(p['tee'])|m(p['bunker'])|m(p.get('range'))
 try:main|=m([r['P'] if isinstance(r,dict) else r for r in [json.load(open(__file__.rsplit('/courses/',1)[0]+'/ranges/traced.json')).get(k)] if r])   # the traced practice range is mown too
 except OSError:pass
-water=m(p['water'])|m(s.get('water'))
+water=m(p['water'])|(0 if CFG.get('isl') else m(s.get('water')))   # (isl: the surroundings' lake outlines have no holes for the islands)
 built=cv2.dilate(m([b[0] for b in S.get('bld',[])]),ker(5))|m(s.get('park'));road=np.zeros((h,w),np.uint8)
 for q in S['roads']:
     if q[0] not in('stream','footway','path'):cv2.polylines(road,[px(np.array(q[2:]))],False,1,max(1,int(q[1]+3)))
