@@ -11,6 +11,7 @@ public partial class Hud
     public class ClubData
     {
         public bool loading, err, recLoading; public string mineLine; public (string v, string l, bool dark)[] mineTiles;
+        public int who = -1;   // the holder whose records alone are listed (its place in holders)
         public int tab, sort, split; public string valueHead, splitNote, query;       // split: the rows from here on aren't ranked
         public List<ClubRow> rows = new List<ClubRow>(); public List<(int id, string name, string held, bool me)> holders = new List<(int, string, string, bool)>(); public List<ClubCourse> courses = new List<ClubCourse>();
     }
@@ -81,12 +82,14 @@ public partial class Hud
         }
         if (d.holders.Count > 0)
         {
-            var hd = Txt(ct, "HH", fBold, 13, PCoral); At(hd.rectTransform, px, y, iw, 16); hd.text = "Most records held"; y += 24; float bw = (iw - 16) / 3;
+            var hd = Txt(ct, "HH", fBold, 13, PCoral); At(hd.rectTransform, px, y, iw, 16); hd.text = d.who >= 0 ? d.holders[d.who].name + "’s course records" : "Most records held";
+            if (d.who >= 0) { var al = Box(ct, "All", 0, Color.clear); At(al.rectTransform, px + iw - 110, y - 14, 110, 38); Tap(al, "club:who:-1"); var at = Txt(al.transform, "T", fBold, 14, PInk, TextAnchor.MiddleRight); At(at.rectTransform, 0, 2, 110, 38); at.text = "Show all"; }
+            y += 24; float bw = (iw - 16) / 3;
             for (int i = 0; i < d.holders.Count; i++)
             {
-                var q = d.holders[i]; var b = Box(ct, "Holder", 14, Color.white, 2, PInk); b.sprite = Round(14, 2, PInk, i == 0 ? Sun : Color.white); At(b.rectTransform, px + i * (bw + 8), y, bw, 58); if (q.id >= 0) Tap(b, "club:p:" + q.id);
-                var n = Txt(b.transform, "N", fBold, 13, PInk); At(n.rectTransform, 11, 7, bw - 18, 17); n.text = (i + 1) + " · " + q.name; FitText(n, bw - 18);
-                var v = Txt(b.transform, "V", fDisp, 21, PInk); At(v.rectTransform, 11, 26, bw - 18, 26); v.text = q.held;
+                var q = d.holders[i]; bool on = i == d.who; var b = Box(ct, "Holder", 14, Color.white, 2, PInk); b.sprite = Round(14, 2, PInk, on ? PInk : i == 0 && d.who < 0 ? Sun : Color.white); At(b.rectTransform, px + i * (bw + 8), y, bw, 58); if (q.id >= 0) Tap(b, "club:who:" + q.id);
+                var n = Txt(b.transform, "N", fBold, 13, on ? Cream : PInk); At(n.rectTransform, 11, 7, bw - 18, 17); n.text = (i + 1) + " · " + q.name; FitText(n, bw - 18);
+                var v = Txt(b.transform, "V", fDisp, 21, on ? Sun : PInk); At(v.rectTransform, 11, 26, bw - 18, 26); v.text = q.held;
             }
             y += 58 + 14;
         }

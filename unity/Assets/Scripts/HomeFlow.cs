@@ -76,7 +76,7 @@ public partial class HoleTest
         SFX?.Tick(); if (ClubEvent(e)) return;
         if (e == "golfer") { PickGolfer(); return; }
         if (e == "bag") { BagMenu(); return; }
-        if (e.StartsWith("tab:")) { homeTab = e.Substring(4); homeHoles = false; newArmed = false; if (homeTab == "club") clubQuery = ""; RefreshHome(false); return; }
+        if (e.StartsWith("tab:")) { homeTab = e.Substring(4); homeHoles = false; newArmed = false; if (homeTab == "club") { clubQuery = ""; clubWho = null; } RefreshHome(false); return; }
         // (HudCraft) the search, the held buttons
         if (e == "search:open") { homeTab = "courses"; homeState = null; homeHoles = false; homeSearch = true; homeSearchAnim = true; homeQuery = ""; RefreshHome(false); return; }
         if (e == "search:close") { homeSearch = false; RefreshHome(true); return; }

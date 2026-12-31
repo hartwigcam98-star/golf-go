@@ -395,7 +395,8 @@ public partial class HoleTest : MonoBehaviour
         OpenAllTime(); yield return Snap("daily_alltime.png", 7);
         hud.HidePaper(); OpenRecords("troy"); yield return Snap("records.png", 8);
         hud.HidePaper(); HomeEvent("tab:club"); yield return Snap("club_players.png", 12); HomeEvent("club:sort:2"); yield return Snap("club_birdies.png", .6f);
-        HomeEvent("club:sort:0"); HomeEvent("club:tab:1"); yield return Snap("club_records.png", 1.5f); HomeEvent("club:tab:0");
+        HomeEvent("club:sort:0"); HomeEvent("club:tab:1"); yield return Snap("club_records.png", 1.5f);
+        if (clubPlayers != null && clubPlayers.Count > 0) { HomeEvent("club:who:0"); yield return Snap("club_records_one.png", 1.5f); } HomeEvent("club:tab:0");
         if (clubPlayers != null && clubPlayers.Count > 0) { var top = clubPlayers[0]; foreach (var q in clubPlayers) if (q.rounds > top.rounds) top = q; Debug.Log("GGSHOT clubhouse: " + clubPlayers.Count + " players, " + clubRows.Count + " rows"); HomeEvent("club:p:" + clubPlayers.IndexOf(top)); yield return Snap("club_card.png", 14); hud.HidePaper(); }
         HomeEvent("tab:me"); yield return Snap("home_me.png", 1); HomeEvent("tab:play"); yield return Snap("home_play.png", .6f);
         {   // watching a posted round: the first Troy Burne record with a replay, a few seconds into its first shot

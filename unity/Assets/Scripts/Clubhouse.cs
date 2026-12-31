@@ -18,7 +18,7 @@ public partial class HoleTest
     class ClubP { public string key, name, pid; public HashSet<string> pids = new HashSet<string>(); public int rounds, full, holes; public double avg, birdies; public StatRound best; public bool mine; }
     static List<(Dictionary<string, object> j, bool day, string key)> clubRows; static List<ClubP> clubPlayers;
     static readonly HashSet<string> clubNames = new HashSet<string>(); static readonly Dictionary<string, string> clubNameOf = new Dictionary<string, string>();   // names played under now; id → its name now
-    static float clubAt = -9999; static bool clubErr; bool clubBusy, clubOpening; int clubTab, clubSort; string clubQuery = "";
+    static float clubAt = -9999; static bool clubErr; bool clubBusy, clubOpening; int clubTab, clubSort; string clubQuery = "", clubWho;   // clubWho: Course records show this golfer's only (a holder tapped; null: everyone's)
     static bool ClubFresh => clubRows != null && Time.realtimeSinceStartup - clubAt < 300;
     static string JStr(Dictionary<string, object> j, string k) => j.TryGetValue(k, out var v) && v != null ? v.ToString() : "";
     static string ClubKey(string name, string pid)
@@ -106,11 +106,17 @@ public partial class HoleTest
         if (held != null)
         {
             var T = new List<KeyValuePair<string, int>>(held); T.Sort((a, b) => b.Value != a.Value ? b.Value.CompareTo(a.Value) : string.CompareOrdinal(a.Key, b.Key));
-            for (int i = 0; i < T.Count && i < 3; i++) { int k = P.FindIndex(x => x.key == T[i].Key); d.holders.Add((k, k >= 0 ? P[k].name : "Golfer", T[i].Value.ToString(), k >= 0 && P[k].mine)); }
+            for (int i = 0; i < T.Count && i < 3; i++) { int k = P.FindIndex(x => x.key == T[i].Key); d.holders.Add((k, k >= 0 ? P[k].name : "Golfer", T[i].Value.ToString(), k >= 0 && P[k].mine)); if (k >= 0 && P[k].key == clubWho) d.who = i; }
             var rec = new Dictionary<string, HeldRec>(); foreach (var w in holders) foreach (var r in w.held) rec[r.cid] = r;
             foreach (var c in Courses)
             {
-                rec.TryGetValue(c.id, out var r); bool mine = r != null && me != null && ClubKey(r.name, r.pid) == me.key;
+                rec.TryGetValue(c.id, out var r);
+                if (d.who >= 0)
+                {   // one golfer's: when each was set in place of whose it is
+                    if (r != null && ClubKey(r.name, r.pid) == clubWho) d.courses.Add(new Hud.ClubCourse { id = c.id, name = c.name, town = c.town ?? "", who = r.at.Length >= 10 ? "Set " + DayNice(r.at.Substring(0, 10)) : "", score = DiffStr(r.toPar), open = true });
+                    continue;
+                }
+                bool mine = r != null && me != null && ClubKey(r.name, r.pid) == me.key;
                 d.courses.Add(new Hud.ClubCourse { id = c.id, name = c.name, town = c.town ?? "", who = r == null ? "No rounds yet" : mine ? "Held by you" : r.name, score = r == null ? "" : DiffStr(r.toPar), me = mine, open = r != null });
             }
             d.courses.Sort((a, b) => a.open != b.open ? (a.open ? -1 : 1) : a.me != b.me ? (a.me ? -1 : 1) : string.Compare(a.name, b.name, StringComparison.OrdinalIgnoreCase));
@@ -123,6 +129,10 @@ public partial class HoleTest
         if (e.StartsWith("q:")) { clubQuery = e.Substring(2); return true; }
         if (e.StartsWith("tab:")) { clubTab = int.Parse(e.Substring(4)); RefreshHome(true); return true; }
         if (e.StartsWith("sort:")) { clubSort = int.Parse(e.Substring(5)); RefreshHome(true); return true; }
+        if (e.StartsWith("who:"))
+        {   // a records holder: only theirs; the same one again, or Show all: everyone's
+            int i = int.Parse(e.Substring(4)); string k = clubPlayers != null && i >= 0 && i < clubPlayers.Count ? clubPlayers[i].key : null; clubWho = k == clubWho ? null : k; clubQuery = ""; RefreshHome(true); return true;
+        }
         if (e.StartsWith("course:")) { OpenRecords(e.Substring(7)); return true; }
         if (e == "retry") { clubErr = false; RefreshHome(true); return true; }
         ClubP p = null; if (e == "mine") { p = clubPlayers?.Find(x => x.mine); if (p == null) { hud.ShowStats(StatsNow(), () => { SFX?.Tick(); back(); }); return true; } }
