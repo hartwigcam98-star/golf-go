@@ -31,7 +31,6 @@ public partial class HoleTest
             yield break;
         }
         string key = ClubKey(r.name, r.pid), who = TheirWho(r, clubPlayers.Find(x => x.key == key)?.pids), newest = "&order=created_at.desc"; var mineRows = clubRows.FindAll(x => x.key == key);
-        yield return RecTally(null); while (tallyBusy) yield return null; if (tok != theirTok) yield break;   // (the records they hold)
         // the replays of every round, a page at a time (the biggest part of a row); a page that fails ends that table's: the rest keep their scores
         var reps = new Dictionary<string, Dictionary<string, object>>();
         foreach (var tb in new[] { "daily_scores", "course_scores" })

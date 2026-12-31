@@ -394,9 +394,18 @@ public partial class HoleTest : MonoBehaviour
         OpenCalendar(DailyDay()); yield return Snap("daily_cal.png", 6);
         OpenAllTime(); yield return Snap("daily_alltime.png", 7);
         hud.HidePaper(); OpenRecords("troy"); yield return Snap("records.png", 8);
-        hud.HidePaper(); HomeEvent("tab:club"); yield return Snap("club_players.png", 12); HomeEvent("club:sort:2"); yield return Snap("club_birdies.png", .6f);
-        HomeEvent("club:sort:0"); HomeEvent("club:tab:1"); yield return Snap("club_records.png", 1.5f); HomeEvent("club:tab:0");
-        if (clubPlayers != null && clubPlayers.Count > 0) { var top = clubPlayers[0]; foreach (var q in clubPlayers) if (q.rounds > top.rounds) top = q; Debug.Log("GGSHOT clubhouse: " + clubPlayers.Count + " players, " + clubRows.Count + " rows"); HomeEvent("club:p:" + clubPlayers.IndexOf(top)); yield return Snap("club_card.png", 14); hud.HidePaper(); }
+        // the Clubhouse as Cam sees it (nobody plays on this machine, so the pictures borrow his name)
+        clubAs = "n:cam"; hud.HidePaper(); HomeEvent("tab:club"); yield return Snap("club_front.png", 12); hud.HomeScroll(420); yield return Snap("club_front2.png", .8f); hud.HomeScroll(760); yield return Snap("club_front3.png", .8f);
+        Debug.Log("GGSHOT clubhouse: " + (clubPlayers?.Count ?? -1) + " players, " + (clubRows?.Count ?? -1) + " rows, " + (book?.news.Count ?? -1) + " news, me " + (ClubMe()?.name ?? "none"));
+        HomeEvent("club:news"); yield return Snap("club_news.png", 1.5f); HomeEvent("club:records"); yield return Snap("club_towin.png", 1.5f); HomeEvent("club:seg:1"); yield return Snap("club_yours.png", 1.5f); HomeEvent("club:seg:2"); yield return Snap("club_all.png", 1.5f);
+        HomeEvent("club:rankings"); yield return Snap("club_rankings.png", .8f);
+        if (clubPlayers != null)
+        {   // another golfer (the most rounds), then his own page
+            ClubP o = null; var mine = ClubMe(); foreach (var q in clubPlayers) if (q != mine && (o == null || q.rounds > o.rounds)) o = q;
+            if (o != null) { HomeEvent("club:p:" + clubPlayers.IndexOf(o)); yield return Snap("club_versus.png", 1.2f); HomeEvent("club:seg:1"); yield return Snap("club_theirs.png", 1.5f); HomeEvent("club:seg:2"); yield return Snap("club_card.png", 14); hud.HidePaper(); }
+            if (mine != null) { HomeEvent("club:p:" + clubPlayers.IndexOf(mine)); yield return Snap("club_own.png", 1.5f); }
+        }
+        clubAs = null;
         HomeEvent("tab:me"); yield return Snap("home_me.png", 1); HomeEvent("tab:play"); yield return Snap("home_play.png", .6f);
         {   // watching a posted round: the first Troy Burne record with a replay, a few seconds into its first shot
             Spec W = null; bool got = false;
