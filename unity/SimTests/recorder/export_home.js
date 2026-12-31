@@ -16,7 +16,7 @@ const fs=require('fs'),path=require('path'),boot=require('./boot.js');
     const BADGE={WI:[650,175],MN:[545,135],SC:[855,425],AL:[700,470],GA:[824,476],AZ:[198,470],FR:[912,540]};
     for(const k in has){let b=BADGE[k];if(!b){const q=stBox(k);b=[(q[0]+q[2])/2,(q[1]+q[3])/2];}const t=k+' · '+has[k].length,w=t.length*14+22;h+='<g class="badge" data-st="'+k+'"><rect x="'+(b[0]-w/2)+'" y="'+(b[1]-20)+'" width="'+w+'" height="40" rx="20"/><text x="'+b[0]+'" y="'+b[1]+'">'+t+'</text></g>';}
     document.querySelectorAll('.modal,[id$="M"]').forEach(m=>m.hidden=true);$('menuM').hidden=false;try{setTab('courses');}catch(e){}$('mapView').hidden=false;$('stateView').hidden=true;
-    $('usMap').innerHTML=h+'</svg>';
+    $('usMap').innerHTML='<style>#usMap path{transition:none!important}</style>'+h+'</svg>';   // (no colour fade: the pictures caught the last state half faded)
     const courses=L.map(id=>({id,name:COURSES[id].name,town:COURSES[id].town,state:stateOf(id)}));
     return JSON.stringify({has,courses,names:Object.fromEntries(Object.keys(has).map(k=>[k,ST_NAME[k]||k]))});})()`));
   const page=g.page;const el=await page.$('#usMap');
