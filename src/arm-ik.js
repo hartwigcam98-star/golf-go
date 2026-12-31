@@ -354,16 +354,16 @@ function r3PostCutTime(base){if(!r3ReactOK())return base;const k=r3ReactPick();i
    Species follow the setting: willows and cottonwoods by the water, spruce and maples by the homes, oak-savanna
    mixes in the woods, bur oaks standing alone in the prairie, windbreak rows of spruce and pine on the links. */
 const R3T={use:false,list:[],meshes:[],protos:null};
-const R3T_COURSES={troy:1,stoneridge:1,caledonia:1,trueblue:1,rossbridge:1,senator:1,judge:1,legislator:1,sandvalley:1,mammoth:1,lido:1,sedge:1,wilderness:1,quarry:1,legend:1,crsc:1,crls:1,heritage:1,pawplant:1,deacon:1,lehman:1,maddens:1,pines:1,preserve:1,orangeburg:1,santee:1,wyboo:1,valley:1,ridge:1,gnlinks:1,gnlake:1,lookout:1,wigwam:1,dove:1,interlachen:1,windsong:1,hazeltine:1,slmh:1,slbm:1,mystic:1,legends:1,chaska:1,prestwick:1,royal:1,farmlinks:1,desertcanyon:1,jewel:1,ridges:1,edinburgh:1,willingers:1,northfork:1,jacks:1,dacotah:1,baker:1,kingsnorth:1,lawsonia:1,sentryworld:1,rushcreek:1,sandbox:1,tiburon:1,lesueur:1,genevapalmer:1,albatros:1,whispering:1,foxhollow:1,greenhaven:1,keller:1,whiteeagle:1,newrichmond:1,clifton:1,superior:1,somerby:1,mendakota:1,stcroixnat:1,georgiapines:1,bunkerhills:1,majesticoaks:1,sandhollow:1,pioneercreek:1,rumriver:1,monarchbeach:1,strawberryfarms:1,ranchlaguna:1,tustinranch:1,tpctampa:1,lakejovita:1,lakejovitasouth:1};
+const R3T_COURSES={troy:1,stoneridge:1,caledonia:1,trueblue:1,rossbridge:1,senator:1,judge:1,legislator:1,sandvalley:1,mammoth:1,lido:1,sedge:1,wilderness:1,quarry:1,legend:1,crsc:1,crls:1,heritage:1,pawplant:1,deacon:1,lehman:1,maddens:1,pines:1,preserve:1,orangeburg:1,santee:1,wyboo:1,valley:1,ridge:1,gnlinks:1,gnlake:1,lookout:1,wigwam:1,dove:1,interlachen:1,windsong:1,hazeltine:1,slmh:1,slbm:1,mystic:1,legends:1,chaska:1,prestwick:1,royal:1,farmlinks:1,desertcanyon:1,jewel:1,ridges:1,edinburgh:1,willingers:1,northfork:1,jacks:1,dacotah:1,baker:1,kingsnorth:1,lawsonia:1,sentryworld:1,rushcreek:1,sandbox:1,tiburon:1,lesueur:1,genevapalmer:1,albatros:1,whispering:1,foxhollow:1,greenhaven:1,keller:1,whiteeagle:1,newrichmond:1,clifton:1,superior:1,somerby:1,mendakota:1,stcroixnat:1,georgiapines:1,bunkerhills:1,majesticoaks:1,sandhollow:1,pioneercreek:1,rumriver:1,monarchbeach:1,strawberryfarms:1,ranchlaguna:1,tustinranch:1,tpctampa:1,lakejovita:1,lakejovitasouth:1,lely:1};
 // north woods of the Iron Range: aspen, birch, spruce and pine, some maple
 const R3T_NORTH={wilderness:1,quarry:1,legend:1,deacon:1,lehman:1,maddens:1,pines:1,preserve:1,jacks:1,baker:1,lawsonia:1,sentryworld:1,rushcreek:1,lesueur:1,genevapalmer:1,whispering:1,foxhollow:1,greenhaven:1,keller:1,whiteeagle:1,newrichmond:1,clifton:1,superior:1,somerby:1,mendakota:1,stcroixnat:1,bunkerhills:1,majesticoaks:1,pioneercreek:1,rumriver:1};
 // central Wisconsin sand barrens: red and jack pine plantations with scrub oak, a little aspen and birch
 const R3T_BARRENS={sandvalley:1,mammoth:1,lido:1,sedge:1,sandbox:1};
 const R3T_AZ={wigwam:1};   // Phoenix parkland resorts (filled in with the courses)
-const R3T_SOUTH={rossbridge:1,senator:1,judge:1,legislator:1,crsc:1,crls:1,pawplant:1,orangeburg:1,santee:1,wyboo:1,valley:1,ridge:1,gnlinks:1,gnlake:1,slmh:1,slbm:1,farmlinks:1,kingsnorth:1,tiburon:1,georgiapines:1,strawberryfarms:1,ranchlaguna:1,tustinranch:1,tpctampa:1,lakejovita:1,lakejovitasouth:1};
+const R3T_SOUTH={rossbridge:1,senator:1,judge:1,legislator:1,crsc:1,crls:1,pawplant:1,orangeburg:1,santee:1,wyboo:1,valley:1,ridge:1,gnlinks:1,gnlake:1,slmh:1,slbm:1,farmlinks:1,kingsnorth:1,tiburon:1,georgiapines:1,strawberryfarms:1,ranchlaguna:1,tustinranch:1,tpctampa:1,lakejovita:1,lakejovitasouth:1,lely:1,lely:1};
 // central Florida (Dec 29 2026, from photos of both courses): moss-hung live oaks on the mown ground, bald cypress in and round the swamps
 // (the map's wetlands), slash pines, water oaks, a few cabbage palms and wax myrtle; no maple, willow or dogwood
-const R3T_FL={tpctampa:1,lakejovita:1,lakejovitasouth:1};
+const R3T_FL={tpctampa:1,lakejovita:1,lakejovitasouth:1,lely:1};
 // Southern California coast (Dec 2026): eucalyptus, dark round evergreens, pines and fan palms on mown grass
 const R3T_COAST={monarchbeach:1,strawberryfarms:1,ranchlaguna:1};
 // inland Orange County parkland (Dec 30 2026, from ~20 photos and the aerial of Tustin Ranch): clusters of tall fan palms round the greens, dark pines,
@@ -571,11 +571,17 @@ function r3TreeSpecies(h){R3T.use=R3.on&&!!R3T_COURSES[CUR.id];R3T.h=h;if(!R3T.u
   const coast=!!R3T_COAST[CUR.id],pickCoast=(t,ctx)=>{const q=R();if(LUSH.length&&!t.shrub){if(ranch){if(nearW(t.x,t.y,9))return pickRip(t,q);if(mownBy(t)<8&&!(t.mh&&t.mh<3.2))return t.mh>=9&&t.r<=2.6?'fanpalm':'stonepine';}else if(inLush(t)||nearW(t.x,t.y,14))return pickRip(t,q);}if(t.mh){if(t.mh>=7&&t.r<=3.3&&t.mb>t.mh*.38)return CUR.id==='strawberryfarms'?(q<.6?'eucalyptus':'oak'):'fanpalm';if(t.mh<(coastOf()&&coastOf().near?5.6:4.2))return'waxmyrtle';}
     if(ctx==='yard')return q<.26&&!(t.r>4.6)&&!(CUR.id==='strawberryfarms'&&mownBy(t)<60)?'fanpalm':q<.55?'magnolia':q<.8?'eucalyptus':'ironwood';
     return q<.36?'eucalyptus':q<.64?'magnolia':q<.84?'oak':'ironwood';};
-  const fl=!!R3T_FL[CUR.id],cyp=CUR.id==='tpctampa';   // (TPC Tampa Bay is cut through cypress swamp; Lake Jovita is oak hills with marshy hollows)
+  const fl=!!R3T_FL[CUR.id],cyp=CUR.id==='tpctampa',nap=CUR.id==='lely';   // (TPC Tampa Bay is cut through cypress swamp; Lake Jovita is oak hills with marshy hollows; Lely Resort in Naples has sabal palms round its greens and ponds and slash pine flatwoods)
   const FWET=!fl?[]:((CUR.surr&&CUR.surr.polys.wetland)||[]).filter(p=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of p){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);}const b=h.bounds,X=h.T0[0],Y=h.T0[1];return x1>b[0]+X-560&&x0<b[2]+X+560&&y1>b[1]+Y-560&&y0<b[3]+Y+560;}).map(p=>mkPoly(p.map(q=>[q[0]-h.T0[0],q[1]-h.T0[1]]),'wet'));
   const inWet=t=>FWET.some(p=>t.x>=p.bb[0]&&t.x<=p.bb[2]&&t.y>=p.bb[1]&&t.y<=p.bb[3]&&inPoly(p,t.x,t.y));
   const pickFL=(t,ctx)=>{const q=R(),palm=!(t.r>3.2)&&!(t.mh>13);if(t.mh?t.mh<4:t.r<1.9)return q<.7||ctx!=='yard'?'waxmyrtle':'palmetto';
     if(inWet(t))return q<(cyp?.86:.55)?'pondcypress':q<.94?'wateroak':'waxmyrtle';
+    if(nap&&ctx!=='wood'&&t.mh>=6&&t.mh<=17&&t.r<=3.1&&t.mb>=t.mh*.5)return'palmetto';   // a small crown high on a bare trunk, out of the woods: a sabal palm
+    if(nap){if(ctx==='water')return q<.35&&palm?'palmetto':q<.55?'pondcypress':q<.8?'liveoak':'waxmyrtle';
+      if(ctx==='yard')return q<.45&&palm?'palmetto':q<.7?'liveoak':q<.85?'lpine':'magnolia';
+      if(ctx==='wood')return q<.45?'lpine':q<.65?'pondcypress':q<.8?'wateroak':q<.9||!palm?'liveoak':'palmetto';
+      if(ctx==='row')return q<.4&&palm?'palmetto':q<.7?'lpine':'liveoak';
+      return q<.35&&palm?'palmetto':q<.7?'lpine':'liveoak';}
     if(ctx==='water')return cyp?(q<.5?'pondcypress':q<.66?'waxmyrtle':q<.92||!palm?'liveoak':'palmetto'):(q<.3?'pondcypress':q<.78?'liveoak':q<.88||!palm?'waxmyrtle':'palmetto');
     if(ctx==='yard')return q<.3&&palm?'palmetto':q<.78?'liveoak':q<.9?'magnolia':'lpine';
     if(ctx==='wood')return cyp?(q<.4?'pondcypress':q<.66?'wateroak':q<.85?'lpine':q<.93||!palm?'liveoak':'palmetto'):(q<.5?'liveoak':q<.8?'wateroak':q<.88?'pondcypress':q<.94||!palm?'lpine':'palmetto');
