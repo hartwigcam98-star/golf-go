@@ -187,6 +187,7 @@ public partial class Hud
         BuildLook();
         BuildImp();
         BuildTopPills();
+        BuildMini();
         fpsT = Txt(root, "Fps", fBold, 14, A(Mint, .95f)); At(fpsT.rectTransform, 14, sTop + 10 + 67 + 6, 400, 40); fpsT.horizontalOverflow = HorizontalWrapMode.Overflow;   // (two lines: the FPS, then what of the look is running)
     }
 

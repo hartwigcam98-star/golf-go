@@ -441,6 +441,11 @@ public partial class HoleTest : MonoBehaviour
                 var C0 = new[] { (double)D.tee[0] + 4, (double)D.tee[1] - 60 };
                 DropStart(new GolfGo.Sim.Round.Relief { k = "lat", name = "Lateral drop", x = C0[0] + 1.5, y = C0[1] - .5, L = SH.Lie(C0[0] + 1.5, C0[1] - .5), C = C0, d = 300 });
                 yield return Snap("drop.png", 2.5f); DropEnd();
+                foreach (var (mh, up) in new[] { (4, .45f), (9, 0f), (0, .55f) })   // the mini-map: part way up a hole, and at the tee
+                {
+                    LoadHole(mh); CAMV = 1; hud.HidePaper(); intro = false; b = Vector2.Lerp(new Vector2(D.tee[0], D.tee[1]), new Vector2(D.pin[0], D.pin[1]), up); if (up > 0) strokes = 1; bY = D.H(b.x, b.y); PrepareShot(true); camPos = Vector3.zero;
+                    yield return Snap("mini_" + (mh + 1) + ".png", 2.5f);
+                }
             }
             foreach (var cid in new[] { "1W", "7I", "SW", "PT" })   // the Blender club heads close up: from the target, and from the player's eyes
             {
@@ -912,7 +917,7 @@ public partial class HoleTest : MonoBehaviour
         string lie = Lie0; float pd = PinDist;
         if (!rangeOn) hud.SetTop(D.course + " · " + (HoleTown ?? CourseOf(CourseId)?.town ?? ""), D.hole, "Par " + D.par + " · " + D.len + " yds", "Stroke " + (strokes + 1) + (practice ? " · Practice" : " · Round " + DiffStr(roundDiff)));
         hud.SetClub(C.id == "1W" ? "Driver" : char.IsDigit(C.id[0]) && C.id.Length == 2 && C.kind == "wedge" ? C.id + "\u00b0" : C.id, C.putter ? "Putter · " + Mathf.RoundToInt(MaxDist * 3) + " ft" : (C.id == "1W" ? (strokes == 0 ? "Off the tee" : "Off the deck") : C.name) + " · " + Mathf.RoundToInt(MaxDist) + "y", ci > 0, ci < Clubs.Count - 1);
-        hud.SetLie(LieNm(lie, true), Hud.Hex(LieCol.TryGetValue(lie, out var lc) ? lc : "#6db14a"), lie == "green" || pd < 20 ? "Cup " + Mathf.RoundToInt(pd * 3) + " ft" : "Pin " + Mathf.RoundToInt(pd) + " yds");
+        hud.SetLie(LieNm(lie, true), Hud.Hex(LieCol.TryGetValue(lie, out var lc) ? lc : "#6db14a"), lie == "green" || pd < 20 ? "Cup " + Mathf.RoundToInt(pd * 3) + " ft" : "Pin " + Mathf.RoundToInt(pd) + " yds" + PinRise());
         hud.SetShot(stype, C.putter, st == S.Aim, pshot && !C.putter, ShotEnabled, GolfGo.Sim.Short.BunkerSide(lie, pd)); winC = Win;
         // the meter's scale: carry yards along it (feet of roll for a putt on the green)
         bool pg = C.putter && lie == "green", pct = C.putter && !pg; float mx = C.putter ? MaxDist * 3 : MaxDist * (float)SK.ShotMods(C, Si()).carry;
@@ -934,6 +939,8 @@ public partial class HoleTest : MonoBehaviour
 
     // ---------- play ----------
     GolfGo.Sim.Club C => spec && specClub != null ? specClub : Clubs[ci];   // (watching a round: the club they hit)
+    // the pin's height over the ball, beside its distance: from 10 ft, where it starts to change the club (Dec 31 2026)
+    string PinRise() { float ft = (D.H(D.pin[0], D.pin[1]) - D.H(b.x, b.y)) * 3; return rangeOn || Mathf.Abs(ft) < 10 ? "" : (ft > 0 ? " \u25b2" : " \u25bc") + Mathf.RoundToInt(Mathf.Abs(ft)) + " ft"; }
     float PinDist => Vector2.Distance(b, new Vector2(D.pin[0], D.pin[1]));
     void AimAtPin() { var d = new Vector2(D.pin[0], D.pin[1]) - b; aim = Mathf.Atan2(d.x, -d.y); }
     Vector2 Dir(float a) => new Vector2(Mathf.Sin(a), -Mathf.Cos(a));
@@ -1139,6 +1146,7 @@ public partial class HoleTest : MonoBehaviour
         hud.SetCam(aimingHud && !mapView && !lkH && !C.putter && Lie0 != "green", CAMV);
         hud.SetLookBar(lkH, lkH && NearGreen, lkH && fc.read, lkH && fc.follow);
         LookRet(lkH);
+        MiniStep();
         PinAndFlag();
         if (st == S.Aim && !mapView) { string h = fc != null ? (fc.follow ? "Scouting your shot \u00b7 change club or aim \u00b7 drag to turn \u00b7 pinch to zoom" : "Free look \u00b7 tap Landing to follow your shot again") : C.putter ? "Grid lines: red is steep, green is gentle \u00b7 the glow runs downhill" : stype == "full" || stype == "spin" ? "Drag to aim \u00b7 Tap Swing to start" : ShotHint.TryGetValue(stype, out var sh) ? sh : "Drag to aim \u00b7 Tap Swing to start"; if (h != lastHint) { lastHint = h; hud.SetHint(h); } }
         else if (st == S.Aim && mapView && lastHint != "map") { lastHint = "map"; hud.SetHint("Tap the map button to return to your ball"); }
@@ -2069,7 +2077,8 @@ public partial class HoleTest : MonoBehaviour
             new Hud.SetRow { label = "Frame rate", opts = new[] { "60", "120" }, on = Fps120 ? 1 : 0, note = "120 is smoother on ProMotion phones but warms the phone sooner" },
             new Hud.SetRow { label = "Show FPS", opts = new[] { "On", "Off" }, on = fps ? 0 : 1 },
             new Hud.SetRow { label = "Shot feedback", opts = new[] { "On", "Off" }, on = ShotFbOn ? 0 : 1, note = "After each shot: power, timing, and what the lie, wind, slope and strike did" },
-            new Hud.SetRow { label = "Vibration", opts = new[] { "On", "Off" }, on = Haptics.On ? 0 : 1 } };
+            new Hud.SetRow { label = "Vibration", opts = new[] { "On", "Off" }, on = Haptics.On ? 0 : 1 },
+            new Hud.SetRow { label = "Mini-map", opts = new[] { "On", "Off" }, on = MiniOn ? 0 : 1 } };
         if (fps) rows.Add(new Hud.SetRow { label = "Test switches", opts = new[] { "Open" }, on = -1, note = "The putting test, and parts of the picture on or off" });   // (PerfLab.cs: only with Show FPS on)
         hud.ShowSettings(fromHome ? "HOME" : "PAUSED", rows, (r, k) =>
         {
@@ -2086,7 +2095,8 @@ public partial class HoleTest : MonoBehaviour
                 case 7: PlayerPrefs.SetInt("fps2", k == 0 ? 1 : 0); hud.SetFps(""); break;
                 case 8: PlayerPrefs.SetInt("shotfb", k == 0 ? 1 : 0); break;
                 case 9: Haptics.On = k == 0; Haptics.Perfect(); break;   // (turned on: a taste of it)
-                case 10: LabCard(fromHome); return;
+                case 10: PlayerPrefs.SetInt("minimap", k == 0 ? 1 : 0); break;
+                case 11: LabCard(fromHome); return;
             }
             PlayerPrefs.Save(); Settings(fromHome);
         }, () => { SFX?.Tick(); hud.HidePaper(); if (!fromHome) Menu(); else if (homeUp) RefreshHome(true); });

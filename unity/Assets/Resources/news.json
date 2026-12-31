@@ -1,6 +1,16 @@
 {
 "news": [
 {
+   "id": "minimap-dec31",
+   "date": "Dec 31, 2026",
+   "title": "A mini-map, and how far up or down",
+   "items": [
+    "A small map under the hole plate shows what's left of the hole, with your aim and where the shot lands. Tap it for the full map.",
+    "The distance to the pin now says how far above or below you it is, from 10 feet.",
+    "Rather have a clear view? Turn the mini-map off in Settings."
+   ]
+  },
+  {
    "id": "clubhouse2-dec31",
    "date": "Dec 31, 2026",
    "title": "A livelier Clubhouse",
