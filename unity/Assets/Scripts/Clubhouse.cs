@@ -111,7 +111,7 @@ public partial class HoleTest
         int days = (DateTime.Now.Date - t.Value.Date).Days; return days <= 0 ? "today" : days == 1 ? "yesterday" : t.Value.ToString("MMM d", System.Globalization.CultureInfo.InvariantCulture);
     }
     static string SetOn(string at) { var t = AtOf(at); return t == null ? "" : "Set " + t.Value.ToString(t.Value.Year == DateTime.Now.Year ? "MMM d" : "MMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture); }
-    static string GapText(int n) => n <= 0 ? "Level with it" : n == 1 ? "1 shot off" : n + " shots off";
+    static string GapText(int n) => n <= 0 ? "Tied" : n == 1 ? "1 shot off" : n + " shots off";
     Hud.ClubData ClubView()
     {
         var d = new Hud.ClubData { page = clubPage, sort = clubSort, seg = clubSeg, query = clubQuery, loading = clubRows == null && !clubErr, err = clubRows == null && clubErr };

@@ -82,14 +82,18 @@ public partial class HoleTest
         }
         return false;
     }
-    /* the last round finished before this version, if it was never posted (Cam's at Lely, Dec 31): its scores are in the stats and its shots
-       are still in shots-round.json until the next Quick play round starts. Once, and only a round finished since Dec 31 2026. */
+    /* the rounds finished on this phone before rounds posted themselves and never posted (Cam's at Lely, Dec 31). Their scores are in the
+       stats; the shots only of the last one played (shots-round.json holds one round), so the others post without a replay. Once, only
+       rounds finished since Dec 31 2026, and each is looked up first (tried), so one that was posted by hand isn't posted again. */
     static void OwedRescue()
     {
-        if (PlayerPrefs.GetInt("rec-rescue", 0) == 1) return; PlayerPrefs.SetInt("rec-rescue", 1); PlayerPrefs.Save();
-        var f = ShotLoad("round"); if (f.key == null || !f.key.StartsWith("r:")) return; int bar = f.key.LastIndexOf('|');
-        var R = StatsD.Find(f.key); if (R == null || bar < 0 || !int.TryParse(f.key.Substring(bar + 1), out int seed)) return;
-        if (R.daily || !R.done || R.tee != 0 || R.n != 18 || Array.Exists(R.score, s => s <= 0) || R.t < new DateTimeOffset(2026, 12, 31, 6, 0, 0, TimeSpan.Zero).ToUnixTimeMilliseconds()) return;
-        OwedAdd(new OwedRec { cid = R.cid, seed = seed, strokes = R.Strokes, toPar = R.ToPar, holes = (int[])R.score.Clone(), tried = true, shots = ShotsBody("round", f.key, PlayerPrefs.GetString("golfer", "ch06"), seed, -1, 4) });
+        if (PlayerPrefs.GetInt("rec-rescue2", 0) == 1) return; PlayerPrefs.SetInt("rec-rescue2", 1); PlayerPrefs.Save();
+        long since = new DateTimeOffset(2026, 12, 31, 6, 0, 0, TimeSpan.Zero).ToUnixTimeMilliseconds(); string gol = PlayerPrefs.GetString("golfer", "ch06");
+        foreach (var R in StatsD.rounds)
+        {
+            if (R.daily || !R.done || R.tee != 0 || R.n != 18 || R.t < since || !R.key.StartsWith("r:") || Array.Exists(R.score, s => s <= 0)) continue;
+            int bar = R.key.LastIndexOf('|'); if (bar < 0 || !int.TryParse(R.key.Substring(bar + 1), out int seed)) continue;
+            OwedAdd(new OwedRec { cid = R.cid, seed = seed, strokes = R.Strokes, toPar = R.ToPar, holes = (int[])R.score.Clone(), tried = true, shots = ShotsBody("round", R.key, gol, seed, -1, 4) });
+        }
     }
 }
