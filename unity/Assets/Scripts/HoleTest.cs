@@ -261,7 +261,7 @@ public partial class HoleTest : MonoBehaviour
         var args = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(args, "-ggshots"); bool shots = ai >= 0 && ai + 1 < args.Length, setup = !shots && SetupNeeded();
         var sv = LoadSave(CourseId); if (!setup && sv != null && CourseStore.Ready(sv.course)) { SetCourse(sv.course); ResumeRound(sv, false); }   // (a round on a course not downloaded yet: Continue asks for it. With no saved round no hole is loaded yet: D is null until one starts)
         ShowHome();
-        StartCoroutine(SchedFetch()); DailyOwed();   // the daily round: the newest schedule; a finished round that couldn't post yet
+        StartCoroutine(SchedFetch()); DailyOwed(); Try("owed round", OwedRescue); StartCoroutine(RecOwed());   // the daily round: the newest schedule; a finished round that couldn't post yet
         // the look check on GitHub's Mac (unity-test.yml): -ggshots <folder> saves pictures of a few holes, then quits
         if (shots) StartCoroutine(Shots(args[ai + 1])); else if (setup) StartCoroutine(SetupRun(null));   // (Setup.cs: the first launch after an install or an update)
     }
@@ -1963,7 +1963,7 @@ public partial class HoleTest : MonoBehaviour
                 endNote = RoundPuttTest ? "Played with the test putting, so it doesn’t count for course records, personal bests or your stats." : TEE > 0 ? "Played from the " + TeeName(TEE) + ". Course records and personal bests count from the " + TeeName(0) + " only." : isBest ? (best > 0 ? "New personal best — beat your old " + best + "." : "First round in the books. Go again and beat it.") : "Personal best on this device: " + best + "."; endKey = ek;
             }
             c.eyebrow = "Round complete"; c.title = tot + " (" + DiffStr(roundDiff) + ")"; c.note = endNote;
-            RecOffer(tot); if (recPend != null) btn.Add(recPend.done ? "~See " + CourseName + " records" : "%Post to " + CourseName + " records");   // (% : the button shows the post's progress, HudCraft 6)   // recCanPost: a full Quick play round
+            RecOffer(tot); if (recPend != null) btn.Add(recPend.done || recPend.auto ? "~See " + CourseName + " records" : "%Post to " + CourseName + " records");   // (% : the button shows the post's progress, HudCraft 6)   // recCanPost: a full Quick play round
         }
         else
         {

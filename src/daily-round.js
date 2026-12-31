@@ -252,15 +252,42 @@ async function openDailyBoard(fromRound,day,tab){G.paused=true;$('dCardV').hidde
   list.innerHTML=html||'<li class="empty">'+(isToday?'No scores yet today. Be the first.':'Nobody played this day.')+'</li>';
   $('dStatus').textContent=(rows.length?(canSee?'Tap a golfer for their card \u00b7 ':'Finish today\u2019s round to see the other cards \u00b7 '):'')+(rows.length?rows.length+(rows.length===1?' golfer':' golfers'):'')+(myRank?' \u00b7 you '+(isToday?'are ':'were ')+(rows.filter(r=>r.strokes===rows[myRank-1].strokes).length>1?'tied ':'')+(myRank===1?'1st':ordinal(myRank)):'');
   const el=list.querySelector('.me');if(el)el.scrollIntoView({block:'center'});}
-/* ---------- course records (v85): any finished 18-hole Quick play round can be posted to that course's all-time board.
+/* ---------- course records (v85): any finished 18-hole Quick play round is posted to that course's all-time board (by itself since Dec 31 2026).
    Every posted round is kept; the board shows each golfer once, with their best round (fewest strokes, earliest first). ---------- */
 const RECS={cid:null,rows:null,pend:null,tok:0,ctok:0,card:null};
 function recOrder(){return Object.keys(COURSES).sort((a,b)=>stateOf(a).localeCompare(stateOf(b))||COURSES[a].name.localeCompare(COURSES[b].name));}
 function recCanPost(){const n=TB.length;return G.mode==='round'&&!TEE&&(n===18||CUR.short)&&G.scores.length>=n&&G.scores.slice(0,n).every(v=>v>0);}   // a short course's full round is its own length (Nov 2026)
-function recOffer(tot,d){RECS.pend={cid:CUR.id,strokes:tot,to_par:d,holes:G.scores.slice(0,TB.length),done:false,shots:(G.rShots&&G.rShots.length)?{v:1,ch:CHAR_ID,pin:G.pinSeed||0,pv:G.pinV||4,wx:(typeof R3!=='undefined'&&R3.wx!=null)?R3.wx:null,s:G.rShots}:null};
-  $('cardPostV').hidden=false;const nm=dailyName();$('cardName').hidden=!!nm;if(!nm)$('cardName').value='';
-  const b=$('cardPost');b.disabled=false;b.textContent='Post to '+CUR.name+' records';}
-async function recPost(){const P=RECS.pend;if(!P)return;if(P.done){openRecords(P.cid);return;}
+function recOffer(tot,d){const holes=G.scores.slice(0,TB.length),seed=G.pinSeed||0,o=RECS.pend,nm=dailyName();
+  if(!(o&&o.cid===CUR.id&&o.seed===seed&&o.holes.join()===holes.join()))   // (not the same round's card again)
+    RECS.pend={cid:CUR.id,seed,strokes:tot,to_par:d,holes,done:false,auto:false,shots:(G.rShots&&G.rShots.length)?{v:1,ch:CHAR_ID,pin:seed,pv:G.pinV||4,wx:(typeof R3!=='undefined'&&R3.wx!=null)?R3.wx:null,s:G.rShots}:null};
+  const P=RECS.pend;$('cardPostV').hidden=false;$('cardName').hidden=!!nm;if(!nm)$('cardName').value='';
+  if(P.done&&P.auto)$('cNote').textContent+=' Posted to the course records.';
+  if(nm&&DAILY.url&&!P.done&&!P.auto){P.auto=true;recOwedAdd(P);recOwed();}
+  const b=$('cardPost');b.disabled=false;b.textContent=(P.done||P.auto?'See ':'Post to ')+CUR.name+' records';}
+/* a finished round posts itself (Dec 31 2026, Cam), as the daily does. It is kept on the phone before it is sent, so one with no signal
+   (or with the page closed on it) posts later: when the game opens, after the next round, or when the records are opened. A round that
+   has been sent once is looked up first (its course, this player's id, its seed), so it can't be posted twice. */
+const REC_LATER='It will post to the course records when you\u2019re back online.',REC_OWED='golf-rec-owed',recOwedKey=o=>o.cid+'|'+o.seed;
+function recOwedLoad(){try{const L=JSON.parse(localStorage.getItem(REC_OWED)||'[]');return Array.isArray(L)?L:[];}catch(e){return[];}}
+function recOwedStore(L){try{if(L.length)localStorage.setItem(REC_OWED,JSON.stringify(L));else localStorage.removeItem(REC_OWED);return true;}catch(e){return false;}}
+function recOwedAdd(P){const L=recOwedLoad().filter(x=>recOwedKey(x)!==recOwedKey(P)).slice(-9),o={cid:P.cid,seed:P.seed,strokes:P.strokes,to_par:P.to_par,holes:P.holes,shots:P.shots,tried:false};
+  if(!recOwedStore(L.concat(o)))recOwedStore(L.concat({...o,shots:null}));}   // (no room for the replay: the score alone)
+const recOwedDrop=o=>recOwedStore(recOwedLoad().filter(x=>recOwedKey(x)!==recOwedKey(o)));
+function recOwed(){if(RECS.send)return RECS.send;if(!DAILY.url||!dailyName()||!recOwedLoad().length)return Promise.resolve();
+  return RECS.send=(async()=>{const seen=new Set();for(;;){const o=recOwedLoad().find(x=>!seen.has(recOwedKey(x)));if(!o)break;seen.add(recOwedKey(o));try{await recOwedSend(o);}catch(e){}}})().finally(()=>{RECS.send=null;});}
+async function recOwedSend(o){const P=RECS.pend,mine=P&&P.auto&&recOwedKey(P)===recOwedKey(o)?P:null,first=!o.tried,url=DAILY.url+'/rest/v1/course_scores';
+  const say=t=>{const n=$('cNote');if(mine&&RECS.pend===mine&&n&&!$('cardM').hidden&&G.mode==='round'&&G.state==='card'){n.hidden=false;n.textContent=(n.textContent.replace(REC_LATER,'')+' '+t).replace(/ +/g,' ').trim();}};
+  const done=()=>{recOwedDrop(o);RECS.tallyOld=true;if(mine)mine.done=true;};
+  if(o.tried){const r=await fetch(url+'?select=holes,pin:shots->pin&course=eq.'+encodeURIComponent(o.cid)+'&player_id=eq.'+encodeURIComponent(dailyPid())+'&order=created_at.desc&limit=1000',{headers:dailyHdr()});
+    if(!r.ok)return;const L=await r.json();if(L.some(x=>x.pin!=null?x.pin===o.seed:Array.isArray(x.holes)&&x.holes.join()===o.holes.join())){done();return;}}
+  else recOwedStore(recOwedLoad().map(x=>recOwedKey(x)===recOwedKey(o)?{...x,tried:true}:x));
+  const body={course:o.cid,player_id:dailyPid(),name:dailyName(),strokes:o.strokes,to_par:o.to_par,holes:o.holes};if(o.shots)body.shots=o.shots;
+  const send=()=>fetch(url,{method:'POST',headers:dailyHdr({'Content-Type':'application/json',Prefer:'return=minimal'}),body:JSON.stringify(body)});
+  let r=null;try{r=await send();if(r.status>=400&&r.status<500&&r.status!==404&&body.shots){delete body.shots;r=await send();}}catch(e){r=null;}
+  if(r&&r.ok){done();say('Posted to the course records.');return;}
+  if(r&&[400,409,422].includes(r.status)){recOwedDrop(o);if(mine){mine.auto=false;if(RECS.pend===mine)$('cardPost').textContent='Post to '+COURSES[o.cid].name+' records';}return;}   // (turned down for good: the button is there to try by hand)
+  if(first)say(REC_LATER);}
+async function recPost(){const P=RECS.pend;if(!P)return;if(P.done||P.auto){openRecords(P.cid);return;}
   let nm=dailyName();if(!nm){nm=$('cardName').value.replace(/\s+/g,' ').trim().slice(0,16);if(!nm){$('cardName').focus();return;}try{localStorage.setItem('golf-name',nm);}catch(e){}}
   const b=$('cardPost'),note=$('cNote');b.disabled=true;b.textContent='Posting…';
   let ok=false,st=0;const body={course:P.cid,player_id:dailyPid(),name:nm,strokes:P.strokes,to_par:P.to_par,holes:P.holes};if(P.shots)body.shots=P.shots;
@@ -270,6 +297,7 @@ async function recPost(){const P=RECS.pend;if(!P)return;if(P.done){openRecords(P
   if(ok){P.done=true;RECS.tallyOld=true;$('cardName').hidden=true;b.textContent='See '+COURSES[P.cid].name+' records';note.hidden=false;note.textContent='Posted to the course records as '+nm+'.';sfx.tick&&sfx.tick();}
   else{b.textContent='Post to '+COURSES[P.cid].name+' records';note.hidden=false;note.textContent=st===404?'Course records aren’t switched on yet.':'Couldn’t post your score. Check your connection and try again.';}}
 async function recFetch(cid){if(!DAILY.url)return{err:0};
+  await Promise.race([recOwed(),new Promise(r=>setTimeout(r,8000))]);   // (a round of yours still on its way: sent first, so the board has it)
   try{const r=await fetch(DAILY.url+'/rest/v1/course_scores?select=id,name,player_id,strokes,to_par,holes,created_at&course=eq.'+encodeURIComponent(cid)+'&order=strokes.asc,created_at.asc&limit=2000',{headers:dailyHdr()});
     if(!r.ok)return{err:r.status};let all=await r.json();
     // daily rounds played on this course count as course records too (v2026-10-08)
@@ -308,7 +336,7 @@ async function openRecords(cid){G.paused=true;for(const m of['menuM','cardM','in
   const rows=res.rows.slice(0,100),pid=dailyPid();RECS.rows=rows;let rank=0,prev=null,myRank=null;const mine=res.rows.findIndex(r=>pMine(r,pid));
   list.innerHTML=rows.map((r,i)=>{if(r.strokes!==prev){rank=i+1;prev=r.strokes;}const me=pMine(r,pid);if(me)myRank=rank;
     return'<li class="tap'+(me?' me':'')+'" data-i="'+i+'" role="button" tabindex="0"><span class="rk">'+rank+'</span><span class="nm">'+escH(r.name)+(r.day?' <small class="dtag">Daily \u00b7 '+new Date(r.day+'T12:00:00Z').toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'})+'</small>':'')+'</span><span class="tp">'+fmtDiff(r.to_par)+'</span><span class="st">'+r.strokes+'</span></li>';}).join('')
-    ||'<li class="empty">No rounds yet. Finish a Quick play round here and post it, or play this course when it comes up as the daily round.</li>';
+    ||'<li class="empty">No rounds yet. Finish a Quick play round here, or play this course when it comes up as the daily round.</li>';
   const n=res.rows.length;$('rStatus').textContent=n?(n+(n===1?' golfer':' golfers')+' \u00b7 best round each'+(myRank?' \u00b7 you’re '+(rows.filter(r=>r.strokes===rows[myRank-1].strokes).length>1?'tied ':'')+ordinal(myRank):mine>=0?' \u00b7 you’re outside the top 100':'')):'';
   const el=list.querySelector('.me');if(el)el.scrollIntoView({block:'center'});}
 function recCard(i){const r=RECS.rows&&RECS.rows[i];if(!r)return;const C=COURSES[RECS.cid],sc=Array.isArray(r.holes)?r.holes.map(v=>+v||0):[],nm=(r.name||'').split(' ')[0].slice(0,9);

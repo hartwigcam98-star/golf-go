@@ -77,5 +77,5 @@ function menuPlay(){const cid=dailyCourse(dailyDay()),img=courseImg(cid),el=$('m
   try{tourMenuLine();}catch(e){console.error(e);}}
 function dailyMenuLine(){const day=dailyDay(),cid=dailyCourse(day),me=dailyToday();$('mDailyCourse').textContent=COURSES[cid].name;
   $('mDailySub').textContent=dailyNice(day)+' \u00b7 '+(me&&me.done?'You shot '+me.total+' ('+fmtDiff(me.toPar)+') \u00b7 tap for the leaderboard':me&&(me.hi>0||me.mid)?'In progress \u00b7 hole '+((me.hi||0)+1):'Same course for everyone today');
-  if(me&&me.done&&!me.posted)dailyPost();dailyOwed();}
+  if(me&&me.done&&!me.posted)dailyPost();dailyOwed();recOwed();}
 

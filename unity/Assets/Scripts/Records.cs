@@ -3,26 +3,27 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-/* Course records (daily-round.js recOffer / recPost / recFetch / openRecords, v85): a finished 18-hole Quick play round can be posted
-   to that course's all-time board (course_scores); daily rounds played on the course count too (daily_scores, v2026-10-08). The
+/* Course records (daily-round.js recOffer / recPost / recFetch / openRecords, v85): a finished 18-hole Quick play round is posted
+   to that course's all-time board (course_scores) by itself (RecordsAuto.cs); daily rounds played on the course count too (daily_scores, v2026-10-08). The
    board shows each golfer once with their best round (fewest strokes, earliest first), the top 100; tap one for their card.
-   Home: Course records (the course picked); the round's last card: Post to <course> records, then See <course> records. */
+   Home: Course records (the course picked); the round's last card: See <course> records (Post to <course> records when there's no name yet). */
 public partial class HoleTest
 {
-    class RecPend { public string cid, shots; public int strokes, toPar; public int[] holes; public bool done; }
+    class RecPend { public string cid, shots; public int seed, strokes, toPar; public int[] holes; public bool done, auto; }   // auto: it posts itself (RecordsAuto.cs)
     RecPend recPend;
     // recCanPost: a Quick play round with all 18 played (not practice, not the daily)
     void RecOffer(int tot)
     {
         if (practice || daily || TEE != 0 || RoundPuttTest) { recPend = null; return; }   // (recCanPost: the back tees only)
         for (int k = 0; k < NH; k++) if (scores[k] <= 0) { recPend = null; return; }
-        if (recPend != null && recPend.cid == CourseId && recPend.strokes == tot && System.Linq.Enumerable.SequenceEqual(recPend.holes, scores)) return;   // (the same round's card again, after a replay)
-        recPend = new RecPend { cid = CourseId, strokes = tot, toPar = roundDiff, holes = (int[])scores.Clone(), shots = ShotsBody("round", "r:" + CourseId + "|" + roundSeed, golferId, roundSeed, gLook != null ? gLook.wx : -1, pinV) };   // (recOffer: the round's shots, its pins' seed and weather)
+        if (recPend != null && recPend.cid == CourseId && recPend.seed == roundSeed && recPend.strokes == tot && System.Linq.Enumerable.SequenceEqual(recPend.holes, scores)) return;   // (the same round's card again, after a replay)
+        recPend = new RecPend { cid = CourseId, seed = roundSeed, strokes = tot, toPar = roundDiff, holes = (int[])scores.Clone(), shots = ShotsBody("round", "r:" + CourseId + "|" + roundSeed, golferId, roundSeed, gLook != null ? gLook.wx : -1, pinV) };   // (recOffer: the round's shots, its pins' seed and weather)
+        if (Online.Name != "") RecAuto(recPend);
     }
     void RecPost()
     {
         var P = recPend; if (P == null) return;
-        if (P.done) { OpenRecords(P.cid, true); return; }
+        if (P.done || P.auto) { OpenRecords(P.cid, true); return; }
         if (Online.Name == "") { hud.PaperBtnDone(false, "Post to " + CourseName + " records", null); RecName(); return; }
         if (!hud.PaperBtnBusy) hud.Toast("POSTING…", CourseName + " records", Hud.Cream);   // (from the round's card the button itself shows it: HudCraft 6)
         string Body(string shots) { var o = new Online.Obj().S("course", P.cid).S("player_id", Online.Pid).S("name", Online.Name).N("strokes", P.strokes).N("to_par", P.toPar).Ints("holes", P.holes); if (shots != null) o.Raw("shots", shots); return o.ToString(); }
@@ -85,6 +86,9 @@ public partial class HoleTest
     }
     IEnumerator RecFetch(string cid, int tok)
     {
+        // (a round of yours still on its way: sent first, so the board has it)
+        if (!owedBusy && OwedLoad().list.Count > 0) StartCoroutine(RecOwed());
+        for (float t0 = Time.realtimeSinceStartup; owedBusy && Time.realtimeSinceStartup - t0 < 8;) yield return null;
         List<RecRow> all = null; long code = 0; string q = Uri.EscapeDataString(cid);
         yield return Online.Rest("GET", "course_scores?select=id,name,player_id,strokes,to_par,holes,created_at&course=eq." + q + "&order=strokes.asc,created_at.asc&limit=2000", null, (c, t) =>
         { code = c; if (c == 200) try { all = RecParse(t, false); } catch (Exception e) { Debug.Log("[records] parse " + e.Message); } });
@@ -193,7 +197,7 @@ public partial class HoleTest
                 if (me && myRank == 0) myRank = rank;
                 bd.rows.Add((rank.ToString(), r.name + (r.day != null ? "  · Daily " + DayNice(r.day) : ""), DiffStr(r.toPar), r.strokes.ToString(), me, r.holes != null));
             }
-            bd.empty = "No rounds yet. Finish a Quick play round here and post it, or play this course when it comes up as the daily round.";
+            bd.empty = "No rounds yet. Finish a Quick play round here, or play this course when it comes up as the daily round.";
             int n = recRows.Count;
             if (n > 0)
             {
