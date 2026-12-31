@@ -27,9 +27,9 @@ static class ClubTests
         // a daily cut short counts for nothing; one with 18 holes can take a record
         var cut = R("og", "x", -9, "2026-12-28"); cut.holes[17] = 0; Eq("unfinished daily", new ClubBook(new[] { R("cam", "x", 0), cut }).rec["x"].key, "cam"); Eq("daily record", new ClubBook(new[] { R("cam", "x", 0), R("og", "x", -1, "2026-12-28") }).rec["x"].key, "og");
         // an ace is news, unless the round took somebody's record; a best round needs five before it
-        Eq("ace", News(new ClubBook(new[] { R("cam", "x", 0), R("og", "x", 3, null, 7) })), "og:Ace:x cam:First:x"); Eq("ace's hole", new ClubBook(new[] { R("og", "x", 3, null, 7) }).news[0].hole, 7);
+        Eq("ace", News(new ClubBook(new[] { R("cam", "x", 0), R("og", "x", 3, null, 7) })), "og:Ace:x cam:First:x!"); Eq("ace's hole", new ClubBook(new[] { R("og", "x", 3, null, 7) }).news[0].hole, 7);
         Eq("record beats ace", News(new ClubBook(new[] { R("cam", "x", 0), R("og", "x", -1, null, 7) })), "og:Took:x! cam:First:x");
-        var B = new List<ClubRound> { R("cam", "z", -20) }; for (int i = 0; i < 5; i++) B.Add(R("og", "z", 1)); B.Add(R("og", "z", 0)); Eq("best round", News(new ClubBook(B)), "og:Best:z cam:First:z"); B.RemoveAt(1); Eq("too soon for a best", News(new ClubBook(B)), "cam:First:z");
+        var B = new List<ClubRound> { R("cam", "z", -20) }; for (int i = 0; i < 5; i++) B.Add(R("og", "z", 1)); B.Add(R("og", "z", 0)); Eq("best round", News(new ClubBook(B)), "og:Best:z cam:First:z!"); B.RemoveAt(1); Eq("too soon for a best", News(new ClubBook(B)), "cam:First:z!");
         // the week: Mondays, places, ties, the better of two rounds in a day
         Eq("monday of a thursday", ClubBook.Monday("2026-12-31"), "2026-12-28"); Eq("monday of a sunday", ClubBook.Monday("2027-01-03"), "2026-12-28"); Eq("monday of a monday", ClubBook.Monday("2026-12-28"), "2026-12-28");
         c = new ClubBook(new[] { R("cam", "x", 0, "2026-12-28"), R("og", "x", -1, "2026-12-28"), R("pap", "x", 5, "2026-12-28"), R("new", "x", 9, "2026-12-28"), R("cam", "y", -2, "2027-01-03"), R("pap", "y", -2, "2027-01-03"), R("og", "y", 0, "2027-01-03"), R("cam", "y", 7, "2027-01-03"), R("og", "y", 0, "2027-01-04") });
