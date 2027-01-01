@@ -5,7 +5,7 @@ using UnityEngine;
 using GolfGo.Sim;
 
 /* The Clubhouse (Cam, Dec 30; made over Dec 31): the home screen's middle tab. The front page has the week's race on the daily, the latest
-   news (records taken, firsts, bests, aces), the records you're closest to, and the players. From it: every course's record (to win, yours,
+   news (records taken, firsts, bests, aces), and the players. From it: every course's record (to win, yours,
    all), the rankings, the news in full, and a golfer's page (you against them, the records they hold, their stats: TheirStats.cs).
    The sums are Sim/Club.cs; HudClub.cs draws it. Everything is worked out on this phone from the scores already posted (both tables, a page
    of 1000 rows at a time), kept for a few minutes. The player cards use the same rows, so a card and the rankings can't disagree.
@@ -130,7 +130,8 @@ public partial class HoleTest
         var LW = book.Week(DayShift(mon, -7)); string won = LW.Count == 0 || LW[0].pts == 0 ? "" : LW.Count > 1 && LW[1].pts == LW[0].pts ? "Last week: a tie on " + LW[0].pts + "." : "Last week: " + ClubName(LW[0].key) + ", " + LW[0].pts + ".";
         d.weekNote = "The daily scores 3, 2 and 1. New race every Monday." + (won == "" ? "" : " " + won);
         ClubNewsView(d, 3);
-        if (me != null) foreach (var g in book.ToWin(me.key)) { if (g.mine == null || d.chase.Count == 2) break; d.chase.Add(new Hud.ClubChase { cid = g.cid, name = CName(g.cid), sub = ClubName(g.rec.key) + " " + DiffStr(g.rec.toPar) + " · you " + DiffStr(g.mine.toPar), gap = GapText(g.Shots) }); }
+        int my = me != null && held.TryGetValue(me.key, out int mh) ? mh : 0;
+        d.recNote = Plural(Courses.Length, "course") + (me != null ? " · you hold " + my : "");
         var L = new List<ClubP>(P); L.Sort((a, b) => { bool ra = a.full >= ClubMin, rb = b.full >= ClubMin; return ra != rb ? (ra ? -1 : 1) : ra ? a.avg.CompareTo(b.avg) : b.rounds.CompareTo(a.rounds); });
         for (int i = 0; i < L.Count; i++) { bool mine = me != null && L[i].key == me.key; if (i >= 5 && !mine) continue; d.rows.Add(new Hud.ClubRow { id = P.IndexOf(L[i]), name = L[i].name, sub = (held.TryGetValue(L[i].key, out int n) ? n : 0).ToString(), value = L[i].full >= ClubMin ? Avg1(L[i].avg) : "–", me = mine }); }
     }

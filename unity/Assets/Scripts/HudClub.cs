@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/* Drawing the Clubhouse tab (Clubhouse.cs fills ClubData): the front page (the week, the news, records to chase, the players), and the pages
+/* Drawing the Clubhouse tab (Clubhouse.cs fills ClubData): the front page (the week, the news, the players, the way to the course records), and the pages
    behind it: every course's record, the rankings, all the news, and a golfer (you against them; the records they hold). */
 public partial class Hud
 {
@@ -11,13 +11,12 @@ public partial class Hud
     public class ClubCourse { public string id, name, town, who, score, sub; public bool me, open, play; }
     public class ClubWeek { public int id, pts; public string name; public int[] place; public bool me; }
     public class ClubItem { public string cid, text, sub, btn, ev, open; public bool hot; }
-    public class ClubChase { public string cid, name, sub, gap; }
     public class ClubData
     {
         public string page = ""; public bool loading, err; public int sort, seg, recSort; public string query, none;
         // the front
         public List<ClubWeek> week = new List<ClubWeek>(); public int today; public string weekLeft, weekNote;
-        public List<ClubItem> news = new List<ClubItem>(); public List<ClubChase> chase = new List<ClubChase>(); public List<ClubRow> rows = new List<ClubRow>();   // rows: the players (the front: sub is their records, value their average)
+        public List<ClubItem> news = new List<ClubItem>(); public string recNote; public List<ClubRow> rows = new List<ClubRow>();   // rows: the players (the front: sub is their records, value their average)
         // the rankings
         public int split; public string valueHead, splitNote;       // split: the rows from here on aren't ranked
         // the records, and a golfer's
@@ -111,22 +110,6 @@ public partial class Hud
         }
         Para(ct, d.weekNote, fBody, 13, PMuted, px, ref y, iw, 22);
         if (d.news.Count > 0) { ClubHead(ct, px, ref y, iw, "Latest", "See all", "club:news"); y = ClubNewsList(ct, lazy, px, y, iw, d) + 18; }
-        // the two records you're closest to
-        ClubHead(ct, px, ref y, iw, "Records to chase", "All records", "club:records");
-        if (d.chase.Count == 0) { var t = Txt(ct, "None", fBody, 15, PMuted); t.horizontalOverflow = HorizontalWrapMode.Wrap; At(t.rectTransform, px, y, iw, 40); t.text = "Finish a full round and the records you’re closest to show here."; y += 40 + 18; }
-        else
-        {
-            float w = (iw - 10) / 2, ph = Mathf.Round(w * .5f), h = 8 + ph + 6 + 22 + 18 + 8 + 44 + 8;
-            for (int i = 0; i < d.chase.Count; i++)
-            {
-                var q = d.chase[i]; float x = px + i * (w + 10); var b = Box(ct, "Chase", 16, Color.white, 2, PInk); At(b.rectTransform, x, y, w, h); Tap(b, "club:course:" + q.cid);
-                ClubPic(lazy, b.transform, q.cid, 8, 8, w - 16, ph); float yy = 8 + ph + 6;
-                var n = Txt(b.transform, "N", fDisp, 17, PInk); At(n.rectTransform, 9, yy, w - 18, 22); n.text = q.name; FitText(n, w - 18); yy += 22;
-                var s = Txt(b.transform, "S", fBody, 13, PMuted); At(s.rectTransform, 9, yy, w - 18, 18); s.text = q.sub; FitText(s, w - 18); yy += 18 + 8;
-                ClubBtn(b.transform, 8, yy, w - 16, 44, "Play · " + q.gap, "club:play:" + q.cid, 1);
-            }
-            y += h + 22;
-        }
         // the players
         ClubHead(ct, px, ref y, iw, "Players", "Rankings", "club:rankings"); { float top = y; var bg = Box(ct, "Players", 16, HowBg); y += 8;
             var h1 = Txt(ct, "H1", fBold, 13, PMuted); At(h1.rectTransform, px + 16, y, 100, 16); h1.text = "All time"; var h2 = Txt(ct, "H2", fBold, 13, PMuted, TextAnchor.MiddleRight); At(h2.rectTransform, px + iw - 6 - 100 - 80, y, 80, 16); h2.text = "Records";
@@ -140,7 +123,11 @@ public partial class Hud
                 var c = Txt(b.transform, "C", fBody, 20, PMuted, TextAnchor.MiddleCenter); At(c.rectTransform, iw - 12 - 24, -1, 18, 46); c.text = "›"; y += 46;
             }
             if (d.rows.Count == 0) { var e = Txt(ct, "E", fBody, 15, PMuted, TextAnchor.MiddleCenter); At(e.rectTransform, px, y, iw, 40); e.text = "No rounds posted yet"; y += 40; }
-            y += 6; At(bg.rectTransform, px, top, iw, y - top); }
+            y += 6; At(bg.rectTransform, px, top, iw, y - top); y += 12; }
+        // the way to every course's record
+        var cr = Box(ct, "Records", 14, Color.white, 2, PInk); At(cr.rectTransform, px, y, iw, 58); Tap(cr, "club:records");
+        var c1 = Txt(cr.transform, "N", fDisp, 18, PInk); At(c1.rectTransform, 16, 8, iw - 56, 24); c1.text = "Course records"; var c2 = Txt(cr.transform, "S", fBody, 14, PMuted); At(c2.rectTransform, 16, 32, iw - 56, 18); c2.text = d.recNote; FitText(c2, iw - 56);
+        var c3 = Txt(cr.transform, "C", fBody, 22, PInk, TextAnchor.MiddleCenter); At(c3.rectTransform, iw - 36, -1, 24, 58); c3.text = "›"; y += 58;
         return y + 14;
     }
     // the news: what happened, how long ago, and Watch (or Win it back)
@@ -221,18 +208,19 @@ public partial class Hud
         if (L.Count == 0) { var e = Txt(clubRes, "E", fBody, 15, PMuted, TextAnchor.MiddleCenter); At(e.rectTransform, px, y, iw, 44); e.text = q != "" ? "No course matches" : d.none ?? "No records yet"; y += 44; }
         for (int i = 0; i < L.Count; i++)
         {
+            // a tap on the row opens the course's records; Play goes straight to a round there (Cam: from any of these lists)
             var c = L[i]; if (q == "" && d.heads.TryGetValue(i, out var hd)) { if (i > 0) y += 16; ClubHead(clubRes, px, ref y, iw, hd); }
-            ClubRule(clubRes, px, y, iw); var b = Box(clubRes, "Course", 8, Color.clear); At(b.rectTransform, px, y, iw, 62); Tap(b, "club:course:" + c.id); float right = c.play ? 66 : 20;
-            ClubPic(lazy, b.transform, c.id, 0, 8, 62, 46); string s2 = c.play ? (string.IsNullOrEmpty(c.score) ? c.who : c.who + " · " + c.score) : c.who; float tw = iw - 72 - right - (c.play ? 6 : 66);
+            ClubRule(clubRes, px, y, iw); var b = Box(clubRes, "Course", 8, Color.clear); At(b.rectTransform, px, y, iw, 62); Tap(b, "club:course:" + c.id);
+            const float pw = 58, sw = 62; bool col = !c.play && !string.IsNullOrEmpty(c.score);   // col: the score has its own column (the ones to win say it in words)
+            ClubPic(lazy, b.transform, c.id, 0, 8, 62, 46); string s2 = c.play && !string.IsNullOrEmpty(c.score) ? c.who + " · " + c.score : c.who; float tw = iw - 72 - pw - 8 - (col ? sw + 6 : 0);
             var n = Txt(b.transform, "N", fBold, 17, PInk); At(n.rectTransform, 72, 11, tw, 20); n.text = c.name; FitText(n, tw);
             var w = Txt(b.transform, "W", c.me ? fBold : fBody, 14, c.me ? PInk : PMuted); At(w.rectTransform, 72, 33, tw, 18); w.text = s2; FitText(w, tw);
-            if (c.play) ClubBtn(b.transform, iw - 62, 9, 62, 44, "Play", "club:play:" + c.id, 1, 16);
-            else
+            if (col)
             {
-                var v = Txt(b.transform, "V", fDisp, 20, PInk, TextAnchor.MiddleRight); At(v.rectTransform, iw - 20 - 70, c.sub != null ? 9 : 0, 70, c.sub != null ? 24 : 62); v.text = c.score;
-                if (c.sub != null) { var u = Txt(b.transform, "U", fBody, 14, PMuted, TextAnchor.MiddleRight); At(u.rectTransform, iw - 20 - 80, 33, 80, 18); u.text = c.sub; }
-                var g = Txt(b.transform, "C", fBody, 20, PMuted, TextAnchor.MiddleCenter); At(g.rectTransform, iw - 16, -1, 18, 62); g.text = "›";
+                float x = iw - pw - 10 - sw; var v = Txt(b.transform, "V", fDisp, 20, PInk, TextAnchor.MiddleRight); At(v.rectTransform, x, c.sub != null ? 9 : 0, sw, c.sub != null ? 24 : 62); v.text = c.score;
+                if (c.sub != null) { var u = Txt(b.transform, "U", fBody, 14, PMuted, TextAnchor.MiddleRight); At(u.rectTransform, x, 33, sw, 18); u.text = c.sub; FitText(u, sw); }
             }
+            ClubBtn(b.transform, iw - pw, 9, pw, 44, "Play", "club:play:" + c.id, 1, 16);
             y += 62;
         }
         At(hold, 0, 0, 1, 1); At(clubRes, 0, ry, cw, y); return ry + y + 14;
