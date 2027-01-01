@@ -49,8 +49,8 @@ function pnwUnder(h,near,far){if(!R3T_PNW[CUR.id]||!h.lg||!CUR.surr)return;const
     if(lieCodeAt(h,x,y)!==0)continue;const dm=L.dmown?L.dmown[k]:9;if(dm<4||dm>46||R()>1.15-dm/50)continue;if(surrAt(x+T0[0],y+T0[1])!=='wood'||(h.water||[]).some(w=>polyDist(w,x,y,17)<16))continue;
     const s=(x-a0[0])*ux+(y-a0[1])*uy,w=Math.abs((x-a0[0])*uy-(y-a0[1])*ux);if(s>-14&&s<Math.min(l,240)&&w<11)continue;
     const low=dm<9||q<.6,r=low?1.5+v*1.5:2.2+v*1.3;if(!put(x,y,r))continue;
-    const t={x,y,r,con:0,naip:1,shade:sh,d:0,preset:low?'waxmyrtle':q<.78?'cottonwood':q<.9?'maple':'redcedar',mh:low?1.6+v*2.4:6+v*5,mb:low?.15:1,shrub:low?1:0};
-    t.dp=dplayAt(h,x,y);t.gh=hAtH(h,x,y);if(t.dp<30&&nn<220){nn++;near.push(t);}else{nf++;far.push(t);}}}
+    const t={x,y,r,con:0,naip:1,shade:sh,d:0,preset:low?'waxmyrtle':q<.78?'cottonwood':q<.9?'maple':'redcedar',mh:low?1.6+v*2.4:6+v*5,mb:low?.15:1,shrub:low?1:0,under:1};
+    t.dp=dplayAt(h,x,y);t.gh=hAtH(h,x,y);if(t.dp<30&&nn<120){nn++;near.push(t);}else{nf++;far.push(t);}}}
 function r3NaipApply(h){const N=r3NaipLoad(CUR.data||CUR.id);if(!N)return false;const T0=h.T0,b=h.bounds,E=N.ext;
   const blds=(h.buildings||[]).filter(q=>q.pts&&q.pts.length>2),houses=h.houses||[];
   const onHouse=(x,y)=>blds.some(q=>x>q.bb[0]-2&&x<q.bb[2]+2&&y>q.bb[1]-2&&y<q.bb[3]+2&&inPoly(q,x,y))||houses.some(q=>hyp(q.x-x,q.y-y)<q.w*.6);
@@ -90,7 +90,7 @@ function r3NaipApply(h){const N=r3NaipLoad(CUR.data||CUR.id);if(!N)return false;
       if(near.concat(far).some(t=>Math.abs(t.x-x)<2.5&&Math.abs(t.y-y)<2.5))continue;
       const t={x,y,r:1.6,con:0,shade:Rs(),cactus:1,preset:'saguaro',d:0,gh:hAtH(h,x,y),vs:.85+Rs()*.4};if(dp<85){t.dp=dp;near.push(t);}else far.push(t);}}
   coastShrubs(h,near,far);pnwUnder(h,near,far);
-  near.sort((a,c)=>a.dp-c.dp);while(near.length>420)far.push(near.pop());
+  near.sort((a,c)=>a.dp-c.dp);{const cap=420+near.filter(t=>t.under).length;while(near.length>cap)far.push(near.pop());}   // (undergrowth never takes a real tree's place)
   // keep the old map trees that lie beyond the photo
   for(const t of h.farTrees||[]){const cx=t.x+T0[0],cy=t.y+T0[1];if(cx<E[0]||cx>E[2]||cy<E[1]||cy>E[3])far.push(t);}
   far.sort((a,c)=>(a.d||0)-(c.d||0));if(far.length>4200)far.length=4200;
