@@ -62,8 +62,7 @@ public partial class HoleTest : MonoBehaviour
             ("dist", "Distance", new[] { "+2% carry on every club" }, new[] { "Chips and pitches release 25% more", "Less backspin, wind moves it 5% more" }),
             ("ure", "Tour urethane", new[] { "Approaches roll 10% less, short game checks 15% more", "More backspin" }, new[] { "\u22122% carry on every club" }),
             ("low", "Low spin", new[] { "Wind moves it 20% less" }, new[] { "Shaping 30% weaker", "Approaches roll out 20% more, chips 10% more" }) }) };
-    static string GearLine((string id, string name, string[] g, string[] c) m) => m.id == "std" ? "Balanced: no strengths, no weaknesses" : string.Join(" \u00b7 ", System.Linq.Enumerable.Concat(System.Linq.Enumerable.Select(m.g, t => "+ " + t), System.Linq.Enumerable.Select(m.c, t => "\u2212 " + t)));
-    // the bag panel (renderBag): each slot and its model; tap a slot to pick another
+    // the gear in words, for the Me tab's row
     string BagSummary() { var q = BagNow(); var n = new List<string>(); for (int i = 0; i < 5; i++) if (q[i] != "std") n.Add(System.Array.Find(BAG_SLOTS[i].m, m => m.id == q[i]).name); return n.Count == 0 ? "Standard bag" : string.Join(" \u00b7 ", n); }
     // drawBallGear: Distance is optic yellow, Low spin orange, the rest white (the urethane's red band is left out)
     void BallColour() { var q = BagNow(); var c = q[4] == "dist" ? new Color(1, .93f, .28f) : q[4] == "low" ? new Color(1, .52f, .14f) : Color.white; var r = ball.GetComponent<MeshRenderer>(); r.sharedMaterial.color = c; }   // (the web's ball: tint 1,1,1 on its gloss material)
@@ -104,38 +103,7 @@ public partial class HoleTest : MonoBehaviour
         return l;
     }
     static string ClubShort(GolfGo.Sim.Club c) => c.id == "1W" ? "DR" : c.putter ? "PT" : char.IsDigit(c.id[0]) && c.id.Length == 2 && c.kind == "wedge" ? c.id + "\u00b0" : c.id;
-    // the bag editor: every club as a chip, the 14 in the bag dark; tap to put one in or take it out; Save at 14
-    List<string> bagEdit;
-    void BagClubsMenu(bool instant = false)
-    {
-        if (bagEdit == null) bagEdit = BagIds();
-        var all = AllClubs(); all.Sort((a, b) => a.deg.CompareTo(b.deg));
-        var heads = new[] { ("Woods", "wood"), ("Hybrids", "hybrid"), ("Irons", "iron"), ("Wedges", "wedge") };
-        var groups = new List<(string, List<Hud.BagItem>)>();
-        foreach (var (h, k) in heads)
-        {
-            var items = new List<Hud.BagItem>();
-            for (int i = 0; i < all.Count; i++)
-            {
-                var c = all[i]; if (c.putter || (c.kind == "wedge" ? "wedge" : c.kind) != k) continue;
-                items.Add(new Hud.BagItem { label = ClubShort(c), sub = Mathf.RoundToInt((float)(c.carry * (SK != null ? SK.Cm.Carry(c) : 1))) + "y", on = bagEdit.Contains(c.id), idx = i });
-            }
-            if (items.Count > 0) groups.Add((h, items));
-        }
-        int n = bagEdit.Count; string note = n == 14 ? "14 clubs with the putter: tap one to swap it out" : n < 14 ? "Pick " + (14 - n) + " more (" + n + " of 14 with the putter)" : "Take out " + (n - 14) + " (" + n + " of 14 with the putter)";
-        hud.ShowBag("Your bag \u00b7 " + n + " of 14 clubs", groups, k =>
-        {
-            var c = all[k]; SFX?.Tick();
-            if (bagEdit.Contains(c.id)) bagEdit.Remove(c.id);
-            else if (bagEdit.Count >= 14) hud.Toast("BAG IS FULL", "Take a club out first: 14 is the limit", Hud.Cream);
-            else bagEdit.Add(c.id);
-            BagClubsMenu(true);
-        }, note, n == 14 ? "Save bag" : "Needs 14 clubs", () =>
-        {
-            if (bagEdit.Count != 14) { hud.Toast("14 CLUBS", "Pick exactly 14 with the putter", Hud.Cream); return; }
-            PlayerPrefs.SetString("bag14", string.Join(",", bagEdit)); PlayerPrefs.Save(); bagEdit = null; ApplyClubs(); hud.HidePaper(); BagMenu();
-        }, () => { bagEdit = null; BagMenu(); }, instant);
-    }
+    List<string> bagEdit;   // (BagScreen.cs: the clubs being picked)
     // openBag / pickClub: every club with its carry from this lie; tap one to play it
     void OpenBag()
     {
@@ -161,15 +129,6 @@ public partial class HoleTest : MonoBehaviour
             PrepareShot(false);
         });
     }
-    void BagMenu()
-    {
-        var q = BagNow(); var opts = new List<(string, string, bool)>();
-        for (int i = 0; i < 5; i++) { var Sl = BAG_SLOTS[i]; var cur = System.Array.Find(Sl.m, m => m.id == q[i]); if (cur.name == null) cur = Sl.m[0]; opts.Add((Sl.name + " \u00b7 " + cur.name, GearLine(cur), false)); }
-        opts.Add(("Your 14 clubs", BagClubsLine(), false));
-        opts.Add(("Clubs & yardages", "Carry, total and the gaps through your bag", false));
-        opts.Add(("Done", "", true));
-        hud.ShowChoice("Your bag", "Build your bag", "Every model trades a strength for a weakness.", opts, k => { hud.HideChoice(); if (k < 5) SlotMenu(k); else if (k == 5) BagClubsMenu(); else if (k == 6) Yardages(BagMenu); else { if (homeUp) RefreshHome(true); } });
-    }
     // bagYardages / renderBag's table: each club with this golfer and bag, full swing, no wind, on the fairway: loft, carry, total, gap
     void Yardages(System.Action back = null)
     {
@@ -188,17 +147,6 @@ public partial class HoleTest : MonoBehaviour
     }
     string BagClubsLine() { var l = BagClubs(); var n = new List<string>(); foreach (var c in l) if (!c.putter) n.Add(ClubShort(c)); return string.Join(" ", n) + " PT"; }
     string BagRowLine() { var b = BagSummary(); return "14 clubs" + (b == "Standard bag" ? "" : " \u00b7 " + b) + " \u00b7 " + BagClubsLine(); }
-    void SlotMenu(int i)
-    {
-        var Sl = BAG_SLOTS[i]; var q = BagNow(); var opts = new List<(string, string, bool)>();
-        foreach (var m in Sl.m) opts.Add((m.name, GearLine(m), m.id == q[i]));
-        hud.ShowChoice("Your bag", Sl.name, null, opts, k =>
-        {
-            q[i] = Sl.m[k].id; PlayerPrefs.SetString("bag", string.Join(",", q)); BallColour();
-            if (SK != null) { SK.Cm = GolferMods(golferId); if (st == S.Aim) PrepareShot(false); }
-            hud.HideChoice(); BagMenu();
-        });
-    }
     // each golfer's trait (golfers.js), shown when picking
     static string Trait(string id) => id == "ch06" ? "Pure striker: irons and hybrids stray 15% less" : id == "ch28" ? "Pro swing: driver and woods stray 15% less" : id == "ch42" ? "Range rat: perfect strikes +5% with woods, irons bite harder" : "";
     static readonly string[][] Golfers = { new[] { "ch06", "Dex" }, new[] { "ch28", "Andre" }, new[] { "ch42", "Danny" } };
@@ -425,7 +373,9 @@ public partial class HoleTest : MonoBehaviour
             hud.HidePaper(); SetCourse("troy"); ShowHome(); OpenNews(false, 0); yield return Snap("news.png", .6f);
             hud.HidePaper(); PickTees(() => { }); yield return Snap("tees.png", .6f);
             hud.HideChoice(); Yardages(); yield return Snap("yardages.png", .6f);
-            hud.HidePaper(); BagClubsMenu(); yield return Snap("bag14.png", .6f); bagEdit = null;
+            hud.HidePaper(); BagMenu(); yield return Snap("bag_all.png", .8f);   // (the bag screen: BagScreen.cs)
+            foreach (var (bc, bm, bf) in new[] { ("1W", "max", "bag_driver"), ("7I", "cav", "bag_iron"), ("SW", "milled", "bag_wedge"), ("PT", "mallet", "bag_putter"), ("ball", "low", "bag_ball") }) { BagEvent("club:" + bc); BagEvent("model:" + bm); yield return Snap(bf + ".png", .5f); }
+            BagEvent("tab:yards"); yield return Snap("bag_yards.png", .5f); BagEvent("tab:edit"); yield return Snap("bag_clubs.png", .5f); BagClose();
             hud.HidePaper(); OpenHl(); yield return Snap("saved.png", .6f);
             hud.HidePaper(); HideHome(); practice = false; daily = false; roundSeed = 1234; RangeGo(); camPos = Vector3.zero; yield return Snap("range_tee.png", 3);
             if (rg?.targets != null && rg.targets.Length > 2)
@@ -1135,7 +1085,7 @@ public partial class HoleTest : MonoBehaviour
         {   // the home screen covers the course: only the download bar and the HUD's own timers run (the round's steps below
             // reached for things that belong to a hole, a course not yet on the phone, and threw every frame: Dec 3 2026)
             if (CourseStore.Busy != null && hud.LoadOpen) { long sz0 = CourseStore.Size(CourseStore.Busy); hud.SetLoad(CourseStore.Progress, CourseStore.MB((long)(sz0 * CourseStore.Progress)) + " of " + CourseStore.MB(sz0)); }
-            hud.Tick(dt);
+            BagTick(dt); hud.Tick(dt);
             return;
         }
         if (CourseStore.Busy != null && hud.LoadOpen) { long sz = CourseStore.Size(CourseStore.Busy); hud.SetLoad(CourseStore.Progress, CourseStore.MB((long)(sz * CourseStore.Progress)) + " of " + CourseStore.MB(sz)); }
