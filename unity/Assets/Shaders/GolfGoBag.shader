@@ -71,7 +71,7 @@ Shader "GolfGo/Bag"
                 float3 L = normalize(float3(-0.35, 0.75, -0.6));
                 float nl = saturate(dot(N, L)), up = N.y * 0.5 + 0.5;
                 float3 base = _Color.rgb;
-                float3 diff = base * (1.0 - _Metallic) * (lerp(float3(0.16, 0.19, 0.13), float3(0.50, 0.54, 0.60), up) + nl * float3(0.62, 0.59, 0.53));
+                float3 diff = base * (1.0 - _Metallic) * (lerp(float3(0.16, 0.19, 0.13), float3(0.50, 0.54, 0.60), up) + nl * float3(0.80, 0.76, 0.69));
                 float3 F0 = lerp(float3(0.04, 0.04, 0.04), base, _Metallic);
                 float f = pow(1.0 - saturate(nv), 5.0) * (1.0 - _Rough);
                 float3 F = F0 + (float3(1.0, 1.0, 1.0) - F0) * f;
