@@ -3,8 +3,8 @@ import os, re, json, time, requests, numpy as np, pdal
 from pyproj import Transformer
 os.makedirs('out', exist_ok=True)
 AX, BX, AY, BY = 85706.48016232585, 8062563.091941782, -120923.72639999999, 5471795.173273797   # course yards <-> lon/lat (naip/xf.json)
-SPOTS = {'h04': (-312.4, 308.7), 'h07': (423.1, 374.1)}   # the two trees, course yards
-HALF = 75
+SPOTS = {'h02': (290.8, 28.3), 'h03': (-50.8, 201.4), 'h04': (-334.1, 313.8), 'h05': (144.4, 272.1), 'h06': (76, 377.5), 'h07': (427.9, 389.4), 'h08': (315.6, 379), 'h13': (-357, 113.5), 'h14': (84, 10.2), 'h15': (-274, -10.2)}   # the game's tees, course yards
+HALF = 100
 def log(*a): print(*a, flush=True)
 def ext(c):
     x, y = c; return ((x - HALF - BX) / AX, (y + HALF - BY) / AY, (x + HALF - BX) / AX, (y - HALF - BY) / AY)   # W S E N
@@ -12,7 +12,7 @@ CAP = 'https://imageserver.gisdata.mn.gov/cgi-bin/wmsll?VERSION=1.3.0&SERVICE=WM
 r = requests.get(CAP, timeout=120); r.raise_for_status()
 layers = re.findall(r'<Layer[^>]*>\s*<Name>([^<]+)</Name>\s*<Title>([^<]*)</Title>', r.text)
 json.dump(layers, open('out/layers.json', 'w'), indent=0)
-want = [l for l in layers if re.match(r'(fsa|naip)20(1[3-9]|2\d)', l[0]) or re.search(r'wright|annandale|202[2-6]', (l[0] + l[1]).lower())]
+want = [l for l in layers if re.match(r'fsa20(15|19|21|23|25)$', l[0])]
 log('picked', want)
 for k, c in SPOTS.items():
     W, S, E, N = ext(c)
