@@ -34,6 +34,13 @@ static class ClubTests
         Eq("monday of a thursday", ClubBook.Monday("2026-12-31"), "2026-12-28"); Eq("monday of a sunday", ClubBook.Monday("2027-01-03"), "2026-12-28"); Eq("monday of a monday", ClubBook.Monday("2026-12-28"), "2026-12-28");
         c = new ClubBook(new[] { R("cam", "x", 0, "2026-12-28"), R("og", "x", -1, "2026-12-28"), R("pap", "x", 5, "2026-12-28"), R("new", "x", 9, "2026-12-28"), R("cam", "y", -2, "2027-01-03"), R("pap", "y", -2, "2027-01-03"), R("og", "y", 0, "2027-01-03"), R("cam", "y", 7, "2027-01-03"), R("og", "y", 0, "2027-01-04") });
         Eq("week", Week(c, "2026-12-28"), "cam5/2000001 og4/1000003 pap4/3000001 new0/4000000"); Eq("next week", Week(c, "2027-01-04"), "og3/1000000"); Eq("empty week", c.Week("2026-11-30").Count, 0);
+        // the months: each on its own, the champion on points, then dailies won, or shared
+        Eq("months", string.Join(" ", c.Months()), "2027-01 2026-12"); Eq("december", string.Join(" ", c.Month("2026-12").Select(q => q.key + q.pts)), "og3 cam2 pap1 new0"); Eq("december's days", c.Month("2026-12")[0].place.Length, 31);
+        Eq("december's champion", string.Join(" ", ClubBook.Champions(c.Month("2026-12"))), "og"); Eq("a month nobody played", ClubBook.Champions(c.Month("2026-10")).Count, 0);
+        c = new ClubBook(new[] { R("cam", "x", 0, "2026-11-01"), R("og", "x", 0, "2026-11-30") }); Eq("shared", string.Join(" ", ClubBook.Champions(c.Month("2026-11"))), "cam og");
+        c = new ClubBook(new[] { R("cam", "x", 0, "2026-11-01"), R("og", "x", 1, "2026-11-01"), R("cam", "x", 2, "2026-11-02"), R("og", "x", 1, "2026-11-03"), R("pap", "x", 0, "2026-11-03"), R("pap", "x", 0, "2026-11-02") }); Eq("more dailies won", string.Join(" ", ClubBook.Champions(c.Month("2026-11"))), "pap");
+        c = new ClubBook(new[] { R("og", "x", 1, "2026-11-01"), R("pap", "x", 0, "2026-11-01"), R("og", "x", 1, "2026-11-02"), R("cam", "x", 0, "2026-11-02"), R("cam", "x", 3, "2026-11-03"), R("pap", "x", 2, "2026-11-03"), R("new", "x", 1, "2026-11-03"), R("og", "x", 9, "2026-11-03") });
+        Eq("level on points", string.Join(" ", c.Month("2026-11").Select(q => q.key + q.pts + "/" + q.Wins)), "pap5/1 cam4/1 og4/0 new3/1");
         // the records to go for
         c = new ClubBook(new[] { R("og", "a", -5), R("cam", "a", -4), R("og", "b", -5), R("cam", "b", -5), R("og", "c", -5), R("cam", "c", 2), R("og", "d", 1), R("cam", "e", 0), R("pap", "f", 3) });
         Eq("to win", string.Join(" ", c.ToWin("cam").Select(g => g.cid + (g.mine == null ? "-" : g.Shots.ToString()))), "b0 a1 c7 f- d-"); Eq("nobody yet", c.ToWin("who").Count, 6);

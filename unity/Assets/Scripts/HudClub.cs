@@ -3,20 +3,21 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/* Drawing the Clubhouse tab (Clubhouse.cs fills ClubData): the front page (the week, the news, the players, the way to the course records), and the pages
+/* Drawing the Clubhouse tab (Clubhouse.cs fills ClubData): the front page (the week, the months' champions, the news, the players, the way to the course records), and the pages
    behind it: every course's record, the rankings, all the news, and a golfer (you against them; the records they hold). */
 public partial class Hud
 {
     public class ClubRow { public int id; public string rank, name, sub, value; public bool me; }
     public class ClubCourse { public string id, name, town, who, score, sub; public bool me, open, play; }
     public class ClubWeek { public int id, pts; public string name; public int[] place; public bool me; }
+    public class ClubMonth { public string month, who, pts; public bool me; public List<ClubRow> rows; }   // rows: everyone's points that month
     public class ClubItem { public string cid, text, sub, btn, ev, open; public bool hot; }
     public class ClubData
     {
         public string page = ""; public bool loading, err; public int sort, seg, recSort; public string query, none;
         // the front
         public List<ClubWeek> week = new List<ClubWeek>(); public int today; public string weekLeft, weekNote;
-        public List<ClubItem> news = new List<ClubItem>(); public string recNote; public List<ClubRow> rows = new List<ClubRow>();   // rows: the players (the front: sub is their records, value their average)
+        public List<ClubItem> news = new List<ClubItem>(); public string recNote, monthNote; public List<ClubMonth> months = new List<ClubMonth>(); public List<ClubRow> rows = new List<ClubRow>();   // rows: the players (the front: sub is their records, value their average)
         // the rankings
         public int split; public string valueHead, splitNote;       // split: the rows from here on aren't ranked
         // the records, and a golfer's
@@ -68,7 +69,7 @@ public partial class Hud
         if (d.page != "")
         {   // a page behind the front: back, and its name
             var bk = Box(ct, "Back", 12, Color.white, 2, PInk); At(bk.rectTransform, px, y, 44, 44); Tap(bk, "club:back"); var bt = Txt(bk.transform, "T", fBody, 28, PInk, TextAnchor.MiddleCenter); At(bt.rectTransform, 0, -3, 44, 44); bt.text = "‹";
-            var h = Txt(ct, "Title", fDisp, 26, PInk); At(h.rectTransform, px + 56, y, iw - 56, 44); h.text = d.page == "records" ? "Course records" : d.page == "rankings" ? "Rankings" : d.page == "news" ? "Latest" : d.own ? "Your page" : d.who; FitText(h, iw - 56); y += 44 + 16;
+            var h = Txt(ct, "Title", fDisp, 26, PInk); At(h.rectTransform, px + 56, y, iw - 56, 44); h.text = d.page == "records" ? "Course records" : d.page == "rankings" ? "Rankings" : d.page == "news" ? "Latest" : d.page == "months" ? "Monthly champions" : d.own ? "Your page" : d.who; FitText(h, iw - 56); y += 44 + 16;
         }
         if (d.err)
         {
@@ -79,6 +80,7 @@ public partial class Hud
         if (d.page == "records") return ClubRecords(ct, view, px, y, iw, cw, d);
         if (d.page == "rankings") return ClubRankings(ct, px, y, iw, d);
         if (d.page == "news") return ClubNewsList(ct, lazy, px, y, iw, d) + 14;
+        if (d.page == "months") return ClubMonths(ct, px, y, iw, d);
         if (d.page == "player") return ClubPlayer(ct, lazy, px, y, iw, d);
         return ClubFront(ct, lazy, px, y, iw, d);
     }
@@ -109,6 +111,18 @@ public partial class Hud
             y += 4; At(bg.rectTransform, px, top, iw, y - top); y += 8;
         }
         Para(ct, d.weekNote, fBody, 13, PMuted, px, ref y, iw, 22);
+        if (d.months.Count > 0)
+        {   // the last three months' champions, the latest first
+            ClubHead(ct, px, ref y, iw, "Monthly champions", "See all", "club:months"); float w = (iw - 16) / 3, h = 92;
+            for (int i = 0; i < d.months.Count && i < 3; i++)
+            {
+                var q = d.months[i]; var b = Box(ct, "Month", 14, i == 0 ? Sun : HowBg); At(b.rectTransform, px + i * (w + 8), y, w, h); Tap(b, "club:months");
+                var m = Txt(b.transform, "M", fBold, 14, i == 0 ? PInk : PMuted, TextAnchor.MiddleCenter); At(m.rectTransform, 4, 10, w - 8, 18); m.text = q.month; FitText(m, w - 8);
+                var n = Txt(b.transform, "N", fDisp, 21, PInk, TextAnchor.MiddleCenter); At(n.rectTransform, 5, 30, w - 10, 28); n.text = q.who; FitText(n, w - 10);
+                var p = Txt(b.transform, "P", fBody, 14, i == 0 ? PInk : PMuted, TextAnchor.MiddleCenter); At(p.rectTransform, 4, 61, w - 8, 18); p.text = q.pts;
+            }
+            y += h + 8; Para(ct, d.monthNote, fBody, 13, PMuted, px, ref y, iw, 22);
+        }
         if (d.news.Count > 0) { ClubHead(ct, px, ref y, iw, "Latest", "See all", "club:news"); y = ClubNewsList(ct, lazy, px, y, iw, d) + 18; }
         // the players
         ClubHead(ct, px, ref y, iw, "Players", "Rankings", "club:rankings"); { float top = y; var bg = Box(ct, "Players", 16, HowBg); y += 8;
@@ -141,6 +155,24 @@ public partial class Hud
             ClubPic(lazy, row.transform, q.cid, 0, Mathf.Round((h - 48) / 2), 64, 48); if (q.btn != null) ClubBtn(row.transform, iw - bw, Mathf.Round((h - 44) / 2), bw, 44, q.btn, q.ev, q.hot ? 0 : 2); y += h;
         }
         return y;
+    }
+
+    // ---- every month: its champion, and everyone's points ----
+    float ClubMonths(RectTransform ct, float px, float y, float iw, ClubData d)
+    {
+        foreach (var q in d.months)
+        {
+            ClubHead(ct, px, ref y, iw, q.month, q.who); var bg = Box(ct, "Month", 16, HowBg); float top = y; y += 8;
+            var h1 = Txt(ct, "H1", fBold, 13, PMuted, TextAnchor.MiddleRight); At(h1.rectTransform, px + iw - 12 - 74 - 100, y, 100, 16); h1.text = "Dailies won"; var h2 = Txt(ct, "H2", fBold, 13, PMuted, TextAnchor.MiddleRight); At(h2.rectTransform, px + iw - 16 - 60, y, 60, 16); h2.text = "Points"; y += 18;
+            foreach (var r in q.rows)
+            {
+                var b = Box(ct, "Row", 10, r.me ? Color.white : Color.clear); At(b.rectTransform, px + 6, y, iw - 12, 44); if (r.id >= 0) Tap(b, "club:p:" + r.id);
+                var k = Txt(b.transform, "K", fDisp, 17, PMuted, TextAnchor.MiddleCenter); At(k.rectTransform, 0, 0, 34, 44); k.text = r.rank; var n = Txt(b.transform, "N", fBold, 17, PInk); At(n.rectTransform, 36, 0, iw - 12 - 36 - 140, 44); n.text = r.name; FitText(n, iw - 12 - 36 - 140);
+                var s = Txt(b.transform, "S", fBody, 17, PInk, TextAnchor.MiddleRight); At(s.rectTransform, iw - 12 - 74 - 54, 0, 48, 44); s.text = r.sub; var v = Txt(b.transform, "V", fDisp, 19, PInk, TextAnchor.MiddleRight); At(v.rectTransform, iw - 12 - 10 - 56, 0, 56, 44); v.text = r.value; y += 44;
+            }
+            y += 6; At(bg.rectTransform, px, top, iw, y - top); y += 20;
+        }
+        Para(ct, "The daily scores 3, 2 and 1. Level on points, the most dailies won takes the month.", fBody, 13, PMuted, px, ref y, iw, 14); return y;
     }
 
     // ---- the rankings ----

@@ -17,7 +17,7 @@ namespace GolfGo.Sim
     }
     public enum ClubNews { Ace, Took, First, Lowered, Best }
     public class ClubEvent { public ClubNews kind; public ClubRound r, was; public int hole; public bool still; }   // was: the record it beat; hole: the ace's; still: r is the record now
-    public class ClubWeekRow { public string key; public int[] place = new int[7]; public int pts, played; }
+    public class ClubWeekRow { public string key; public int[] place; public int pts, played; public int Wins { get { int n = 0; foreach (int p in place) if (p == 1) n++; return n; } } }
     public class ClubGap { public string cid; public ClubRound rec, mine; public int Shots => mine == null ? int.MaxValue : mine.strokes - rec.strokes; }
     public class ClubVersus
     {
@@ -76,20 +76,27 @@ namespace GolfGo.Sim
         static string Str(DateTime d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         public static string Monday(string day) { var d = Day(day); return Str(d.AddDays(-(((int)d.DayOfWeek + 6) % 7))); }
         // the week from this Monday: 3, 2 and 1 for the day's first three (a tie shares the place, and its points), most points first
-        public List<ClubWeekRow> Week(string monday)
+        public List<ClubWeekRow> Week(string monday) => Race(Day(monday), 7);
+        // a month ("2026-12"), scored the same way
+        public List<ClubWeekRow> Month(string month) { var m = Day(month + "-01"); return Race(m, DateTime.DaysInMonth(m.Year, m.Month)); }
+        // the months somebody has played a daily in, the latest first
+        public List<string> Months() { var L = new List<string>(); foreach (var d in days.Keys) { string m = d.Substring(0, 7); if (!L.Contains(m)) L.Add(m); } L.Sort(string.CompareOrdinal); L.Reverse(); return L; }
+        // who won it: the most points, then the most dailies won; still level, they share it
+        public static List<string> Champions(List<ClubWeekRow> race) { var o = new List<string>(); foreach (var w in race) if (w.pts > 0 && w.pts == race[0].pts && w.Wins == race[0].Wins) o.Add(w.key); return o; }
+        List<ClubWeekRow> Race(DateTime m, int n)
         {
-            var by = new Dictionary<string, ClubWeekRow>(); var m = Day(monday);
-            for (int i = 0; i < 7; i++)
+            var by = new Dictionary<string, ClubWeekRow>();
+            for (int i = 0; i < n; i++)
             {
                 if (!days.TryGetValue(Str(m.AddDays(i)), out var D)) continue;
                 foreach (var kv in D)
                 {
                     int place = 1; foreach (var o in D.Values) if (o.strokes < kv.Value.strokes) place++;
-                    if (!by.TryGetValue(kv.Key, out var w)) by[kv.Key] = w = new ClubWeekRow { key = kv.Key }; w.place[i] = place; w.pts += Math.Max(0, 4 - place); w.played++;
+                    if (!by.TryGetValue(kv.Key, out var w)) by[kv.Key] = w = new ClubWeekRow { key = kv.Key, place = new int[n] }; w.place[i] = place; w.pts += Math.Max(0, 4 - place); w.played++;
                 }
             }
-            var L = new List<ClubWeekRow>(by.Values); int Wins(ClubWeekRow w) { int n = 0; foreach (int p in w.place) if (p == 1) n++; return n; }
-            L.Sort((a, b) => a.pts != b.pts ? b.pts.CompareTo(a.pts) : Wins(a) != Wins(b) ? Wins(b).CompareTo(Wins(a)) : string.CompareOrdinal(a.key, b.key)); return L;
+            var L = new List<ClubWeekRow>(by.Values);
+            L.Sort((a, b) => a.pts != b.pts ? b.pts.CompareTo(a.pts) : a.Wins != b.Wins ? b.Wins.CompareTo(a.Wins) : string.CompareOrdinal(a.key, b.key)); return L;
         }
 
         // ---- records to go for ----

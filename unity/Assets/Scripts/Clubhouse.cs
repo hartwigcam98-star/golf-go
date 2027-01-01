@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using GolfGo.Sim;
 
-/* The Clubhouse (Cam, Dec 30; made over Dec 31): the home screen's middle tab. The front page has the week's race on the daily, the latest
+/* The Clubhouse (Cam, Dec 30; made over Dec 31): the home screen's middle tab. The front page has the week's race on the daily, the months' champions, the latest
    news (records taken, firsts, bests, aces), and the players. From it: every course's record (to win, yours,
    all), the rankings, the news in full, and a golfer's page (you against them, the records they hold, their stats: TheirStats.cs).
    The sums are Sim/Club.cs; HudClub.cs draws it. Everything is worked out on this phone from the scores already posted (both tables, a page
@@ -19,7 +19,7 @@ public partial class HoleTest
     static List<(Dictionary<string, object> j, bool day, string key)> clubRows; static List<ClubP> clubPlayers;
     static readonly HashSet<string> clubNames = new HashSet<string>(); static readonly Dictionary<string, string> clubNameOf = new Dictionary<string, string>();   // names played under now; id → its name now
     static ClubBook book; static float clubAt = -9999; static bool clubErr; bool clubBusy, clubOpening; int clubSort, clubSeg, clubTheirs, clubRecSort; string clubQuery = "", clubPage = "", clubWho, clubFrom; static string clubAs;
-    // clubPage: "" the front, records, rankings, news, player (clubWho: their key; clubFrom: the page they were opened from); clubAs: whose Clubhouse the look check's pictures are
+    // clubPage: "" the front, records, rankings, news, months, player (clubWho: their key; clubFrom: the page they were opened from); clubAs: whose Clubhouse the look check's pictures are
     static bool ClubFresh => clubRows != null && Time.realtimeSinceStartup - clubAt < 300;
     static string JStr(Dictionary<string, object> j, string k) => j.TryGetValue(k, out var v) && v != null ? v.ToString() : "";
     static string ClubKey(string name, string pid)
@@ -116,7 +116,7 @@ public partial class HoleTest
     {
         var d = new Hud.ClubData { page = clubPage, sort = clubSort, seg = clubSeg, query = clubQuery, loading = clubRows == null && !clubErr, err = clubRows == null && clubErr };
         if (clubRows == null || book == null) { if (clubPage != "") d.page = clubPage = ""; return d; }
-        if (clubPage == "records") ClubRecordsView(d); else if (clubPage == "rankings") ClubRankings(d); else if (clubPage == "news") ClubNewsView(d, 40); else if (clubPage == "player") ClubPlayerView(d); else ClubFront(d);
+        if (clubPage == "records") ClubRecordsView(d); else if (clubPage == "rankings") ClubRankings(d); else if (clubPage == "news") ClubNewsView(d, 40); else if (clubPage == "months") ClubMonthsView(d, true); else if (clubPage == "player") ClubPlayerView(d); else ClubFront(d);
         return d;
     }
     void ClubFront(Hud.ClubData d)
@@ -129,11 +129,30 @@ public partial class HoleTest
         d.weekLeft = ti == 6 ? "Last day" : ti == 5 ? "1 day left" : (6 - ti) + " days left";
         var LW = book.Week(DayShift(mon, -7)); string won = LW.Count == 0 || LW[0].pts == 0 ? "" : LW.Count > 1 && LW[1].pts == LW[0].pts ? "Last week: a tie on " + LW[0].pts + "." : "Last week: " + ClubName(LW[0].key) + ", " + LW[0].pts + ".";
         d.weekNote = "The daily scores 3, 2 and 1. New race every Monday." + (won == "" ? "" : " " + won);
-        ClubNewsView(d, 3);
+        ClubMonthsView(d, false); ClubNewsView(d, 3);
         int my = me != null && held.TryGetValue(me.key, out int mh) ? mh : 0;
         d.recNote = Plural(Courses.Length, "course") + (me != null ? " · you hold " + my : "");
         var L = new List<ClubP>(P); L.Sort((a, b) => { bool ra = a.full >= ClubMin, rb = b.full >= ClubMin; return ra != rb ? (ra ? -1 : 1) : ra ? a.avg.CompareTo(b.avg) : b.rounds.CompareTo(a.rounds); });
         for (int i = 0; i < L.Count; i++) { bool mine = me != null && L[i].key == me.key; if (i >= 5 && !mine) continue; d.rows.Add(new Hud.ClubRow { id = P.IndexOf(L[i]), name = L[i].name, sub = (held.TryGetValue(L[i].key, out int n) ? n : 0).ToString(), value = L[i].full >= ClubMin ? Avg1(L[i].avg) : "–", me = mine }); }
+    }
+    // the months: who won each (the front: finished months only, and how this one stands), scored as the week is
+    void ClubMonthsView(Hud.ClubData d, bool all)
+    {
+        var me = ClubMe(); string now = DailyDay().Substring(0, 7); var ci = System.Globalization.CultureInfo.InvariantCulture;
+        foreach (string m in book.Months())
+        {
+            if (string.CompareOrdinal(m, now) > 0) continue; var race = book.Month(m); var won = ClubBook.Champions(race); if (won.Count == 0) continue; string who = string.Join(" & ", won.ConvertAll(k => ClubName(k)));
+            string name = DateTime.ParseExact(m + "-01", "yyyy-MM-dd", ci).ToString(all ? "MMMM yyyy" : "MMMM", ci);
+            if (m == now && !all) { d.monthNote = name + " so far: " + who + ", " + Plural(race[0].pts, "point") + "."; continue; }
+            var q = new Hud.ClubMonth { month = name, who = m == now ? "So far" : who, pts = race[0].pts + " pts", me = me != null && won.Contains(me.key), rows = new List<Hud.ClubRow>() };
+            if (all) for (int i = 0; i < race.Count; i++)
+            {
+                var w = race[i]; bool mine = me != null && w.key == me.key; if (i >= 10 && !mine) continue; int k = i; while (k > 0 && race[k - 1].pts == w.pts && race[k - 1].Wins == w.Wins) k--;
+                q.rows.Add(new Hud.ClubRow { id = ClubId(w.key), rank = (k + 1).ToString(), name = ClubName(w.key), sub = w.Wins.ToString(), value = w.pts.ToString(), me = mine });
+            }
+            d.months.Add(q);
+        }
+        if (d.monthNote == null) d.monthNote = "The daily scores 3, 2 and 1, all month.";
     }
     void ClubNewsView(Hud.ClubData d, int max)
     {
@@ -231,7 +250,7 @@ public partial class HoleTest
         if (e.StartsWith("play:")) { ClubPlay(e.Substring(5)); return true; }
         if (e == "retry") { clubErr = false; RefreshHome(true); return true; }
         if (e == "records") { clubSeg = 0; ClubGo("records"); return true; }
-        if (e == "rankings" || e == "news") { ClubGo(e); return true; }
+        if (e == "rankings" || e == "news" || e == "months") { ClubGo(e); return true; }
         if (e == "back") { ClubGo(clubPage == "player" && clubFrom != null ? clubFrom : ""); return true; }
         if (e.StartsWith("p:"))
         {   // a golfer: you against them, or your own records

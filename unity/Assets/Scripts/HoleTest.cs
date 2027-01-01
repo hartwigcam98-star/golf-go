@@ -397,7 +397,7 @@ public partial class HoleTest : MonoBehaviour
         // the Clubhouse as Cam sees it (nobody plays on this machine, so the pictures borrow his name)
         clubAs = "n:cam"; hud.HidePaper(); HomeEvent("tab:club"); yield return Snap("club_front.png", 12); hud.HomeScroll(420); yield return Snap("club_front2.png", .8f); hud.HomeScroll(760); yield return Snap("club_front3.png", .8f);
         Debug.Log("GGSHOT clubhouse: " + (clubPlayers?.Count ?? -1) + " players, " + (clubRows?.Count ?? -1) + " rows, " + (book?.news.Count ?? -1) + " news, me " + (ClubMe()?.name ?? "none"));
-        HomeEvent("club:news"); yield return Snap("club_news.png", 1.5f); HomeEvent("club:records"); yield return Snap("club_towin.png", 1.5f); HomeEvent("club:seg:1"); yield return Snap("club_yours.png", 1.5f); HomeEvent("club:seg:2"); yield return Snap("club_all.png", 1.5f);
+        HomeEvent("club:news"); yield return Snap("club_news.png", 1.5f); HomeEvent("club:months"); yield return Snap("club_months.png", .8f); HomeEvent("club:records"); yield return Snap("club_towin.png", 1.5f); HomeEvent("club:seg:1"); yield return Snap("club_yours.png", 1.5f); HomeEvent("club:seg:2"); yield return Snap("club_all.png", 1.5f);
         HomeEvent("club:rankings"); yield return Snap("club_rankings.png", .8f);
         if (clubPlayers != null)
         {   // another golfer (the most rounds), then his own page
