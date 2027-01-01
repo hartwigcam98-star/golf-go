@@ -3,8 +3,8 @@ using UnityEngine;
 
 /* The look test's new tree crowns (Dec 28 2026, Cam: "I want to see a few examples of what we could do and how it would run").
    Each broadleaf model the game already has is regrown as it loads: the same trunk and the same outline (so what the ball hits doesn't
-   change), but the crown is about 24 lobes of many small leaf cards, lit as round shapes, darker inside and underneath. Conifers, palms
-   and the rest keep their shape and only take the new light. Nothing extra to download: works on every course.
+   change), but the crown is about 24 lobes of many small leaf cards, lit as round shapes, darker inside and underneath. Pines and spruces
+   have their own (Pine, Spruce below); cedars, cypresses, palms and the rest keep their shape and only take the new light. Nothing extra to download: works on every course.
    Tuned on the web's Troy Burne 1 first; the numbers are carried over as they were. */
 public static class NewCrown
 {
@@ -34,6 +34,12 @@ public static class NewCrown
             bool small = sp == "birch" || sp == "aspen"; int n = small ? 155 : 360; float s = small ? .63f : .97f;   // (Jan 1 2027, lighter than today's trees: Troy Burne counts 25% fewer triangles and 21% less leaf than the old ones)
             var near = Grow(P[2], cell, R, n, s); var far = Grow(P[2], cell, R, small ? 39 : 78, s * 1.62f);
             if (near != null && far != null) { P[2] = near; P[5] = far; P[4] = P[1] = Core(P[1]); P[0] = P[3]; }   // (and the simpler trunk near too)
+        }
+        else if (P[2].Length >= 150 && (sp == "spruce" || Pines.ContainsKey(sp)))
+        {   // pines: flat clumps of needles on the old limbs; spruces: rings of drooping boughs inside the old outline
+            int seed = 7; foreach (char ch in key) seed = seed * 31 + ch; var R = new System.Random(seed & 0x7fffffff);
+            if (sp == "spruce") { var s = Spruce(P, R, false); var f = Spruce(P, R, true); P[1] = P[4] = SpruceCore(P); P[2] = s; P[5] = f; P[0] = P[3]; }
+            else { var s = Pine(P[2], sp, R, false); var f = Pine(P[2], sp, R, true); P[1] = P[4] = new V[0]; P[2] = s; P[5] = f; if (P[3].Length > 900) P[0] = P[3]; }
         }
         for (int k = 0; k < 6; k++) if (P[k].Length > 0) m[k] = ToMesh(key + "/new" + k, P[k], k % 3 == 0);
     }
@@ -74,6 +80,98 @@ public static class NewCrown
     static float U(System.Random R) => (float)R.NextDouble();
     static Vector3 Ball(System.Random R) { for (; ; ) { var v = new Vector3(U(R) * 2 - 1, U(R) * 2 - 1, U(R) * 2 - 1); float q = v.sqrMagnitude; if (q > .01f && q <= 1) return v / Mathf.Sqrt(q); } }
     static Vector3 Div(Vector3 a, Vector3 b) => new Vector3(a.x / b.x, a.y / b.y, a.z / b.z);
+
+    // ---- pines and spruces (Jan 1 2027, Cam: "Can we start building it for my courses") ----
+    // cards, their size, how flat a clump is, clumps
+    static readonly Dictionary<string, (int n, float size, float flat, int k)> Pines = new Dictionary<string, (int, float, float, int)> {
+        { "pine", (360, .92f, .30f, 22) }, { "lpine", (210, 1.16f, .48f, 18) }, { "gpine", (360, 1f, .42f, 24) }, { "stonepine", (330, 1f, .4f, 24) } };
+    static readonly float[] QX = { -1, 1, 1, -1, 1, -1 }, QY = { -1, -1, 1, -1, 1, 1 };
+    static byte B8(float a) => (byte)Mathf.Clamp(Mathf.RoundToInt(a), 0, 255);
+    static float Gauss(System.Random R) => Mathf.Sqrt(-2 * Mathf.Log(1 - U(R) * .9999f)) * Mathf.Cos(6.2832f * U(R));
+    static Vector3 Col(V[] a) { var c = Vector3.zero; foreach (var q in a) c += new Vector3(q.c.r, q.c.g, q.c.b); return c / (127.5f * Mathf.Max(1, a.Length)); }
+
+    static V[] Pine(V[] L, string sp, System.Random R, bool far)
+    {
+        var S = Pines[sp]; int n = far ? S.n / 5 : S.n; float size = S.size * (far ? 1.7f : 1); var old = Col(L);
+        int nc = L.Length / 6; var cc = new Vector3[nc]; float top = 0; for (int i = 0; i < nc; i++) { for (int k = 0; k < 6; k++) { cc[i] += L[i * 6 + k].p / 6; top = Mathf.Max(top, L[i * 6 + k].p.y); } }
+        Vector3 lo = cc[0], hi = cc[0]; foreach (var c in cc) { lo = Vector3.Min(lo, c); hi = Vector3.Max(hi, c); } var ext = Vector3.Max(hi - lo, Vector3.one);
+        int K = Mathf.Min(S.k, nc); var ctr = new Vector3[K]; var dm = new float[nc]; int st = 0; for (int i = 1; i < nc; i++) if (cc[i].y > cc[st].y) st = i; ctr[0] = cc[st];
+        for (int i = 0; i < nc; i++) dm[i] = Div(cc[i] - ctr[0], ext).sqrMagnitude;
+        for (int j = 1; j < K; j++) { int f = 0; for (int i = 1; i < nc; i++) if (dm[i] > dm[f]) f = i; ctr[j] = cc[f]; for (int i = 0; i < nc; i++) dm[i] = Mathf.Min(dm[i], Div(cc[i] - ctr[j], ext).sqrMagnitude); }
+        var own = new int[nc];
+        for (int it = 0; it < 5; it++)
+        {
+            for (int i = 0; i < nc; i++) { float bd = 1e9f; for (int j = 0; j < K; j++) { float d = Div(cc[i] - ctr[j], ext).sqrMagnitude; if (d < bd) { bd = d; own[i] = j; } } }
+            if (it == 4) break; var sum = new Vector3[K]; var cnt = new int[K]; for (int i = 0; i < nc; i++) { sum[own[i]] += cc[i]; cnt[own[i]]++; }
+            for (int j = 0; j < K; j++) if (cnt[j] > 0) ctr[j] = sum[j] / cnt[j];
+        }
+        var rad = new float[K]; var lob = new float[K]; float ws = 0;
+        for (int i = 0; i < nc; i++) rad[own[i]] = Mathf.Max(rad[own[i]], (cc[i] - ctr[own[i]]).magnitude);
+        for (int j = 0; j < K; j++) { rad[j] = Mathf.Clamp(rad[j], 1.3f, 3.4f); ws += rad[j] * rad[j]; lob[j] = 1 + (U(R) - .5f) * .2f; }
+        var pos = new Vector3[n]; var dir = new Vector3[n]; var ao = new float[n]; var jn = new int[n]; float aoSum = 0;
+        for (int i = 0; i < n; i++)
+        {
+            float w = U(R) * ws; int j = 0; while (j < K - 1 && (w -= rad[j] * rad[j]) > 0) j++;
+            var d = Ball(R); if (d.y < -.25f) { d.y *= -.5f; d.Normalize(); } float q = .25f + .85f * Mathf.Pow(U(R), .6f);
+            pos[i] = ctr[j] + Vector3.Scale(d, new Vector3(1, S.flat, 1)) * (rad[j] * q); dir[i] = d; jn[i] = j;
+            ao[i] = Mathf.Clamp(.52f + .34f * d.y + .22f * (pos[i].y - lo.y) / Mathf.Max(.1f, hi.y - lo.y) + .20f * (q - .6f), .28f, 1.25f); aoSum += ao[i];
+        }
+        var bas = Vector3.Scale(old, sp == "pine" ? new Vector3(1, .95f, 1.08f) : new Vector3(1.06f, 1, .95f)) * (1.12f / (aoSum / n));
+        float x0 = 2 / 4f + .003f, y0 = 2 / 4f + .003f, x1 = x0 + .244f, y1 = y0 + .244f; var o = new V[n * 6];   // (cell 10: a clump of needles)
+        for (int i = 0; i < n; i++)
+        {
+            var N = (dir[i] * .7f + new Vector3(0, .45f, 0) + new Vector3(pos[i].x, 0, pos[i].z).normalized * .35f).normalized;
+            var t = (Vector3.Scale(dir[i], new Vector3(.8f, 1.2f, .8f)) + Ball(R) * .8f).normalized; var u = Vector3.Cross(t, Ball(R)); if (u.sqrMagnitude < 1e-4f) u = Vector3.Cross(t, new Vector3(.3f, .5f, .8f)); u.Normalize(); var v = Vector3.Cross(t, u);
+            float s = size * (.72f + .5f * U(R)), hue = (U(R) - .5f) * .1f; var p = pos[i]; p.y = Mathf.Min(p.y, top - .55f * s);
+            var c = bas * (ao[i] * lob[jn[i]] * 127.5f); c = new Vector3(c.x * (1 + hue * 1.5f), c.y * (1 + hue * .3f), c.z * (1 - hue));
+            for (int q = 0; q < 6; q++)
+            {
+                var off = (u * QX[q] + v * QY[q]) * s;
+                o[i * 6 + q] = new V { p = p + off, n = (N + off.normalized * .35f).normalized, c = new Color32(B8(c.x), B8(c.y), B8(c.z), B8(128 + off.y / 8 * 255)), uv = new Vector2(QX[q] < 0 ? x0 : x1, QY[q] < 0 ? y1 : y0) };
+            }
+        }
+        return o;
+    }
+
+    static V[] SpruceCore(V[][] P)
+    {
+        var o = (V[])(P[4].Length > 0 && P[4].Length <= P[1].Length ? P[4] : P[1]).Clone();
+        for (int i = 0; i < o.Length; i++) { o[i].p.x *= .62f; o[i].p.z *= .62f; var c = o[i].c; o[i].c = new Color32((byte)(c.r * .4f), (byte)(c.g * .4f), (byte)(c.b * .4f), 128); }
+        return o;
+    }
+
+    static V[] Spruce(V[][] P, System.Random R, bool far)
+    {
+        var old = Col(P[2]); float H = 0, yb = 1e9f; foreach (var q in P[2]) yb = Mathf.Min(yb, q.p.y); yb += .3f; for (int k = 1; k < 3; k++) foreach (var q in P[k]) H = Mathf.Max(H, q.p.y);
+        // the old outline: how far out it reaches, in eight steps up the tree, never wider above than below
+        var env = new float[8]; for (int b = 0; b < 8; b++) { float a0 = Mathf.Lerp(yb, H, b / 8f), a1 = Mathf.Lerp(yb, H, (b + 1) / 8f); var l = new List<float>(); for (int k = 1; k < 3; k++) foreach (var q in P[k]) if (q.p.y >= a0 && q.p.y <= a1) l.Add(new Vector2(q.p.x, q.p.z).magnitude); env[b] = l.Count > 3 ? Pct(l, .96f) : .4f; }
+        for (int b = 6; b >= 0; b--) env[b] = Mathf.Max(env[b], env[b + 1]);
+        float Env(float y) { float t = Mathf.Clamp((y - yb) / Mathf.Max(.1f, H - yb) * 8 - .5f, 0, 7); int i = Mathf.Min(6, (int)t); return Mathf.Lerp(env[i], env[i + 1], t - i); }
+        int NL = far ? 9 : 17, per = far ? 4 : 9; float ang = U(R) * 6.28f; var o = new List<V>(1200); var bas = Vector3.Scale(old, new Vector3(.98f, .95f, 1.14f)) * (1.25f * 127.5f);
+        float x0 = 3 / 4f + .003f, y0 = 2 / 4f + .003f, x1 = x0 + .244f, y1 = y0 + .244f;   // (cell 11: a bough, its foot at the right)
+        void Add(Vector3 p, Vector3 n, Vector3 c, bool foot, float side) => o.Add(new V { p = p, n = n.normalized, c = new Color32(B8(c.x), B8(c.y), B8(c.z), 128), uv = new Vector2(foot ? x1 : x0, side < 0 ? y1 : y0) });
+        for (int l = 0; l < NL; l++)
+        {
+            float f = Mathf.Pow(l / (NL - 1f), .92f), y = yb + (H - yb) * f * .965f, rad = Mathf.Max(.35f, Env(y) * (f > .96f ? .75f : 1)) * (1 + .05f * U(R)); int m = Mathf.Max(3, Mathf.RoundToInt(per * (1 - .58f * f))); ang += .9f;
+            for (int i = 0; i < m; i++)
+            {
+                float ra = rad * (.82f + .28f * U(R)), a = ang + 6.283f * i / m + Gauss(R) * .12f; var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); var sd = new Vector3(-d.z, 0, d.x);
+                float drop = ra * (.42f - .30f * f), w = ra * (far ? .85f : .5f) * (1 + .25f * f), roll = Gauss(R) * .22f, hue = (U(R) - .5f) * .1f, lum = .86f + .28f * U(R);
+                var foot = new Vector3(0, y + ra * .10f, 0); var tip = d * ra + new Vector3(0, y - drop, 0); var sv = sd * Mathf.Cos(roll) + new Vector3(0, Mathf.Sin(roll), 0); var c0 = new Vector3(bas.x * (1 + hue * 1.5f), bas.y * (1 + hue * .3f), bas.z * (1 - hue)) * lum;
+                for (int q = 0; q < 6; q++)
+                {
+                    bool ft = QX[q] < 0; var p = (ft ? foot : tip) + sv * (QY[q] * w * (ft ? .8f : 1)) - new Vector3(0, .16f * w, 0);
+                    Add(p, new Vector3(d.x * .75f, .62f, d.z * .75f) + sd * (QY[q] * .35f), c0 * (ft ? .34f + .10f * f : .86f + .30f * f), ft, QY[q]);
+                }
+            }
+        }
+        for (int j = 0; j < (far ? 1 : 2); j++)
+        {   // the leader: upright sprigs
+            var d = new Vector3(Mathf.Cos(j * 1.57f), 0, Mathf.Sin(j * 1.57f)); float hh = (H - yb) * .13f;
+            for (int q = 0; q < 6; q++) { bool ft = QX[q] < 0; Add(new Vector3(0, ft ? H - hh : H, 0) + d * (QY[q] * hh * .26f), new Vector3(d.x * QY[q], .8f, d.z * QY[q]), bas * (ft ? .8f : 1.1f), ft, QY[q]); }
+        }
+        return o.ToArray();
+    }
 
     static V[] Grow(V[] L, int cell, System.Random R, int n, float size)
     {
