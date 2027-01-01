@@ -53,15 +53,15 @@ public class GolfGoLook : MonoBehaviour
         {
             sun.transform.rotation = Quaternion.LookRotation(-SunUnity);
             // SUN_COL x sun strength, linear (lightsUseLinearIntensity): colour = its normalised hue, intensity = the red channel
-            sun.color = new Color(1, 1.36f / 1.5f, 1.12f / 1.5f).gamma; sun.intensity = 1.5f * w.sun;
+            sun.color = (LookTest.Light ? new Color(1, 1.68f / 1.92f, 1.3f / 1.92f) : new Color(1, 1.36f / 1.5f, 1.12f / 1.5f)).gamma; sun.intensity = (LookTest.Light ? 1.92f : 1.5f) * w.sun;
             sun.shadows = LightShadows.Soft; sun.shadowStrength = 1;
             // no cookie: the clouds' shadows are worked out in the ground, grass and tree shaders (GolfGoBake.cginc cloudAt), as the
             // web does. A directional light with a cookie is left out of Unity's forward base pass, so the ground (noforwardadd) got
             // no sun at all: no golfer's shadow, no light raking across the turf, no light through the grass and the leaves
             sun.cookie = null;
         }
-        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox; RenderSettings.ambientIntensity = w.env;
-        RenderSettings.defaultReflectionMode = UnityEngine.Rendering.DefaultReflectionMode.Custom; RenderSettings.reflectionIntensity = w.env;
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox; float env = w.env * (LookTest.Light ? .76f : 1); RenderSettings.ambientIntensity = env;
+        RenderSettings.defaultReflectionMode = UnityEngine.Rendering.DefaultReflectionMode.Custom; RenderSettings.reflectionIntensity = env;
         Shader.SetGlobalVector("_GGE", Vector3.zero); Shader.SetGlobalFloat("_GGTime", Time.time);
         DynamicGI.UpdateEnvironment();   // the sky's light, worked out again for this sky
         // the sky's reflections: the sky alone, into a cube
@@ -96,7 +96,7 @@ public class GolfGoLook : MonoBehaviour
     {
         Posts++; SrcFmt = src.format.ToString();
         if (post == null) { Graphics.Blit(src, dst); return; }
-        var w = WX[wx]; post.SetFloat("_GGExpo", .97f * w.ex); post.SetFloat("_GGAsp", (float)cam.pixelWidth / cam.pixelHeight);
+        var w = WX[wx]; post.SetFloat("_GGExpo", (LookTest.Light ? .93f : .97f) * w.ex); post.SetFloat("_GGAsp", (float)cam.pixelWidth / cam.pixelHeight);
         post.SetFloat("_GGHazeP", OldHaze ? 1 : 0); post.SetMatrix("_GGInvProj", cam.projectionMatrix.inverse); post.SetMatrix("_GGCamToWorld", cam.cameraToWorldMatrix);
         int W = src.width, H = src.height; var fmt = Rgb111110 ? RenderTextureFormat.RGB111110Float : RenderTextureFormat.ARGBHalf;   // (Dec 18 2026: the glow and sun shafts in the lighter float format: same picture, half the memory traffic)
         RenderTexture T(int d, RenderTextureFormat f) { var r = RenderTexture.GetTemporary(Mathf.Max(1, W >> d), Mathf.Max(1, H >> d), 0, f); r.filterMode = FilterMode.Bilinear; r.wrapMode = TextureWrapMode.Clamp; return r; }

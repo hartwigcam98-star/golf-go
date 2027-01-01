@@ -51,7 +51,7 @@ Shader "GolfGo/Ground"
         #include "GolfGoBake.cginc"
         sampler2D _SlT; float4 _SLB, _SlRot; float _SlOn, _SLG, _SlDk;
         sampler2D _MainTex, _Surf, _DS, _DR, _DF, _DD, _PG, _PS, _Surround, _PGN, _PSN;
-        float4 _GB, _GSB, _GSS, _TK, _RLS, _RLG; float _GMode, _POn;
+        float4 _GB, _GSB, _GSS, _TK, _RLS, _RLG; float _GMode, _POn, _GGNewG;   // (_GGNewG: the look test's new turf, LookTest.cs)
         struct Input { float3 worldPos; float3 worldNormal; float cloudV; INTERNAL_DATA };
         // the clouds' shadows, worked out at the vertices (they're hundreds of yards across): the fragment has every sampler it can take
         void vert (inout appdata_full v, out Input o)
@@ -182,13 +182,26 @@ Shader "GolfGo/Ground"
                 if (_RLS.w > .5 && _RLS.z > 0.)
                 {
                     float ph = (q.y * _RLS.x - q.x * _RLS.y) / _RLS.z, fp = max(fwidth(ph), 1e-4); float par = -clamp(sin(3.14159 * ph) / (fp * 4.7), -1., 1.);
-                    c *= 1. + .06 * par * dot(vd, _RLS.xy) * grz * w.r * (1. - w.a);
+                    c *= 1. + (_GGNewG > .5 ? .115 : .06) * par * dot(vd, _RLS.xy) * grz * w.r * (1. - w.a);
                 }
                 if (dot(_RLG.zw, _RLG.zw) > .5)
                 {
                     float2 dg = q - _RLG.xy; float ph = (dg.y * _RLG.z - dg.x * _RLG.w) / 4., fp = max(fwidth(ph), 1e-4); float par = clamp(sin(3.14159 * ph) / (fp * 4.7), -1., 1.);
-                    c *= 1. + .035 * par * dot(vd, _RLG.zw) * grz * w.a * (1. - smoothstep(35., 55., length(dg)));
+                    c *= 1. + (_GGNewG > .5 ? .06 : .035) * par * dot(vd, _RLG.zw) * grz * w.a * (1. - smoothstep(35., 55., length(dg)));
                 }
+            }
+            if (_GGNewG > .5 && _GMode > .5)
+            {   // the new turf: dry and lush drifts, clumps in the rough, sand warmer and brighter with a damp edge, a soft line round the green
+                float gv = w.r + w.g, nr = 1. - smoothstep(30., 110., dist);
+                c *= lerp(float3(1, 1, 1), lerp(float3(.90, .95, .93), float3(1.05, 1., .93), vnoise(q * .031 + 7.) * .6 + vnoise(q * .11 + 3.) * .4), gv * (1. - w.a) * .9);
+                if (nr > .002 && gv > .002)
+                {
+                    float n3 = vnoise(q * .9), n4 = vnoise(q * 2.7 + n3 * 2.);
+                    c *= 1. + w.g * nr * ((n3 * .55 + n4 * .45) - .5) * .42; c *= 1. + w.r * (1. - w.a) * nr * (n4 - .5) * .10;
+                }
+                c = lerp(c, c * float3(.90, .92, .84), w.g * .55);
+                if (ws > .002) { float lip = smoothstep(.02, .45, ws) * (1. - smoothstep(.45, .98, ws)); c *= lerp(float3(1, 1, 1), float3(1.10, 1.055, .97), ws); c *= 1. - .16 * lip; c *= 1. + ws * (vnoise(q * .5) - .5) * .10; }
+                c *= 1. - .10 * smoothstep(.05, .5, w.a) * (1. - smoothstep(.5, .95, w.a));
             }
             c = max(c, 0);
         #ifdef UNITY_COLORSPACE_GAMMA
@@ -203,7 +216,7 @@ Shader "GolfGo/Ground"
             // (Mikkelsen's surface gradient from screen derivatives, in world space), then the photos' normals on top
             {
                 float3 Nw = normalize(WorldNormalVector(IN, float3(0, 0, 1))), Tw = WorldNormalVector(IN, float3(1, 0, 0)), Bw = WorldNormalVector(IN, float3(0, 1, 0));
-                float bh = bump * .035; float3 dpx = ddx(wp), dpy = ddy(wp), r1 = cross(dpy, Nw), r2 = cross(Nw, dpx); float dtt = dot(dpx, r1);
+                float bh = bump * (_GGNewG > .5 ? .065 : .035); float3 dpx = ddx(wp), dpy = ddy(wp), r1 = cross(dpy, Nw), r2 = cross(Nw, dpx); float dtt = dot(dpx, r1);
                 float3 gr = sign(dtt) * (ddx(bh) * r1 + ddy(bh) * r2); float3 Nb = normalize(abs(dtt) * Nw - gr);
                 float3 nts = float3(dot(Nb, Tw), dot(Nb, Bw), dot(Nb, Nw));
                 float3 tn = normalize(lerp(float3(0, 0, 1), tnm, nk));

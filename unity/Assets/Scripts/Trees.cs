@@ -7,7 +7,7 @@ using UnityEngine;
    The models are in the web's 3D world (x east, y up, z south): mirrored into Unity's (z north) as they load. */
 public class Trees
 {
-    const float NEAR = 140;   // R3T_NEAR
+    const float NEAR = 140, NEAR_NEW = 100;   // R3T_NEAR; the new trees' (LookTest.cs)
     static readonly Dictionary<string, Mesh[]> lib = new Dictionary<string, Mesh[]>();
     static Material[] mats;
     class Tree { public Vector3 p; public GameObject full, lite; public bool isFull; }
@@ -15,15 +15,23 @@ public class Trees
     public readonly Transform root;
     float nextLod; Vector3 lodAt = new Vector3(1e9f, 0, 0);
 
+    static Material[] newMats;
+    // the look test's new trees (LookTest.cs): the same materials with the new leaf picture and the new light through the leaves
+    static Material[] NewMats()
+    {
+        if (newMats != null) return newMats; var m = Mats(); newMats = new Material[3];
+        for (int k = 0; k < 3; k++) { newMats[k] = new Material(m[k]); newMats[k].SetFloat("_New", 1); newMats[k].enableInstancing = true; }
+        var t = Resources.Load<Texture2D>("trees/leaves2"); if (t != null) newMats[2].SetTexture("_MainTex", t); return newMats;
+    }
     static Material[] Mats() => mats ??= new[] { Resources.Load<Material>("Mats/TreeBark"), Resources.Load<Material>("Mats/TreeMass"), Resources.Load<Material>("Mats/TreeLeaf") };
     public static bool Available(string holePath) => CourseStore.Load<TextAsset>(holePath + "_trees") != null && Mats()[2] != null && Mats()[2].shader != null && Mats()[2].shader.isSupported;
 
     // one model: 6 parts (full bark, mass, leaf; lite bark, mass, leaf), as Unity meshes (null where a part is empty)
     static Mesh[] Model(string key)
     {
-        if (lib.TryGetValue(key, out var m)) return m;
+        bool neu = LookTest.Trees; string lk = neu ? key + "*" : key; if (lib.TryGetValue(lk, out var m)) return m;
         var ta = CourseStore.Load<TextAsset>("trees/" + key.Replace('|', '_').Replace('#', '-'));
-        m = new Mesh[6];
+        m = new Mesh[6]; if (neu && ta != null) { NewCrown.Build(key, ta.bytes, m); lib[lk] = m; return m; }
         if (ta != null)
         {
             var b = ta.bytes; int o = 0;
@@ -46,14 +54,15 @@ public class Trees
                 me.RecalculateBounds(); me.UploadMeshData(true); m[part] = me;
             }
         }
-        lib[key] = m; return m;
+        lib[lk] = m; return m;
     }
 
+    readonly bool isNew = LookTest.Trees;
     public Trees(string holePath, Transform parent)
     {
         root = new GameObject("Species trees").transform; root.SetParent(parent, false);
         var ta = CourseStore.Load<TextAsset>(holePath + "_trees"); if (ta == null) return;
-        var b = ta.bytes; int o = 0, groups = System.BitConverter.ToInt32(b, o); o += 4; var M = Mats(); var mpb = new MaterialPropertyBlock();
+        var b = ta.bytes; int o = 0, groups = System.BitConverter.ToInt32(b, o); o += 4; var M = LookTest.Trees ? NewMats() : Mats(); var mpb = new MaterialPropertyBlock();
         for (int gi = 0; gi < groups; gi++)
         {
             int kl = System.BitConverter.ToInt32(b, o); o += 4; string key = System.Text.Encoding.ASCII.GetString(b, o, kl); o += kl;
@@ -89,10 +98,10 @@ public class Trees
     public void Lod(Vector3 cam, bool force = false)
     {
         if (!force && (Time.time < nextLod || (cam - lodAt).sqrMagnitude < 22 * 22)) return;
-        nextLod = Time.time + .25f; lodAt = cam;
+        nextLod = Time.time + .25f; lodAt = cam; float near = isNew ? NEAR_NEW : NEAR;
         foreach (var t in trees)
         {
-            float dx = t.p.x - cam.x, dz = t.p.z - cam.z; bool f = dx * dx + dz * dz < NEAR * NEAR;
+            float dx = t.p.x - cam.x, dz = t.p.z - cam.z; bool f = dx * dx + dz * dz < near * near;
             if (f == t.isFull) continue; t.isFull = f; t.full.SetActive(f); t.lite.SetActive(!f);
         }
     }
