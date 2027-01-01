@@ -7,12 +7,13 @@ using UnityEngine;
    - lettered signs (r3Signs: the "Mystic Lake" script on the hotel tower): a panel with the words, unlit, just off the wall;
    - cattail clumps in and by the water (r3Reeds: Rush Creek, Mystic Lake), the web's clump (blades, a few brown heads) placed,
      turned, sized and tinted per clump, in one mesh with the built things' material (both faces). Far more clumps than a phone
-     wants are kept to the ones nearest the hole's line. Web coordinates (x, y up, z along) become Unity's (x, y, -z). */
+     wants are kept to the ones nearest the hole's line;
+   - mountains on the horizon (r3Mountains: Port Ludlow's Olympics), drawn with GolfGo/Mountains just after the sky. Web coordinates (x, y up, z along) become Unity's (x, y, -z). */
 public static class Scenery
 {
     [System.Serializable] class Wf { public float x, z, ux, uz, top, bot, S; public int hill; }
     [System.Serializable] class Sign { public float x, y, z, nx, nz, w, h; public string text, bg, fg; public int it; }
-    [System.Serializable] class Scen { public Wf[] wf; public Sign[] sign; public float[] reed, proto, protoF; }
+    [System.Serializable] class Scen { public Wf[] wf; public Sign[] sign; public float[] reed, proto, protoF, mt; }
 
     public static void Build(string holePath, Transform parent, List<Object> assets, Vector2 tee, Vector2 pin)
     {
@@ -20,11 +21,41 @@ public static class Scenery
         Scen S; try { S = JsonUtility.FromJson<Scen>(ta.text); } catch { return; } if (S == null) return;
         var root = new GameObject("Scenery"); root.transform.SetParent(parent, false);
         if (S.wf != null && S.wf.Length > 0) Waterfalls(S.wf, root.transform, assets);
+        if (S.mt != null && S.mt.Length >= 3) Mountains(S.mt, root.transform, assets);
         if (S.sign != null) foreach (var sg in S.sign) SignAt(sg, root.transform, assets);
         if (S.reed != null && S.reed.Length >= 7 && S.proto != null) Reeds(S, root.transform, assets, tee, pin);
     }
 
     static Vector3 U(float x, float y, float z) => new Vector3(x, y, -z);
+    // the peaks (compass bearing, degrees above level, snow 0 to 1), as the web draws them: the same ridge line, colours and snow line.
+    // A vertex is a direction from the eye (the shader puts it behind everything)
+    static void Mountains(float[] mt, Transform root, List<Object> assets)
+    {
+        var mat = Resources.Load<Material>("Mats/Mountains"); if (mat == null || mat.shader == null || !mat.shader.isSupported) return;
+        const float st = .25f; var P = new List<Vector3>(); var C = new List<Color>(); var I = new List<int>(); int np = mt.Length / 3;
+        float Da(float a, float b) => Mathf.Abs(Mathf.Repeat(a - b + 540, 360) - 180); float Sin(float x) => Mathf.Sin(x);
+        float Top(float b) { float e = .9f; for (int k = 0; k < np; k++) e = Mathf.Max(e, mt[k * 3 + 1] - Da(b, mt[k * 3]) * (.17f + .05f * Sin(mt[k * 3] * 3.1f))); return e + .15f * Sin(b * 1.9f) + .1f * Sin(b * 5.3f + 1) + .07f * Sin(b * 11.7f + 2) + .04f * Sin(b * 23 + .5f); }
+        Vector3 Pt(float b, float e, float k = 1) { float a = b * Mathf.Deg2Rad; return new Vector3(Mathf.Sin(a) * k, Mathf.Tan(e * Mathf.Deg2Rad), Mathf.Cos(a) * k); }
+        Color Lin(int r, int g, int b) { float L(int v) => Mathf.Pow(v / 255f, 2.2f) * 1.1f; return new Color(L(r), L(g), L(b), 1); } Color Mul(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, 1);
+        Color foot = Lin(0xa9, 0xbf, 0xd4), mid = Lin(0x81, 0x99, 0xb8), hi = Lin(0x65, 0x80, 0xa6), snow = Lin(0xe8, 0xee, 0xf6);
+        void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color c0, Color c1) { int q = P.Count; P.Add(a); P.Add(b); P.Add(c); P.Add(d); C.Add(c0); C.Add(c0); C.Add(c1); C.Add(c1); I.Add(q); I.Add(q + 1); I.Add(q + 2); I.Add(q); I.Add(q + 2); I.Add(q + 3); }
+        for (int i = 0; i < 1440; i++)
+        {
+            float b = i * st, m = 99, sk = 0; for (int q = 0; q < np; q++) { float d = Da(b, mt[q * 3]); m = Mathf.Min(m, d); if (d < 6) sk = Mathf.Max(sk, mt[q * 3 + 2]); }
+            if (m > 12) continue;
+            float k = Mathf.Clamp01((12 - m) / 6), e0 = Top(b) * k - 1.95f * (1 - k), e1 = Top(b + st) * k - 1.95f * (1 - k); var c1 = Mul(hi, .9f + .2f * Sin(b * 7.3f) * Sin(b * 2.9f));
+            Quad(Pt(b, -2), Pt(b + st, -2), Pt(b + st, e1 * .35f), Pt(b, e0 * .35f), foot, mid); Quad(Pt(b, e0 * .35f), Pt(b + st, e1 * .35f), Pt(b + st, e1), Pt(b, e0), mid, c1);
+            if (sk > 0 && e0 > 1.2f)
+            {   // the snow, from a wandering line up
+                float Sl(float e, float x) => Mathf.Min(e, Mathf.Max(1.1f, e * (1 - .34f * sk) + .2f * Sin(x * 2.7f) + .12f * Sin(x * 6.1f + 1))); var c = Mul(snow, .93f + .07f * Sin(b * 3.7f));
+                Quad(Pt(b, Sl(e0, b)), Pt(b + st, Sl(e1, b + st)), Pt(b + st, e1), Pt(b, e0), Mul(c1 + c, .5f), c);
+            }
+        }
+        if (P.Count == 0) return;
+        var ms = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; ms.SetVertices(P); ms.SetColors(C); ms.SetTriangles(I, 0); ms.bounds = new Bounds(Vector3.zero, Vector3.one * 1e5f); ms.UploadMeshData(true); assets.Add(ms);
+        var go = new GameObject("Mountains"); go.transform.SetParent(root, false); go.AddComponent<MeshFilter>().sharedMesh = ms; var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat;
+        mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false; mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+    }
     static void Waterfalls(Wf[] L, Transform root, List<Object> assets)
     {
         var mat = Resources.Load<Material>("Mats/Waterfall"); if (mat == null || mat.shader == null || !mat.shader.isSupported) return;
