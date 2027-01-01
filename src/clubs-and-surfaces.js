@@ -10,9 +10,9 @@ const CLUBS=[
  {id:'8I',deg:37,name:'8 Iron',carry:148,roll:.042,apex:35,loft:1.05,kind:'iron'},
  {id:'9I',deg:41,name:'9 Iron',carry:136,roll:.035,apex:36,loft:1.1,kind:'iron'},
  {id:'PW',deg:45,name:'Pitching Wedge',carry:124,roll:.028,apex:37,loft:1.15,kind:'wedge'},
- {id:'GW',deg:50,name:'Gap Wedge',carry:108,roll:.022,apex:38,loft:1.19,kind:'wedge'},
- {id:'SW',deg:56,name:'Sand Wedge',carry:92,roll:.016,apex:39,loft:1.25,kind:'wedge'},
- {id:'LW',deg:60,name:'Lob Wedge',carry:75,roll:.012,apex:40,loft:1.32,kind:'wedge'},
+ {id:'GW',deg:50,name:'Gap Wedge',carry:111,roll:.022,apex:38,loft:1.19,kind:'wedge'},
+ {id:'SW',deg:56,name:'Sand Wedge',carry:97,roll:.016,apex:39,loft:1.25,kind:'wedge'},
+ {id:'LW',deg:60,name:'Lob Wedge',carry:83,roll:.012,apex:40,loft:1.32,kind:'wedge'},
  {id:'PT',name:'Putter',carry:0,putter:true,kind:'putter'},
 ];
 /* v103 club swaps: a slot (named by its stock club) can hold another club. tid = which stock club's lie tables it borrows */
@@ -22,9 +22,9 @@ const CLUB_ALT={
  '4H':[{id:'3H',deg:19,name:'3 Hybrid',carry:210,roll:.09,apex:30.5,loft:.88,kind:'hybrid',tid:'4H'},{id:'5H',deg:25,name:'5 Hybrid',carry:190,roll:.08,apex:32,loft:.93,kind:'hybrid',tid:'4H'},
        {id:'4I',deg:23,name:'4 Iron',carry:192,roll:.075,apex:31,loft:.93,kind:'iron',tid:'5I'},{id:'DI',lbl:'DI',deg:20,name:'Driving Iron',carry:205,roll:.095,apex:28.5,loft:.88,kind:'iron',tid:'5I'}],
  '5I':[{id:'5H',deg:25,name:'5 Hybrid',carry:190,roll:.08,apex:32,loft:.93,kind:'hybrid',tid:'4H'}],
- 'GW':[{id:'52',lbl:'52\u00b0',deg:52,name:'52\u00b0 Gap Wedge',carry:101,roll:.02,apex:38.5,loft:1.21,kind:'wedge',tid:'GW'}],
- 'SW':[{id:'54',lbl:'54\u00b0',deg:54,name:'54\u00b0 Sand Wedge',carry:98,roll:.018,apex:38.5,loft:1.23,kind:'wedge',tid:'SW'}],
- 'LW':[{id:'58',lbl:'58\u00b0',deg:58,name:'58\u00b0 Lob Wedge',carry:82,roll:.014,apex:39.5,loft:1.29,kind:'wedge',tid:'LW'},{id:'64',lbl:'64\u00b0',deg:64,name:'64\u00b0 Lob Wedge',carry:66,roll:.01,apex:41,loft:1.38,kind:'wedge',tid:'LW'}]};
+ 'GW':[{id:'52',lbl:'52\u00b0',deg:52,name:'52\u00b0 Gap Wedge',carry:107,roll:.02,apex:38.5,loft:1.21,kind:'wedge',tid:'GW'}],
+ 'SW':[{id:'54',lbl:'54\u00b0',deg:54,name:'54\u00b0 Sand Wedge',carry:102,roll:.018,apex:38.5,loft:1.23,kind:'wedge',tid:'SW'}],
+ 'LW':[{id:'58',lbl:'58\u00b0',deg:58,name:'58\u00b0 Lob Wedge',carry:90,roll:.014,apex:39.5,loft:1.29,kind:'wedge',tid:'LW'},{id:'64',lbl:'64\u00b0',deg:64,name:'64\u00b0 Lob Wedge',carry:72,roll:.01,apex:41,loft:1.38,kind:'wedge',tid:'LW'}]};
 const CLUBS_STD=CLUBS.slice();
 for(const k in CLUB_ALT)for(const a of CLUB_ALT[k])a.slot=k;
 const tidOf=c=>c.tid||c.id;

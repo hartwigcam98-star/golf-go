@@ -11,7 +11,7 @@ const fs = require('fs'), path = require('path'), boot = require('./boot.js');
 const SITE = process.argv[2], OUT = process.argv[3];
 (async () => {
   const g = await boot(SITE);
-  const setup = await g.ev(`(()=>{Math.random=rng(99);G.mode='practice';G.pinSeed=424242;G.scores=[];setCourse('troy',false);startHole(0);$('introM').hidden=true;try{R3R.on=false;}catch(e){}
+  const setup = await g.ev(`(()=>{Math.random=rng(99);G.mode='practice';G.pinSeed=424242;G.scores=[];setCourse('troy',false);startHole(0);G.hole.pin=${JSON.stringify(require('../../Assets/Resources/troy/h01.json').pin)};/*the app's own cup*/$('introM').hidden=true;try{R3R.on=false;}catch(e){}
     prepareShot();
     // cosmetic: no sound, toasts, leaves, birds, splashes, timers
     const no=()=>{},bad=[];for(const k of Object.keys(sfx))if(typeof sfx[k]==='function')sfx[k]=no;
