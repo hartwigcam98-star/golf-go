@@ -39,7 +39,7 @@ public partial class Hud
         if (right != null)
         {
             var b = Box(ct, "More", 0, Color.clear); At(b.rectTransform, px + iw - 120, y - 8, 120, 44); if (ev != null) Tap(b, ev);
-            var t = Txt(b.transform, "T", ev != null ? fBold : fBody, 15, ev != null ? PInk : PMuted, TextAnchor.MiddleRight); At(t.rectTransform, 0, 0, 120, 44); t.text = right + (ev != null ? "  ›" : "");
+            var t = Txt(b.transform, "T", ev != null ? fBold : fBody, 15, ev != null ? PInk : PMuted, TextAnchor.MiddleRight); At(t.rectTransform, 0, 0, 120, 44); t.text = right + (ev != null ? "  ›" : ""); FitText(t, 120);
         }
         y += 28 + 8;
     }
