@@ -10,6 +10,9 @@ on:
         description: "Pictures only (no TestFlight build): course ids, comma separated, each one's 18 tee views"
         required: false
         default: ""
+      mac:
+        description: Which Mac builds it (macos-15-intel when GitHub is short of the usual ones)
+        default: 'macos-15'
       version:
         description: App version for this build
         default: '2.0'
@@ -17,7 +20,7 @@ permissions:
   contents: write   # (only to hand the one-time Unity sign-in link over on the unity-signin branch)
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: ${{ inputs.mac || 'macos-15' }}
     timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
@@ -132,7 +135,7 @@ jobs:
           # (the runner's screen is 768 tall: the window is a third of a phone at the same shape; the 3D view is also rendered off screen at 590 x 1278)
           "$BIN" -ggshots "$GITHUB_WORKSPACE/shots" -ggbundles "$GITHUB_WORKSPACE/unity/build/bundles-mac" ${{ inputs.look != '' && '-ggholes all' || '' }} -screen-width 300 -screen-height 650 -screen-fullscreen 0 -logFile "$GITHUB_WORKSPACE/shots/player.log" &
           P=$!; echo "player pid $P"; SECONDS=0
-          while kill -0 "$P" 2>/dev/null; do [ $SECONDS -gt ${{ inputs.look != '' && '1700' || '720' }} ] && { echo "player still running after the limit: stopping it"; kill "$P"; break; }; sleep 3; done
+          while kill -0 "$P" 2>/dev/null; do [ $SECONDS -gt ${{ inputs.look != '' && '1700' || '900' }} ] && { echo "player still running after the limit: stopping it"; kill "$P"; break; }; sleep 3; done
           echo "player ran $SECONDS s"; ls -la shots
           grep -E "GGSHOT|Error|Exception|error" shots/player.log | head -60 || true; echo "--- player.log tail"; tail -40 shots/player.log || true
           # (also onto the unity-shots branch: artifact downloads come from a storage host Claude's sessions can't reach)

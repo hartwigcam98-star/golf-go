@@ -12,6 +12,7 @@ struct SurfaceOutputGG
 {
     fixed3 Albedo; float3 Normal; half3 Emission; half Metallic; half Smoothness; half Occlusion; fixed Alpha;
     half2 Bk;   // (sun, sky) at the spot, 1 = open
+    half Dif;   // 1 = plain diffuse light, no shine at all (the look test's leaves: LookTest.cs); 0, the default, is Unity's standard light
     half Cloud; // how much a cloud's shadow takes off the sun here (0 = none; zero-initialised, so a shader that leaves it is unshaded)
 };
 // the bake at a spot on the game's ground plane q = (x, -z); its image's row 0 is the rect's min y (uploaded without flipY)
@@ -35,6 +36,7 @@ inline half4 LightingGG (SurfaceOutputGG s, float3 viewDir, UnityGI gi)
 {
     half2 k = _BkK.z > .5 ? _BkK.xy : half2(.9, .8);
     gi.light.color *= lerp(1., s.Bk.x, k.x) * (1. - s.Cloud); gi.indirect.diffuse *= lerp(1., s.Bk.y, k.y);
+    if (s.Dif > .5) return half4(s.Albedo * (gi.light.color * saturate(dot(s.Normal, gi.light.dir)) + gi.indirect.diffuse), s.Alpha);
     return LightingStandard(GGStd(s), viewDir, gi);
 }
 inline void LightingGG_GI (SurfaceOutputGG s, UnityGIInput data, inout UnityGI gi) { LightingStandard_GI(GGStd(s), data, gi); }

@@ -348,6 +348,7 @@ public partial class HoleTest : MonoBehaviour
                 foreach (bool on in new[] { true, false }) Try("fsr", () => ShotFsr(dir, name.Replace(".png", on ? "_fsr.png" : "_fsr0.png"), .62f, on));
                 Try("old haze", () => { GolfGoLook.OldHaze = true; Shot3D(dir, name.Replace(".png", "_3do.png"), false); }); GolfGoLook.OldHaze = false;
                 ApplyGfx(true);
+                if (h == 0 && view == 0) Try("look shots", () => LookShots(dir));   // (the look test: Troy Burne 1 in each look)
                 Debug.Log("GGSHOT " + name + " " + Screen.width + "x" + Screen.height + " · " + Diag() + (errs.Count > 0 ? " · errors: " + string.Join(" | ", errs) : ""));
             }
             if (fc != null) { Try("look end", LookEnd); yield return new WaitForSecondsRealtime(1.5f); }

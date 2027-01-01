@@ -33,9 +33,12 @@ public partial class HoleTest
         rows[3].note = "Finish: the whole colour finish (tone, glow); the picture looks flat without it";
         // the putting test comes first, and unlike the rest it's kept (PuttTest.cs)
         rows.Insert(0, new Hud.SetRow { label = "Putting", opts = new[] { "Today", "12", "13", "14" }, on = PuttTestOn ? puttTest - 11 : 0, note = "Green speed for putts only. Stays on until you change it. Rounds with it don’t count for records or stats" });
+        // the look test (LookTest.cs): for this session only
+        rows.Insert(1, new Hud.SetRow { label = "Look", opts = new[] { "Today", "Light", "Trees", "All" }, on = LookTest.Mode, note = "Graphics test. Light: new sun and shade. Trees: new trees and turf. Back to Today when the app restarts" });
         hud.ShowSettings("TEST SWITCHES", rows, (r, k) =>
         {
             SFX?.Tick(); bool off = k == 1; if (r == 0) { PuttTestSet(k == 0 ? 0 : 11 + k); LabCard(fromHome); return; } r--;
+            if (r == 0) { LookSet(k); LabCard(fromHome); return; } r--;
             switch (r)
             {
                 case 0: labNoShadows = off; QualitySettings.shadows = off ? ShadowQuality.Disable : ShadowQuality.All; break;
