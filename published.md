@@ -1,0 +1,171 @@
+Published files that differ from main's:
+- Files site-base/index.html and site-cand/index.html differ
+- Files site-base/sw.js and site-cand/sw.js differ
+- Only in site-cand/unity/Assets/Courses: portludlow
+- Files site-base/unity/Assets/Editor/GolfGoBuild.cs and site-cand/unity/Assets/Editor/GolfGoBuild.cs differ
+- Files site-base/unity/Assets/Resources/courses.json and site-cand/unity/Assets/Resources/courses.json differ
+- Files site-base/unity/Assets/Resources/faq.json and site-cand/unity/Assets/Resources/faq.json differ
+- Files site-base/unity/Assets/Resources/home/map.json and site-cand/unity/Assets/Resources/home/map.json differ
+- Files site-base/unity/Assets/Resources/home/map_AL.png and site-cand/unity/Assets/Resources/home/map_AL.png differ
+- Files site-base/unity/Assets/Resources/home/map_AZ.png and site-cand/unity/Assets/Resources/home/map_AZ.png differ
+- Files site-base/unity/Assets/Resources/home/map_CA.png and site-cand/unity/Assets/Resources/home/map_CA.png differ
+- Files site-base/unity/Assets/Resources/home/map_FL.png and site-cand/unity/Assets/Resources/home/map_FL.png differ
+- Files site-base/unity/Assets/Resources/home/map_FR.png and site-cand/unity/Assets/Resources/home/map_FR.png differ
+- Files site-base/unity/Assets/Resources/home/map_GA.png and site-cand/unity/Assets/Resources/home/map_GA.png differ
+- Files site-base/unity/Assets/Resources/home/map_MN.png and site-cand/unity/Assets/Resources/home/map_MN.png differ
+- Files site-base/unity/Assets/Resources/home/map_SC.png and site-cand/unity/Assets/Resources/home/map_SC.png differ
+- Files site-base/unity/Assets/Resources/home/map_UT.png and site-cand/unity/Assets/Resources/home/map_UT.png differ
+- Only in site-cand/unity/Assets/Resources/home: map_WA.png
+- Files site-base/unity/Assets/Resources/home/map_WI.png and site-cand/unity/Assets/Resources/home/map_WI.png differ
+- Files site-base/unity/Assets/Resources/home/map_none.png and site-cand/unity/Assets/Resources/home/map_none.png differ
+- Files site-base/unity/Assets/Resources/lies.bytes and site-cand/unity/Assets/Resources/lies.bytes differ
+- Files site-base/unity/Assets/Resources/news.json and site-cand/unity/Assets/Resources/news.json differ
+- Files site-base/unity/Assets/Resources/pins_v4.json and site-cand/unity/Assets/Resources/pins_v4.json differ
+- Only in site-cand/unity/Assets/Resources: portludlow
+- Files site-base/unity/Assets/Resources/tuning.json and site-cand/unity/Assets/Resources/tuning.json differ
+- Only in site-cand/unity/Assets/Scripts: BagScreen.cs
+- Only in site-cand/unity/Assets/Scripts: BagStage.cs
+- Files site-base/unity/Assets/Scripts/Clubhouse.cs and site-cand/unity/Assets/Scripts/Clubhouse.cs differ
+- Files site-base/unity/Assets/Scripts/Daily.cs and site-cand/unity/Assets/Scripts/Daily.cs differ
+- Files site-base/unity/Assets/Scripts/HoleTest.cs and site-cand/unity/Assets/Scripts/HoleTest.cs differ
+- Files site-base/unity/Assets/Scripts/HomeFlow.cs and site-cand/unity/Assets/Scripts/HomeFlow.cs differ
+- Files site-base/unity/Assets/Scripts/HomeScreen.cs and site-cand/unity/Assets/Scripts/HomeScreen.cs differ
+- Files site-base/unity/Assets/Scripts/Hud.cs and site-cand/unity/Assets/Scripts/Hud.cs differ
+- Only in site-cand/unity/Assets/Scripts: HudBag.cs
+- Files site-base/unity/Assets/Scripts/HudClub.cs and site-cand/unity/Assets/Scripts/HudClub.cs differ
+- Only in site-cand/unity/Assets/Scripts: HudMini.cs
+- Files site-base/unity/Assets/Scripts/HudPause.cs and site-cand/unity/Assets/Scripts/HudPause.cs differ
+- Only in site-cand/unity/Assets/Scripts: MiniMap.cs
+- Files site-base/unity/Assets/Scripts/Records.cs and site-cand/unity/Assets/Scripts/Records.cs differ
+- Only in site-cand/unity/Assets/Scripts: RecordsAuto.cs
+- Files site-base/unity/Assets/Scripts/Scenery.cs and site-cand/unity/Assets/Scripts/Scenery.cs differ
+- Only in site-cand/unity/Assets/Scripts/Sim: Club.cs
+- Files site-base/unity/Assets/Scripts/Sim/Core.cs and site-cand/unity/Assets/Scripts/Sim/Core.cs differ
+- Files site-base/unity/Assets/Scripts/TheirStats.cs and site-cand/unity/Assets/Scripts/TheirStats.cs differ
+- Only in site-cand/unity/Assets/Shaders: GolfGoBag.shader
+- Only in site-cand/unity/Assets/Shaders: GolfGoMountains.shader
+- Only in site-cand/unity/SimTests: ClubTests.cs
+- Files site-base/unity/SimTests/Program.cs and site-cand/unity/SimTests/Program.cs differ
+- Files site-base/unity/SimTests/SimTests.csproj and site-cand/unity/SimTests/SimTests.csproj differ
+- Files site-base/unity/SimTests/land_cases.json and site-cand/unity/SimTests/land_cases.json differ
+- Files site-base/unity/SimTests/recorder/export_scenery.js and site-cand/unity/SimTests/recorder/export_scenery.js differ
+- Files site-base/unity/SimTests/recorder/record_land.js and site-cand/unity/SimTests/recorder/record_land.js differ
+- Files site-base/unity/SimTests/recorder/record_putt.js and site-cand/unity/SimTests/recorder/record_putt.js differ
+- Files site-base/unity/SimTests/recorder/record_short.js and site-cand/unity/SimTests/recorder/record_short.js differ
+- Only in site-cand/unity/SimTests/recorder: record_strike.js
+- Files site-base/unity/SimTests/round_cases.json and site-cand/unity/SimTests/round_cases.json differ
+- Files site-base/unity/SimTests/round_cases_albatros.json and site-cand/unity/SimTests/round_cases_albatros.json differ
+- Files site-base/unity/SimTests/round_cases_baker.json and site-cand/unity/SimTests/round_cases_baker.json differ
+- Files site-base/unity/SimTests/round_cases_bunkerhills.json and site-cand/unity/SimTests/round_cases_bunkerhills.json differ
+- Files site-base/unity/SimTests/round_cases_caledonia.json and site-cand/unity/SimTests/round_cases_caledonia.json differ
+- Files site-base/unity/SimTests/round_cases_chaska.json and site-cand/unity/SimTests/round_cases_chaska.json differ
+
+Compared 8 data blocks, 11 courses, 198 holes, 1038 scripted shots, 11 pictures.
+
+106 difference(s):
+- club table differs
+- legislator hole 1: shot 3 ["LW","full",1,-517.899,-163.0785,"green",4,"wait",-0.7567,3] -> ["LW","full",1,-522.309,-168.2209,"green",3,"wait",-0.7567,3]
+- legislator hole 2: shot 2 ["GW","full",1,211.7622,336.9852,"green",2,"wait",2.9908,5] -> ["GW","full",1,212.0467,339.2757,"green",2,"wait",2.9908,5]
+- legislator hole 8: shot 3 ["LW","pitch",0.7327,273.4797,410.393,"green",3,"wait",2.0059,4] -> ["LW","pitch",0.6617,273.4754,410.391,"green",3,"wait",2.0059,4]
+- legislator hole 10: shot 2 ["LW","full",1,266.6959,-238.3091,"green",2,"wait",1.6083,4] -> ["LW","full",1,271.5241,-234.3785,"green",2,"wait",1.6083,4]
+- legislator hole 13: shot 3 ["GW","full",1,-385.6679,329.2012,"green",3,"wait",-2.2655,3] -> ["SW","full",1,-376.8177,323.7498,"green",3,"wait",-2.2655,3]
+- legislator hole 14: shot 4 ["LW","pitch",0.8853,302.3943,-254.9992,"green",4,"wait",1.4015,7] -> ["LW","pitch",0.7997,302.3908,-255.0274,"green",4,"wait",1.4015,7]
+- legislator hole 15: shot 2 ["GW","full",1,322.4876,-237.3077,"cut",2,"wait",0.1009,7] -> ["GW","full",1,322.3009,-241.4643,"cut",2,"wait",0.1009,7]
+- legislator hole 16: shot 2 ["LW","chip",0.5007,-71.5913,164.9043,"green",3,"wait",-0.3526,4] -> ["LW","chip",0.5001,-71.6028,164.9207,"green",3,"wait",-0.3526,4]
+- legislator hole 17: shot 3 ["SW","pitch",0.9094,-377.8846,458.9547,"fairway",3,"wait",-2.5239,7] -> ["GW","pitch",0.7662,-379.3021,460.709,"cut",3,"wait",-2.5239,7]
+- legislator hole 18: shot 2 ["SW","pitch",0.8652,-146.7282,334.1268,"green",2,"wait",-2.4257,6] -> ["LW","pitch",0.9919,-145.6286,339.7274,"green",2,"wait",-2.4257,6]
+- quarry hole 1: shot 2 ["GW","full",1,-375.2243,179.8065,"green",2,"wait",-2.1705,5] -> ["GW","full",1,-378.2803,182.1266,"green",2,"wait",-2.1705,5]
+- quarry hole 3: shot 2 ["GW","full",1,426.889,54.0003,"green",2,"wait",1.5868,2] -> ["GW","full",1,430.0051,54.2504,"green",2,"wait",1.5868,2]
+- quarry hole 4: shot 2 ["LW","chip",0.514,-255.4913,-22.5524,"green",2,"wait",1.4404,2] -> ["LW","chip",0.4635,-255.4181,-22.7697,"green",2,"wait",1.4404,2]
+- quarry hole 6: shot 2 ["SW","pitch",0.9371,-126.5816,334.9113,"green",2,"wait",-2.4377,6] -> ["SW","pitch",0.8931,-126.6547,335.1046,"green",2,"wait",-2.4377,6]
+- quarry hole 9: shot 2 ["SW","full",1,76.6425,380.8993,"green",2,"wait",2.9,3] -> ["LW","full",1,73.5606,371.9344,"green",3,"wait",2.9,3]
+- quarry hole 10: shot 2 ["SW","full",1,-60.4383,-330.3524,"green",2,"wait",-0.9006,4] -> ["SW","full",1,-62.4319,-337.7838,"green",2,"wait",-0.9006,4]
+- quarry hole 13: shot 2 ["GW","chip",0.8731,246.6075,-163.8716,"green",2,"wait",2.087,4] -> ["GW","chip",0.8783,246.8665,-163.8301,"green",2,"wait",2.087,4]
+- quarry hole 15: shot 3 ["LW","pitch",0.8869,303.1964,-340.4302,"sand",3,"wait",-2.8408,6] -> ["LW","pitch",0.8046,303.1714,-340.2962,"sand",3,"wait",-2.8408,6]
+- quarry hole 16: shot 3 ["LW","pitch",0.554,-106,529,"green",3,"holed",1.2402,6] -> ["LW","pitch",0.5533,-106,529,"green",3,"holed",1.2402,6]
+- quarry hole 18: shot 3 ["GW","chip",0.4297,368.0308,-203.5929,"green",4,"wait",-2.7312,7] -> ["GW","chip",0.4296,368.0305,-203.5705,"green",4,"wait",-2.7312,7]
+- maddens hole 3: shot 2 ["SW","full",1,-149.6282,274.2651,"rough",2,"wait",-1.5423,2] -> ["LW","full",1,-136.7381,279.7996,"green",2,"wait",-1.5423,2]
+- maddens hole 4: shot 3 ["SW","splash",0.5391,225.0243,-298.0341,"green",3,"wait",-2.0526,3] -> ["SW","splash",0.5395,225.0429,-298.0605,"green",3,"wait",-2.0526,3]
+- maddens hole 5: shot 3 ["LW","pitch",0.4884,29.0945,-364.8256,"green",3,"wait",2.4787,3] -> ["LW","pitch",0.4883,29.1045,-364.8662,"green",3,"wait",2.4787,3]
+- maddens hole 6: shot 3 ["SW","pitch",0.9223,176.9908,-500.2373,"fairway",3,"wait",0.0091,6] -> ["SW","pitch",0.8748,176.8853,-500.3807,"fairway",3,"wait",0.0091,6]
+- maddens hole 12: shot 2 ["LW","pitch",0.4614,-101.5547,-182.66,"green",2,"wait",2.727,3] -> ["LW","pitch",0.4614,-101.57,-182.6576,"green",2,"wait",2.727,3]
+- maddens hole 13: shot 3 ["GW","pitch",0.8283,-571.1902,198.4807,"fairway",3,"wait",-2.0669,5] -> ["GW","pitch",0.8057,-571.5626,198.6316,"fairway",3,"wait",-2.0669,5]
+- maddens hole 17: shot 2 ["SW","splash",0.5674,-133.743,-82.6172,"green",3,"wait",-1.973,4] -> ["SW","splash",0.5674,-133.7438,-82.6168,"green",3,"wait",-1.973,4]
+- gnlinks hole 1: shot 4 ["LW","chip",0.5311,294.131,-235.082,"green",5,"wait",0.8099,5] -> ["LW","chip",0.531,294.1535,-235.0963,"green",5,"wait",0.8099,5]
+- gnlinks hole 2: shot 3 ["LW","chip",0.4964,89.7106,-534.1599,"green",4,"wait",-2.0761,4] -> ["LW","chip",0.4968,89.7008,-534.1684,"green",4,"wait",-2.0761,4]
+- gnlinks hole 5: shot 3 ["SW","splash",0.8886,108.7731,385.1555,"green",4,"wait",-2.7028,2] -> ["SW","splash",0.8426,108.778,385.1287,"green",4,"wait",-2.7028,2]
+- gnlinks hole 6: shot 3 ["SW","splash",0.3621,408.8403,-348.9192,"green",3,"wait",-2.2686,5] -> ["SW","splash",0.3621,408.8349,-348.9195,"green",3,"wait",-2.2686,5]
+- gnlinks hole 9: shot 2 ["LW","chip",0.6371,-189.7844,97.3563,"green",2,"wait",1.0448,3] -> ["LW","chip",0.6202,-189.7931,97.3412,"green",2,"wait",1.0448,3]
+- gnlinks hole 12: shot 3 ["LW","pitch",0.6829,-112.9021,560.8471,"green",3,"wait",-3.0864,4] -> ["LW","pitch",0.6167,-112.8905,560.7653,"green",3,"wait",-3.0864,4]
+- gnlinks hole 14: shot 3 ["LW","pitch",0.5543,408.1176,220.002,"green",3,"wait",2.8596,5] -> ["LW","pitch",0.5554,408.0834,220.0071,"green",3,"wait",2.8596,5]
+- gnlinks hole 17: shot 2 ["GW","full",1,233.1821,360.533,"rough",2,"wait",2.3174,6] -> ["GW","full",1,234.997,363.3133,"rough",2,"wait",2.3174,6]
+- gnlinks hole 18: shot 3 ["LW","chip",0.4592,-450,-90,"green",3,"holed",1.2962,5] -> ["LW","chip",0.4588,-450,-90,"green",3,"holed",1.2962,5]
+- slmh hole 1: shot 3 ["GW","pitch",0.8944,422.0716,-238.5579,"rough",3,"wait",1.6469,5] -> ["SW","pitch",0.9934,422.1811,-237.6893,"rough",3,"wait",1.6469,5]
+- slmh hole 5: shot 3 ["LW","pitch",0.496,-98.0737,-537.8538,"green",3,"wait",2.688,4] -> ["LW","pitch",0.4965,-98.0609,-537.8697,"green",3,"wait",2.688,4]
+- slmh hole 7: shot 2 ["GW","full",1,-79.3787,-403.97,"green",2,"wait",-0.1017,2] -> ["GW","full",1,-79.363,-406.5881,"green",2,"wait",-0.1017,2]
+- slmh hole 9: shot 2 ["GW","full",1,-281.3052,285.798,"rough",2,"wait",-2.2375,3] -> ["GW","full",1,-297.4561,291.7946,"fescue",2,"wait",-2.2375,3]
+- slmh hole 14: shot 2 ["LW","chip",0.513,162.0521,-148.1099,"green",3,"wait",-2.6548,6] -> ["LW","chip",0.5133,162.0633,-148.1009,"green",3,"wait",-2.6548,6]
+- slmh hole 15: shot 3 ["LW","chip",0.5114,167.6873,-412.3492,"green",4,"wait",-1.2788,7] -> ["LW","chip",0.5113,167.6934,-412.3454,"green",4,"wait",-1.2788,7]
+- slmh hole 16: shot 3 ["GW","pitch",0.9681,-414.7229,-297.5036,"green",3,"wait",-1.3789,4] -> ["GW","pitch",0.9419,-414.4351,-297.4299,"green",3,"wait",-1.3789,4]
+- slmh hole 17: shot 2 ["LW","pitch",0.4763,233.3762,55.7451,"green",2,"wait",-1.5511,6] -> ["LW","pitch",0.4769,233.4936,55.7674,"green",2,"wait",-1.5511,6]
+- desertcanyon hole 1: shot 2 ["LW","full",1,-311.2912,-83.4058,"fairway",2,"wait",-2.1246,5] -> ["LW","full",1,-318.0516,-82.2578,"green",2,"wait",-2.1246,5]
+- desertcanyon hole 3: shot 2 ["GW","full",1,155.0547,-211.8279,"green",2,"wait",-0.7129,2] -> ["GW","full",1,152.6279,-212.0935,"green",2,"wait",-0.7129,2]
+- desertcanyon hole 4: shot 3 ["LW","pitch",0.7989,441.0869,113.68,"green",3,"wait",-2.3231,3] -> ["LW","pitch",0.7214,441.1145,113.6688,"green",3,"wait",-2.3231,3]
+- desertcanyon hole 5: shot 2 ["SW","full",1,379.9786,85.769,"fairway",2,"wait",2.2029,3] -> ["LW","full",1,367.9132,74.0747,"green",3,"wait",2.2029,3]
+- desertcanyon hole 6: shot 2 ["SW","pitch",0.9733,144.5253,-321.16,"green",2,"wait",0.9918,6] -> ["SW","pitch",0.9231,144.4775,-321.0866,"green",2,"wait",0.9918,6]
+- desertcanyon hole 7: shot 2 ["SW","chip",0.5953,-111.9434,291.6432,"green",2,"wait",-2.8436,2] -> ["SW","chip",0.5959,-111.935,291.5631,"green",2,"wait",-2.8436,2]
+- desertcanyon hole 10: shot 2 ["SW","splash",0.4245,185.7231,244.0594,"green",3,"wait",2.0942,4] -> ["SW","splash",0.4262,185.7603,244.0868,"green",3,"wait",2.0942,4]
+- desertcanyon hole 11: shot 2 ["PW","full",1,349.0394,-215.3371,"rough",2,"wait",1.3943,5] -> ["GW","full",1,332.8804,-216.864,"fairway",2,"wait",1.3943,5]
+- desertcanyon hole 17: shot 2 ["GW","full",1,361.3186,106.8762,"green",3,"wait",2.577,6] -> ["SW","full",1,364.9127,105.9195,"green",2,"wait",2.577,6]
+- desertcanyon hole 18: shot 2 ["SW","full",1,340.7775,-90.695,"green",2,"wait",2.2818,6] -> ["SW","full",1,341.3852,-89.6888,"green",2,"wait",2.2818,6]
+- baker hole 4: shot 3 ["LW","chip",0.5166,98.3867,-518.9963,"green",3,"wait",0.3773,3] -> ["LW","chip",0.5162,98.3255,-518.8951,"green",3,"wait",0.3773,3]
+- baker hole 5: shot 2 ["SW","pitch",0.8923,-97.4466,340.0477,"green",3,"wait",-2.7413,3] -> ["LW","pitch",0.9835,-96.0832,337.9078,"green",2,"wait",-2.7413,3]
+- baker hole 6: shot 3 ["LW","pitch",0.5109,-344.7298,314.1603,"green",3,"wait",-3.0735,7] -> ["LW","pitch",0.5115,-344.7299,314.1679,"green",3,"wait",-3.0735,7]
+- baker hole 8: shot 2 ["GW","full",1,170.8725,341.301,"green",2,"wait",2.4171,4] -> ["GW","full",1,175.5021,351.7604,"rough",2,"wait",2.4171,4]
+- baker hole 10: shot 3 ["SW","chip",0.5427,-344.4506,360.6488,"green",3,"wait",0.5173,5] -> ["LW","chip",0.5177,-347.5867,367.5461,"green",3,"wait",0.5173,5]
+- baker hole 13: shot 3 ["GW","chip",0.5061,301.6562,-411.947,"fairway",3,"wait",-2.2804,5] -> ["LW","pitch",0.513,302.1043,-413.7959,"green",3,"wait",-2.2804,5]
+- baker hole 17: shot 2 ["SW","full",1,45.1718,-375.1104,"rough",2,"wait",0.0732,6] -> ["LW","full",1,42.9144,-364.4592,"green",2,"wait",0.0732,6]
+- genevapalmer hole 1: shot 2 ["GW","full",1,-230.7712,-230.3578,"green",2,"wait",-0.021,5] -> ["GW","full",1,-226.4561,-227.9977,"fairway",2,"wait",-0.021,5]
+- genevapalmer hole 2: shot 2 ["LW","full",1,364.0349,65.2557,"green",2,"wait",2.3381,5] -> ["LW","full",1,373.5507,72.6124,"rough",2,"wait",2.3381,5]
+- genevapalmer hole 5: shot 3 ["LW","chip",0.5518,297.2555,255.9756,"green",4,"wait",-0.9847,3] -> ["LW","chip",0.5464,297.326,256.0195,"green",4,"wait",-0.9847,3]
+- genevapalmer hole 6: shot 2 ["SW","full",1,-128.2328,-315.0123,"green",2,"wait",-0.9781,6] -> ["LW","full",1,-126.877,-318.4212,"green",2,"wait",-0.9781,6]
+- genevapalmer hole 8: shot 2 ["SW","splash",0.5057,149.9336,-163.3071,"green",3,"wait",-2.5661,4] -> ["SW","splash",0.5054,149.9213,-163.3223,"green",3,"wait",-2.5661,4]
+- genevapalmer hole 10: shot 2 ["GW","full",1,225.7275,-347.6492,"green",2,"wait",0.9306,4] -> ["GW","full",1,227.9503,-349.2598,"green",2,"wait",0.9306,4]
+- genevapalmer hole 11: shot 3 ["LW","chip",0.458,176.6437,389.2251,"green",3,"wait",-0.4733,6] -> ["LW","chip",0.4576,176.6389,389.1964,"green",3,"wait",-0.4733,6]
+- genevapalmer hole 12: shot 2 ["SW","full",1,-341.3048,205.4513,"dirt",2,"wait",-2.3621,3] -> ["SW","full",1,-345.2599,207.6347,"fescue",2,"wait",-2.3621,3]
+- genevapalmer hole 14: shot 3 ["LW","pitch",0.7715,-14.1213,498.3845,"green",3,"wait",-0.4793,5] -> ["LW","pitch",0.696,-14.0551,498.4743,"green",3,"wait",-0.4793,5]
+- genevapalmer hole 15: shot 3 ["SW","splash",0.4613,-142.2171,322.7237,"green",4,"wait",1.5642,6] -> ["SW","splash",0.4609,-142.2088,322.7056,"green",4,"wait",1.5642,6]
+- genevapalmer hole 16: shot 2 ["LW","chip",0.5108,82.0611,187.2871,"green",2,"wait",-1.4175,4] -> ["LW","chip",0.5103,82.065,187.3049,"green",2,"wait",-1.4175,4]
+- clifton hole 1: shot 2 ["LW","full",1,-375.2796,21.4108,"green",2,"wait",-1.6948,5] -> ["LW","full",1,-390.9334,25.1946,"green",2,"wait",-1.6948,5]
+- clifton hole 5: shot 3 ["LW","chip",0.565,-161.4865,-378.686,"fairway",3,"wait",-2.8267,3] -> ["9I","chip",0.5766,-161.4139,-378.5104,"fairway",3,"wait",-2.8267,3]
+- clifton hole 6: shot 3 ["LW","chip",0.5137,485.0985,-2.5625,"cut",3,"wait",-1.9207,6] -> ["LW","chip",0.4703,485.0575,-2.565,"cut",3,"wait",-1.9207,6]
+- clifton hole 8: shot 3 ["GW","chip",0.7644,197.2674,243.6287,"green",3,"wait",-2.899,3] -> ["GW","chip",0.7644,197.3095,243.5338,"green",3,"wait",-2.899,3]
+- clifton hole 10: shot 6 ["LW","chip",0.5381,-318.9028,-87.2631,"cut",6,"wait",1.33,3] -> ["LW","chip",0.5313,-318.9366,-87.2968,"cut",6,"wait",1.33,3]
+- clifton hole 11: shot 2 ["SW","full",1,-91.472,-292.1005,"rough",2,"wait",0.7897,5] -> ["SW","full",1,-89.1323,-293.6826,"rough",2,"wait",0.7897,5]
+- clifton hole 15: shot 4 ["LW","pitch",0.5757,543.1086,219.4721,"rough",4,"wait",-1.5894,7] -> ["LW","pitch",0.575,543.2875,219.478,"rough",4,"wait",-1.5894,7]
+- clifton hole 18: shot 3 ["SW","pitch",0.9419,-490.9344,-165.0798,"green",3,"wait",-0.9141,5] -> ["SW","pitch",0.8934,-490.908,-165.0582,"green",3,"wait",-0.9141,5]
+- sandhollow hole 5: round ended differently (2/holed/1658 -> 2/holed/1654)
+- sandhollow hole 7: shot 3 ["SW","splash",0.3943,-562.1428,-29.7187,"green",3,"wait",-1.7345,1] -> ["SW","splash",0.3942,-562.1087,-29.7335,"green",3,"wait",-1.7345,1]
+- sandhollow hole 12: shot 3 ["SW","chip",0.5601,146.0685,-412.656,"green",3,"wait",-0.1565,1] -> ["SW","chip",0.5596,146.0728,-412.6569,"green",3,"wait",-0.1565,1]
+- sandhollow hole 14: shot 3 ["GW","chip",0.8245,408.9511,-338.5796,"sand",3,"wait",-2.386,5] -> ["GW","chip",0.8068,408.2087,-338.1473,"sand",3,"wait",-2.386,5]
+- sandhollow hole 15: shot 2 ["SW","pitch",0.4433,154.8763,-159.9817,"green",2,"wait",-2.5217,7] -> ["LW","pitch",0.4647,156.41,-163.597,"green",2,"wait",-2.5217,7]
+- sandhollow hole 16: shot 2 ["SW","full",1,71.1784,327.1944,"green",2,"wait",-2.3066,5] -> ["SW","full",1,69.986,329.5505,"green",2,"wait",-2.3066,5]
+- sandhollow hole 17: shot 3 ["SW","chip",0.5701,20.9927,509.5683,"green",3,"wait",-0.3806,5] -> ["SW","chip",0.5694,21.0163,509.5858,"green",3,"wait",-0.3806,5]
+- lakejovita hole 5: shot 2 ["SW","pitch",0.9117,-167.5444,-298.0288,"green",2,"wait",-1.2405,3] -> ["SW","pitch",0.8645,-167.6818,-298.1659,"green",2,"wait",-1.2405,3]
+- lakejovita hole 7: shot 2 ["GW","full",1,-33.9501,-426.4519,"green",2,"wait",0.0325,2] -> ["SW","full",1,-33.8182,-415.6254,"green",2,"wait",0.0325,2]
+- lakejovita hole 10: shot 3 ["GW","pitch",0.998,239.3975,442.83,"rough",3,"wait",2.6562,4] -> ["GW","pitch",0.971,239.417,442.8714,"rough",3,"wait",2.6562,4]
+- lakejovita hole 11: shot 2 ["SW","full",1,-218.6954,-326.3305,"fairway",2,"wait",-0.4919,5] -> ["SW","full",1,-222.5052,-334.9274,"dirt",2,"wait",-0.4919,5]
+- lakejovita hole 12: shot 3 ["LW","chip",0.3774,-314,194,"green",3,"holed",2.2819,4] -> ["LW","chip",0.3767,-314,194,"green",3,"holed",2.2819,4]
+- lakejovita hole 15: shot 3 ["LW","chip",0.5881,-54.8146,536.5593,"green",3,"wait",3.0568,8] -> ["LW","chip",0.5405,-54.732,536.5901,"green",3,"wait",3.0568,8]
+- lakejovita hole 16: shot 2 ["GW","full",1,363.3774,169.112,"green",3,"wait",2.2778,5] -> ["GW","full",1,365.1114,170.0699,"green",2,"wait",2.2778,5]
+- legislator: picture differs (64.41% of pixels) -> diff/legislator.png
+- quarry: picture differs (76.75% of pixels) -> diff/quarry.png
+- maddens: picture differs (14.72% of pixels) -> diff/maddens.png
+- gnlinks: picture differs (69.42% of pixels) -> diff/gnlinks.png
+- slmh: picture differs (8.53% of pixels) -> diff/slmh.png
+- desertcanyon: picture differs (13.60% of pixels) -> diff/desertcanyon.png
+- baker: picture differs (64.59% of pixels) -> diff/baker.png
+- genevapalmer: picture differs (9.42% of pixels) -> diff/genevapalmer.png
+- clifton: picture differs (9.19% of pixels) -> diff/clifton.png
+- sandhollow: picture differs (6.50% of pixels) -> diff/sandhollow.png
+- lakejovita: picture differs (7.84% of pixels) -> diff/lakejovita.png
