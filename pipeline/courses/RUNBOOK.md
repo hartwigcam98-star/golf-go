@@ -149,6 +149,7 @@ cd /home/claude/golf && python3 auto/inject_auto.py <key>
 python3 /home/claude/golf-go/pipeline/ranges/sync.py work/index.html     # ranges, range lidar and tee sets from pipeline/ranges + teecard.json
 python3 clubs/extras.py apply work/index.html work/ground.js <key>          # clubhouse, look, landmarks (once 6b has written them)
 python3 test/mkharness.py work/index.html work/test/index.html && cp work/greens.js work/ground.js work/trees.js work/test/
+ln -sfn /home/claude/golf-go/b10 work/test/b10     # the Blender trees: without them every look check shows crude stacked-cone trees
 ```
 ### 6b. Clubhouse model, look and landmarks (clubs/; see clubs/MODELLING.md, LOOKKEYS.md, LANDMARKS.md)
 0. **Photo pass (required for every course, Cam, Dec 29 2026: it had been skipped on TPC Tampa Bay and Lake Jovita).** The course must look like where it is.
