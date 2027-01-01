@@ -323,6 +323,7 @@ public partial class HoleTest : MonoBehaviour
                 var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply();
                 System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, name), t.EncodeToPNG()); Destroy(t);
                 Try("hi-res", () => Shot3D(dir, name.Replace(".png", "_3d.png"), true));
+                Try("new trees", () => { LookSet(2, false); Shot3D(dir, name.Replace(".png", "_trees.png"), true); LookSet(0, false); });   // (the look test on this course's own trees)
                 if (allH) { mapView = true; fc = null; yield return new WaitForSecondsRealtime(1.2f); camPos = Vector3.zero; for (int fr = 0; fr < 3; fr++) yield return null; Try("map", () => Shot3D(dir, name.Replace("_tee.png", "_map_3d.png"), true)); mapView = false; }
                 Debug.Log("GGSHOT " + name + " · " + Diag() + (errs.Count > 0 ? " · errors: " + string.Join(" | ", errs) : ""));
             }

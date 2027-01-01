@@ -36,7 +36,7 @@ inline half4 LightingGG (SurfaceOutputGG s, float3 viewDir, UnityGI gi)
 {
     half2 k = _BkK.z > .5 ? _BkK.xy : half2(.9, .8);
     gi.light.color *= lerp(1., s.Bk.x, k.x) * (1. - s.Cloud); gi.indirect.diffuse *= lerp(1., s.Bk.y, k.y);
-    if (s.Dif > .5) return half4(s.Albedo * (gi.light.color * saturate(dot(s.Normal, gi.light.dir)) + gi.indirect.diffuse), s.Alpha);
+    if (s.Dif > .5) return half4(s.Albedo * (gi.light.color * saturate(dot(s.Normal, gi.light.dir)) + gi.indirect.diffuse * (1. + .4 * _GGWxG)), s.Alpha);   // (leaves let the sky through under cloud, when there's little sun to)
     return LightingStandard(GGStd(s), viewDir, gi);
 }
 inline void LightingGG_GI (SurfaceOutputGG s, UnityGIInput data, inout UnityGI gi) { LightingStandard_GI(GGStd(s), data, gi); }

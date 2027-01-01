@@ -60,7 +60,8 @@ public class GolfGoLook : MonoBehaviour
             // no sun at all: no golfer's shadow, no light raking across the turf, no light through the grass and the leaves
             sun.cookie = null;
         }
-        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox; float env = w.env * (LookTest.Light ? .76f : 1); RenderSettings.ambientIntensity = env;
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox; float env = w.env * (LookTest.Light ? .76f * (1 + .5f * w.g) : 1);   // (the new light dims the sky against a strong sun; under cloud the sky is the light, so it comes back up: Cam, "pretty dim when it's cloudy or overcast")
+        RenderSettings.ambientIntensity = env;
         RenderSettings.defaultReflectionMode = UnityEngine.Rendering.DefaultReflectionMode.Custom; RenderSettings.reflectionIntensity = env;
         Shader.SetGlobalVector("_GGE", Vector3.zero); Shader.SetGlobalFloat("_GGTime", Time.time);
         DynamicGI.UpdateEnvironment();   // the sky's light, worked out again for this sky
@@ -96,7 +97,7 @@ public class GolfGoLook : MonoBehaviour
     {
         Posts++; SrcFmt = src.format.ToString();
         if (post == null) { Graphics.Blit(src, dst); return; }
-        var w = WX[wx]; post.SetFloat("_GGExpo", (LookTest.Light ? .93f : .97f) * w.ex); post.SetFloat("_GGAsp", (float)cam.pixelWidth / cam.pixelHeight);
+        var w = WX[wx]; post.SetFloat("_GGExpo", (LookTest.Light ? .93f * (1 + .32f * w.g) : .97f) * w.ex); post.SetFloat("_GGAsp", (float)cam.pixelWidth / cam.pixelHeight);
         post.SetFloat("_GGHazeP", OldHaze ? 1 : 0); post.SetMatrix("_GGInvProj", cam.projectionMatrix.inverse); post.SetMatrix("_GGCamToWorld", cam.cameraToWorldMatrix);
         int W = src.width, H = src.height; var fmt = Rgb111110 ? RenderTextureFormat.RGB111110Float : RenderTextureFormat.ARGBHalf;   // (Dec 18 2026: the glow and sun shafts in the lighter float format: same picture, half the memory traffic)
         RenderTexture T(int d, RenderTextureFormat f) { var r = RenderTexture.GetTemporary(Mathf.Max(1, W >> d), Mathf.Max(1, H >> d), 0, f); r.filterMode = FilterMode.Bilinear; r.wrapMode = TextureWrapMode.Clamp; return r; }

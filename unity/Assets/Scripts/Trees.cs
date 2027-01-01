@@ -7,7 +7,7 @@ using UnityEngine;
    The models are in the web's 3D world (x east, y up, z south): mirrored into Unity's (z north) as they load. */
 public class Trees
 {
-    const float NEAR = 140, NEAR_NEW = 100;   // R3T_NEAR; the new trees' (LookTest.cs)
+    const float NEAR = 140, NEAR_NEW = 80;   // R3T_NEAR; the new trees' (LookTest.cs)
     static readonly Dictionary<string, Mesh[]> lib = new Dictionary<string, Mesh[]>();
     static Material[] mats;
     class Tree { public Vector3 p; public GameObject full, lite; public bool isFull; }

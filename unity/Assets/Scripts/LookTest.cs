@@ -39,6 +39,7 @@ public partial class HoleTest
         {
             LookSet(m, false); float t = Time.realtimeSinceStartup;
             Shot3D(dir, "look" + m + "_tee.png", true);
+            if (gLook != null && gLook.Ok) { int wx = gLook.wx; gLook.Weather(3); Shot3D(dir, "look" + m + "_overcast.png", true); gLook.Weather(wx); }
             foreach (var v in V)
             {
                 cam.transform.SetPositionAndRotation(v.e, Quaternion.LookRotation(v.l - v.e, Vector3.up)); speciesTrees?.Lod(v.e, true);
