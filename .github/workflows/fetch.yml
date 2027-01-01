@@ -14,7 +14,7 @@ jobs:
       - uses: mamba-org/setup-micromamba@v2
         with:
           environment-name: pd
-          create-args: -c conda-forge python=3.11 pdal python-pdal numpy requests pyproj
+          create-args: -c conda-forge python=3.11 pdal python-pdal numpy requests pyproj scipy
           init-shell: bash
       - name: fetch
         shell: bash -el {0}
@@ -28,7 +28,7 @@ jobs:
           cp -r out/. /tmp/o/ || true
           cp run.log /tmp/o/ || true
           cd /tmp/o
-          git init -q -b whispering-air-data
+          git init -q -b whispering-canopy-data
           git add -A
           git -c user.name=lidar-bot -c user.email=lidar-bot@users.noreply.github.com commit -qm "course data run $GITHUB_RUN_ID"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" whispering-air-data
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" whispering-canopy-data
