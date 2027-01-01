@@ -1,0 +1,482 @@
+[
+[
+"mndot_d01",
+"District 1"
+],
+[
+"mndot_d02",
+"District 2"
+],
+[
+"mndot_d03",
+"District 3"
+],
+[
+"mndot_d04",
+"District 4"
+],
+[
+"mndot_d06",
+"District 6"
+],
+[
+"mndot_d07",
+"District 7"
+],
+[
+"mndot_d08",
+"District 8"
+],
+[
+"mndot_met",
+"Metro District"
+],
+[
+"lyon1938",
+"1938 bw Lyon"
+],
+[
+"rr2009",
+"2008-9 color Red River"
+],
+[
+"neir2009",
+"2009 cir Arrowhead"
+],
+[
+"dulir09",
+"2009 cir Duluth"
+],
+[
+"ncir09",
+"2009 cir NCentral"
+],
+[
+"neclr2009",
+"2009 color Arrowhead"
+],
+[
+"bwca09",
+"2009 color BWCA border"
+],
+[
+"dulclr09",
+"2009 color Duluth"
+],
+[
+"dul09",
+"2009 color Duluth shore"
+],
+[
+"iroy09",
+"2009 color Isle Royale"
+],
+[
+"ncclr09",
+"2009 color NCentral"
+],
+[
+"bord15",
+"2009 color NCentral border"
+],
+[
+"sbay09",
+"2009 color north shore"
+],
+[
+"wisc09",
+"2009 color south shore (WI)"
+],
+[
+"south11ir",
+"2011 cir south MN"
+],
+[
+"murray11",
+"2011 color Murray"
+],
+[
+"south11",
+"2011 color south MN"
+],
+[
+"fallcir11",
+"2011 fall cir EC,SE"
+],
+[
+"fall11",
+"2011 fall color EC,SE"
+],
+[
+"fallcir12",
+"2012 fall cir Central"
+],
+[
+"fall12",
+"2012 fall color Central"
+],
+[
+"nc13ftcir",
+"2013 cir North 1 ft"
+],
+[
+"nc13hmcir",
+"2013 cir NW 50 cm"
+],
+[
+"meek13",
+"2013 color Meeker"
+],
+[
+"nc13ft",
+"2013 color North 1 ft"
+],
+[
+"nc13hm",
+"2013 color NW 50 cm"
+],
+[
+"nw14cir",
+"2014 cir NW 50 cm"
+],
+[
+"polkcir",
+"2014 cir Polk Beltrami 1 ft"
+],
+[
+"mc14",
+"2014 color McLeod"
+],
+[
+"nw14",
+"2014 color NW 50 cm"
+],
+[
+"polk",
+"2014 color Polk Beltrami 1 ft"
+],
+[
+"carl15_9",
+"2015 color Carlton 9 in"
+],
+[
+"doug16",
+"2016 color Douglas 3 in"
+],
+[
+"itas18cir",
+"2018 cir Itasca 1 ft"
+],
+[
+"itas18",
+"2018 color Itasca 1 ft"
+],
+[
+"mcle18",
+"2018 color McLeod 4 in"
+],
+[
+"carl19cir",
+"2019 cir Carlton 6 in"
+],
+[
+"carl19",
+"2019 color Carlton 6 in"
+],
+[
+"lake19",
+"2019 color Lake 6 in"
+],
+[
+"steele19",
+"2019 color Steele 6 in"
+],
+[
+"belt20cir",
+"2020 cir Beltrami 9 in"
+],
+[
+"belt20",
+"2020 color Beltrami 9 in"
+],
+[
+"kooc20",
+"2020 color Koochiching 1 ft"
+],
+[
+"lyon20",
+"2020 color Lyon 3 in"
+],
+[
+"carlton21",
+"2021 color Carlton 6 in"
+],
+[
+"lesueur21",
+"2021 color Le Sueur 3 in"
+],
+[
+"rice21",
+"2021 color Rice 6 in"
+],
+[
+"doug22",
+"2022 color Douglas 2 in"
+],
+[
+"mcle22",
+"2022 color McLeod 4 in"
+],
+[
+"steele22",
+"2022 color Steele 3 in"
+],
+[
+"belt23",
+"2023 color Beltrami 9 in"
+],
+[
+"rice23",
+"2023 color Rice 6 in"
+],
+[
+"lake24",
+"2024 color Lake 6 in"
+],
+[
+"lyon24",
+"2024 color Lyon 3 in"
+],
+[
+"rice25",
+"2025 color Rice 3in"
+],
+[
+"wab25",
+"2025 color Wabasha 2 in"
+],
+[
+"bw1997",
+"1997 bw 7-county"
+],
+[
+"bw2000",
+"2000 bw 7-county"
+],
+[
+"metro",
+"2004 color MSP"
+],
+[
+"msp2006",
+"2006 color 7-county (partial)"
+],
+[
+"stp2006",
+"2006 color Ramsey"
+],
+[
+"met10cir",
+"2010 cir 7-county"
+],
+[
+"smet10cir",
+"2010 cir north counties"
+],
+[
+"met10",
+"2010 color 7-county"
+],
+[
+"dak10",
+"2010 color Dakota"
+],
+[
+"smet10",
+"2010 color north counties"
+],
+[
+"scott10",
+"2010 color Scott"
+],
+[
+"rice11",
+"2011 color Rice"
+],
+[
+"nga2012",
+"2012 color Twin Cities"
+],
+[
+"carv13",
+"2013 color Carver"
+],
+[
+"dak13",
+"2013 color Dakota"
+],
+[
+"scott13",
+"2013 color Scott"
+],
+[
+"wash13",
+"2013 Washington"
+],
+[
+"met16cir",
+"2016 cir 7-county"
+],
+[
+"met16",
+"2016 color 7-county"
+],
+[
+"hen18",
+"2018 color Hennepin 3 in"
+],
+[
+"dak19cir",
+"2019 cir Dakota 6 in"
+],
+[
+"dak19",
+"2019 color Dakota 6 in"
+],
+[
+"met20cir",
+"2020 cir 7-county"
+],
+[
+"rams20cir",
+"2020 cir Ramsey 6 in"
+],
+[
+"met20",
+"2020 color 7-county"
+],
+[
+"rams20",
+"2020 color Ramsey 6 in"
+],
+[
+"dak21",
+"2021 color Dakota 6 in"
+],
+[
+"hen21",
+"2021 color Hennepin 6 in"
+],
+[
+"hen22",
+"2022 color Hennepin 6 in"
+],
+[
+"dak23",
+"2023 color Dakota 6 in"
+],
+[
+"met25cir",
+"2025 cir 7-county"
+],
+[
+"met25",
+"2025 color 7-county"
+],
+[
+"dak26",
+"2026 color Dakota 6in"
+],
+[
+"hillshd",
+"Hillshade (LIDAR)"
+],
+[
+"doq",
+"1991 bw USGS"
+],
+[
+"landsat",
+"2002-04 Landsat"
+],
+[
+"fsa",
+"2003 color FSA"
+],
+[
+"usgs2006",
+"2006 color 40 county"
+],
+[
+"cir2008",
+"2008 cir FSA"
+],
+[
+"fsa2008",
+"2008 color FSA"
+],
+[
+"fsa2009",
+"2009 color FSA"
+],
+[
+"fsa2010",
+"2010 color FSA"
+],
+[
+"fsa2013cir",
+"2013 cir FSA"
+],
+[
+"fsa2013",
+"2013 color FSA"
+],
+[
+"fsa2015cir",
+"2015 cir FSA"
+],
+[
+"fsa2015",
+"2015 color FSA"
+],
+[
+"fsa2017cir",
+"2017 cir FSA"
+],
+[
+"fsa2017",
+"2017 color FSA"
+],
+[
+"fsa2019cir",
+"2019 cir FSA"
+],
+[
+"fsa2019",
+"2019 color FSA"
+],
+[
+"fsa2021cir",
+"2021 cir FSA"
+],
+[
+"fsa2021",
+"2021 color FSA"
+],
+[
+"fsa2023cir",
+"2023 cir FSA"
+],
+[
+"fsa2023",
+"2023 color FSA"
+],
+[
+"fsa2025cir",
+"2025 cir FSA"
+],
+[
+"fsa2025",
+"2025 color FSA"
+]
+]

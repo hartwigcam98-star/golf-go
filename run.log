@@ -1,0 +1,61 @@
+(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directorypicked [('fsa2015', '2015 color FSA'), ('fsa2019', '2019 color FSA'), ('fsa2021', '2021 color FSA'), ('fsa2023', '2023 color FSA'), ('fsa2025', '2025 color FSA')]
+got h02 fsa2015 2015 color FSA 46617
+got h02 fsa2019 2019 color FSA 51947
+got h02 fsa2021 2021 color FSA 57721
+got h02 fsa2023 2023 color FSA 90798
+got h02 fsa2025 2025 color FSA 63819
+got h03 fsa2015 2015 color FSA 35535
+got h03 fsa2019 2019 color FSA 36932
+got h03 fsa2021 2021 color FSA 39280
+got h03 fsa2023 2023 color FSA 54652
+got h03 fsa2025 2025 color FSA 40571
+got h04 fsa2015 2015 color FSA 46501
+got h04 fsa2019 2019 color FSA 50286
+got h04 fsa2021 2021 color FSA 59442
+got h04 fsa2023 2023 color FSA 89128
+got h04 fsa2025 2025 color FSA 63491
+got h05 fsa2015 2015 color FSA 45587
+got h05 fsa2019 2019 color FSA 48553
+got h05 fsa2021 2021 color FSA 53893
+got h05 fsa2023 2023 color FSA 84064
+got h05 fsa2025 2025 color FSA 60198
+got h06 fsa2015 2015 color FSA 46198
+got h06 fsa2019 2019 color FSA 51315
+got h06 fsa2021 2021 color FSA 60168
+got h06 fsa2023 2023 color FSA 98035
+got h06 fsa2025 2025 color FSA 65432
+got h07 fsa2015 2015 color FSA 41192
+got h07 fsa2019 2019 color FSA 48500
+got h07 fsa2021 2021 color FSA 51130
+got h07 fsa2023 2023 color FSA 89312
+got h07 fsa2025 2025 color FSA 60351
+got h08 fsa2015 2015 color FSA 43008
+got h08 fsa2019 2019 color FSA 46788
+got h08 fsa2021 2021 color FSA 49251
+got h08 fsa2023 2023 color FSA 79365
+got h08 fsa2025 2025 color FSA 56466
+got h13 fsa2015 2015 color FSA 45876
+got h13 fsa2019 2019 color FSA 47701
+got h13 fsa2021 2021 color FSA 56706
+got h13 fsa2023 2023 color FSA 81184
+got h13 fsa2025 2025 color FSA 59205
+got h14 fsa2015 2015 color FSA 39667
+got h14 fsa2019 2019 color FSA 40780
+got h14 fsa2021 2021 color FSA 46397
+got h14 fsa2023 2023 color FSA 62935
+got h14 fsa2025 2025 color FSA 46617
+got h15 fsa2015 2015 color FSA 43741
+got h15 fsa2019 2019 color FSA 47078
+got h15 fsa2021 2021 color FSA 53813
+got h15 fsa2023 2023 color FSA 77520
+got h15 fsa2025 2025 color FSA 55079
+pts h02 790350 gps 367803596.0929794 367804926.5944184
+pts h03 321957 gps 367804909.75718504 367804931.3608601
+pts h04 422629 gps 367804913.2706507 367804935.0140829
+pts h05 388046 gps 367804907.20395863 367804929.027418
+pts h06 444019 gps 367804908.0639726 367804929.88074756
+pts h07 384797 gps 367804903.67059976 367804925.4673863
+pts h08 372295 gps 367804905.0772831 367804926.8940687
+pts h13 568898 gps 367803589.90608907 367804934.9410191
+pts h14 661039 gps 367803593.3330244 367804929.0277929
+pts h15 769586 gps 367803588.7530605 367804933.3345244
