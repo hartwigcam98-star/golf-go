@@ -598,7 +598,7 @@ function r3TreeSpecies(h){R3T.use=R3.on&&!!R3T_COURSES[CUR.id];R3T.h=h;if(!R3T.u
     return q<.42?'magnolia':q<.68?'oak':q<.86?'ironwood':'lpine';};
   // the measured shape decides first: a tall slim crown is a fir or a cedar, a wide one a maple or an alder (the photo test misses many of the dark firs)
   const pnw=!!R3T_PNW[CUR.id],pickPNW=(t,ctx)=>{const q=R(),k=t.mh?t.mh/t.r:3;if(t.mh?t.mh<4:t.r<1.6)return'waxmyrtle';
-    if(t.con||k>=4.2||q<(ctx==='wood'?.55:ctx==='water'?.3:.45)){const c=R();return t.mh&&t.mh<11&&k<3.4?(c<.7?'redcedar':'spruce'):c<.6?'spruce':c<.8?'pine':'redcedar';}
+    if(t.con||k>=4.2||q<(ctx==='wood'?.55:ctx==='water'?.3:.45)){const c=R();return t.mh&&t.mh<11&&k<3.4?(c<.7?'redcedar':'spruce'):c<.68?'spruce':c<.84||t.mh>=13?(c<.84?'pine':'spruce'):'redcedar';}
     const c=R();return ctx==='water'?(c<.5?'cottonwood':c<.8?'maple':'willow'):c<.45?'maple':c<.85?'cottonwood':'aspen';};
   const scm=CUR.id==='santee'||CUR.id==='wyboo'||CUR.id==='orangeburg';
   const pick=(t,ctx)=>{if(t.preset)return t.preset;if(pnw)return pickPNW(t,ctx);if(fl)return pickFL(t,ctx);if(oc)return pickOC(t,ctx);if(coast)return pickCoast(t,ctx);if(desert)return pickDesert(t,ctx);if(scm&&!t.con&&ctx!=='wood'&&R()<.22)return'liveoak';if(az)return pickAZ(t,ctx);if(barrens)return pickBarrens(t,ctx);if(north)return pickNorth(t,ctx);if(low)return pickLow(t,ctx);if(south)return pickSouth(t,ctx);const q=R();

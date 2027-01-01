@@ -380,7 +380,19 @@ function r3WarmJob(j){const rd=R3.renderer,prev=rd.getRenderTarget(),pc=rd.clipp
   for(const t of tw){if(Array.isArray(t)){if(t[0]==='fc')t[1].frustumCulled=t[2];else if(t[0]==='cs')t[1].castShadow=t[2];else if(t[0]==='cnt')t[1].count=t[2];else t[1].instanceCount=t[2];}else t.visible=false;}
   for(const[o,v]of sv)o.visible=v;}
  }catch(e){console.warn('[warm]',e);}finally{rd.clippingPlanes=pc;rd.setRenderTarget(prev);}}
-function r3Surround(h){const T=THREE;r3Dispose(R3.skirt);r3Dispose(R3.flat);
+/* Jan 1 2027: mountains on the horizon (CFEEL2 mt: [compass bearing, height in degrees above level, snow 0..1] per real peak, worked out from the map).
+   A backdrop like the sky: its own unlit, unhazed material, because the haze the trees and hills fade into would hide anything this far away. */
+function r3Mountains(h){r3Dispose(R3.mtn);R3.mtn=null;const P=(CFEEL[CUR.id]||{}).mt;if(!P)return;const T=THREE,D=21000,st=.25,pos=[],col=[],g0=hAtH(h,0,0),da=(a,b)=>Math.abs(((a-b+540)%360)-180);
+  const top=b=>{let e=.9;for(const[pb,pe]of P)e=Math.max(e,pe-da(b,pb)*(.17+.05*Math.sin(pb*3.1)));return e+.15*Math.sin(b*1.9)+.1*Math.sin(b*5.3+1)+.07*Math.sin(b*11.7+2)+.04*Math.sin(b*23+.5);};
+  const pt=(b,e)=>{const a=b*Math.PI/180;return[Math.sin(a)*D,g0+D*Math.tan(e*Math.PI/180),-Math.cos(a)*D];},lin=c=>hexc(c).map(v=>Math.pow(v,2.2)*R3_MTN);
+  const C={foot:lin('#a9bfd4'),mid:lin('#8199b8'),hi:lin('#6580a6'),snow:lin('#e8eef6')},put=(p,c)=>{pos.push(...p);col.push(...c);},quad=(a,b,c,d,c0,c1)=>{put(a,c0);put(b,c0);put(c,c1);put(a,c0);put(c,c1);put(d,c1);};
+  for(let b=0;b<360;b+=st){let m=99,sk=0;for(const q of P){const d=da(b,q[0]);m=Math.min(m,d);if(d<6)sk=Math.max(sk,q[2]);}if(m>12)continue;const k=clamp((12-m)/6,0,1),fa=e=>e*k-1.95*(1-k),e0=fa(top(b)),e1=fa(top(b+st)),sh=.9+.2*Math.sin(b*7.3)*Math.sin(b*2.9),c1=C.hi.map(v=>v*sh);
+    quad(pt(b,-2),pt(b+st,-2),pt(b+st,e1*.35),pt(b,e0*.35),C.foot,C.mid);quad(pt(b,e0*.35),pt(b+st,e1*.35),pt(b+st,e1),pt(b,e0),C.mid,c1);
+    if(sk&&e0>1.2){const sl=(e,x)=>Math.min(e,Math.max(1.1,e*(1-.34*sk)+.2*Math.sin(x*2.7)+.12*Math.sin(x*6.1+1))),f=q=>[q[0]*.997,q[1],q[2]*.997],c=C.snow.map(v=>v*(.93+.07*Math.sin(b*3.7)));quad(f(pt(b,sl(e0,b))),f(pt(b+st,sl(e1,b+st))),f(pt(b+st,e1)),f(pt(b,e0)),c1.map((v,i)=>(v+c[i])/2),c);}}
+  if(!pos.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(col),3));g.computeBoundingSphere();
+  R3.mat.mtn=R3.mat.mtn||new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false,toneMapped:false});R3.mtn=r3Add(g,R3.mat.mtn,{recv:false});}
+const R3_MTN=1.1;
+function r3Surround(h){const T=THREE;r3Dispose(R3.skirt);r3Dispose(R3.flat);r3Mountains(h);
   const Wd=WIDE||DEM,T0=h.T0,b=h.bounds;const X0=Wd.x0-T0[0],Y0=Wd.y0-T0[1],X1=X0+Wd.dx*(Wd.nc-1),Y1=Y0+Wd.dy*(Wd.nr-1),st=R3.perf>=3?30:20;
   const nx=Math.floor((X1-X0)/st)+1,ny=Math.floor((Y1-Y0)/st)+1,pos=new Float32Array(nx*ny*3),nor=new Float32Array(nx*ny*3),HH=new Float32Array(nx*ny);const hasS=!!CUR.surr;
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=X0+i*st,y=Y0+j*st;let Hh=demRel(h,x,y)-.35;const dB=Math.max(b[0]-x,x-b[2],b[1]-y,y-b[3],0);
