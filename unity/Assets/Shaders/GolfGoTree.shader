@@ -74,6 +74,7 @@ Shader "GolfGo/Tree"
                 o.Smoothness = 1 - .72;
             }
             // light through the crown when looking toward the sun (the web adds it to the direct diffuse light)
+            if (_Kind < .5 && _New > .5) o.Emission = alb * _LightColor0.rgb * .07;   // (light off the ground on a trunk's shady side)
             if (_Kind > .5 && _New > .5)
             {   // the new trees: soft light round the crown's edge and a strong glow through the leaves, and no shine
                 float3 vv = normalize(_WorldSpaceCameraPos - IN.worldPos); float nl = dot(WorldNormalVector(IN, float3(0, 0, 1)), _WorldSpaceLightPos0.xyz);

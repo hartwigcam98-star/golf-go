@@ -31,9 +31,9 @@ public static class NewCrown
         if (Cell.TryGetValue(sp, out int cell) && P[2].Length >= 6 * 25)
         {
             int seed = 7; foreach (char ch in key) seed = seed * 31 + ch; var R = new System.Random(seed & 0x7fffffff);
-            bool small = sp == "birch" || sp == "aspen"; int n = small ? 380 : 880; float s = small ? .52f : .80f;
-            var near = Grow(P[2], cell, R, n, s); var far = Grow(P[2], cell, R, n / 5, s * 1.85f);
-            if (near != null && far != null) { P[2] = near; P[5] = far; P[4] = P[1] = Core(P[1]); }
+            bool small = sp == "birch" || sp == "aspen"; int n = small ? 155 : 360; float s = small ? .63f : .97f;   // (Jan 1 2027, lighter than today's trees: Troy Burne counts 25% fewer triangles and 21% less leaf than the old ones)
+            var near = Grow(P[2], cell, R, n, s); var far = Grow(P[2], cell, R, small ? 39 : 78, s * 1.62f);
+            if (near != null && far != null) { P[2] = near; P[5] = far; P[4] = P[1] = Core(P[1]); P[0] = P[3]; }   // (and the simpler trunk near too)
         }
         for (int k = 0; k < 6; k++) if (P[k].Length > 0) m[k] = ToMesh(key + "/new" + k, P[k], k % 3 == 0);
     }
@@ -42,8 +42,19 @@ public static class NewCrown
     {
         int n = a.Length; var v = new Vector3[n]; var nr = new Vector3[n]; var c = new Color32[n]; var uv = new Vector2[n]; var t = new int[n];
         for (int k = 0; k < n; k++) { v[k] = new Vector3(a[k].p.x, a[k].p.y, -a[k].p.z); nr[k] = new Vector3(a[k].n.x, a[k].n.y, -a[k].n.z); c[k] = a[k].c; uv[k] = a[k].uv; }
-        for (int k = 0; k + 2 < n; k += 3) { t[k] = k; t[k + 1] = k + 2; t[k + 2] = k + 1; }
-        var me = new Mesh { name = name, indexFormat = n > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+        // the same corner is stored once (a leaf card is 4 corners, not 6): a third less work for the graphics chip
+        var at = new Dictionary<(Vector3, Vector3, int, Vector2), int>(n); var ix = new int[n]; int u = 0;
+        for (int k = 0; k < n; k++)
+        {
+            var key = (v[k], nr[k], c[k].r | c[k].g << 8 | c[k].b << 16 | c[k].a << 24, uv[k]);
+            if (!at.TryGetValue(key, out int j)) { j = u++; at[key] = j; v[j] = v[k]; nr[j] = nr[k]; c[j] = c[k]; uv[j] = uv[k]; }
+            ix[k] = j;
+        }
+        System.Array.Resize(ref v, u); System.Array.Resize(ref nr, u); System.Array.Resize(ref c, u); System.Array.Resize(ref uv, u);
+        // mirroring z turns triangles over, so each is rewound; but the trunks are wound inside out in the files (today's trees show the far
+        // inner wall, black on the sunny side), so for them that's already right
+        for (int k = 0; k + 2 < n; k += 3) { t[k] = ix[k]; t[k + 1] = ix[tan ? k + 1 : k + 2]; t[k + 2] = ix[tan ? k + 2 : k + 1]; }
+        n = u; var me = new Mesh { name = name, indexFormat = n > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
         me.vertices = v; me.normals = nr; me.colors32 = c; me.uv = uv; me.triangles = t; if (tan) me.RecalculateTangents(); me.RecalculateBounds(); me.UploadMeshData(true); return me;
     }
 

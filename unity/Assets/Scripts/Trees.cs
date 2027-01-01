@@ -7,7 +7,7 @@ using UnityEngine;
    The models are in the web's 3D world (x east, y up, z south): mirrored into Unity's (z north) as they load. */
 public class Trees
 {
-    const float NEAR = 140;   // R3T_NEAR
+    const float NEAR = 140, NEAR_NEW = 100;   // R3T_NEAR; the new trees' (LookTest.cs)
     static readonly Dictionary<string, Mesh[]> lib = new Dictionary<string, Mesh[]>();
     static Material[] mats;
     class Tree { public Vector3 p; public GameObject full, lite; public bool isFull; }
@@ -57,6 +57,7 @@ public class Trees
         lib[lk] = m; return m;
     }
 
+    readonly bool isNew = LookTest.Trees;
     public Trees(string holePath, Transform parent)
     {
         root = new GameObject("Species trees").transform; root.SetParent(parent, false);
@@ -97,10 +98,10 @@ public class Trees
     public void Lod(Vector3 cam, bool force = false)
     {
         if (!force && (Time.time < nextLod || (cam - lodAt).sqrMagnitude < 22 * 22)) return;
-        nextLod = Time.time + .25f; lodAt = cam;
+        nextLod = Time.time + .25f; lodAt = cam; float near = isNew ? NEAR_NEW : NEAR;
         foreach (var t in trees)
         {
-            float dx = t.p.x - cam.x, dz = t.p.z - cam.z; bool f = dx * dx + dz * dz < NEAR * NEAR;
+            float dx = t.p.x - cam.x, dz = t.p.z - cam.z; bool f = dx * dx + dz * dz < near * near;
             if (f == t.isFull) continue; t.isFull = f; t.full.SetActive(f); t.lite.SetActive(!f);
         }
     }
