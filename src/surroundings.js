@@ -6,6 +6,7 @@ const COAST={tustinranch:{roof:['#a8765a','#b0633f','#9a7a62','#b37050','#8f7360
 // Dec 2026: California canyon courses (coast.near, pipeline/courses/auto/scrub.py): no beach or sea, chaparral right up to the mown ground
 COAST.strawberryfarms={roof:['#b4654a','#a85c42','#bb7050','#9f5a44','#8d6a58','#a4604a'],wall:['#e9dfcc','#efe6d6','#dfd0b8','#e6d6be','#f0e9dc']};COAST.ranchlaguna={roof:['#a4623f','#99593a','#ad6c48','#8c5a42','#9c5e40','#7f5642'],wall:['#d8cbb4','#cdbda3','#e2d6c0','#bfae95','#d2c3a8']};
 COAST.strawberryfarms.hill='#717a49';   // greener than the late-summer aerial: every photo of the course shows green sage hills
+COAST.portludlow={roof:['#5b6166','#50565b','#666b6e','#5a5c5c','#6b6862','#4c5054'],wall:['#857c6c','#6c726d','#8d8474','#73685b','#7d8179']};   // Pacific Northwest homes: muted siding, grey and brown roofs (aerial)
 function coastOf(){return CUR&&CUR.surr&&CUR.surr.coast||null;}
 function coastPaint(g,sea,vb){const K=coastOf();if(!K)return;if(!K.shore.length)sea=false;const R=rng(97),pl=P=>{g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.closePath();};
   const off=(L,d,jit)=>{g.beginPath();for(let i=0;i<L.length;i++){const a=L[Math.max(0,i-1)],b=L[Math.min(L.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=hyp(dx,dy)||1,q=d+jit*(Math.sin(i*.37+d)*.6+Math.sin(i*.13+d*2.1));const x=L[i][0]-dy/l*q,y=L[i][1]+dx/l*q;if(i)g.lineTo(x,y);else g.moveTo(x,y);}};
@@ -95,7 +96,7 @@ const HOUSE_COL=['#e8e2d4','#c9d3d8','#d8c6a8','#a9b8a2','#ece8e0','#b7a58c','#d
 function surrForHole(h){if(!CUR.surr)return;surrPrep();const S=CUR.surr,T0=h.T0,b=h.bounds,cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,R=rng(900+G.hi*7);
   const near=(x,y,r)=>x>b[0]-r&&x<b[2]+r&&y>b[1]-r&&y<b[3]+r;
   h.houses=[];for(const q of S.houses){const x=q[0]-T0[0],y=q[1]-T0[1];if(!near(x,y,q[6]?260:900))continue;   // (a course with every real home mapped has hundreds: only those that can be seen)
-    h.houses.push({x,y,w:q[3],d:q[4],rot:q[2],col:HOUSE_COL[q[5]%HOUSE_COL.length],roof:q[6]||ROOF_COL[q[5]%ROOF_COL.length],...(q[6]?{real:1}:{})});}   // q[6]: the real roof's colour, from the aerial photo (auto/homes.py)
+    h.houses.push({x,y,w:q[3],d:q[4],rot:q[2],col:R3T_PNW[CUR.id]?COAST[CUR.id].wall[q[5]%5]:HOUSE_COL[q[5]%HOUSE_COL.length],roof:q[6]||ROOF_COL[q[5]%ROOF_COL.length],...(q[6]?{real:1}:{})});}   // q[6]: the real roof's colour, from the aerial photo (auto/homes.py)
   for(let bi=0;bi<S.bld.length;bi++){const B=S.bld[bi],pts=B[0].map(p=>[p[0]-T0[0],p[1]-T0[1]]);if(!near(pts[0][0],pts[0][1],900))continue;const P=mkPoly(pts,'bld');P.h=B[1];P.bi=bi;h.buildings.push(P);}
   // woods from the map join the course's own woods for tree placement inside the hole
   for(const P of S.polys.wood||[]){const Q=mkPoly(P.map(p=>[p[0]-T0[0],p[1]-T0[1]]),'wood');if(!(Q.bb[2]<b[0]-60||Q.bb[0]>b[2]+60||Q.bb[3]<b[1]-60||Q.bb[1]>b[3]+60))h.woods.push(Q);}

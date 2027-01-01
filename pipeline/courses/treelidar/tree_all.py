@@ -51,10 +51,11 @@ def fr_one(url, epsg, gx0, gy0, nx, ny):
             if k == 3: raise
             time.sleep(10 * (k + 1))
     spec = [{'type': 'readers.las', 'filename': fn}, {'type': 'filters.range', 'limits': 'Classification![7:7],Classification![18:18]'},
-            {'type': 'filters.reprojection', 'in_srs': 'EPSG:2154', 'out_srs': f'EPSG:{epsg}'}, {'type': 'filters.hag_nn', 'count': 4}]
+            *([{'type': 'filters.decimation', 'step': CFG['laz_step']}] if CFG.get('laz_step') else []),
+            {'type': 'filters.reprojection', 'in_srs': CFG.get('laz_srs', 'EPSG:2154'), 'out_srs': f'EPSG:{epsg}'}, {'type': 'filters.hag_nn', 'count': 4}]
     p = pdal.Pipeline(json.dumps(spec)); p.execute(); a = p.arrays[0]; os.remove(fn)
     X = np.asarray(a['X']); Y = np.asarray(a['Y']); i = np.floor((X - gx0) / TS).astype(int); j = np.floor((Y - gy0) / TS).astype(int)
-    k = (i >= 0) & (j >= 0) & (i < nx) & (j < ny); base = url.rsplit('/', 1)[-1][:-9]; n = 0
+    k = (i >= 0) & (j >= 0) & (i < nx) & (j < ny); base = url.rsplit('/', 1)[-1][:-9]; n = 0   # (.copc.laz)
     for (ii, jj) in set(zip(i[k].tolist(), j[k].tolist())):
         m = k & (i == ii) & (j == jj)
         np.savez(f'{FRD}/t_{ii}_{jj}_{base}.npz', x=X[m], y=Y[m], z=np.asarray(a['Z'])[m].astype(np.float32), hag=np.asarray(a['HeightAboveGround'])[m].astype(np.float32),
@@ -63,6 +64,12 @@ def fr_one(url, epsg, gx0, gy0, nx, ny):
 def fr_prepare(gx0, gy0, gx1, gy1):
     import glob
     os.makedirs(FRD, exist_ok=True)
+    if CFG.get('laz'):   # classified LAZ/COPC tiles listed in the config (NOAA Digital Coast, for a survey that isn't in the USGS EPT archive)
+        nx, ny = int((gx1 - gx0) / TS), int((gy1 - gy0) / TS)
+        with ProcessPoolExecutor(CFG.get('laz_proc', 2)) as ex:
+            for f in as_completed([ex.submit(fr_one, u, EPSG, gx0, gy0, nx, ny) for u in CFG['laz']]):
+                u, n = f.result(); log('laz tile', u.rsplit('/', 1)[-1], n, 'pts')
+        return len(CFG['laz'])
     W, S_ = U2LL.transform(gx0 - BUF, gy0 - BUF); E, N = U2LL.transform(gx1 + BUF, gy1 + BUF)
     p = dict(SERVICE='WFS', VERSION='2.0.0', REQUEST='GetFeature', TYPENAMES='IGNF_LIDAR-HD_METADONNEE:metadata', COUNT=500,
              OUTPUTFORMAT='application/json', BBOX=f'{S_},{W},{N},{E},urn:ogc:def:crs:EPSG::4326')
@@ -80,7 +87,7 @@ def tile_fr(ux0, uy0, gx0, gy0):
     return ux0, uy0, {k: np.concatenate([p_[k] for p_ in parts]) for k in ('x', 'y', 'z', 'hag', 'g')}
 
 def tile(res, epsg, ux0, uy0):
-    if CFG.get('fr'): return tile_fr(ux0, uy0, *FRG)
+    if CFG.get('fr') or CFG.get('laz'): return tile_fr(ux0, uy0, *FRG)
     import pdal, tempfile
     td = f'/tmp/pd{os.getpid()}'; os.makedirs(td, exist_ok=True); os.environ['TMPDIR'] = td; tempfile.tempdir = td   # PDAL's temp tiles: one folder per worker
     tf = Transformer.from_crs(epsg, 3857, always_xy=True)
@@ -155,7 +162,7 @@ def main():
     w, h = gx1 - gx0, gy1 - gy0; w2, h2 = w // 2, h // 2
     global FRG
     FRG = (gx0, gy0)
-    if CFG.get('fr'):
+    if CFG.get('fr') or CFG.get('laz'):
         res = CFG['cand'][0]; SUM['scan'] = res; SUM['fr_files'] = fr_prepare(gx0, gy0, gx1, gy1); save()
     else: res = pick_scan(gx0, gy1, w, h); SUM['scan'] = res; save()
     if not res: raise RuntimeError('no scan with ground over the course')

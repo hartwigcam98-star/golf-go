@@ -354,7 +354,7 @@ function r3PostCutTime(base){if(!r3ReactOK())return base;const k=r3ReactPick();i
    Species follow the setting: willows and cottonwoods by the water, spruce and maples by the homes, oak-savanna
    mixes in the woods, bur oaks standing alone in the prairie, windbreak rows of spruce and pine on the links. */
 const R3T={use:false,list:[],meshes:[],protos:null};
-const R3T_COURSES={troy:1,stoneridge:1,caledonia:1,trueblue:1,rossbridge:1,senator:1,judge:1,legislator:1,sandvalley:1,mammoth:1,lido:1,sedge:1,wilderness:1,quarry:1,legend:1,crsc:1,crls:1,heritage:1,pawplant:1,deacon:1,lehman:1,maddens:1,pines:1,preserve:1,orangeburg:1,santee:1,wyboo:1,valley:1,ridge:1,gnlinks:1,gnlake:1,lookout:1,wigwam:1,dove:1,interlachen:1,windsong:1,hazeltine:1,slmh:1,slbm:1,mystic:1,legends:1,chaska:1,prestwick:1,royal:1,farmlinks:1,desertcanyon:1,jewel:1,ridges:1,edinburgh:1,willingers:1,northfork:1,jacks:1,dacotah:1,baker:1,kingsnorth:1,lawsonia:1,sentryworld:1,rushcreek:1,sandbox:1,tiburon:1,lesueur:1,genevapalmer:1,albatros:1,whispering:1,foxhollow:1,greenhaven:1,keller:1,whiteeagle:1,newrichmond:1,clifton:1,superior:1,somerby:1,mendakota:1,stcroixnat:1,georgiapines:1,bunkerhills:1,majesticoaks:1,sandhollow:1,pioneercreek:1,rumriver:1,monarchbeach:1,strawberryfarms:1,ranchlaguna:1,tustinranch:1,tpctampa:1,lakejovita:1,lakejovitasouth:1,lely:1};
+const R3T_COURSES={troy:1,stoneridge:1,caledonia:1,trueblue:1,rossbridge:1,senator:1,judge:1,legislator:1,sandvalley:1,mammoth:1,lido:1,sedge:1,wilderness:1,quarry:1,legend:1,crsc:1,crls:1,heritage:1,pawplant:1,deacon:1,lehman:1,maddens:1,pines:1,preserve:1,orangeburg:1,santee:1,wyboo:1,valley:1,ridge:1,gnlinks:1,gnlake:1,lookout:1,wigwam:1,dove:1,interlachen:1,windsong:1,hazeltine:1,slmh:1,slbm:1,mystic:1,legends:1,chaska:1,prestwick:1,royal:1,farmlinks:1,desertcanyon:1,jewel:1,ridges:1,edinburgh:1,willingers:1,northfork:1,jacks:1,dacotah:1,baker:1,kingsnorth:1,lawsonia:1,sentryworld:1,rushcreek:1,sandbox:1,tiburon:1,lesueur:1,genevapalmer:1,albatros:1,whispering:1,foxhollow:1,greenhaven:1,keller:1,whiteeagle:1,newrichmond:1,clifton:1,superior:1,somerby:1,mendakota:1,stcroixnat:1,georgiapines:1,bunkerhills:1,majesticoaks:1,sandhollow:1,pioneercreek:1,rumriver:1,monarchbeach:1,strawberryfarms:1,ranchlaguna:1,tustinranch:1,tpctampa:1,lakejovita:1,lakejovitasouth:1,lely:1,portludlow:1};
 // north woods of the Iron Range: aspen, birch, spruce and pine, some maple
 const R3T_NORTH={wilderness:1,quarry:1,legend:1,deacon:1,lehman:1,maddens:1,pines:1,preserve:1,jacks:1,baker:1,lawsonia:1,sentryworld:1,rushcreek:1,lesueur:1,genevapalmer:1,whispering:1,foxhollow:1,greenhaven:1,keller:1,whiteeagle:1,newrichmond:1,clifton:1,superior:1,somerby:1,mendakota:1,stcroixnat:1,bunkerhills:1,majesticoaks:1,pioneercreek:1,rumriver:1};
 // central Wisconsin sand barrens: red and jack pine plantations with scrub oak, a little aspen and birch
@@ -369,6 +369,8 @@ const R3T_COAST={monarchbeach:1,strawberryfarms:1,ranchlaguna:1};
 // inland Orange County parkland (Dec 30 2026, from ~20 photos and the aerial of Tustin Ranch): clusters of tall fan palms round the greens, dark pines,
 // eucalyptus, broad evergreens, jacarandas (TREE_ONE, placed from their purple crowns) and date palms up the entrance drive (TREE_SP)
 const R3T_OC={tustinranch:1};
+// Pacific Northwest (Dec 31 2026, photos of Port Ludlow): tall Douglas firs and red cedars, with bigleaf maple and red alder in the woods and by the ponds
+const R3T_PNW={portludlow:1};
 // courses whose loblollies are the tall mature Blender pines (gpine) instead of the game's own lpine
 const R3T_GPINE={georgiapines:1};
 // and their hardwoods the Blender-grown broadleaf trees nearest in form (water oak -> oak, sweetgum -> maple, tulip poplar -> oak)
@@ -594,8 +596,12 @@ function r3TreeSpecies(h){R3T.use=R3.on&&!!R3T_COURSES[CUR.id];R3T.h=h;if(!R3T.u
     if(ctx==='yard')return q<.12&&t.r<3.4?'washpalm':q<.32?'magnolia':q<.62?'lpine':q<.8?'eucalyptus':'ironwood';
     if(t.mh>=11)return q<.6?'lpine':q<.78?'eucalyptus':q<.92?'magnolia':'oak';
     return q<.42?'magnolia':q<.68?'oak':q<.86?'ironwood':'lpine';};
+  // the measured shape decides first: a tall slim crown is a fir or a cedar, a wide one a maple or an alder (the photo test misses many of the dark firs)
+  const pnw=!!R3T_PNW[CUR.id],pickPNW=(t,ctx)=>{const q=R(),k=t.mh?t.mh/t.r:3;if(t.mh?t.mh<4:t.r<1.6)return'waxmyrtle';
+    if(t.con||k>=4.2||q<(ctx==='wood'?.55:ctx==='water'?.3:.45)){const c=R();return t.mh&&t.mh<11&&k<3.4?(c<.7?'redcedar':'spruce'):c<.68?'spruce':c<.84||t.mh>=13?(c<.84?'pine':'spruce'):'redcedar';}
+    const c=R();return ctx==='water'?(c<.5?'cottonwood':c<.8?'maple':'willow'):c<.45?'maple':c<.85?'cottonwood':'aspen';};
   const scm=CUR.id==='santee'||CUR.id==='wyboo'||CUR.id==='orangeburg';
-  const pick=(t,ctx)=>{if(t.preset)return t.preset;if(fl)return pickFL(t,ctx);if(oc)return pickOC(t,ctx);if(coast)return pickCoast(t,ctx);if(desert)return pickDesert(t,ctx);if(scm&&!t.con&&ctx!=='wood'&&R()<.22)return'liveoak';if(az)return pickAZ(t,ctx);if(barrens)return pickBarrens(t,ctx);if(north)return pickNorth(t,ctx);if(low)return pickLow(t,ctx);if(south)return pickSouth(t,ctx);const q=R();
+  const pick=(t,ctx)=>{if(t.preset)return t.preset;if(pnw)return pickPNW(t,ctx);if(fl)return pickFL(t,ctx);if(oc)return pickOC(t,ctx);if(coast)return pickCoast(t,ctx);if(desert)return pickDesert(t,ctx);if(scm&&!t.con&&ctx!=='wood'&&R()<.22)return'liveoak';if(az)return pickAZ(t,ctx);if(barrens)return pickBarrens(t,ctx);if(north)return pickNorth(t,ctx);if(low)return pickLow(t,ctx);if(south)return pickSouth(t,ctx);const q=R();
     if(ctx==='water')return q<.55?'willow':'cottonwood';
     if(ctx==='yard')return q<.35?'spruce':q<.65?'maple':q<.85?'oak':'birch';
     if(ctx==='wood'){if(grove(t.x,t.y)&&q<.7)return'aspen';return q<.28?'buroak':q<.48?'oak':q<.66?'maple':q<.76?'pine':q<.84?'aspen':q<.9?'birch':'redcedar';}
@@ -604,13 +610,13 @@ function r3TreeSpecies(h){R3T.use=R3.on&&!!R3T_COURSES[CUR.id];R3T.h=h;if(!R3T.u
   const ctxOf=(t,isFar)=>{if(nearW(t.x,t.y,isFar?14:22))return'water';if(nearH(t.x,t.y,isFar?28:34))return'yard';if(t.deco)return inWood(t.x,t.y)?'wood':'row';
     if(isFar&&t.k)return t.k==='wood'?'wood':t.k==='yard'?'yard':'open';return inWood(t.x,t.y)?'wood':'open';};
   const CON={spruce:1,pine:1,redcedar:1,lpine:1,gpine:1,baldcypress:1,pondcypress:1};
-  const fit=(t,sp)=>{if(fl||oc)return sp;if(!t.naip||t.preset||desert||az||coast)return(az&&t.con&&t.naip&&!t.preset)?(R()<.6?'pine':'eucalyptus'):sp;
+  const fit=(t,sp)=>{if(fl||oc||pnw)return sp;if(!t.naip||t.preset||desert||az||coast)return(az&&t.con&&t.naip&&!t.preset)?(R()<.6?'pine':'eucalyptus'):sp;
     // the photo test misses most of the pines out here (they read as bright as the oaks), so trust the setting more
     if(north){if(t.con)return CON[sp]?sp:(t.r>6.2?'pine':'spruce');const q=R();return CON[sp]?(q<.4?'aspen':q<.75?'birch':'maple'):sp;}
     if(barrens){if(t.con)return CON[sp]?sp:(t.r<3.6?'redcedar':'pine');const q=R();return q<.55?'pine':CON[sp]?(q<.85?'oak':'buroak'):sp;}
     if(t.con){if(CON[sp])return sp;return low||south?(south&&t.r<3.8?'redcedar':'lpine'):(t.r>6.2?'pine':t.r<3.8?'redcedar':'spruce');}
     if(!CON[sp])return sp;const q=R();return south?(q<.4?'wateroak':q<.6?'sweetgum':q<.75?'tulip':q<.9?'oak':'dogwood'):low?(q<.55?'liveoak':q<.75?'oak':q<.9?'magnolia':'waxmyrtle'):(q<.35?'buroak':q<.6?'oak':q<.8?'maple':'cottonwood');};
-  for(const t of h.allTrees||[]){t.sp=fit(t,pick(t,ctxOf(t,false)));if(R3T_GPINE[CUR.id])t.sp=t.sp==='lpine'?'gpine':R3T_GSWAP[t.sp]||t.sp;t.fall=t.sp==='maple'&&!R3T_GPINE[CUR.id]&&R()<.18;}
+  for(const t of h.allTrees||[]){t.sp=fit(t,pick(t,ctxOf(t,false)));if(R3T_GPINE[CUR.id])t.sp=t.sp==='lpine'?'gpine':R3T_GSWAP[t.sp]||t.sp;t.fall=t.sp==='maple'&&!R3T_GPINE[CUR.id]&&!pnw&&R()<.18;}
   for(const t of h.farTrees||[]){const c=ctxOf(t,true);t.sp=fit(t,pick(t,c));}
   // a palm keeps its own proportions (a bare pole and one tuft): scaled whole to the measured height, not stretched to the measured crown
   if(fl)for(const L of[h.allTrees,h.farTrees])for(const t of L||[]){if(t.flx)continue;t.flx=1;const q=((t.shade||0)*37.7)%1;
