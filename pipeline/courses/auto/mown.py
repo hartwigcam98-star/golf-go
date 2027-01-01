@@ -4,7 +4,7 @@ usage: python3 mown.py key course.json surr.json naip.jpg naip.json xf.json out.
 import sys,json,numpy as np,cv2
 k,cf,sf,ij,jj,xf,of=sys.argv[1:8];C=json.load(open(cf));S=json.load(open(sf))
 # reach: yd from the maintained ground; sd: texture limit; lo/hi: brightness against the fairway; dk: darkest smooth ground kept (wet marsh is darker)
-CFG={'tustinranch':dict(reach=55,sd=11,lo=.68,hi=1.8,gr=-.14,isl=1),'tpctampa':dict(reach=55,sd=9.5,lo=.70,hi=1.75,gr=-.09),'lakejovita':dict(reach=60,sd=9.5,lo=.78,hi=1.8,gr=-.13)}.get(k,dict(reach=50,sd=9.5,lo=.72,hi=1.7,gr=-.08))
+CFG={'portludlow':dict(reach=60,sd=13,lo=.58,hi=1.8,gr=-.10),'tustinranch':dict(reach=55,sd=11,lo=.68,hi=1.8,gr=-.14,isl=1),'tpctampa':dict(reach=55,sd=9.5,lo=.70,hi=1.75,gr=-.09),'lakejovita':dict(reach=60,sd=9.5,lo=.78,hi=1.8,gr=-.13)}.get(k,dict(reach=50,sd=9.5,lo=.72,hi=1.7,gr=-.08))
 X=np.array(json.load(open(xf))[k]);A=X[:2,:2];t=X[2];im=cv2.imread(ij);J=json.load(open(jj));e=J.get('ext') or J['bbox'];H,W=im.shape[:2]
 allp=np.vstack([np.array(p) for q in('fairway','green','tee') for p in C['polys'][q]]);x0,y0=np.floor(allp.min(0)-130);x1,y1=np.ceil(allp.max(0)+130);w=int(x1-x0);h=int(y1-y0)
 gx,gy=np.meshgrid(x0+np.arange(w)+.5,y0+np.arange(h)+.5);ll=(np.stack([gx,gy],-1)-t)@np.linalg.inv(A)

@@ -54,7 +54,7 @@ function paintFlowers(h,g,R){const F=(typeof CFEEL2!=='undefined'&&CFEEL2[CUR.id
       const c=u>.95?cols[(R()*cols.length)|0]:band(x+(R()-.5)*3,y+(R()-.5)*3);g.fillStyle=rgb(c,.85+R()*.35);g.beginPath();g.arc(x,y,.14+R()*.22,0,TAU);g.fill();}
     g.restore();}}
 function paintCover(h,g,R){const C=groundCover(h);if(!C)return;const L=h.lg,nx=L.nx,ny=L.ny;
-  const BASE={1:[122,86,56],2:[92,76,56],3:[214,198,160],4:[150,118,84]};
+  const PNW=!!R3T_PNW[CUR.id],BASE={1:[122,86,56],2:PNW?[70,86,44]:[92,76,56],3:[214,198,160],4:[150,118,84]};
   const m=document.createElement('canvas');m.width=nx;m.height=ny;const mc=m.getContext('2d'),id=mc.createImageData(nx,ny);
   for(let k=0;k<C.length;k++){const v=C[k];if(!v)continue;const b=BASE[v],o=k*4,j=((k*2654435761)>>>24)/255*.16-.08;id.data[o]=b[0]*(1+j);id.data[o+1]=b[1]*(1+j);id.data[o+2]=b[2]*(1+j);id.data[o+3]=v===3?235:225;}
   mc.putImageData(id,0,0);g.save();g.imageSmoothingEnabled=true;g.filter='blur(0.6px)';g.drawImage(m,L.x0-.5,L.y0-.5,nx,ny);g.filter='none';
@@ -63,6 +63,8 @@ function paintCover(h,g,R){const C=groundCover(h);if(!C)return;const L=h.lg,nx=L
   const N=nx*ny/2.2;for(let q=0;q<N;q++){const x=L.x0+R()*nx,y=L.y0+R()*ny,v=at(x,y);if(!v)continue;const u=R();
     if(v===1){if(u<.7){g.strokeStyle=u<.35?'rgba(176,122,70,.55)':'rgba(96,58,30,.5)';g.lineWidth=.12;const a=R()*TAU,l=.5+R()*.9;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}
       else{g.fillStyle=u<.9?'rgba(110,70,38,.35)':'rgba(70,96,46,.35)';g.beginPath();g.arc(x,y,.3+R()*.7,0,TAU);g.fill();}}
+    else if(PNW&&u<.92){   // the rainforest floor of the Northwest: sword fern, salal and moss, with little bare ground
+      g.fillStyle=u<.16?'rgba(44,46,28,.5)':u<.5?'rgba(58,92,40,.6)':u<.78?'rgba(84,118,52,.55)':'rgba(116,142,70,.45)';g.beginPath();g.ellipse(x,y,.45+R()*.9,.25+R()*.5,R()*TAU,0,TAU);g.fill();}
     else if(v===2){if(u<.45){g.fillStyle=u<.25?'rgba(52,42,32,.55)':'rgba(104,84,60,.45)';g.beginPath();g.arc(x,y,.25+R()*.6,0,TAU);g.fill();}
       else if(u<.8){g.fillStyle=u<.62?'rgba(70,104,48,.55)':'rgba(96,128,62,.5)';g.beginPath();g.ellipse(x,y,.5+R()*.9,.25+R()*.4,R()*TAU,0,TAU);g.fill();}
       else{g.strokeStyle='rgba(150,120,80,.4)';g.lineWidth=.12;const a=R()*TAU,l=.4+R()*.7;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}}
@@ -131,7 +133,7 @@ function buildTerrain(h){
   for(const w of h.water){
     if(coastOf()&&coastOf().near){g.lineWidth=5;g.strokeStyle='#5f7040';polyPath(g,w);g.stroke();g.fillStyle='#4b5438';g.fill();continue;}   // canyon creek and reservoir: muddy, grown-over banks (Dec 2026), not a painted blue rim
     if(R3T_OC[CUR.id]){g.lineWidth=3;g.strokeStyle='#5a7f3a';polyPath(g,w);g.stroke();g.fillStyle='#2f4d57';g.fill();continue;}   // Tustin Ranch: lawn down to clear dark lakes
-    if(R3T_FL[CUR.id]){g.lineWidth=4;g.strokeStyle='#5c7a3a';polyPath(g,w);g.stroke();g.fillStyle='#46573f';g.fill();continue;}   // Florida ponds: grass down to dark water, no painted blue rim
+    if(R3T_FL[CUR.id]||R3T_PNW[CUR.id]){g.lineWidth=4;g.strokeStyle='#5c7a3a';polyPath(g,w);g.stroke();g.fillStyle='#46573f';g.fill();continue;}   // Florida ponds: grass down to dark water, no painted blue rim
     g.lineWidth=4;g.strokeStyle='#3a7a36';polyPath(g,w);g.stroke();
     const gr=g.createRadialGradient(w.x,w.y,1,w.x,w.y,Math.max(w.bb[2]-w.bb[0],w.bb[3]-w.bb[1])/2);
     gr.addColorStop(0,'#62c6ee');gr.addColorStop(1,'#2476ad');g.fillStyle=gr;polyPath(g,w);g.fill();
