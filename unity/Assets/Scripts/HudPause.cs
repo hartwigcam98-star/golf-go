@@ -11,7 +11,7 @@ using UnityEngine.UI;
    - Settings: one row per setting with its choices side by side (the web's segmented buttons); a tap takes effect at once. Done. */
 public partial class Hud
 {
-    public class PauseCard { public string eyebrow, title, sub, quitNote; public (string v, string l)[] stats; public (string id, string t, string s)[] tiles; public (string id, string t)[] links; }
+    public class PauseCard { public string eyebrow, title, sub, quitNote; public (string v, string l)[] stats; public (string id, string t, string s)[] tiles; public (string id, string t, string s)? wide; public (string id, string t)[] links; }
     public class SetRow { public string label; public string[] opts; public int on; public string note; }
 
     Text PTxt(Transform p, Font f, int size, Color c, string s, TextAnchor a = TextAnchor.MiddleCenter) { var t = Txt(p, "T", f, size, c, a); t.text = s; return t; }
@@ -56,17 +56,18 @@ public partial class Hud
         Primary(ct, px, y, iw, "Resume", () => ev("resume")); y += 66;
         if (d.tiles != null)
         {
-            float gap = 8, tw = (iw - gap) / 2, th = 62;
-            for (int i = 0; i < d.tiles.Length; i++)
-            {
-                var q = d.tiles[i]; float tx = px + (i % 2) * (tw + gap), ty = y + (i / 2) * (th + gap);
+            float gap = 8, half = (iw - gap) / 2, th = 62;
+            for (int i = d.wide != null ? -1 : 0; i < d.tiles.Length; i++)
+            {   // (-1: the wide tile, a row of its own above the grid: the daily's leaderboard)
+                var q = i < 0 ? d.wide.Value : d.tiles[i]; float tw = i < 0 ? iw : half, tx = i < 0 ? px : px + (i % 2) * (half + gap), ty = i < 0 ? y : y + (i / 2) * (th + gap);
                 // (HudLook: white tiles with a lip and a coloured icon badge)
                 // (Dec 21 tweak: the tiles are secondary: a light edge and no lip, so Resume stands out)
                 var tb = Box(ct, "Tile", 16, Color.white, 1.5f, A(PInk, .28f)); tb.sprite = Round(16, 1.5f, A(PInk, .28f), Color.white); At(tb.rectTransform, tx, ty, tw, th);
-                Badge(tb.transform, 10, (th - 36) / 2, 36, q.id == "yards" ? "bag" : q.id);
+                Badge(tb.transform, 10, (th - 36) / 2, 36, q.id == "yards" ? "bag" : q.id == "board" ? "stats" : q.id);
                 var t = PTxt(tb.transform, fDisp, 18, PInk, q.t, TextAnchor.MiddleLeft); t.resizeTextForBestFit = true; t.resizeTextMinSize = 13; t.resizeTextMaxSize = 18; At(t.rectTransform, 54, 9, tw - 60, 24);
                 var s = PTxt(tb.transform, fBody, 12, PMuted, q.s ?? "", TextAnchor.MiddleLeft); s.resizeTextForBestFit = true; s.resizeTextMinSize = 12; s.resizeTextMaxSize = 13; s.fontSize = 13; At(s.rectTransform, 54, 34, tw - 60, 16);
                 string id = q.id; Press(tb, () => ev(id));
+                if (i < 0) y += th + gap;
             }
             y += ((d.tiles.Length + 1) / 2) * (th + gap) + 4;
         }

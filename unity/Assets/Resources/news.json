@@ -1,6 +1,15 @@
 {
 "news": [
 {
+   "id": "board-midround-jan1",
+   "date": "Jan 1, 2027",
+   "title": "The leaderboard, mid-round",
+   "items": [
+    "Playing the daily? Pause and tap Today\u2019s leaderboard to see the score to beat, then pick up where you left off.",
+    "Course records is back on the Play tab, for the course you've picked, round in progress or not."
+   ]
+  },
+  {
    "id": "minimap-dec31",
    "date": "Dec 31, 2026",
    "title": "A mini-map, and how far up or down",

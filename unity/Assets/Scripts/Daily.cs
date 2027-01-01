@@ -222,7 +222,10 @@ public partial class HoleTest
     // ---- the leaderboard (#dBoard): a day's scores, best first, each golfer once ----
     class Row { public string name, pid, course; public int strokes, toPar; public int[] holes; }
     string boardDay; List<Row> boardRows; int boardTok;
-    void OpenBoard(string day) { boardDay = day; boardRows = null; ShowBoardNow(); StartCoroutine(BoardFetch(day, ++boardTok)); }
+    /* back: opened from the pause card in the middle of the daily (Pappa, Dec 31). That day's scores only: no other days or tabs, no golfer's
+       card and no replay (a replay would take the place of the round being played), and every way out goes back to the pause card. */
+    Action boardBack;
+    void OpenBoard(string day, Action back = null) { boardBack = back; boardDay = day; boardRows = null; ShowBoardNow(); StartCoroutine(BoardFetch(day, ++boardTok)); }
     IEnumerator BoardFetch(string day, int tok)
     {
         var me = DailyToday(); if (me != null && me.done && !me.posted) yield return DailyPost(me, "daily");
@@ -279,6 +282,14 @@ public partial class HoleTest
             }
         }
         var btn = new List<string>();
+        if (boardBack != null)
+        {
+            bd.tabs = null; bd.nav = false; bd.buttons = new[] { "!Back to my round" };
+            for (int i = 0; i < bd.rows.Count; i++) { var r = bd.rows[i]; r.tap = false; bd.rows[i] = r; }
+            if (boardRows != null && boardRows.Count > 0) bd.status = boardRows.Count + (boardRows.Count == 1 ? " golfer has" : " golfers have") + " finished";
+            hud.ShowBoard(bd, e => { SFX?.Tick(); var back = boardBack; boardBack = null; boardTok++; hud.HidePaper(); back?.Invoke(); });
+            return;
+        }
         if (isToday && !(me != null && me.done)) btn.Add(me != null && (me.hi > 0 || me.mid) ? "!Continue today’s round" : "!Play today’s round");
         if (isToday && me != null && me.done) btn.Add("~Share my score");
         btn.Add("_Back"); bd.buttons = btn.ToArray();

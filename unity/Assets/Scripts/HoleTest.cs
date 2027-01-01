@@ -453,6 +453,10 @@ public partial class HoleTest : MonoBehaviour
                 for (int v = 1; v <= 2; v++) { clubShot = v; yield return Snap("club_" + cid + "_" + v + ".png", .5f); }
                 clubShot = 0;
             }
+            {   // the pause card in the middle of the daily, and its leaderboard (yesterday's, so there are scores to see)
+                hud.HidePaper(); hud.HideChoice(); st = S.Aim; bool dl0 = daily; string dd0 = dailyDayCur; daily = true; dailyDayCur = DailyDay(); Menu(); yield return Snap("pause_daily.png", .8f);
+                hud.HidePaper(); OpenBoard(DayShift(DailyDay(), -1), () => { }); yield return Snap("pause_board.png", 8); hud.HidePaper(); daily = dl0; dailyDayCur = dd0; boardBack = null;
+            }
             hud.HidePaper(); hud.HideChoice(); st = S.Aim; Menu(); yield return Snap("pause.png", .8f); Settings(); yield return Snap("settings.png", .8f); LabCard(false); yield return Snap("lab.png", .8f); hud.SetShort = 160; hud.SetScrollTo(null, 0); LabCard(false); yield return Snap("lab_short.png", .8f); hud.SetScrollTo("TEST SWITCHES", 999); LabCard(false); yield return Snap("lab_short_end.png", .8f); hud.SetShort = 0; hud.HidePaper();
             yield return PuttShots(Snap);
             ShowHome();
@@ -2043,6 +2047,7 @@ public partial class HoleTest : MonoBehaviour
                 ("yards", "Yardages", "Your bag's carries"),
                 ("help", "Help & FAQ", "How things work"),
                 ("feedback", "Feedback", "A bug or an idea") },
+            wide = daily && !practice && !rangeOn ? ("board", "Today’s leaderboard", "Who’s played, and the score to beat") : ((string, string, string)?)null,
             links = practice && !rangeOn ? new[] { ("restart", "Restart hole") } : null,
             quitNote = rangeOn ? "Back to the course from Leave range." : practice ? "Practice isn’t saved." : daily ? "Today’s round is saved. Pick it up from the Daily round button." : "Your round is saved. Continue it any time from the home screen."
         };
@@ -2052,6 +2057,7 @@ public partial class HoleTest : MonoBehaviour
             switch (e)
             {
                 case "resume": hud.HidePaper(); if (cardUp && st == S.Holed) HoleDone(); break;
+                case "board": hud.HidePaper(); OpenBoard(dailyDayCur, () => Menu()); break;
                 case "card": if (practice) return; hud.HidePaper(); ShowCard(false); break;
                 case "golfer": hud.HidePaper(); PickGolfer(); break;
                 case "yards": hud.HidePaper(); Yardages(() => Menu()); break;

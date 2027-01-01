@@ -205,6 +205,7 @@ public partial class Hud
                 }
                 y += fph + 34 + 18;
             }
+            Ghost("Course records", "records");   // (Pappa, Dec 31: gone from here since the Clubhouse; the picked course's board, a round going or not)
             Ghost("Play a hole", "holes");
             if (d.saved > 0) Ghost("Saved shots (" + d.saved + ")", "saved");
         }
