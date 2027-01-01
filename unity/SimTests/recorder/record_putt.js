@@ -8,7 +8,7 @@ const SITE = process.argv[2], OUT = process.argv[3];
 const GOLFER = process.env.GOLFER || '', BAGS = process.env.BAG || '';
 (async () => {
   const g = await boot(SITE);
-  await g.ev(`(()=>{Math.random=rng(99);G.mode='practice';G.pinSeed=424242;G.scores=[];setCourse('troy',false);startHole(0);$('introM').hidden=true;try{R3R.on=false;}catch(e){}
+  await g.ev(`(()=>{Math.random=rng(99);G.mode='practice';G.pinSeed=424242;G.scores=[];setCourse('troy',false);startHole(0);G.hole.pin=${JSON.stringify(require('../../Assets/Resources/troy/h01.json').pin)};/*the app's own cup*/$('introM').hidden=true;try{R3R.on=false;}catch(e){}
     prepareShot();
     const no=()=>{};for(const k of Object.keys(sfx))if(typeof sfx[k]==='function')sfx[k]=no;
     for(const n of ['toast','leafBurst','birdsFrom','splashDrops','tone','later','showShotStats','saveGame','shortPrep','r3React','queueDivot'])try{eval(n+'=no');}catch(e){}

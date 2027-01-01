@@ -44,9 +44,9 @@ namespace GolfGo.Sim
             { "5W", new[] { A("7W", "7 Wood", 21, 205, .09, 31.5, .89, "wood", "5W"), A("3H", "3 Hybrid", 19, 210, .09, 30.5, .88, "hybrid", "4H") } },
             { "4H", new[] { A("3H", "3 Hybrid", 19, 210, .09, 30.5, .88, "hybrid", "4H"), A("5H", "5 Hybrid", 25, 190, .08, 32, .93, "hybrid", "4H"), A("4I", "4 Iron", 23, 192, .075, 31, .93, "iron", "5I"), A("DI", "Driving Iron", 20, 205, .095, 28.5, .88, "iron", "5I") } },
             { "5I", new[] { A("5H", "5 Hybrid", 25, 190, .08, 32, .93, "hybrid", "4H") } },
-            { "GW", new[] { A("52", "52\u00b0 Gap Wedge", 52, 101, .02, 38.5, 1.21, "wedge", "GW") } },
-            { "SW", new[] { A("54", "54\u00b0 Sand Wedge", 54, 98, .018, 38.5, 1.23, "wedge", "SW") } },
-            { "LW", new[] { A("58", "58\u00b0 Lob Wedge", 58, 82, .014, 39.5, 1.29, "wedge", "LW"), A("64", "64\u00b0 Lob Wedge", 64, 66, .01, 41, 1.38, "wedge", "LW") } }
+            { "GW", new[] { A("52", "52\u00b0 Gap Wedge", 52, 107, .02, 38.5, 1.21, "wedge", "GW") } },
+            { "SW", new[] { A("54", "54\u00b0 Sand Wedge", 54, 102, .018, 38.5, 1.23, "wedge", "SW") } },
+            { "LW", new[] { A("58", "58\u00b0 Lob Wedge", 58, 90, .014, 39.5, 1.29, "wedge", "LW"), A("64", "64\u00b0 Lob Wedge", 64, 72, .01, 41, 1.38, "wedge", "LW") } }
         };
         static Club A(string id, string name, double deg, double carry, double roll, double apex, double loft, string kind, string tid) => new Club { id = id, name = name, deg = deg, carry = carry, roll = roll, apex = apex, loft = loft, kind = kind, tid = tid };
         static Tuning() { foreach (var kv in ALT) foreach (var c in kv.Value) c.slot = kv.Key; }
