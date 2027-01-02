@@ -4,15 +4,14 @@ using UnityEngine;
 /* The look test's new tree crowns (Dec 28 2026, Cam: "I want to see a few examples of what we could do and how it would run").
    Each broadleaf model the game already has is regrown as it loads: the same trunk and the same outline (so what the ball hits doesn't
    change), but the crown is about 24 lobes of many small leaf cards, lit as round shapes, darker inside and underneath. Pines and spruces
-   have their own (Pine, Spruce below); pond cypresses, palms and the rest keep their shape and only take the new light. Nothing extra to download: works on every course.
+   have their own (Pine, Spruce below); cedars, cypresses, palms and the rest keep their shape and only take the new light. Nothing extra to download: works on every course.
    Tuned on the web's Troy Burne 1 first; the numbers are carried over as they were. */
 public static class NewCrown
 {
     struct V { public Vector3 p, n; public Color32 c; public Vector2 uv; }
     // which picture in leaves2.png each species uses (4 x 4 cells); species not here keep their old crowns
     static readonly Dictionary<string, int> Cell = new Dictionary<string, int> { { "buroak", 0 }, { "oak", 1 }, { "maple", 2 }, { "cottonwood", 4 }, { "aspen", 8 }, { "birch", 8 }, { "willow", 5 },
-        { "liveoak", 0 }, { "wateroak", 1 }, { "sweetgum", 2 }, { "tulip", 4 },
-        { "redcedar", 10 }, { "baldcypress", 10 }, { "eucalyptus", 5 } };   // (these three were drawn with pictures the new atlas changed: Georgia Pines 10's cedars showed their bare middles, build 168)
+        { "liveoak", 0 }, { "wateroak", 1 }, { "sweetgum", 2 }, { "tulip", 4 }, { "dogwood", 4 } };   // (cedars, bald cypresses and eucalyptus stay as they are: new crowns were tried on them Jan 1 2027 and came out patchy, with the dark middle showing)
 
     public static void Build(string key, byte[] b, Mesh[] m)
     {
@@ -29,12 +28,12 @@ public static class NewCrown
         }
         int bar = key.IndexOf('|'); string sp = bar > 0 ? key.Substring(0, bar) : key;
         // (a dead tree has hardly any leaves: leave it be)
-        if (Cell.TryGetValue(sp, out int cell) && P[2].Length >= 6 * (cell == 10 ? 12 : 25))
+        if (Cell.TryGetValue(sp, out int cell) && P[2].Length >= 6 * (sp == "dogwood" ? 12 : 25))
         {
             int seed = 7; foreach (char ch in key) seed = seed * 31 + ch; var R = new System.Random(seed & 0x7fffffff);
-            bool small = sp == "birch" || sp == "aspen" || sp == "eucalyptus", cone = cell == 10; int n = cone ? (sp == "redcedar" ? 100 : 140) : small ? 155 : 360; float s = cone ? .85f : small ? .63f : .97f;   // (Jan 1 2027, lighter than today's trees: Troy Burne counts 25% fewer triangles and 21% less leaf than the old ones)
-            var near = Grow(P[2], cell, R, n, s); var far = Grow(P[2], cell, R, cone ? 30 : small ? 39 : 78, s * 1.62f);
-            if (near != null && far != null) { if (cone) P[1] = P[4] = SpruceCore(P); else { P[1] = Core(P[1]); P[4] = new V[0]; } P[2] = near; P[5] = far; Trunks(P); }
+            bool small = sp == "birch" || sp == "aspen", dog = sp == "dogwood"; int n = dog ? 110 : small ? 155 : 360; float s = dog ? .75f : small ? .63f : .97f;   // (Jan 1 2027, lighter than today's trees: Troy Burne counts 25% fewer triangles and 21% less leaf than the old ones)
+            var near = Grow(P[2], cell, R, n, s); var far = Grow(P[2], cell, R, dog ? 30 : small ? 39 : 78, s * 1.62f);
+            if (near != null && far != null) { P[1] = Core(P[1]); P[4] = new V[0]; P[2] = near; P[5] = far; Trunks(P); }
         }
         else if (P[2].Length >= 150 && (sp == "spruce" || Pines.ContainsKey(sp)))
         {   // pines: flat clumps of needles on the old limbs; spruces: rings of drooping boughs inside the old outline
