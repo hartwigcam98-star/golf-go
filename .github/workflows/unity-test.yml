@@ -10,6 +10,9 @@ on:
         description: "Pictures only (no TestFlight build): course ids, comma separated, each one's 18 tee views"
         required: false
         default: ""
+      show:
+        description: Courses to photograph as well, though their downloads are already made (comma list, no spaces)
+        default: ''
       mac:
         description: Which Mac builds it (macos-15-intel when GitHub is short of the usual ones)
         default: 'macos-15'
@@ -105,7 +108,7 @@ jobs:
           # its folder, plus BV: raise it to rebuild them all); one already on the "courses" release isn't built again, and its folder is
           # moved out of the project so Unity doesn't import it. At most MAXNEW new ones a build (each takes about two minutes over both platforms);
           # the rest wait for the next build.
-          BV=1; MAXNEW=30; n=0; LOOK=",${{ inputs.look }},"   # (a pictures-only run: just these courses are built, for the Mac player)
+          BV=1; MAXNEW=30; n=0; LOOK=",${{ inputs.look }},"; SHOW=",${{ inputs.show }},"   # (a pictures-only run: just these courses are built, for the Mac player)
           have=$(gh release view courses -R "$GITHUB_REPOSITORY" --json assets -q '.assets[]|.name+" "+(.size|tostring)' 2>/dev/null || true)
           mkdir -p "$RUNNER_TEMP/courses-out"; : > unity/course_build.txt; : > unity/course_prebuilt.txt
           # (the coming daily courses first, the next 45 days in the order they come up (daily.json), so the day's daily can be
@@ -118,7 +121,7 @@ jobs:
           for id in $ORDER; do d="unity/Assets/Courses/$id/"; [ -d "$d" ] || continue; key=$(echo "$BV $(git rev-parse HEAD:unity/Assets/Courses/$id)" | shasum | cut -c1-16); f="$id-$key.bundle"
             sz=$(echo "$have" | awk -v f="$f" '$1==f{print $2}')
             if [ "$LOOK" != ",," ]; then if echo "$LOOK" | grep -q ",$id,"; then echo "$id $f" >> unity/course_build.txt; else mv "$d" "$RUNNER_TEMP/courses-out/"; fi
-            elif [ -n "$sz" ]; then echo "$id $f $sz" >> unity/course_prebuilt.txt; mv "$d" "$RUNNER_TEMP/courses-out/"
+            elif [ -n "$sz" ]; then echo "$id $f $sz" >> unity/course_prebuilt.txt; if echo "$SHOW" | grep -q ",$id,"; then echo "photographed too: $id"; else mv "$d" "$RUNNER_TEMP/courses-out/"; fi
             elif [ $n -lt $MAXNEW ]; then echo "$id $f" >> unity/course_build.txt; n=$((n+1))
             else old=$(echo "$have" | awk -v p="$id-" 'index($1,p)==1{o=$1" "$2} END{print o}')   # (over the limit: the app keeps the course's last upload until a later build makes the new one)
               if [ -n "$old" ]; then echo "later, the old file for now: $id"; echo "$id $old" >> unity/course_prebuilt.txt; else echo "later: $id"; fi; mv "$d" "$RUNNER_TEMP/courses-out/"; fi; done
@@ -149,6 +152,10 @@ jobs:
           name: look-shots
           path: shots
           if-no-files-found: warn
+      - name: Put the photographed courses away (their downloads are already made)
+        if: inputs.show != ''
+        run: |
+          for id in $(echo "${{ inputs.show }}" | tr ',' ' '); do if grep -q "^$id " unity/course_prebuilt.txt && [ -d "unity/Assets/Courses/$id" ]; then mv "unity/Assets/Courses/$id" "$RUNNER_TEMP/courses-out/"; rm -f "unity/Assets/Courses/$id.meta"; echo "away: $id"; fi; done; ls unity/Assets/Courses
       - name: Unity build (Xcode project)
         if: inputs.look == ''
         env:
