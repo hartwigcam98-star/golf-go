@@ -87,7 +87,22 @@ public static class NewCrown
     static void Trunks(V[][] P)
     {
         var src = P[3].Length > 900 && P[3].Length < P[0].Length ? P[3] : P[0];
-        var near = Trim(src, 200, 8, 8); var far = P[3].Length > 0 ? Trim(P[3], 110, 6, 5) : near; P[0] = near; P[3] = far;
+        var near = Trim(src, 200, 8, 8); var far = P[3].Length > 0 ? Trim(P[3], 110, 6, 5) : near; P[0] = near; P[3] = P[2].Length > 0 ? Spire(far, P[2]) : far;
+    }
+    // far off, the trunk runs on up into the crown as one tapering piece (the trimmed limbs could leave it standing short of its leaves:
+    // Troy Burne 1's tee, build 167)
+    static V[] Spire(V[] a, V[] leaf)
+    {
+        float mid = 0, top = -1e9f; foreach (var q in leaf) mid += q.p.y; mid /= leaf.Length; if (a.Length < 3) return a;
+        // (the trunk is the first limb kept: the corners joined to the lowest point, read off as the widest ring under the crown)
+        int lowI = 0; for (int i = 1; i < a.Length; i++) if (a[i].p.y < a[lowI].p.y) lowI = i;
+        var near = new List<V>(); foreach (var q in a) if (new Vector2(q.p.x - a[lowI].p.x, q.p.z - a[lowI].p.z).magnitude < 1.4f) near.Add(q); foreach (var q in near) if (q.p.y < mid) top = Mathf.Max(top, q.p.y);
+        if (near.Count < 3 || top > mid - .4f) return a;
+        Vector2 lo = Vector2.one * 1e9f, hi = -lo; foreach (var q in near) if (q.p.y <= top && q.p.y > top - .8f) { var v = new Vector2(q.p.x, q.p.z); lo = Vector2.Min(lo, v); hi = Vector2.Max(hi, v); }
+        var ce = (lo + hi) / 2; float r = Mathf.Clamp((hi - lo).magnitude * .3f, .06f, .45f); var o = new List<V>(a); var c = near[0].c; const int S = 5;
+        V At(float y, float rr, int s) { float an = s / (float)S * 6.28318f; var d = new Vector3(Mathf.Cos(an), 0, Mathf.Sin(an)); return new V { p = new Vector3(ce.x + d.x * rr, y, ce.y + d.z * rr), n = d, c = c, uv = new Vector2(s / (float)S * 2, y * .35f) }; }
+        for (int s = 0; s < S; s++) { float b = top - .5f, t = mid + .6f; o.Add(At(b, r, s)); o.Add(At(t, r * .45f, s + 1)); o.Add(At(t, r * .45f, s)); o.Add(At(b, r, s)); o.Add(At(b, r, s + 1)); o.Add(At(t, r * .45f, s + 1)); }
+        return o.ToArray();
     }
     static V[] Trim(V[] a, int budget, int sides, int segs)
     {
