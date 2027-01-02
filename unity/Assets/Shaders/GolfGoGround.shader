@@ -86,7 +86,7 @@ Shader "GolfGo/Ground"
             else if (_GSS.z > 0. && su.x > 0. && su.y > 0. && su.x < 1. && su.y < 1.) c = toWeb(texNF(_Surround, su).rgb);
             else c = lerp(float3(.25, .34, .18), float3(.33, .42, .22), vnoise(q * .01) * .7 + hash(floor(q * .05)) * .3);
             c = lerp(dot(c, float3(.299, .587, .114)).xxx, c, .78) * .9;
-            float m = vnoise(q * .045) * .6 + vnoise(q * .19) * .4; c *= .9 + .2 * m;
+            float m1 = vnoise(q * .045), m2 = vnoise(q * .19), m = m1 * .6 + m2 * .4, m3 = .5; if (_GMode > .5 && dist < 110.) m3 = vnoise(q * .75);   // (kept: the new turf below uses them again instead of working out its own) c *= .9 + .2 * m;
             float4 w = _GMode > .5 ? texNF(_Surf, (q - _GSB.xy + .5) / _GSB.zw) : float4(.25, .45, .1, 0);
             float ws = max(0., 1. - w.r - w.g - w.b);
             float2 dqx = ddx(q), dqy = ddy(q);
@@ -124,7 +124,7 @@ Shader "GolfGo/Ground"
             c *= 1. + det * 1.45 * (1. - smoothstep(30., 190., dist)); bump = det * (1. - smoothstep(12., 60., dist));
             if (_GMode > .5)
             {
-                if (dist < 90.) c *= 1. + (vnoise(q * .75) - .5) * .07 * (w.r * (1. - w.a) + w.g) * (1. - smoothstep(25., 90., dist));
+                if (dist < 90.) c *= 1. + (m3 - .5) * .07 * (w.r * (1. - w.a) + w.g) * (1. - smoothstep(25., 90., dist));
                 // bunkers read as sand: a touch darker, soft rake furrows close by (two rake directions in drifts)
                 if (ws > .002)
                 {
@@ -193,14 +193,14 @@ Shader "GolfGo/Ground"
             if (_GGNewG > .5 && _GMode > .5)
             {   // the new turf: dry and lush drifts, clumps in the rough, sand warmer and brighter with a damp edge, a soft line round the green
                 float gv = w.r + w.g, nr = 1. - smoothstep(30., 110., dist);
-                c *= lerp(float3(1, 1, 1), lerp(float3(.90, .95, .93), float3(1.05, 1., .93), vnoise(q * .031 + 7.) * .6 + vnoise(q * .11 + 3.) * .4), gv * (1. - w.a) * .9);
+                c *= lerp(float3(1, 1, 1), lerp(float3(.90, .95, .93), float3(1.05, 1., .93), saturate(m * 1.15 - .075)), gv * (1. - w.a) * .9);
                 if (nr > .002 && gv > .002)
                 {
-                    float n3 = vnoise(q * .9), n4 = vnoise(q * 2.7 + n3 * 2.);
+                    float n3 = m3, n4 = vnoise(q * 2.7 + n3 * 2.);
                     c *= 1. + w.g * nr * ((n3 * .55 + n4 * .45) - .5) * .42; c *= 1. + w.r * (1. - w.a) * nr * (n4 - .5) * .10;
                 }
                 c = lerp(c, c * float3(.90, .92, .84), w.g * .55);
-                if (ws > .002) { float lip = smoothstep(.02, .45, ws) * (1. - smoothstep(.45, .98, ws)); c *= lerp(float3(1, 1, 1), float3(1.10, 1.055, .97), ws); c *= 1. - .16 * lip; c *= 1. + ws * (vnoise(q * .5) - .5) * .10; }
+                if (ws > .002) { float lip = smoothstep(.02, .45, ws) * (1. - smoothstep(.45, .98, ws)); c *= lerp(float3(1, 1, 1), float3(1.10, 1.055, .97), ws); c *= 1. - .16 * lip; c *= 1. + ws * (m2 - .5) * .10; }
                 c *= 1. - .10 * smoothstep(.05, .5, w.a) * (1. - smoothstep(.5, .95, w.a));
             }
             c = max(c, 0);

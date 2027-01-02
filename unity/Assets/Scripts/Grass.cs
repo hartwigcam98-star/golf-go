@@ -78,6 +78,7 @@ public class Grass
     public void Draw(Camera cam, Vector2 c0, Vector2 ball, float windA, float windMph, bool hide)
     {
         Drawn = 0; if (!ok || hide || TestOff) return;
+        float K = Grass.K * ((LookTest.Mode & 4) != 0 ? .85f : 1);   // (the new turf's blades are taller, so a smaller patch of them looks as full: about a quarter fewer)
         Vector3 Ew = cam.transform.position, Fw = cam.transform.forward, Rw = cam.transform.right;
         float ex = Ew.x, ez = -Ew.z, eY = Ew.y, eh = eY - D.H(ex, ez);
         Vector3 F = new Vector3(Fw.x, Fw.y, -Fw.z), Rt = new Vector3(Rw.x, Rw.y, -Rw.z);
