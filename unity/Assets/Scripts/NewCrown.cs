@@ -4,14 +4,15 @@ using UnityEngine;
 /* The look test's new tree crowns (Dec 28 2026, Cam: "I want to see a few examples of what we could do and how it would run").
    Each broadleaf model the game already has is regrown as it loads: the same trunk and the same outline (so what the ball hits doesn't
    change), but the crown is about 24 lobes of many small leaf cards, lit as round shapes, darker inside and underneath. Pines and spruces
-   have their own (Pine, Spruce below); cedars, cypresses, palms and the rest keep their shape and only take the new light. Nothing extra to download: works on every course.
+   have their own (Pine, Spruce below); pond cypresses, palms and the rest keep their shape and only take the new light. Nothing extra to download: works on every course.
    Tuned on the web's Troy Burne 1 first; the numbers are carried over as they were. */
 public static class NewCrown
 {
     struct V { public Vector3 p, n; public Color32 c; public Vector2 uv; }
     // which picture in leaves2.png each species uses (4 x 4 cells); species not here keep their old crowns
     static readonly Dictionary<string, int> Cell = new Dictionary<string, int> { { "buroak", 0 }, { "oak", 1 }, { "maple", 2 }, { "cottonwood", 4 }, { "aspen", 8 }, { "birch", 8 }, { "willow", 5 },
-        { "liveoak", 0 }, { "wateroak", 1 }, { "sweetgum", 2 }, { "tulip", 4 } };
+        { "liveoak", 0 }, { "wateroak", 1 }, { "sweetgum", 2 }, { "tulip", 4 },
+        { "redcedar", 10 }, { "baldcypress", 10 }, { "eucalyptus", 5 } };   // (these three were drawn with pictures the new atlas changed: Georgia Pines 10's cedars showed their bare middles, build 168)
 
     public static void Build(string key, byte[] b, Mesh[] m)
     {
@@ -28,12 +29,12 @@ public static class NewCrown
         }
         int bar = key.IndexOf('|'); string sp = bar > 0 ? key.Substring(0, bar) : key;
         // (a dead tree has hardly any leaves: leave it be)
-        if (Cell.TryGetValue(sp, out int cell) && P[2].Length >= 6 * 25)
+        if (Cell.TryGetValue(sp, out int cell) && P[2].Length >= 6 * (cell == 10 ? 12 : 25))
         {
             int seed = 7; foreach (char ch in key) seed = seed * 31 + ch; var R = new System.Random(seed & 0x7fffffff);
-            bool small = sp == "birch" || sp == "aspen"; int n = small ? 155 : 360; float s = small ? .63f : .97f;   // (Jan 1 2027, lighter than today's trees: Troy Burne counts 25% fewer triangles and 21% less leaf than the old ones)
-            var near = Grow(P[2], cell, R, n, s); var far = Grow(P[2], cell, R, small ? 39 : 78, s * 1.62f);
-            if (near != null && far != null) { P[2] = near; P[5] = far; P[1] = Core(P[1]); P[4] = new V[0]; Trunks(P); }
+            bool small = sp == "birch" || sp == "aspen" || sp == "eucalyptus", cone = cell == 10; int n = cone ? (sp == "redcedar" ? 100 : 140) : small ? 155 : 360; float s = cone ? .85f : small ? .63f : .97f;   // (Jan 1 2027, lighter than today's trees: Troy Burne counts 25% fewer triangles and 21% less leaf than the old ones)
+            var near = Grow(P[2], cell, R, n, s); var far = Grow(P[2], cell, R, cone ? 30 : small ? 39 : 78, s * 1.62f);
+            if (near != null && far != null) { if (cone) P[1] = P[4] = SpruceCore(P); else { P[1] = Core(P[1]); P[4] = new V[0]; } P[2] = near; P[5] = far; Trunks(P); }
         }
         else if (P[2].Length >= 150 && (sp == "spruce" || Pines.ContainsKey(sp)))
         {   // pines: flat clumps of needles on the old limbs; spruces: rings of drooping boughs inside the old outline
@@ -82,65 +83,108 @@ public static class NewCrown
     static Vector3 Div(Vector3 a, Vector3 b) => new Vector3(a.x / b.x, a.y / b.y, a.z / b.z);
 
     // ---- trunks and limbs, as light as they'll go (Cam, Jan 1 2027: "We should also make them as light as possible") ----
-    // The old models draw every twig inside the crown, and hundreds of triangles a tree in the distance. Kept: the biggest limbs, up to
-    // 200 triangles near and 110 far; a trunk that is one big mesh by itself (Georgia pines: 324) becomes a plain tapering tube.
+    // The old models draw every twig inside the crown, and hundreds of triangles a tree in the distance. Here each limb becomes a plain
+    // tapering tube, the biggest first and only if it joins one already kept (build 168 kept the biggest wherever they were, which left
+    // Troy Burne 1's cottonwood a bare stump under its leaves), up to 150 triangles near and 80 far; then the trunk runs on into the crown.
+    class Limb { public List<int> t; public float area; public bool root, own; public int n; public Vector3[] c; public float[] r; }
     static void Trunks(V[][] P)
     {
         var src = P[3].Length > 900 && P[3].Length < P[0].Length ? P[3] : P[0];
-        var near = Trim(src, 200, 8, 8); var far = P[3].Length > 0 ? Trim(P[3], 110, 6, 5) : near; P[0] = near; P[3] = P[2].Length > 0 ? Spire(far, P[2]) : far;
+        var near = Trim(src, P[2], 150, 6, 4, 4); P[3] = Trim(P[3].Length > 0 && P[3].Length <= 80 * 3 ? P[3] : src, P[5], 80, 5, 3, 3); P[0] = near;
     }
-    // far off, the trunk runs on up into the crown as one tapering piece (the trimmed limbs could leave it standing short of its leaves:
-    // Troy Burne 1's tee, build 167)
-    static V[] Spire(V[] a, V[] leaf)
+    static V[] Trim(V[] a, V[] leaf, int budget, int tSides, int tSegs, int sides)
     {
-        float mid = 0, top = -1e9f; foreach (var q in leaf) mid += q.p.y; mid /= leaf.Length; if (a.Length < 3) return a;
-        // (the trunk is the first limb kept: the corners joined to the lowest point, read off as the widest ring under the crown)
-        int lowI = 0; for (int i = 1; i < a.Length; i++) if (a[i].p.y < a[lowI].p.y) lowI = i;
-        var near = new List<V>(); foreach (var q in a) if (new Vector2(q.p.x - a[lowI].p.x, q.p.z - a[lowI].p.z).magnitude < 1.4f) near.Add(q); foreach (var q in near) if (q.p.y < mid) top = Mathf.Max(top, q.p.y);
-        if (near.Count < 3 || top > mid - .4f) return a;
-        Vector2 lo = Vector2.one * 1e9f, hi = -lo; foreach (var q in near) if (q.p.y <= top && q.p.y > top - .8f) { var v = new Vector2(q.p.x, q.p.z); lo = Vector2.Min(lo, v); hi = Vector2.Max(hi, v); }
-        var ce = (lo + hi) / 2; float r = Mathf.Clamp((hi - lo).magnitude * .3f, .06f, .45f); var o = new List<V>(a); var c = near[0].c; const int S = 5;
-        V At(float y, float rr, int s) { float an = s / (float)S * 6.28318f; var d = new Vector3(Mathf.Cos(an), 0, Mathf.Sin(an)); return new V { p = new Vector3(ce.x + d.x * rr, y, ce.y + d.z * rr), n = d, c = c, uv = new Vector2(s / (float)S * 2, y * .35f) }; }
-        for (int s = 0; s < S; s++) { float b = top - .5f, t = mid + .6f; o.Add(At(b, r, s)); o.Add(At(t, r * .45f, s + 1)); o.Add(At(t, r * .45f, s)); o.Add(At(b, r, s)); o.Add(At(b, r, s + 1)); o.Add(At(t, r * .45f, s + 1)); }
-        return o.ToArray();
-    }
-    static V[] Trim(V[] a, int budget, int sides, int segs)
-    {
-        int n = a.Length / 3; if (n <= budget) return a;
+        int n = a.Length / 3; if (n == 0) return a;
         var id = new Dictionary<Vector3Int, int>(); var ix = new int[a.Length]; var par = new List<int>();
         for (int i = 0; i < a.Length; i++) { var k = Vector3Int.RoundToInt(a[i].p * 1000); if (!id.TryGetValue(k, out int j)) { j = par.Count; par.Add(j); id[k] = j; } ix[i] = j; }
         int Find(int x) { while (par[x] != x) { par[x] = par[par[x]]; x = par[x]; } return x; }
         for (int t = 0; t < n; t++) { int r = Find(ix[t * 3]); par[Find(ix[t * 3 + 1])] = r; r = Find(r); par[Find(ix[t * 3 + 2])] = r; }
-        var limbs = new Dictionary<int, (List<int> t, float area)>();
+        var by = new Dictionary<int, Limb>();
         for (int t = 0; t < n; t++)
         {
-            int r = Find(ix[t * 3]); if (!limbs.TryGetValue(r, out var l)) l = (new List<int>(), 0);
-            l.t.Add(t); l.area += Vector3.Cross(a[t * 3 + 1].p - a[t * 3].p, a[t * 3 + 2].p - a[t * 3].p).magnitude; limbs[r] = l;
+            int r = Find(ix[t * 3]); if (!by.TryGetValue(r, out var l)) by[r] = l = new Limb { t = new List<int>() };
+            l.t.Add(t); l.area += Vector3.Cross(a[t * 3 + 1].p - a[t * 3].p, a[t * 3 + 2].p - a[t * 3].p).magnitude;
         }
-        var L = new List<(List<int> t, float area)>(limbs.Values); L.Sort((x, y) => y.area.CompareTo(x.area));
-        var o = new List<V>(budget * 3); int used = 0;
-        for (int i = 0; i < L.Count; i++)
+        var left = new List<Limb>(by.Values); foreach (var l in left) Shape(a, l, tSides, tSegs, sides, n <= budget);
+        left.Sort((x, y) => x.root != y.root ? (x.root ? -1 : 1) : y.area.CompareTo(x.area));
+        var kept = new List<Limb>(); int used = 0;
+        for (int i = 0; i < left.Count; i++)
         {
-            if (i == 0 && L[0].t.Count > budget) { Tube(a, L[0].t, sides, segs, o); used = o.Count / 3; continue; }
-            if (i > 0 && used + L[i].t.Count > budget) continue;
-            foreach (int t in L[i].t) for (int k = 0; k < 3; k++) o.Add(a[t * 3 + k]); used += L[i].t.Count;
+            var l = left[i]; if (used + l.n > budget && kept.Count > 0) continue;
+            if (n > budget && !l.root && !Joins(l, kept)) continue;
+            kept.Add(l); used += l.n; left.RemoveAt(i); i = -1;   // (one more to join on to: look again from the biggest)
+        }
+        var o = new List<V>(budget * 3 + 30);
+        foreach (var l in kept) if (l.own) foreach (int t in l.t) for (int k = 0; k < 3; k++) o.Add(a[t * 3 + k]); else Tube(l.c, l.r, l.root ? tSides : sides, Bark(a, l), o);
+        // the trunk runs on up to the middle of the leaves, as one last tapering piece
+        if (leaf.Length > 0 && kept.Count > 0 && kept[0].root)
+        {
+            var ys = new List<float>(); var mid = Vector3.zero; foreach (var q in leaf) { ys.Add(q.p.y); mid += q.p / leaf.Length; } mid.y = Pct(ys, .5f);
+            float top = -1e9f; foreach (var l in kept) foreach (var c in l.c) top = Mathf.Max(top, c.y);
+            var T = kept[0]; int e = T.c.Length - 1; var foot = T.c[e]; float r = T.r[e];
+            if (top < mid.y - .2f && foot.y < mid.y - .4f)
+            {
+                var tip = new Vector3(Mathf.Lerp(foot.x, mid.x, .5f), mid.y + .4f, Mathf.Lerp(foot.z, mid.z, .5f)); foot = Vector3.Lerp(T.c[e - 1], foot, .8f);
+                Tube(new[] { foot, tip }, new[] { Mathf.Max(.05f, r * .85f), Mathf.Max(.03f, r * .3f) }, 5, Bark(a, T), o);
+            }
         }
         return o.ToArray();
     }
-    // one limb as a tapering tube that follows it upward (wound inside out, as the files' bark is: ToMesh expects that)
-    static void Tube(V[] a, List<int> T, int sides, int segs, List<V> o)
+    static Color32 Bark(V[] a, Limb l)
     {
-        float y0 = 1e9f, y1 = -1e9f; var col = Vector3.zero; foreach (int t in T) for (int k = 0; k < 3; k++) { var q = a[t * 3 + k]; y0 = Mathf.Min(y0, q.p.y); y1 = Mathf.Max(y1, q.p.y); col += new Vector3(q.c.r, q.c.g, q.c.b); }
-        col /= T.Count * 3; var c = new Color32((byte)col.x, (byte)col.y, (byte)col.z, 128); var ce = new Vector2[segs + 1]; var ra = new float[segs + 1]; float w = (y1 - y0) / segs * .6f;
-        for (int i = 0; i <= segs; i++)
-        {
-            float y = Mathf.Lerp(y0, y1, i / (float)segs); Vector2 lo = Vector2.one * 1e9f, hi = -lo; var l = new List<Vector2>();
-            foreach (int t in T) for (int k = 0; k < 3; k++) { var q = a[t * 3 + k].p; if (Mathf.Abs(q.y - y) > w) continue; var v = new Vector2(q.x, q.z); l.Add(v); lo = Vector2.Min(lo, v); hi = Vector2.Max(hi, v); }
-            if (l.Count == 0) { if (i > 0) { ce[i] = ce[i - 1]; ra[i] = ra[i - 1]; } continue; }
-            ce[i] = (lo + hi) / 2; var d = new List<float>(); foreach (var v in l) d.Add((v - ce[i]).magnitude); ra[i] = Pct(d, .5f);
+        var c = Vector3.zero; foreach (int t in l.t) for (int k = 0; k < 3; k++) { var q = a[t * 3 + k].c; c += new Vector3(q.r, q.g, q.b); }
+        c /= l.t.Count * 3; return new Color32((byte)c.x, (byte)c.y, (byte)c.z, 128);
+    }
+    // one limb as a line through its middle and how thick it is along the way
+    static void Shape(V[] a, Limb l, int tSides, int tSegs, int sides, bool asIs)
+    {
+        var v = new List<Vector3>(); foreach (int t in l.t) for (int k = 0; k < 3; k++) v.Add(a[t * 3 + k].p);
+        Vector3 lo = v[0], hi = v[0], m = Vector3.zero; foreach (var q in v) { lo = Vector3.Min(lo, q); hi = Vector3.Max(hi, q); m += q / v.Count; }
+        l.root = lo.y < .35f; var d = Vector3.up;
+        if (!l.root)
+        {   // (its two farthest corners)
+            Vector3 A = m, B; foreach (var q in v) if ((q - m).sqrMagnitude > (A - m).sqrMagnitude) A = q; B = A; foreach (var q in v) if ((q - A).sqrMagnitude > (B - A).sqrMagnitude) B = q;
+            d = (B - A).normalized; if (d.sqrMagnitude < .5f) d = Vector3.up; if (d.y < 0) d = -d;
         }
-        V At(int i, int s) { float an = s / (float)sides * 6.28318f; var d = new Vector3(Mathf.Cos(an), 0, Mathf.Sin(an)); float y = Mathf.Lerp(y0, y1, i / (float)segs); return new V { p = new Vector3(ce[i].x + d.x * ra[i], y, ce[i].y + d.z * ra[i]), n = d, c = c, uv = new Vector2(s / (float)sides * 2, y * .35f) }; }
-        for (int i = 0; i < segs; i++) for (int s = 0; s < sides; s++) { o.Add(At(i, s)); o.Add(At(i + 1, s + 1)); o.Add(At(i + 1, s)); o.Add(At(i, s)); o.Add(At(i, s + 1)); o.Add(At(i + 1, s + 1)); }
+        int S = l.root ? tSegs : (hi - lo).magnitude > 2.5f ? 2 : 1, sd = l.root ? tSides : sides; l.n = 2 * sd * S;
+        l.own = asIs || l.t.Count <= l.n * (l.root ? 1.6f : 1); if (l.own) l.n = l.t.Count;
+        float t0 = 1e9f, t1 = -1e9f; foreach (var q in v) { float x = Vector3.Dot(q, d); t0 = Mathf.Min(t0, x); t1 = Mathf.Max(t1, x); }
+        l.c = new Vector3[S + 1]; l.r = new float[S + 1]; var ok = new bool[S + 1]; float w = (t1 - t0) / S * .5f;
+        for (int i = 0; i <= S; i++)
+        {
+            float x = Mathf.Lerp(t0, t1, i / (float)S); Vector3 p0 = Vector3.one * 1e9f, p1 = -p0; var at = new HashSet<Vector3Int>(); var ring = new List<Vector3>();
+            foreach (var q in v) if (Mathf.Abs(Vector3.Dot(q, d) - x) <= w && at.Add(Vector3Int.RoundToInt(q * 1000))) { ring.Add(q); p0 = Vector3.Min(p0, q); p1 = Vector3.Max(p1, q); }
+            if (ring.Count < 3) continue; var c = (p0 + p1) / 2; c += d * (x - Vector3.Dot(c, d)); var ds = new List<float>(); foreach (var q in ring) { var e = q - c; ds.Add((e - d * Vector3.Dot(e, d)).magnitude); }
+            l.c[i] = c; l.r[i] = Pct(ds, .5f); ok[i] = true;
+        }
+        for (int i = 0; i <= S; i++) if (!ok[i])
+        {   // too few corners there: between its neighbours
+            int p = i - 1, q = i + 1; while (p >= 0 && !ok[p]) p--; while (q <= S && !ok[q]) q++; float x = Mathf.Lerp(t0, t1, i / (float)S);
+            if (p < 0 && q > S) { l.c[i] = m + d * (x - Vector3.Dot(m, d)); l.r[i] = .05f; continue; }
+            if (p < 0 || q > S) { int g = p < 0 ? q : p; l.c[i] = l.c[g] + d * (x - Vector3.Dot(l.c[g], d)); l.r[i] = l.r[g]; continue; }
+            float f = (i - p) / (float)(q - p); l.c[i] = Vector3.Lerp(l.c[p], l.c[q], f); l.r[i] = Mathf.Lerp(l.r[p], l.r[q], f);
+        }
+    }
+    static bool Joins(Limb l, List<Limb> kept)
+    {
+        for (int e = 0; e < 2; e++)
+        {
+            var p = l.c[e == 0 ? 0 : l.c.Length - 1];
+            foreach (var k in kept) for (int i = 0; i + 1 < k.c.Length; i++)
+            {
+                var ab = k.c[i + 1] - k.c[i]; float t = Mathf.Clamp01(Vector3.Dot(p - k.c[i], ab) / Mathf.Max(1e-6f, ab.sqrMagnitude));
+                if ((p - k.c[i] - ab * t).magnitude < Mathf.Lerp(k.r[i], k.r[i + 1], t) + .45f) return true;
+            }
+        }
+        return false;
+    }
+    // (wound inside out, as the files' bark is: ToMesh expects that)
+    static void Tube(Vector3[] c, float[] r, int sides, Color32 col, List<V> o)
+    {
+        int S = c.Length - 1; var d = (c[S] - c[0]).normalized; if (d.sqrMagnitude < .5f) return;
+        var u = Vector3.Cross(d, Mathf.Abs(d.z) < .9f ? Vector3.forward : Vector3.right).normalized; var w = Vector3.Cross(u, d); var len = new float[S + 1]; for (int i = 1; i <= S; i++) len[i] = len[i - 1] + (c[i] - c[i - 1]).magnitude;
+        V At(int i, int s) { float an = s / (float)sides * 6.28318f; var g = u * Mathf.Cos(an) + w * Mathf.Sin(an); return new V { p = c[i] + g * r[i], n = g, c = col, uv = new Vector2(s / (float)sides * 2, (c[0].y + len[i]) * .35f) }; }
+        for (int i = 0; i < S; i++) for (int s = 0; s < sides; s++) { o.Add(At(i, s)); o.Add(At(i + 1, s + 1)); o.Add(At(i + 1, s)); o.Add(At(i, s)); o.Add(At(i, s + 1)); o.Add(At(i + 1, s + 1)); }
     }
 
     // ---- pines and spruces (Jan 1 2027, Cam: "Can we start building it for my courses") ----
