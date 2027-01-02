@@ -1,0 +1,43 @@
+resources 2289
+(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_hdf.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directory(PDAL Error) Can't load library /home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so: Failed to load "/home/runner/micromamba/envs/pd/lib/libpdal_plugin_reader_icebridge.so": libhdf5_cpp.so.320: cannot open shared object file: No such file or directorypineridge MN_CentralMissRiver_2_B22 314720 pts 12.3 /m2
+http 504 https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportIma
+http 504 https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportIma
+http 504 https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportIma
+http 504 https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportIma
+done pineridge {'epsg': 32615, 'cands': ['MN_CentralMissRiver_2_B22', 'MN_UpperMissRiver_6_B22', 'MN_FullState'], 'src': 'MN_CentralMissRiver_2_B22', 'dens': 12.29375, 'gps': [337709061.6859687, 337709080.69637644], 'classes': {1: 157986, 2: 156699, 7: 35}, 'aerial': ['fsa2025']}
+all done
+bing http 200 108860
+bing http 200 229572
+bing Pine Ridge Golf Club golf course pond fountain kept 0
+pineridge_course Pine Ridge Golf Club golf course pond fountain bing 0 ddg 0
+bing http 200 137192
+bing http 200 169732
+bing Pine Ridge Golf Club golf course bridge kept 0
+pineridge_course Pine Ridge Golf Club golf course bridge bing 0 ddg 0
+bing http 200 135625
+bing http 200 169155
+bing Pine Ridge Golf Club signature hole kept 0
+pineridge_course Pine Ridge Golf Club signature hole bing 0 ddg 0
+bing http 200 140456
+bing http 200 48276
+bing Pine Ridge Golf Club Motley MN golf clubhouse kept 0
+pineridge_club Pine Ridge Golf Club Motley MN golf clubhouse bing 0 ddg 0
+bing http 200 145691
+bing http 200 162553
+bing Pine Ridge Golf Club golf course aerial kept 0
+pineridge_course Pine Ridge Golf Club golf course aerial bing 0 ddg 0
+bing http 200 150874
+bing http 200 9913
+bing Pine Ridge Golf Club Motley MN clubhouse kept 0
+pineridge_club Pine Ridge Golf Club Motley MN clubhouse bing 0 ddg 0
+pineridge_course search 0
+bing http 200 141689
+bing http 200 168891
+bing Pine Ridge Golf Club clubhouse patio kept 0
+pineridge_club Pine Ridge Golf Club clubhouse patio bing 0 ddg 0
+pineridge_club search 0
+/home/runner/micromamba/envs/pd/lib/python3.11/site-packages/PIL/Image.py:1134: UserWarning: Palette images with Transparency expressed in bytes should be converted to RGBA images
+  warnings.warn(
+pineridge_club 28
+pineridge_course 0
+extras job done 0

@@ -1,0 +1,8 @@
+resources 2289
+pineridge MN_CentralMissRiver_2_B22 314720 pts 12.3 /m2
+http 504 https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportIma
+http 504 https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportIma
+http 504 https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportIma
+http 504 https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportIma
+done pineridge {'epsg': 32615, 'cands': ['MN_CentralMissRiver_2_B22', 'MN_UpperMissRiver_6_B22', 'MN_FullState'], 'src': 'MN_CentralMissRiver_2_B22', 'dens': 12.29375, 'gps': [337709061.6859687, 337709080.69637644], 'classes': {1: 157986, 2: 156699, 7: 35}, 'aerial': ['fsa2025']}
+all done
