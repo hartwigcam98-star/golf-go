@@ -1,0 +1,69 @@
+{
+ "key": "pineridge",
+ "started": "2027-01-02 13:36:12",
+ "errors": [],
+ "probe": {
+  "MN_CentralMissRiver_2_B22": [
+   493516,
+   125188
+  ]
+ },
+ "scan": "MN_CentralMissRiver_2_B22",
+ "tiles": 55,
+ "grid": [
+  1250,
+  2750,
+  373168,
+  5125750
+ ],
+ "tiles_retried": 0,
+ "gap_tiles": 15,
+ "gap_fill": {
+  "MN_UpperMissRiver_6_B22": 20817,
+  "MN_FullState": 18298
+ },
+ "gap_tiles_left": 14,
+ "points": 54505495,
+ "spikes": 23157,
+ "photo": 0.8835848727272727,
+ "reg": {
+  "shift_m": [
+   -0.16,
+   -0.16
+  ],
+  "depth_m": -0.189,
+  "depth0_m": -0.188,
+  "bunkers": 38
+ },
+ "crowns": 14202,
+ "kept": 14034,
+ "wet": 0,
+ "roofs": 147,
+ "clutter": 0,
+ "flat": 12,
+ "tiny": 11,
+ "h_yd": [
+  15.4,
+  21.1,
+  24.8
+ ],
+ "cr_yd": [
+  3.9,
+  5.5,
+  7.3
+ ],
+ "cb_yd": [
+  3.3,
+  5.5,
+  9.8
+ ],
+ "conifer": 0.269,
+ "contrast": [
+  -0.1,
+  -0.0,
+  0.0
+ ],
+ "dark_drop": 0,
+ "bytes": 131071,
+ "finished": "2027-01-02 13:40:12"
+}
