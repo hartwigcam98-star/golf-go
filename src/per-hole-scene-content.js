@@ -141,7 +141,8 @@ const R3_FLAGS={
   lakejovita:{bg:'#24405e',fg:'#f1ead6',ac:'#c9a14a',m:'heron'},
   lakejovitasouth:{bg:'#f1ead6',fg:'#24405e',ac:'#c9a14a',m:'heron'},
   lely:{bg:'#1f4f5a',fg:'#f4ece0',ac:'#e08a8f',m:'palmetto'},
-  portludlow:{bg:'#163a52',fg:'#f3efe2',ac:'#7fb3a6',m:'pines3'}};
+  portludlow:{bg:'#163a52',fg:'#f3efe2',ac:'#7fb3a6',m:'pines3'},
+  pineridge:{bg:'#1f3d2c',fg:'#f3efe2',ac:'#c08a3e',m:'pine'}};
 function r3FlagStyle(id){return R3_FLAGS[id]||{bg:'#ff6a48',fg:'#ffffff',ac:'#ffd23c',m:''};}
 // emblems, drawn in a box about 100 units across centred on the origin
 const R3_EMB={
