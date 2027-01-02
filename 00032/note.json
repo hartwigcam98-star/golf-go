@@ -1,0 +1,24 @@
+{
+ "id": 32,
+ "created_at": "2026-12-07T21:03:55.506574+00:00",
+ "player_id": "pmzu252dumv05u3u4",
+ "name": "Pappa",
+ "kind": "bug",
+ "message": "the district feature of 5 is the hourglass shape with large tree on left blocking some of the green.  There is a massive tower switch from one of the hourglass to the other",
+ "ctx": {
+  "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+  "app": true,
+  "gfx": "fast",
+  "lie": "tee",
+  "ver": "2026-12-06-e276",
+  "hole": 5,
+  "mode": "daily",
+  "thru": 4,
+  "state": "aim",
+  "toPar": -2,
+  "course": "whispering",
+  "screen": "428x653@3",
+  "stroke": 1
+ },
+ "shot": "shot.jpg"
+}
