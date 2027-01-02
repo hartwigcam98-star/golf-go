@@ -86,7 +86,9 @@ Shader "GolfGo/Ground"
             else if (_GSS.z > 0. && su.x > 0. && su.y > 0. && su.x < 1. && su.y < 1.) c = toWeb(texNF(_Surround, su).rgb);
             else c = lerp(float3(.25, .34, .18), float3(.33, .42, .22), vnoise(q * .01) * .7 + hash(floor(q * .05)) * .3);
             c = lerp(dot(c, float3(.299, .587, .114)).xxx, c, .78) * .9;
-            float m1 = vnoise(q * .045), m2 = vnoise(q * .19), m = m1 * .6 + m2 * .4, m3 = .5; if (_GMode > .5 && dist < 110.) m3 = vnoise(q * .75);   // (kept: the new turf below uses them again instead of working out its own) c *= .9 + .2 * m;
+            // (m1 to m3 are kept: the new turf below uses them again instead of working out its own)
+            float m1 = vnoise(q * .045), m2 = vnoise(q * .19), m = m1 * .6 + m2 * .4, m3 = .5; if (_GMode > .5 && dist < 110.) m3 = vnoise(q * .75);
+            c *= .9 + .2 * m;
             float4 w = _GMode > .5 ? texNF(_Surf, (q - _GSB.xy + .5) / _GSB.zw) : float4(.25, .45, .1, 0);
             float ws = max(0., 1. - w.r - w.g - w.b);
             float2 dqx = ddx(q), dqy = ddy(q);
