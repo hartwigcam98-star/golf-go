@@ -16,6 +16,7 @@ function boxO(out,cx,cy,cz,hx,hy,hz,rot,col,bottom){const c=Math.cos(rot),sn=Mat
    lo/lc a brick or stone ground storey (height, colour), r roof colour, v porch (wrap|front|none), c columns, po full-height portico, cu cupola, sh shutters,
    ch chimney colour, fl flat (pueblo) roof, tc tudor timber */
 const CLUBLOOK={
+  pineridge:{"w":"#55331f","m":"log","t":"#3b261b","r":"#5d5954","c":"#7b4a35","s":"#8f8980","pt":"deck","um":""},
   portludlow:{"w":"#5d5850","m":"siding","t":"#3a3733","s":"#77736b","r":"#463630"},
   tpctampa:{"w":"#ece9e1","m":"stucco","t":"#f2f0ea","s":"#cfc8b8","b":0.5,"r":"#4a4e54","c":"#f2f0ea"},
   tustinranch:{"w":"#ece8de","m":"stucco","t":"#efede6","s":"#9a8d7a","b":0.5,"r":"#a9573a","c":"#ebe5d8","pt":"stone","rw":1},
