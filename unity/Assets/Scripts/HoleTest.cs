@@ -323,7 +323,6 @@ public partial class HoleTest : MonoBehaviour
                 var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply();
                 System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, name), t.EncodeToPNG()); Destroy(t);
                 Try("hi-res", () => Shot3D(dir, name.Replace(".png", "_3d.png"), true));
-                Try("new trees", () => { LookSet(2, false); Shot3D(dir, name.Replace(".png", "_trees.png"), true); LookSet(0, false); });   // (the look test on this course's own trees)
                 if (allH) { mapView = true; fc = null; yield return new WaitForSecondsRealtime(1.2f); camPos = Vector3.zero; for (int fr = 0; fr < 3; fr++) yield return null; Try("map", () => Shot3D(dir, name.Replace("_tee.png", "_map_3d.png"), true)); mapView = false; }
                 Debug.Log("GGSHOT " + name + " · " + Diag() + (errs.Count > 0 ? " · errors: " + string.Join(" | ", errs) : ""));
             }
@@ -2047,7 +2046,7 @@ public partial class HoleTest : MonoBehaviour
                 case 1: PlayerPrefs.SetInt("swt", k); break;
                 case 2: FlyTv = k == 1; tvF = null; tvCut = false; break;
                 case 3: PlayerPrefs.SetFloat("trz", k == 2 ? 1.5f : k == 1 ? 1.3f : 1); break;
-                case 4: { int g = k == 0 ? 1 : k == 1 ? 0 : 2; PlayerPrefs.SetInt("gfx", g); HeatDown = false; ApplyGfx(g); break; }
+                case 4: { int g = k == 0 ? 1 : k == 1 ? 0 : 2; PlayerPrefs.SetInt("gfx", g); PlayerPrefs.SetInt("gfxmine", 1); HeatDown = false; ApplyGfx(g); break; }   // (gfxmine: the player's own choice, never changed for them: PerfGuard.cs)
                 case 5: PlayerPrefs.SetInt("grid", k); break;
                 case 6: PlayerPrefs.SetInt("fps120", k); HeatFps = false; Application.targetFrameRate = k == 1 ? 120 : 60; break;
                 case 7: PlayerPrefs.SetInt("fps2", k == 0 ? 1 : 0); hud.SetFps(""); break;

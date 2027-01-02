@@ -3,13 +3,14 @@ using UnityEngine;
 /* The look test (Dec 28 2026, Cam: "Yes I want to see a few examples of what we could do and how it would run"): Settings (Show FPS on)
    > Test switches > Look. Today is the game as it is; Trees is the new trees alone (NewCrown.cs: made lighter than today's on Jan 1 2027,
    Cam: "The concern is with the phone performance"); All adds the new turf and sand and a warmer, stronger sun. Pictures only: shots, lies
-   and tree strikes don't change, nor does the HUD. Kept on the phone until changed; each hole's speed report says which was on ("look"). */
+   and tree strikes don't change, nor does the HUD. The default for everyone since Jan 1 2027 (Cam: "I think we can just make this the default look now"); the old look is kept to compare.
+   Kept on the phone until changed; each hole's speed report says which was on ("look"). */
 public static class LookTest
 {
-    public static int Mode;   // bits: 1 light, 2 trees, 4 turf
+    public static int Mode = 7;   // bits: 1 light, 2 trees, 4 turf
     public static readonly int[] Opts = { 0, 2, 7 };
     public static int Opt => System.Math.Max(0, System.Array.IndexOf(Opts, Mode));
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Kept() { Mode = PlayerPrefs.GetInt("look", 0) & 7; Globals(); }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Kept() { Mode = PlayerPrefs.GetInt("look2", 7) & 7; Globals(); }
     public static bool Light => (Mode & 1) != 0;
     public static bool Trees => (Mode & 2) != 0;
     public static void Globals() { Shader.SetGlobalFloat("_GGNewL", Light ? 1 : 0); Shader.SetGlobalFloat("_GGNewG", (Mode & 4) != 0 ? 1 : 0); }
@@ -18,7 +19,7 @@ public partial class HoleTest
 {
     void LookSet(int k, bool keep = true)
     {
-        if (keep) { PlayerPrefs.SetInt("look", k & 7); PlayerPrefs.Save(); }
+        if (keep) { PlayerPrefs.SetInt("look2", k & 7); PlayerPrefs.Save(); }
         if (k == LookTest.Mode) return; bool wasT = LookTest.Trees; LookTest.Mode = k & 7; LookTest.Globals(); if (pfCur != null) pfCur.look = -1;   // (-1: changed part way through the hole)
         if (gLook != null && gLook.Ok) Try("look light", () => gLook.Weather(gLook.wx));
         if (LookTest.Trees != wasT && speciesTrees != null && holeRoot != null) Try("look trees", () =>

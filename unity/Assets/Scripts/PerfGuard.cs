@@ -12,7 +12,11 @@ using UnityEngine;
    - Heat step-down (Dec 11 2026, Cam: "Yes let's do it"): the Enhanced look on a hot phone (iOS thermal Serious or Critical) ran
      44 fps with 42% slow frames and minutes at 30, against 59 fps when cool. So while the phone is that hot, Enhanced plays with the
      Web look (not saved: the menu still says Enhanced), switched only while aiming, and comes back after 2 minutes at Fair or
-     cooler. Checked every 10 s. Web and Low are left alone. */
+     cooler. Checked every 10 s. Web and Low are left alone.
+   - A phone that can't keep up (Jan 1 2027, Cam: "Yes please"): first-time phones on Enhanced ran 35 to 55 fps with the picture already
+     at its softest. So when it's at its softest and still missing frames for 10 s of play, the setting goes down one step (Enhanced to
+     Standard, Standard to Low) and is kept, with a note saying so. Never on a setting the player picked in Settings themselves, and not
+     while the phone is hot (that's the step-down above). */
 public partial class HoleTest
 {
 #if UNITY_IOS && !UNITY_EDITOR
@@ -21,7 +25,7 @@ public partial class HoleTest
 #else
     static bool GGLowPower() => false; static int GGThermal() => 0;
 #endif
-    readonly List<float> pgW = new List<float>(); float pgDyn = 1, pgClean, pgT; bool pgCapped, pgTold;
+    readonly List<float> pgW = new List<float>(); float pgDyn = 1, pgClean, pgT; bool pgCapped, pgTold; float pgFloor;
     public static bool HeatDown, HeatDownSeen;   // (HeatDownSeen: stepped down since the last perf report)
     float heatAt = -99, heatCool;
     void HeatCheck()
@@ -92,6 +96,17 @@ public partial class HoleTest
         if (slip > .125f && pgDyn > .63f) { pgDyn = Mathf.Max(.62f, pgDyn * .9f); pgClean = 0; }
         else if (slip < .03f) { pgClean += w.Length * med; if (pgClean > 5 && pgDyn < DynMax) { pgDyn = Mathf.Min(DynMax, pgDyn / .9f); pgClean = 0; } }
         else pgClean = 0;
+        // still missing frames at its softest: one setting down (see the top)
+        if (slip > .125f && pgDyn <= .63f) pgFloor += w.Length * med; else if (slip < .06f) pgFloor = 0;
+        if (pgFloor > 10 && st == S.Aim && !spec && !HeatDown && PlayerPrefs.GetInt("gfxmine", 0) == 0 && PlayerPrefs.GetInt("gfx", 1) != 2)
+        {
+            pgFloor = 0; int th = 0; try { th = GGThermal(); } catch { }
+            if (th < 2)
+            {
+                int g = PlayerPrefs.GetInt("gfx", 1) == 1 ? 0 : 2; PlayerPrefs.SetInt("gfx", g); PlayerPrefs.Save(); ApplyGfx(g); pgDyn = Mathf.Min(DynMax, .77f); pgClean = 0;
+                hud.Toast("GRAPHICS SET TO " + (g == 0 ? "STANDARD" : "LOW"), "Smoother on this phone. Change it in Settings", Hud.Hex("#9be15d"));
+            }
+        }
         if (Mathf.Abs(DynScale - pgDyn) > .001f) { DynScale = pgDyn; ScalableBufferManager.ResizeBuffers(pgDyn, pgDyn); }
     }
 }

@@ -34,7 +34,7 @@ public partial class HoleTest
         // the putting test comes first, and unlike the rest it's kept (PuttTest.cs)
         rows.Insert(0, new Hud.SetRow { label = "Putting", opts = new[] { "Today", "12", "13", "14" }, on = PuttTestOn ? puttTest - 11 : 0, note = "Green speed for putts only. Stays on until you change it. Rounds with it don’t count for records or stats" });
         // the look test (LookTest.cs): kept until changed
-        rows.Insert(1, new Hud.SetRow { label = "Look", opts = new[] { "Today", "Trees", "All" }, on = LookTest.Opt, note = "Graphics test. Trees: only the new trees. All: new grass and light too. Stays on until you change it" });
+        rows.Insert(1, new Hud.SetRow { label = "Look", opts = new[] { "Old", "Trees", "New" }, on = LookTest.Opt, note = "New is the game's look now. Old: as it was before Jan 2027. Trees: the old look with the new trees. Stays on until you change it" });
         hud.ShowSettings("TEST SWITCHES", rows, (r, k) =>
         {
             SFX?.Tick(); bool off = k == 1; if (r == 0) { PuttTestSet(k == 0 ? 0 : 11 + k); LabCard(fromHome); return; } r--;

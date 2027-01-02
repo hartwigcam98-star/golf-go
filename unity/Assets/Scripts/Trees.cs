@@ -98,7 +98,7 @@ public class Trees
     public void Lod(Vector3 cam, bool force = false)
     {
         if (!force && (Time.time < nextLod || (cam - lodAt).sqrMagnitude < 22 * 22)) return;
-        nextLod = Time.time + .25f; lodAt = cam; float near = isNew ? NEAR_NEW : NEAR;
+        nextLod = Time.time + .25f; lodAt = cam; float near = isNew ? NEAR_NEW * (HoleTest.GfxLow ? .6f : 1) : NEAR;
         foreach (var t in trees)
         {
             float dx = t.p.x - cam.x, dz = t.p.z - cam.z; bool f = dx * dx + dz * dz < near * near;
